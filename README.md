@@ -12,6 +12,8 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 
 Tekan `V` untuk berubah wujud. Pelat bodi jet dan mobil adalah zirah yang sama dengan yang dipakai robotnya, dan setiap pelat berpindah tempat saat berubah.
 
+Semua menu ada di satu tempat (`Esc`), dan warna tampilannya mengikuti karakter yang dipakai. Di ponsel, analog muncul di titik jempol kiri menyentuh layar.
+
 Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar, kaki, ekor, punggung, dan warna.
 
 ## Isi kota
@@ -20,7 +22,7 @@ Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar,
 - Waktu bisa diatur dari pagi sampai malam, lengkap dengan hujan dan lampu kota.
 - Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
 - 665 gedung tinggi di Jakarta Pusat dan Selatan punya fasad, mahkota, dan lobi sendiri. Pasaraya, kantor Gojek di Blok M, dan kawasan SCBD dimodelkan lebih rinci.
-- Teleport ke puluhan lokasi, dan menu **Reset kota** untuk mendirikan lagi semua bangunan yang roboh.
+- Teleport ke puluhan lokasi, dan **Pulihkan kota** untuk mendirikan lagi semua bangunan yang roboh.
 
 ## Simulasi bencana
 
