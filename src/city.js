@@ -4,7 +4,7 @@ import { U, std, depthOf, clamp, rnd, SEA } from './shared.js';
 import { panelMats, houseMats } from './cityshader.js';
 import { S, unpack, loadTile, buildTile, buildTower } from './worker.js';
 import { specials } from './landmarks.js';
-import { kawasan, selat, LEWAT } from './kawasan.js';
+import { kawasan, selat, LEWAT, TANAM } from './kawasan.js';
 import { Hiasan } from './hiasan.js';
 
 const V3 = THREE.Vector3, NB = 32768;             // slot status bangunan
@@ -18,7 +18,7 @@ export class City {
   }
   noWorker() { if (!this.workers.length) return; this.workers.forEach((w) => w.terminate()); this.workers = []; const js = [...this.jobs.values()]; for (const j of js) this.local(j); }
   job(m, cb) { const j = { ...m, id: ++this.jid, cb }; this.jobs.set(j.id, j); this.busy++; if (this.workers.length) { const w = this.workers.reduce((a, b) => b.n < a.n ? b : a); w.n++; const { cb: _, ...x } = j; w.postMessage(x); } else this.local(j); }
-  async local(j) { await new Promise((r) => setTimeout(r, 0)); try { const r = j.t === 'tile' ? await buildTile(await loadTile(j.url, j.key), j.key, j.ts, j.q, j.skip) : buildTower(...j.a); this.done({ id: j.id, r }); } catch (e) { this.done({ id: j.id, err: String(e) }); } }
+  async local(j) { await new Promise((r) => setTimeout(r, 0)); try { const r = j.t === 'tile' ? await buildTile(await loadTile(j.url, j.key), j.key, j.ts, j.q, j.skip, j.tanam) : buildTower(...j.a); this.done({ id: j.id, r }); } catch (e) { this.done({ id: j.id, err: String(e) }); } }
   done(d, w) { if (w) w.n--; const j = this.jobs.get(d.id); if (!j) return; this.jobs.delete(d.id); this.busy--; if (d.err) console.warn('petak gagal', j.key, d.err); j.cb(d.r); }
 
   async init(url) {
@@ -75,7 +75,7 @@ export class City {
     const GY = `vec4 gS(vec2 xz){vec2 u=(xz-uGrid.xy)/(uGrid.z*uGridN);vec2 s=texture2D(uGround,clamp(u,0.,1.)).rg*255.;float sd=s.x-128.,dp=s.y*.25;return vec4(sd,dp,sd>0.?0.:-min(-sd*.22,max(dp,1.6)),0.);}`;
     this.GY = GY; const T = { key: 'terrain', vp: UNIV + GY, vt: 'vec2 wx=(modelMatrix*vec4(position,1.)).xz;transformed.y=gS(wx).z;', fp: GY + 'float gR;',
       fc: `{vec2 w=vWPos.xz;vec4 g=gS(w);float n=texture2D(uNoise,w*.009).r,n2=texture2D(uNoise,w*.09).g,n3=texture2D(uNoise,w*.6).b;vec2 mu=(w-uMapR.xy)/uMapR.z;vec3 c;gR=.95;float L=length(vWPos-cameraPosition);
-      vec3 sand=vec3(.70,.60,.43)*(.75+.35*n2+.15*n3);
+      vec3 sand=vec3(.70,.60,.43)*(.75+.35*n2+.15*n3);float pb=1.-smoothstep(235.,310.,distance(w,vec2(-9500.,-12440.)));vec3 ps=mix(sand,vec3(.70,.625,.49)*(.80+.24*n2+.14*n3),pb);
       if(g.x>0.){bool im=all(greaterThan(mu,vec2(.001)))&&all(lessThan(mu,vec2(.999)))&&w.y>-11600.;
         if(im){vec3 m=texture2D(uMap,mu).rgb;float gn=smoothstep(.0,.05,m.g-m.r*.98);float nr=1.-smoothstep(14.,70.,L),n4=texture2D(uNoise,w*2.3).r;float ru=max(gn,smoothstep(.56,.70,n+(n2-.5)*.16));
           vec2 pv=w*vec2(4.6,9.2);pv.x+=.5*mod(floor(pv.y),2.);vec2 pf=fract(pv),pi2=floor(pv);float nat=max(1.-smoothstep(.02,.09,min(pf.x,1.-pf.x)),1.-smoothstep(.04,.16,min(pf.y,1.-pf.y)));vec3 pav=mix(vec3(.245,.232,.215),vec3(.29,.175,.14),smoothstep(.66,.68,texture2D(uNoise,w*.0022+.7).b)*.8)*(.78+.36*h21(pi2));pav*=mix(.86,1.-.5*nat,nr);
@@ -84,9 +84,9 @@ export class City {
           vec3 rum=mix(vec3(.105,.155,.045),vec3(.235,.225,.095),smoothstep(.35,.7,n3))*(.55+.5*n4+.35*n2);rum=mix(rum,vec3(.24,.185,.125)*(.7+.5*n4),smoothstep(.60,.78,n2)*.7);
           vec3 dt=mix(ker*(.72+.42*n2+.18*n3),rum,ru);float dn=step(.965,h21(floor(w*5.5)))*nr*step(.35,n2);vec2 df=fract(w*5.5)-.5;dt=mix(dt,mix(vec3(.30,.19,.06),vec3(.16,.17,.05),h21(floor(w*5.5)+3.)),dn*(1.-smoothstep(.16,.24,length(df*vec2(1.,1.9)))));
           float gen=smoothstep(.60,.66,texture2D(uNoise,w*.021+.13).b)*(1.-ru)*max(uWet,.0);gR=mix(mix(.95,.5,uWet),.05,gen);dt*=1.-.5*gen;c=mix(dt,m*.72,smoothstep(500.,2600.,L));}
-        else{float n4=texture2D(uNoise,w*2.3).r;vec3 rm=mix(vec3(.085,.125,.04),vec3(.20,.19,.085),smoothstep(.35,.7,n3))*(.5+.5*n4+.4*n2);rm=mix(rm,vec3(.30,.25,.17)*(.7+.5*n4),smoothstep(.58,.74,n+(n2-.5)*.3)*.75);c=mix(sand*(.9+.2*n4),rm,smoothstep(12.,30.,g.x+n2*10.));}}
-      else{float dp=-vWPos.y;vec3 coral=mix(vec3(.34,.25,.2),vec3(.2,.27,.19),n2);coral=mix(coral,vec3(.5,.24,.28),step(.62,n3)*.6);float rf=smoothstep(.44,.6,texture2D(uNoise,w*.012).g)*(1.-smoothstep(5.,14.,dp))*smoothstep(1.4,2.4,dp)*step(w.y,-14000.);bool north=w.y<-14000.;c=mix(north?sand*vec3(.95,1.,.95):mix(sand*.55,vec3(.2,.18,.13),.5),coral,rf);c*=mix(1.,.55,smoothstep(6.,40.,dp));
-        float ca=texture2D(uNoise,w*.05+uTime*.022).r-texture2D(uNoise,w*.053-uTime*.019+.5).g;c*=.88+smoothstep(.09,.0,abs(ca))*(.28+.5*uUnder)*exp(-dp*.09)*(1.-uNight);if(vWPos.y<${SEA.toFixed(1)})c*=.8;}
+        else{float n4=texture2D(uNoise,w*2.3).r;vec3 rm=mix(vec3(.085,.125,.04),vec3(.20,.19,.085),smoothstep(.35,.7,n3))*(.5+.5*n4+.4*n2);rm=mix(rm,vec3(.30,.25,.17)*(.7+.5*n4),smoothstep(.58,.74,n+(n2-.5)*.3)*.75);ps*=.9+.2*n4;ps*=1.-.16*pb*smoothstep(.55,.75,texture2D(uNoise,w*.35).r);float bs=1.-smoothstep(1.5,8.,g.x+n2*5.);ps*=1.-.38*bs*pb;gR=mix(gR,.45,bs*pb);c=mix(ps,rm,smoothstep(12.+54.*pb,30.+62.*pb,g.x+n2*10.));}}
+      else{float dp=-vWPos.y;vec3 coral=mix(vec3(.34,.25,.2),vec3(.2,.27,.19),n2);coral=mix(coral,vec3(.5,.24,.28),step(.62,n3)*.6);float rf=smoothstep(.44,.6,texture2D(uNoise,w*.012).g)*(1.-smoothstep(5.,14.,dp))*smoothstep(1.4,2.4,dp)*step(w.y,-14000.);bool north=w.y<-14000.;c=mix(north?sand*vec3(.95,1.,.95):mix(sand*.55,vec3(.2,.18,.13),.5),coral,rf);c=mix(c,ps*vec3(.60,.62,.60),pb*(1.-smoothstep(1.5,7.,dp)));c*=mix(1.,.55,smoothstep(6.,40.,dp));
+        float ca=texture2D(uNoise,w*.05+uTime*.022).r-texture2D(uNoise,w*.053-uTime*.019+.5).g;c*=.88+smoothstep(.09,.0,abs(ca))*(.28+.5*uUnder)*exp(-dp*.09)*(1.-uNight)*smoothstep(.9,1.7,dp);if(vWPos.y<${SEA.toFixed(1)})c*=.8;}
       c*=1.-.3*uWet;diffuseColor.rgb=c;}`, fr: 'roughnessFactor=gR;', fn: '{vec2 e=vec2(24.,0.);vec4 g=gS(vWPos.xz);if(g.x<4.){vec3 k=normalize(vec3(gS(vWPos.xz-e.xy).z-gS(vWPos.xz+e.xy).z+(texture2D(uNoise,vWPos.xz*.05).r-.5)*9.,48.,gS(vWPos.xz-e.yx).z-gS(vWPos.xz+e.yx).z+(texture2D(uNoise,vWPos.xz*.05).g-.5)*9.));normal=normalize((viewMatrix*vec4(k,0.)).xyz);}}' };
     this.mT = std({ polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 40 }, T); this.terr = [[ring(0, 640, 16), 16], [ring(624, 2560, 64), 64], [ring(2496, 26000, 520), 520]].map(([g, s], i) => { const m = new THREE.Mesh(g, this.mT); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = -30; m.snap = s; m.position.y = -i * .06; this.root.add(m); return m; });
   }
@@ -123,7 +123,7 @@ export class City {
   stream(x, z, force) {
     const R = this.q.house + 250, t = this.ts, a0 = Math.floor((x - R) / t), a1 = Math.floor((x + R) / t), b0 = Math.floor((z - R) / t), b1 = Math.floor((z + R) / t), L = [];
     for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const k = a + '_' + b; if (this.has.has(k) && !this.tiles.has(k)) { const d = this.dist(k, x, z); if (d < R) L.push([d, k]); } }
-    L.sort((p, q) => p[0] - q[0]); for (const [, k] of L) { if (this.loading >= 3) break; this.loading = (this.loading || 0) + 1; this.tiles.set(k, null); this.job({ t: 'tile', url: new URL(this.url + (this.w.pack ? 'packs/' + k.split('_').map((v) => Math.floor(v / this.w.pack)).join('_') : 'tiles/' + k) + '.json', document.baseURI).href, key: k, ts: t, q: this.w.q, skip: LEWAT.filter(([a, b, c]) => { const [i, j] = k.split('_').map(Number); return a > i * t - c && a < (i + 1) * t + c && b > j * t - c && b < (j + 1) * t + c; }) }, (r) => { this.loading--; if (r) this.ready.push(r); else setTimeout(() => this.tiles.delete(k), 4000); }); }
+    L.sort((p, q) => p[0] - q[0]); for (const [, k] of L) { if (this.loading >= 3) break; this.loading = (this.loading || 0) + 1; this.tiles.set(k, null); this.job({ t: 'tile', url: new URL(this.url + (this.w.pack ? 'packs/' + k.split('_').map((v) => Math.floor(v / this.w.pack)).join('_') : 'tiles/' + k) + '.json', document.baseURI).href, key: k, ts: t, q: this.w.q, tanam: TANAM.filter(([a, b]) => Math.floor(a / t) + '_' + Math.floor(b / t) === k), skip: LEWAT.filter(([a, b, c]) => { const [i, j] = k.split('_').map(Number); return a > i * t - c && a < (i + 1) * t + c && b > j * t - c && b < (j + 1) * t + c; }) }, (r) => { this.loading--; if (r) this.ready.push(r); else setTimeout(() => this.tiles.delete(k), 4000); }); }
     this.left = L.length + this.ready.length;
     for (const [k, T] of this.tiles) if (T && this.dist(k, x, z) > R + 1600) this.drop(k, T);
   }

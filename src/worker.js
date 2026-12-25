@@ -71,7 +71,7 @@ function deck(B, a, b, ya, yb, w, st, along, seed) {
 /** ambil data petak; berkas boleh berisi satu petak, atau beberapa petak sekaligus (kunci -> petak) */
 const packs = new Map();
 export async function loadTile(url, key) { if (!url.includes('/packs/')) return (await fetch(url)).json(); if (!packs.has(url)) { const p = fetch(url).then((r) => r.json()); p.catch(() => packs.delete(url)); packs.set(url, p); if (packs.size > 5) packs.delete(packs.keys().next().value); } return (await packs.get(url))[key]; }
-export async function buildTile(j, key, ts, q, skip = []) {
+export async function buildTile(j, key, ts, q, skip = [], tanam = []) {
   const D = await unpack(j), [tx, tz] = key.split('_').map(Number), out = { key }, sd = tx * 131 + tz * 17, SK = skip.map(([x, z, r, jl]) => [x - tx * ts, z - tz * ts, r * r, jl]), kena = (x, z, jl) => SK.some((s) => (!jl || s[3]) && (x - s[0]) ** 2 + (z - s[1]) ** 2 < s[2]);
   { // rumah
     let n = D.Hx ? D.Hx.length : 0; const C = ts / 4, cells = Array.from({ length: 16 }, () => []), X = new Float32Array(n), Z = new Float32Array(n); let x = 0, z = 0;
@@ -97,7 +97,7 @@ export async function buildTile(j, key, ts, q, skip = []) {
   out.G = { p: new Float32Array(G.p), u: new Float32Array(G.u), i: new Uint32Array(G.i) }; const pn = B.out(); out.P = pn; out.polys = polys;
   out.road = { n: new Uint16Array(road.n), w: new Float32Array(road.w), c: new Uint8Array(road.c), f: new Uint8Array(road.f), a: new Uint32Array(road.a), b: new Uint32Array(road.b), m: new Uint16Array(road.m), xy: new Float32Array(road.xy), y: new Float32Array(road.y) };
   if (D.At) { const nv = D.Av.length / 2, p = new Float32Array(nv * 3), ix = new Uint32Array(D.Ai.length); let v = 0, k = 0; for (let i = 0; i < D.At.length; i++) { const o = v; let x = 0, z = 0; for (let e = 0; e < D.An[i]; e++, v++) { x += D.Av[v * 2]; z += D.Av[v * 2 + 1]; p[v * 3] = x / q; p[v * 3 + 1] = D.At[i]; p[v * 3 + 2] = z / q; } for (let e = 0; e < D.Am[i]; e++, k++) ix[k] = o + D.Ai[k]; } out.A = { p, i: ix }; }
-  { const n0 = D.Tx ? D.Tx.length : 0, C = ts / 4, cells = Array.from({ length: 16 }, () => []); let x = 0, z = 0, n = 0; const X = [], Z = []; for (let i = 0; i < n0; i++) { x += D.Tx[i]; z += D.Tz[i]; X.push(x / q); Z.push(z / q); /* hanya sebagian pohon yang ditanam supaya kota tidak tertutup daun */ if (hash(i * 5.3 + sd * 1.9) > .3 || SK.length && kena(X[i], Z[i])) continue; n++; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); } const T = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0; cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => D.Tk[a] - D.Tk[b]); for (const i of c) { T[o * 4] = X[i]; T[o * 4 + 1] = Z[i]; T[o * 4 + 2] = .75 + hash(i + sd) * .6; T[o * 4 + 3] = D.Tk[i] + hash(i * 3 + sd) * .9; o++; } }); cs[16] = o; out.T = { n, T, cs }; }
+  { const n0 = D.Tx ? D.Tx.length : 0, C = ts / 4, cells = Array.from({ length: 16 }, () => []); let x = 0, z = 0, n = 0; const X = [], Z = []; for (let i = 0; i < n0; i++) { x += D.Tx[i]; z += D.Tz[i]; X.push(x / q); Z.push(z / q); /* hanya sebagian pohon yang ditanam supaya kota tidak tertutup daun */ if (hash(i * 5.3 + sd * 1.9) > .3 || SK.length && kena(X[i], Z[i])) continue; n++; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); } const Tk = [...(D.Tk || [])]; tanam.forEach(([a, b], j) => { const i = n0 + j; X[i] = a - tx * ts; Z[i] = b - tz * ts; Tk[i] = 1; n++; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); }); const T = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0; cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => Tk[a] - Tk[b]); for (const i of c) { T[o * 4] = X[i]; T[o * 4 + 1] = Z[i]; T[o * 4 + 2] = .75 + hash(i + sd) * .6; T[o * 4 + 3] = Tk[i] + hash(i * 3 + sd) * .9; o++; } }); cs[16] = o; out.T = { n, T, cs }; }
   { const n = D.Px ? D.Px.length : 0, L = new Float32Array(n * 3); for (let i = 0; i < n; i++) { L[i * 3] = D.Px[i] / q; L[i * 3 + 1] = D.Pz[i] / q; L[i * 3 + 2] = D.Pa[i] / 255 * Math.PI * 2; } out.L = L; }
   return out;
 }
@@ -106,6 +106,6 @@ export const buffers = (o, a = []) => { for (const k in o) { const v = o[k]; if 
 
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   self.onmessage = async (e) => {
-    const m = e.data; try { const r = m.t === 'tile' ? await buildTile(await loadTile(m.url, m.key), m.key, m.ts, m.q, m.skip) : buildTower(...m.a); self.postMessage({ id: m.id, r }, buffers(r)); } catch (x) { self.postMessage({ id: m.id, err: String(x) }); }
+    const m = e.data; try { const r = m.t === 'tile' ? await buildTile(await loadTile(m.url, m.key), m.key, m.ts, m.q, m.skip, m.tanam) : buildTower(...m.a); self.postMessage({ id: m.id, r }, buffers(r)); } catch (x) { self.postMessage({ id: m.id, err: String(x) }); }
   };
 }
