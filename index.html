@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Raksasa Jakarta</title>
-<meta name="claude:search" content="Game 3D jelajah bebas di browser: jadi robot Macan Wojo, Gatot Wesi, KARVANTH, SULUHAN, CAKRABAYU yang berubah jadi jet, KALAGENI yang berubah jadi mobil, superhero GUNTUR, TOKEK, BAJRA, SURYA, atau manusia biasa di Jakarta dan Kepulauan Seribu. Pemain berjalan, lari, terbang, menyelam, merobohkan gedung, dan membongkar pasang part robot di hangar. Free roam mecha sandbox, open world city destruction game.">
+<meta name="claude:search" content="Game 3D jelajah bebas di browser: jadi robot Macan Wojo, Gatot Wesi, KARVANTH, SULUHAN, CAKRABAYU yang berubah jadi jet, KALAGENI yang berubah jadi mobil, superhero GUNTUR, TOKEK, BAJRA, SURYA, kapal antarplanet WALUKU yang terbang ke Bulan, Mars, Jupiter, dan Saturnus, atau manusia biasa di Jakarta dan Kepulauan Seribu. Pemain berjalan, lari, terbang, menyelam, merobohkan gedung, dan membongkar pasang part robot di hangar. Free roam mecha sandbox, open world city destruction game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="description" content="Game 3D jelajah bebas di browser: jadi robot raksasa, superhero, atau warga biasa di Jakarta dan Kepulauan Seribu. Gratis, tanpa instal.">
 <link rel="canonical" href="https://robot-explore.singdev.workers.dev/">
@@ -50,6 +50,7 @@
 </div>
 <div id="ajar" role="status" hidden><div class="tuts"></div><b></b><i></i></div>
 <div id="sb" hidden><i class="nyala"></i><div><b></b><span></span></div><dl></dl><div class="row"><button data-do="akibat"><span>Akibatnya</span><b class="cap ds">I</b></button><button data-do="henti">Hentikan</button></div></div>
+<div id="ab" hidden><div><b></b><span></span></div><dl></dl></div>
 <div id="toast" role="status"></div>
 <div id="fade"></div>
 
@@ -74,6 +75,8 @@
 <section id="kar" class="lem"><header><h2>Karakter</h2><button class="x" data-do="back" aria-label="Kembali ke game"><b class="cap ds">Esc</b><i data-ik="tutup"></i></button></header><div class="isi"><div id="kkar" class="kars pot"></div><p class="ket">CAKRABAYU bisa jadi jet dan KALAGENI bisa jadi mobil. Setelah memilih, tekan <span class="ds"><b class="cap">V</b></span><span class="hp">tombol <b>Jadi jet</b> atau <b>Jadi mobil</b></span> untuk berubah.</p></div></section>
 
 <section id="tele" class="lem"><header><h2>Teleport</h2><button class="x" data-do="back" aria-label="Kembali ke game"><b class="cap ds">Esc</b><i data-ik="tutup"></i></button></header><label id="cw"><i data-ik="cari"></i><input id="cari" type="search" placeholder="Cari gedung, jalan, atau pulau" autocomplete="off" spellcheck="false" aria-label="Cari lokasi"></label><div id="tt" class="row"></div><div id="tl"></div><div class="row kaki"><button data-do="here"><i data-ik="bintang"></i><span>Simpan posisi ini</span></button><button data-do="map"><i data-ik="map"></i><span>Pilih di peta</span></button></div></section>
+
+<section id="tuju" class="lem"><header><h2>Tujuan</h2><button class="x" data-do="back" aria-label="Kembali ke game"><b class="cap ds">Esc</b><i data-ik="tutup"></i></button></header><div class="isi"><div id="tj" class="kars pot"></div><p class="ket">Jarak dihitung dari posisi planet yang sebenarnya hari ini. Loncatannya mendekati kecepatan cahaya, jadi waktu di kapal berjalan lebih lambat daripada di Bumi.</p><p class="ket">Citra Bumi dan Bulan: NASA. Bintang: katalog Hipparcos.</p></div></section>
 
 <section id="sim" class="lem"><header><h2>Simulasi bencana</h2><button class="x" data-do="back" aria-label="Kembali ke game"><b class="cap ds">Esc</b><i data-ik="tutup"></i></button></header><div class="isi"><div id="sj" class="kars"></div><div id="sd"><p></p><div class="kars"></div></div></div><div class="kaki"><button class="pri" id="sgo">Mulai simulasi</button></div></section>
 

@@ -8,6 +8,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **SULUHAN**: kesatria suar bersayap cahaya. Sepuluh bulu sayap terlipat seperti jubah saat berjalan dan mengembang saat terbang. Ia membawa dua pedang cahaya, dan lensa di dadanya menyorot seperti mercusuar pada malam hari.
 - **CAKRABAYU**: kesatria bermahkota Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
 - **KALAGENI**: raksasa bertanduk yang terilhami Batara Kala dan berubah menjadi hypercar. Ia bisa menyelip, menabrak gedung, dan memakai nitro.
+- **WALUKU**: kapal antarplanet sepanjang 33 m, dinamai dari rasi bajak (Orion) penanda musim tanam di Jawa. Haluannya terbelah seperti mata bajak dan tiga lengkung cahaya berputar di buritan.
 - **Manusia**: warga setinggi 1,7 m yang bisa berjalan, naik motor, dan berenang. Badannya punya 22 tulang, tangan berjari, kain berlipat, dan rambut berhelai. Warga di jalan memakai tubuh yang sama dengan tiga tingkat detail.
 
 Tekan `V` untuk berubah wujud. Pelat bodi jet dan mobil adalah zirah yang sama dengan yang dipakai robotnya, dan setiap pelat berpindah tempat saat berubah.
@@ -24,6 +25,30 @@ Empat karakter seukuran manusia yang mulai sebagai warga biasa lalu berubah deng
 - **TOKEK**, pemanjat gedung: merayap di dinding, berayun dengan tali lentur (tahan klik kanan), tembakan getah.
 - **BAJRA**, zirah porselen berpendorong: tembakan telapak tangan, kawanan roket mini, kubah pendorong.
 - **SURYA**, tenaga matahari: bola api, sinar panas, ledakan suar, terbang paling cepat.
+
+## Senjata
+
+Setiap robot punya tiga jurus sendiri di klik kanan, `Q`, dan `E`.
+
+| Robot | Klik kanan | Q | E |
+| --- | --- | --- | --- |
+| Macan Wojo | Tiga sabit angin | Auman | Terkaman dari udara |
+| Gatot Wesi | Tinju emas terbang | Paku bumi | Hujan tinju |
+| KARVANTH | Semburan api | Auman | Napas api menyapu |
+| SULUHAN | Delapan bulu suar | Kepak sayap | Sinar mercusuar |
+| CAKRABAYU | Cakram memantul | Angin beliung | Bilah raksasa |
+| KALAGENI | Bola lahar | Roda gergaji api | Meriam tembus |
+| WALUKU | Torpedo berpandu | Inti gravitasi | Meluncur ke angkasa |
+
+## Luar angkasa
+
+Pilih WALUKU (tombol `=`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. Di sana `Q` membuka daftar tujuan: Bulan, Mars, Jupiter, Saturnus, atau pulang.
+
+- Jarak, arah, dan ukuran planet mengikuti Tata Surya sebenarnya pada tanggal hari itu (unsur orbit rata-rata JPL).
+- Kapal tidak pernah melampaui cahaya. Loncatan ke Saturnus mencapai 99,999% kecepatan cahaya: di Bumi lewat lebih dari satu jam, di kapal sekitar sepuluh detik. Kedua jam dihitung dengan rumus relativitas khusus, lalu ditampilkan di atas layar.
+- Bintang di depan kapal memampat dan membiru, seperti yang akan terlihat pada kecepatan setinggi itu.
+- 5.044 bintang ada di tempat aslinya. Mars, Jupiter, Saturnus, awan Bumi, dan Bima Sakti dilukis oleh shader.
+- `V` pulang: kapal menembus atmosfer dan kembali ke tempat berangkatnya.
 
 ## Isi kota
 
@@ -75,9 +100,10 @@ Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 | Shift | Lari kencang |
 | Spasi | Lompat, lalu terbang atau naik |
 | F / X | Terbang / turun dan menyelam |
-| Klik kiri / kanan | Serang / tembak |
-| Q / E | Serangan area / laser |
-| C atau 1 sampai 5 | Ganti karakter |
+| Klik kiri / kanan | Serang / senjata jarak jauh |
+| Q / E | Jurus / jurus pamungkas |
+| V | Berubah wujud, naik atau keluar |
+| 1 sampai 9, 0, -, = atau C | Ganti karakter |
 | G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |
@@ -98,6 +124,7 @@ Membuat ulang aset: `fetch_overture.py` mengunduh data, `build_world.py` menyusu
 
 - Data peta: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Google Open Buildings (CC BY 4.0), Microsoft. Berkas turunan data peta di `assets/` mengikuti ODbL.
 - Three.js: lisensi MIT, lihat `vendor/three.LICENSE`.
+- Citra Bumi dan Bulan: NASA. Bintang: katalog Hipparcos. Rincian dan lisensinya ada di `assets/angkasa/LISENSI.txt`.
 - Bentuk robot, suara, dan antarmuka dibuat khusus untuk game ini.
 - Tinggi dan tampilan banyak bangunan, termasuk ikon kota, adalah interpretasi dari data peta dan informasi umum, bukan salinan persis.
 

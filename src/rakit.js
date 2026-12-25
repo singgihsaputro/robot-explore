@@ -47,6 +47,7 @@ export function matPalet(key, P, fade, { cat, dasar = 0, gl, fp = '', fn = '', a
     diffuseColor.rgb=c;}`, fr: 'metalnessFactor=kM;roughnessFactor=kR;', fe: 'totalEmissiveRadiance+=kE;' }, u); m.u = u; u.uPal = { value: [...Array(8)].map(() => new THREE.Color('#ffb545')) }; return m;
 }
 
+export const easeOutBack = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
 export class Modular {
   /** o: { type, P (palet), mat, skala, sets, kitOf, pal, dir } */
   constructor(scene, o) {

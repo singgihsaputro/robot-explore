@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { U, SEA, clamp, lerp, damp, sstep, angd, rnd } from './shared.js';
 import { Bag } from './rakit.js';
 import { rudal } from './cakrabayu.js';
+import { kapal, kameraKapal, senjataKapal } from './waluku.js';
 import { DUST, FIRE, SMOKE, UAP, KILAT, SPRAY } from './fx.js';
 const V3 = THREE.Vector3, PI = Math.PI, halus = (x) => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2, MACH = 343, TURUN = 7.1;
 const arah = (P, p = P.pit || 0) => new V3(Math.sin(P.yaw) * Math.cos(p), Math.sin(p), Math.cos(P.yaw) * Math.cos(p)), kanan = (P) => new V3(-Math.cos(P.yaw), 0, Math.sin(P.yaw));
@@ -26,7 +27,7 @@ function dentum(P) { const p = P.pos, d = arah(P), r = kanan(P), u = r.clone().c
 export function kendara(P, dt) {
   const K = P.key, m = P.m, c = P.cam; if (P.stop > 0) { P.stop -= dt; dt *= .2; } for (const k in P.cd) P.cd[k] -= dt; if (P.q) { for (const e of P.q) e[0] -= dt; const r = P.q.filter((e) => e[0] <= 0); P.q = P.q.filter((e) => e[0] > 0); r.forEach((e) => e[1]()); if (!P.kend) return; }
   let ix = (K.d ? 1 : 0) - (K.a ? 1 : 0) + P.tm.x, iy = (K.w ? 1 : 0) - (K.s ? 1 : 0) + P.tm.y; ix = clamp(ix, -1, 1); iy = clamp(iy, -1, 1); if (P.en <= 1) P.tired = true; if (P.en > 22) P.tired = false; const bst = !!K.shift && !P.tired, diam = !!P.on.show?.(); for (const t of P.tr) t.on = 0; P.fx.beam.visible = false; P.beamOn = 0; P.beamT = 0;
-  (P.kend === 'jet' ? jet : mobil)(P, dt, ix, iy, bst, diam); P.shake = Math.max(0, P.shake - dt * 2.6); kamera(P, dt); P.under = P.env.cam.position.y < SEA - .15; m.steps.length = 0;
+  (P.kend === 'kapal' ? kapal : P.kend === 'jet' ? jet : mobil)(P, dt, ix, iy, bst, diam); if (P.G?.ang?.on) return; P.shake = Math.max(0, P.shake - dt * 2.6); (P.kend === 'kapal' ? kameraKapal : kamera)(P, dt); P.under = P.env.cam.position.y < SEA - .15; m.steps.length = 0;
 }
 // ---------- jet ----------
 function jet(P, dt, ix, iy, bst, diam) {
@@ -85,6 +86,7 @@ export function misil(P, dt) {
 function rudalan(P, titik, n = 1) { const T = P.target(1500); titik.slice(0, n).forEach((t, i) => P.later(i * .09, () => { const o = t(), d = P.kend ? arah(P) : new V3(Math.sin(P.yaw), .55, Math.cos(P.yaw)).normalize(); luncur(P, o, d, P.kend ? P.laju + 40 : 90, { T: T.clone().add(new V3(rnd(-3, 3), rnd(-2, 2), rnd(-3, 3)).multiplyScalar(n > 1 ? 1.4 : .3)), r: 12.5, k: 1.75 }); P.fx.moncong(o, d, 2, [1, .65, .3]); P.sfx.play('rudal'); P.shake = Math.max(P.shake, .2); })); }
 /** k: 'l' klik kiri, 'r' klik kanan, 'q', 'e' */
 export function senjata(P, k) {
+  if (P.kend === 'kapal') return senjataKapal(P, k);
   const m = P.m, d = arah(P), jt = P.kend === 'jet'; if (m.kk < 1) return; const W = (n, x, y, z) => m.K[n].g.localToWorld(new V3(x, y, z));
   if (jt) {
     if (k === 'l') { if (!P.can('t', .075)) return; P.gi = 1 - (P.gi || 0); peluru(P, W('hidung', 1.2, -.1, P.gi ? .7 : -.7)); } if (k === 'r') { const pb = m.cfg.set === 'pemburu'; if (!P.can('m', pb ? .8 : .42, pb ? 12 : 6)) return; P.gi = 1 - (P.gi || 0); const s = P.gi ? 'R' : 'L', z = P.gi ? 1 : -1; rudalan(P, [() => W('sayap' + s, .6, -.5, 1.4 * z), () => W('sayap' + (P.gi ? 'L' : 'R'), .6, -.5, -1.4 * z), () => W('sayap' + s, 0, -.5, 2 * z), () => W('sayap' + (P.gi ? 'L' : 'R'), 0, -.5, -2 * z)], pb ? 4 : 1); }
