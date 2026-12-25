@@ -99,5 +99,6 @@ Halaman `/analytics` menampilkan jumlah pengunjung, lama main, karakter dan simu
 - `worker/index.js` menerima catatan itu, menyimpannya di Durable Object (SQLite), dan menyajikan dasbornya. Berkas game tidak melewati Worker.
 - Alamat IP dan user agent tidak disimpan. Pengunjung unik dihitung dengan sidik acak yang garamnya diganti setiap hari, dan rincian per kunjungan terhapus setelah 90 hari.
 - Password hanya tersimpan sebagai hash di Durable Object, tidak di repo ini. Gantinya lewat tombol **Ganti password** di dasbor.
+- Kalau lupa password: di Cloudflare, tambahkan secret `AKUN_AWAL` berisi `username:password baru` pada Worker ini. Akun diganti saat login berikutnya.
 
-Coba di komputer sendiri dengan `npx wrangler dev`.
+Coba di komputer sendiri dengan `npx wrangler dev --var AKUN_AWAL:uji:sandi-uji-123`.

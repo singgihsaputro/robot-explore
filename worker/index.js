@@ -61,13 +61,12 @@ export class Catatan extends DurableObject {
   }
   // ---------- akun dan sesi masuk ----------
   akun() { const r = this.satu("SELECT v FROM meta WHERE k = 'akun'"); return r ? JSON.parse(r.v) : null; }
-  siap() { return !!this.akun(); }
   async pasang(user, sandi) { const g = acak(16); this.q.exec("INSERT OR REPLACE INTO meta VALUES('akun', ?)", JSON.stringify({ user, g, p: await olah(sandi, g) })); this.q.exec('DELETE FROM masuk'); }
-  /** pemasangan akun pertama; tertutup sendiri begitu akun ada */
-  async siapkan(user, sandi) { if (this.siap()) return false; await this.pasang(user, sandi); return true; }
+  /** secret AKUN_AWAL ("username:password") memasang atau mengganti akun, sekali untuk setiap nilai baru */
+  async awal() { const v = this.env.AKUN_AWAL, i = v?.indexOf(':'); if (!v || i < 1) return; const h = await sha('awal' + v); if (this.satu("SELECT v FROM meta WHERE k = 'awal'")?.v === h) return; await this.pasang(v.slice(0, i), v.slice(i + 1)); this.q.exec("INSERT OR REPLACE INTO meta VALUES('awal', ?)", h); }
   /** hasil: {t} token sesi, {kunci: menit} bila terlalu banyak gagal, atau {} */
   async masuk(user, sandi, ip) {
-    const t = Date.now(), i = (await sha(this.garam(hariKe(t)) + 'masuk' + ip)).slice(0, 20), g = this.satu('SELECT * FROM gagal WHERE i = ?', i); if (g && g.x > t && g.n >= 8) return { kunci: Math.ceil((g.x - t) / 6e4) };
+    await this.awal(); const t = Date.now(), i = (await sha(this.garam(hariKe(t)) + 'masuk' + ip)).slice(0, 20), g = this.satu('SELECT * FROM gagal WHERE i = ?', i); if (g && g.x > t && g.n >= 8) return { kunci: Math.ceil((g.x - t) / 6e4) };
     this.q.exec('INSERT OR REPLACE INTO gagal VALUES(?, ?, ?)', i, g && g.x > t ? g.n + 1 : 1, t + 9e5); const a = this.akun(), p = await olah(sandi, a?.g || '-'), ok = a && sama(p, a.p) & sama(await sha(user.toLowerCase()), await sha(a.user.toLowerCase())); if (!ok) return {};
     this.q.exec('DELETE FROM gagal WHERE i = ?', i); const k = acak(); this.q.exec('INSERT INTO masuk VALUES(?, ?)', await sha(k), t + SESI_LAMA); return { t: k };
   }
@@ -99,8 +98,6 @@ const KEPALA = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { ...KEPALA, 'content-type': 'application/json; charset=utf-8', ...h } });
 function halaman(isi, s = 200) { const n = acak(12); return new Response(isi.replaceAll('__NONCE__', n), { status: s, headers: { ...KEPALA, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': `default-src 'none'; script-src 'nonce-${n}'; style-src 'nonce-${n}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` } }); }
 const kue = (v, umur) => ({ 'set-cookie': `rj_an=${v}; Path=/analytics; Max-Age=${umur}; HttpOnly; Secure; SameSite=Lax` });
-// kunci pemasangan sekali pakai (hanya sidik SHA-256-nya yang ada di sini)
-const KUNCI_PASANG = '3205326654878b79d3295cbeba6cc7d6f54010dae964d80309121618edd5fae7';
 
 export default {
   async fetch(req, env) {
@@ -114,7 +111,6 @@ export default {
     const db = DB(), k = /(?:^|;\s*)rj_an=([0-9a-f]{64})/.exec(req.headers.get('cookie') || '')?.[1], isi = async () => { try { const j = JSON.parse((await req.text()).slice(0, 2000)); return j && typeof j === 'object' ? j : {}; } catch { return {}; } };
     if (p === '/analytics' && !POST) return await db.sah(k) ? halaman(HAL_DASBOR) : halaman(HAL_MASUK);
     if (p === '/analytics/masuk' && POST) { const j = await isi(); if (typeof j.user !== 'string' || typeof j.sandi !== 'string' || !j.user || !j.sandi) return json({ e: 'Isi username dan password.' }, 400); const r = await db.masuk(j.user.trim().slice(0, 60), j.sandi.slice(0, 200), ip); return r.t ? json({ ok: 1 }, 200, kue(r.t, SESI_LAMA / 1000)) : r.kunci ? json({ e: `Terlalu banyak percobaan. Coba lagi ${r.kunci} menit lagi.` }, 429) : json({ e: 'Username atau password salah.' }, 401); }
-    if (p === '/analytics/siapkan' && POST) { const j = await isi(); if (typeof j.kunci !== 'string' || !sama(await sha(j.kunci), KUNCI_PASANG) || typeof j.user !== 'string' || typeof j.sandi !== 'string' || j.sandi.length < 8) return json({ e: 'Ditolak' }, 403); return await db.siapkan(j.user, j.sandi) ? json({ ok: 1 }) : json({ e: 'Sudah dipasang' }, 409); }
     if (!await db.sah(k)) return json({ e: 'Belum masuk' }, 401);
     if (p === '/analytics/data' && !POST) { const r = u.searchParams.get('r') || '7'; return r in RENTANG ? json(await db.data(r)) : json({ e: 'Rentang tidak dikenal' }, 400); }
     if (p === '/analytics/keluar' && POST) { await db.keluar(k); return json({ ok: 1 }, 200, kue('', 0)); }
