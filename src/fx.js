@@ -20,7 +20,7 @@ export class FX {
         if(ty==2.){vec3 vv=v*exp(-dr*t);vv.y-=14.*t;vec2 d=normalize((viewMatrix*vec4(vv,0.)).xy+1e-4);q=vec2(q.x*d.y+q.y*d.x*(1.+length(vv)*.12),-q.x*d.x+q.y*d.y*(1.+length(vv)*.12));}else q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;
         m.xy+=q*s;m.z+=ty==6.?min(s*.5,9.):min(s*.25,6.);vU=position.xy;vC=p3;vK=vec4(k,ty,p2.w,s);vWPos=w+vec3(0.,position.y*s,0.);gl_Position=projectionMatrix*m;}`,
       fragmentShader: UNI + NOISE + FOG + `varying vec2 vU;varying vec4 vC;varying vec4 vK;varying vec3 vWPos;
-      void main(){float k=vK.x,ty=vK.y,r=length(vU);if(r>1.)discard;vec3 c;float a;
+      void main(){float k=min(vK.x,1.),ty=floor(vK.y+.5),r=length(vU);if(r>1.)discard;vec3 c;float a;
         if(ty==2.){a=(1.-r)*(1.-r);gl_FragColor=vec4(vC.rgb*a*6.*(1.-k),0.);return;}
         if(ty==6.){float g=pow(1.-r,2.6)+.5*pow(1.-r,9.);gl_FragColor=vec4(vC.rgb*g*pow(1.-k,1.7)*7.*vC.a,0.);return;}
         vec2 u=vU*.21+vK.z*7.3;float n=texture2D(uNoise,u+k*.03).r*.6+texture2D(uNoise,u*2.7-k*.05).g*.4;

@@ -6,7 +6,7 @@ const f = (v = 0) => ({ value: v });
 export const U = {
   uTime: f(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uFogSun: v3(),
   uFogDen: f(2e-4), uFogH: f(.0018), uNight: f(), uWet: f(), uUnder: f(), uSeaCol: v3(.02, .16, .2), uSunVis: f(1),
-  uFarSh: { value: null }, uFarMat: { value: new THREE.Matrix4() }, uFarOn: f(), uNearC: v3(), uNearR: f(200),
+  uFarSh: { value: null }, uFarMat: { value: new THREE.Matrix4() }, uFarOn: f(), uNearC: v3(), uNearR: f(200), uPudar: { value: new THREE.Vector4(9, 22, 5, 10.5) },
   uGround: { value: null }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
   uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uHot: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, -999, 0, 0)) }, uFlashC: v3(1, .6, .3),
   // bencana: ayunan gedung [tinggi, rendah, angin, arah], abu, kawah [x, z, r, aktif], padam [x, z, r, kuat], tsunami [muka, tinggi, jangkauan, surut], lumpur [kuat, batas]
