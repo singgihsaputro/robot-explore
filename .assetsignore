@@ -5,3 +5,6 @@ wrangler.jsonc
 README.md
 tools
 preview
+worker
+.wrangler
+node_modules

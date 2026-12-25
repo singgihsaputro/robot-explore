@@ -1,6 +1,10 @@
 {
-  // Konfigurasi Cloudflare: semua berkas disajikan sebagai aset statis, tanpa build.
+  // Konfigurasi Cloudflare: berkas game disajikan sebagai aset statis tanpa build.
+  // Hanya /analytics dan /api yang melewati worker/index.js; datanya disimpan di Durable Object.
   "name": "robot-explore",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "." }
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/analytics", "/analytics/*", "/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "CATATAN", "class_name": "Catatan" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Catatan"] }]
 }
