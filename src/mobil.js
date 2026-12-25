@@ -87,5 +87,16 @@ function truk(r) {
   J.kotak(PRK, -1.12, 1.12, .92, 3.02, -3.62, 1.22).kotak(HTM, -1.10, 1.10, .80, .92, -3.6, 1.2); for (let z = -3.55; z < 1.2; z += .585) for (const s of [1, -1]) J.kotak(PRK, s > 0 ? 1.12 : -1.145, s > 0 ? 1.145 : -1.12, .95, 3.0, z, z + .05, 1); J.kotak(HTM, -.012, .012, .98, 2.96, -3.635, -3.62); for (const s of [1, -1]) { J.kotak(ABU, s * .16 - .014, s * .16 + .014, 1.0, 2.94, -3.655, -3.62, 1); J.kotak(MRH, s * .88 - .12, s * .88 + .12, .62, .74, -3.64, -3.58); } J.kotak(HTM, -1.0, 1.0, .50, .58, -3.58, -3.50);
   J.roda(.985, .46, 2.42, .27, 6, 18); for (const z of [-2.1]) { J.roda(1.02, .46, z, .30, 6, 18); } for (const s of [1, -1]) J.kotak(ABU, s * .85 - .22, s * .85 + .22, .42, .80, -.4, .55); J.lampu(LMP, .74, .765, lk(.74, .765, 3.22)[2] + .004, .075, .014); lis(J, lk, PRK, -.5, .5, 1.12, 1.15, 3.22, 1); return J.geo();
 }
+/** bajaj roda tiga: hidung sempit, atap kanopi, sisi pengemudi terbuka */
+function bajaj(r) {
+  const J = new Jala(5, r), buka = (z) => z > -.02 && z < .56;
+  const lk = badan(J, { z: [-1.32, -1.24, -1.05, -.72, -.20, -.02, .56, .66, .82, 1.0, 1.16, 1.26], ys: kurva([[-1.32, .36], [-1, .30], [.7, .30], [1.26, .44]]), yb: kurva([[-1.32, .96], [-.2, .98], [.56, .98], [.9, .96], [1.26, .80]]), yt: kurva([[-1.32, 1.52], [-1.24, 1.63], [-.9, 1.72], [.2, 1.74], [.56, 1.68], [.66, 1.58], [1.0, .97], [1.1, .5]]), wb: kurva([[-1.32, .56], [-1.1, .635], [.2, .64], [.7, .56], [1.0, .42], [1.26, .27]]), wr: kurva([[-1.32, .50], [-1, .555], [.3, .56], [.66, .50], [1.0, .38]]), roda: [-.86], R: .34, rr: .27, cd: .10, md: .03, cb: .06, mb: .02, yd: .62, cr: .06, tegak: 1,
+    sisi: (z, j) => j === 0 ? HTM : buka(z) && j > 0 ? HTM : CAT, jendela: (z, j) => buka(z) ? (j === 2 ? CAT : HTM) : j === 2 ? CAT : z > .66 || z < -1.05 ? CAT : j === 0 ? HTM : z < -.20 ? KCA : HTM,
+    atas: (z, c) => z > .66 && z < 1.0 ? (c < 1 ? HTM : KCA) : CAT, depan: (j) => j === 0 ? HTM : CAT, belakang: (j, c) => j === 0 ? HTM : j === 3 && c < 1 ? MRH : j === 6 && c > 0 ? KCA : CAT });
+  J.roda(.625, .27, -.86, .13, 4, 14); J.roda(.07, .27, 1.0, .07, 4, 14); for (const q of [1, -1]) J.kotak(HTM, q * .10 - .014, q * .10 + .014, .26, .62, .98, 1.03, 1);
+  // spatbor depan, lampu, bangku, setang, spion
+  if (!r) for (let i = 0; i < 6; i++) { const a = -.9 + i * .34, b = a + .34, g = (x, t) => [x, .27 + Math.cos(t) * .315, 1.0 + Math.sin(t) * .315]; J.muka(CAT, 3, g(-.105, a), g(-.105, b), g(.105, b), g(.105, a)); }
+  J.lampu(LMP, .13, .70, lk(.13, .70, 1.26)[2] + .004, .062, .02); J.kotak(HTM, -.50, .50, .52, .62, -.70, -.22).kotak(HTM, -.44, .44, .62, 1.10, -.76, -.66).kotak(HTM, -.22, .22, .55, .66, .02, .34, 1).kotak(HTM, -.27, .27, .98, 1.005, .60, .63, 1); lis(J, lk, PRK, -.44, .44, .47, .53, -1.32, -1, .03); spion(J, .56, 1.06, .70); return J.geo();
+}
 /** ringan = 1: model untuk jarak jauh dengan bentuk yang sama */
-export const mobilBaru = (ringan = 0) => ({ v_mpv: mpv(ringan), v_sedan: sedan(ringan), v_bus: bis(ringan), v_truk: truk(ringan) });
+export const mobilBaru = (ringan = 0) => ({ v_mpv: mpv(ringan), v_sedan: sedan(ringan), v_bus: bis(ringan), v_truk: truk(ringan), v_bajaj: bajaj(ringan) });
