@@ -1,7 +1,7 @@
 // Tiga pahlawan asli: TOKEK si pemanjat dinding, BAJRA berzirah porselen, dan SURYA pembawa tenaga matahari.
 import * as THREE from 'three';
 import { SEA, std, clamp, lerp, damp, sstep, rnd } from './shared.js';
-import { Mold } from './people.js';
+import { Mold } from './cetak.js';
 import { kepala } from './wajah.js';
 import { SLOT_GUNTUR } from './guntur.js';
 import { Pahlawan, hadap, kelap } from './pahlawan.js';

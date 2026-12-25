@@ -1,7 +1,7 @@
 // GUNTUR: warga biasa yang disambar petir lalu menjadi ksatria badai. Desain asli: zirah lamelar, jamang dan sumping wayang, kain parang, jubah mega mendung, palu berpamor.
 import * as THREE from 'three';
 import { clamp, rnd } from './shared.js';
-import { Mold } from './people.js';
+import { Mold } from './cetak.js';
 import { kepala } from './wajah.js';
 import { Pahlawan, hadap, kelap } from './pahlawan.js';
 const V3 = THREE.Vector3, PI = Math.PI, PETIR = [.55, .78, 1.6];

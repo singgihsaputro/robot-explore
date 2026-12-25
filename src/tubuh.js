@@ -1,6 +1,6 @@
 // Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang.
-import * as THREE from 'three';
-import { Mold } from './people.js';
+import * as THREE from '../vendor/three.module.min.js';
+import { Mold } from './cetak.js';
 import { kepala, cangkang, muka, garis } from './wajah.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, PI = Math.PI, abs = Math.abs, sin = Math.sin, cos = Math.cos, ex = Math.exp;
 const sat = (x) => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -90,7 +90,8 @@ export class Badan {
     for (let v = 0; v < n; v++) { const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], a = this.n[v * 3], b = this.n[v * 3 + 1], e = this.n[v * 3 + 2]; let t = 0, w = 0; for (const d of arah) { const k = d[0] * a + d[1] * b + d[2] * e; if (k < .12) continue; const g = k * (d[1] > -.2 ? 1 : .55); w += g; let h = 1; for (let q = 0; q < 6; q++) { const l = .040 + q * .030, I = id(x + a * .012 + d[0] * l, y + b * .012 + d[1] * l, z + e * .012 + d[2] * l); if (I >= 0 && H[I]) { h = q / 7; break; } } t += h * g; } if (this.m[v * 4] > 22.5) continue; const q = w ? mix(.22, 1, (t / w) ** .9) : 1; this.m[v * 4 + 3] *= v >= k0 && v < k1 ? mix(1, q, .35) : q; }
     return this;
   }
-  geo(G = new THREE.BufferGeometry()) { const n = this.nv; G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); G.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(this.n), 3)); G.setAttribute('aJ', new THREE.BufferAttribute(new Uint8Array(this.j), 4)); G.setAttribute('aW', new THREE.BufferAttribute(new Uint8Array(this.w.map((v) => Math.round(v * 255))), 4, true)); G.setAttribute('aM', new THREE.BufferAttribute(new Float32Array(this.m), 4)); G.setIndex(n > 65535 ? new THREE.BufferAttribute(new Uint32Array(this.i), 1) : new THREE.BufferAttribute(new Uint16Array(this.i), 1)); return G; }
+  /** larik siap kirim, juga lintas pekerja */
+  larik() { return { p: new Float32Array(this.p), n: new Float32Array(this.n), j: new Uint8Array(this.j), w: new Uint8Array(this.w.map((v) => Math.round(v * 255))), m: new Float32Array(this.m), i: this.nv > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) }; }
 }
 /** titik pada cincin lonjong; a 0 depan, PI/2 ke luar */
 const cincin = (a, wx, zf, zb, e = 2.2) => { const s = sin(a), c = cos(a), p = 2 / e; return [Math.sign(s) * abs(s) ** p * wx, Math.sign(c) * abs(c) ** p * (c > 0 ? zf : zb)]; };

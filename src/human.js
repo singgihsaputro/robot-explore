@@ -1,10 +1,12 @@
 // Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat.
 import * as THREE from 'three';
 import { U, SEA, std, depthOf, clamp, damp, sstep, angd, rnd, lerp } from './shared.js';
-import { Mold, motor } from './people.js';
+import { motor } from './people.js';
+import { Mold } from './cetak.js';
+import { pahat, pasang } from './pahat.js';
 import { kepala, GARIS_GL } from './wajah.js';
 import { selRobot } from './padat.js';
-import { orang, Rangka, gaya, panjangDaur, TULANG_VP } from './tubuh.js';
+import { Rangka, gaya, panjangDaur, TULANG_VP } from './tubuh.js';
 const V3 = THREE.Vector3, PI = Math.PI;
 export const SLOT_ORANG = {
   sosok: { label: 'Sosok', opt: { pria: 'Laki-laki', wanita: 'Perempuan' } },
@@ -87,7 +89,9 @@ export class Orang {
   repaint() { this.pal.forEach((p, i) => this.u.uW.value[i].set(p)); this.bm?.color.set(this.pal[0]).multiplyScalar(.9); }
   build() { this.basi = { ...this.cfg }; if (this.jadwal) this.bangun(); }
   /** jala dibuat saat pertama kali tampil */
-  bangun() { const c = this.basi, k = Object.values(c).join(); this.basi = null; this.jadwal = 1; if (k === this.kunci) return; this.kunci = k; const g = orang(c).geo(); this.mesh.geometry.dispose(); this.mesh.geometry = g; this.tris = g.index.count / 3; this.u.uBt.value = (c.atasan === 'batik' ? 1 : 0) + (c.sosok === 'wanita' ? 2 : 0); this.mesh.scale.setScalar(c.sosok === 'wanita' ? .955 : 1.015); }
+  bangun() { const c = this.basi, k = Object.values(c).join(); this.basi = null; this.jadwal = 1; if (k === this.kunci) return; this.kunci = k; pahat(c, .84, (L) => { if (this.kunci !== k) return; const g = pasang(new THREE.BufferGeometry(), L); this.mesh.geometry.dispose(); this.mesh.geometry = g; this.tris = g.index.count / 3; this.u.uBt.value = (c.atasan === 'batik' ? 1 : 0) + (c.sosok === 'wanita' ? 2 : 0); this.mesh.scale.setScalar(c.sosok === 'wanita' ? .955 : 1.015); }); }
+  /** pesan jala lebih awal di latar, supaya tidak tersendat saat dipilih */
+  siapkan() { if (this.basi) this.bangun(); }
   set(k, v) { this.cfg[k] = v; this.build(); }
   useSet(n) { const [c, p] = SET_ORANG[n]; this.cfg = { ...c }; this.pal = [...p]; this.repaint(); this.build(); }
   get name() { for (const [n, [c]] of Object.entries(SET_ORANG)) if (n === this.nm) return n; return this.nm || 'Raka'; }

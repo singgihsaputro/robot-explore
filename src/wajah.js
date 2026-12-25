@@ -1,5 +1,5 @@
 // Kepala manusia jarak dekat: tulang wajah, kelopak, bibir, telinga, dan rambut per helai.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 const V3 = THREE.Vector3, PI = Math.PI, abs = Math.abs, ex = Math.exp, sat = (x) => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const acak = (i, s = 1) => { const x = Math.sin(i * 127.1 * s + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 const pet = (T) => (x) => { if (x <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) { const [a, p] = T[i - 1], [b, q] = T[i], P = i > 1 ? T[i - 2] : T[i - 1], Q = i < T.length - 1 ? T[i + 1] : T[i], h = b - a, t = (x - a) / h, m0 = i > 1 ? (q - P[1]) / (b - P[0]) : 0, m1 = i < T.length - 1 ? (Q[1] - p) / (Q[0] - a) : (q - p) / h; return (1 + 2 * t) * (1 - t) ** 2 * p + t * (1 - t) ** 2 * h * m0 + t * t * (3 - 2 * t) * q + t * t * (t - 1) * h * m1; } return T[T.length - 1][1]; };
