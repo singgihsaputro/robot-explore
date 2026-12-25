@@ -55,6 +55,7 @@ Pilih WALUKU (tombol `=`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. 
 - Ikon yang dimodelkan khusus: kawasan Bundaran HI, Blok M (Pasaraya, Blok M Plaza, Blok M Square, terminal, Taman Literasi), One Belpark, Wisma 46, Kota Tua, Katedral, Pancoran, DPR, PIK, Jembatan Cinta, Pulau Pramuka, sampai mercusuar Pulau Sebira.
 - Waktu bisa diatur dari pagi sampai malam, lengkap dengan hujan dan lampu kota.
 - Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
+- Lalu lintas berisi MPV, sedan, bus, truk, bajaj, dan motor rancangan sendiri tanpa merek. Yang dekat memakai model rinci, yang jauh model ringan.
 - 665 gedung tinggi di Jakarta Pusat dan Selatan punya fasad, mahkota, dan lobi sendiri. Pasaraya, kantor Gojek di Blok M, dan kawasan SCBD dimodelkan lebih rinci.
 - Teleport ke puluhan lokasi, dan **Pulihkan kota** untuk mendirikan lagi semua bangunan yang roboh.
 
