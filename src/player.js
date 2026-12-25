@@ -34,9 +34,11 @@ export class Player {
   /** robot yang diparkir hilang dari dunia */
   lepas() { if (this.parked && this.parked !== this.m) this.parked.root.visible = false; this.parked = null; }
   dekat() { return this.parked ? Math.hypot(this.parked.root.position.x - this.pos.x, this.parked.root.position.z - this.pos.z) : 1e9; }
-  /** ganti karakter: t = nama, kosong = berikutnya. Turun dari robot membuat robot itu parkir di tempat; mendekat lalu ganti untuk naik lagi */
+  /** manusia naik lagi ke robot yang diparkir; kalau jauh, robot terakhir dipanggil ke sini */
+  naik() { if (this.manusia) this.swap(this.dekat() < 40 ? this.parked.type : this.akhir || 'macan'); }
+  /** ganti karakter: t = nama, kosong = berikutnya sesuai urutan. Turun dari robot membuat robot itu parkir di tempat */
   swap(t) {
-    const a = this.m, man = this.manusia; if (!t) t = man && this.dekat() < 40 ? this.parked.type : URUT[(URUT.indexOf(this.type) + 1) % URUT.length]; if (t === this.type) return; if (this.beamT > 0) this.beamT = 0; this.later2 = null; const b = this.mechs[t], show = this.on.show?.(); a.act = null; a.root.visible = false; this.ride = false;
+    const a = this.m, man = this.manusia; if (!t) t = URUT[(URUT.indexOf(this.type) + 1) % URUT.length]; if (t === this.type) return; if (!man) this.akhir = this.type; if (this.beamT > 0) this.beamT = 0; this.later2 = null; const b = this.mechs[t], show = this.on.show?.(); a.act = null; a.root.visible = false; this.ride = false;
     if (t === 'orang' && !show && this.mode === 'ground' && !this.roofed && this.city.ground(this.pos.x, this.pos.z) > SEA) { this.lepas(); a.root.visible = true; this.parked = a; a.root.position.copy(this.pos); a.root.rotation.set(0, this.yaw, 0); const f = this.sp.r + 5.5; let best = null; for (let i = 0; i < 12 && !best; i++) { const an = this.yaw + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * .52, x = this.pos.x + Math.sin(an) * f, z = this.pos.z + Math.cos(an) * f; if (!this.city.push(new V3(x, 0, z), .8, 0, 3).length && !this.city.houseAt(x, z, 1)) best = [x, z]; } if (best) { this.pos.set(best[0], this.city.ground(...best) + .1, best[1]); } }
     else if (man && this.parked === b && this.dekat() < 60) { this.pos.copy(b.root.position); this.yaw = b.root.rotation.y; this.parked = null; }
     else if (man && !show) { this.type = t; this.lepas(); const [x, z] = [this.pos.x, this.pos.z], y = this.yaw; if (this.mode !== 'swim') this.warp(x, z, y); this.pos.y += 14; this.mode = this.mode === 'swim' ? 'swim' : 'air'; }
