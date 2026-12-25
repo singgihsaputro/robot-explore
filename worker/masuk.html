@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Masuk · Analytics Raksasa Jakarta</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#091114">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@800;900&display=swap">
+<style nonce="__NONCE__">
+:root{--ink:#091114;--card:#111b1f;--bone:#f5eede;--dim:#b4bab0;--line:rgba(245,238,222,.14);--ak:#f2b24c;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' fill='none' stroke='%23f5eede' stroke-opacity='.05'%3E%3Cpath d='M0 0c9 1 17 9 18 18C9 17 1 9 0 0zM36 0c-1 9-9 17-18 18 1-9 9-17 18-18zM0 36c1-9 9-17 18-18-1 9-9 17-18 18zM36 36c-9-1-17-9-18-18 9 1 17 9 18 18z'/%3E%3C/svg%3E");color:var(--bone);font:400 16px/1.5 Barlow,system-ui,sans-serif}
+main{width:min(380px,100%)}
+h1{font:900 52px/.9 "Big Shoulders Display",Barlow,sans-serif;margin-bottom:26px}
+form{display:grid;gap:16px;background:var(--card);padding:24px;border-radius:6px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+input{width:100%;min-height:48px;padding:10px 13px;border:1px solid var(--line);border-radius:4px;background:#0b1518;color:inherit;font:inherit;font-size:16px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ak);outline-offset:1px}
+.ps{position:relative}.ps input{padding-right:78px}
+.ps button{position:absolute;right:4px;top:4px;height:40px;padding:0 12px;background:none;border:0;border-radius:3px;color:var(--dim);font:500 14.5px Barlow,sans-serif;cursor:pointer}
+.go{min-height:50px;border:0;background:var(--ak);color:#170e04;font:600 17px Barlow,sans-serif;cursor:pointer;clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%)}
+.go:hover{background:#f6c779}.go:disabled{opacity:.6;cursor:default}
+#e{min-height:24px;color:#ff9d86;font-size:15px}
+a{color:var(--dim);display:inline-block;margin-top:18px;padding:6px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Raksasa Jakarta</h1>
+  <form id="f">
+    <label>Username<input name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></label>
+    <label>Password<span class="ps"><input name="sandi" type="password" autocomplete="current-password" required><button type="button" id="l" aria-pressed="false">Lihat</button></span></label>
+    <button class="go">Masuk ke analytics</button>
+    <p id="e" role="alert"></p>
+  </form>
+  <a href="/">Kembali ke game</a>
+</main>
+<script nonce="__NONCE__">
+const f = document.getElementById('f'), e = document.getElementById('e'), l = document.getElementById('l'), b = f.querySelector('.go');
+l.onclick = () => { const s = f.sandi.type === 'password'; f.sandi.type = s ? 'text' : 'password'; l.textContent = s ? 'Tutup' : 'Lihat'; l.setAttribute('aria-pressed', s); f.sandi.focus(); };
+f.onsubmit = async (v) => { v.preventDefault(); e.textContent = ''; b.disabled = true; try { const r = await fetch('/analytics/masuk', { method: 'POST', body: JSON.stringify({ user: f.user.value, sandi: f.sandi.value }) }); if (r.ok) { location.replace('/analytics'); return; } e.textContent = (await r.json()).e; f.sandi.select(); } catch { e.textContent = 'Tidak bisa terhubung. Cek internetmu, lalu coba lagi.'; } b.disabled = false; };
+</script>
+</body>
+</html>

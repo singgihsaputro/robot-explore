@@ -13,6 +13,7 @@ import { Sfx } from './audio.js';
 import { UI, $, rp } from './ui.js';
 import { Bencana } from './bencana.js';
 import { derau3 } from './awan.js';
+import { pantau } from './catat.js';
 const Qs = new URLSearchParams(location.search), store = { get(k) { try { return JSON.parse(localStorage.getItem('rj_' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('rj_' + k, JSON.stringify(v)); } catch { /* mode privat */ } } };
 class Game {
   async boot() {
@@ -84,4 +85,4 @@ class Game {
   /** resolusi menyesuaikan kecepatan kartu grafis */
   perf(dt) { if (this.manual || document.hidden) return; const q = this.pf ||= { n: 0, s: 0 }; if (this.raw > 200) return; q.n++; q.s += this.raw; if (q.n < 50) return; const a = q.s / q.n; q.n = q.s = 0; this.ms = a; const s = this.env.scale; let v = s; if (a > 24) v = Math.max(.5, s * .86); else if (a < 14.5 && s < 1) v = Math.min(1, s * 1.07); if (Math.abs(v - s) > .02) { this.env.scale = v; this.env.resize(); } if (a > 34 && s <= .52) this.once('slow', 60, () => this.ui?.toast('Gerakan terasa berat?', 'Pilih kualitas Rendah di Pengaturan')); }
 }
-const G = window.RJ = new Game(); G.boot().then(() => { window.RJ_OK = 1; }).catch((e) => { console.error(e); const t = $('#loadt'); if (!t.textContent.includes('WebGL2')) t.textContent = 'Gagal memuat: ' + e.message + '. Coba muat ulang halaman.'; });
+const G = window.RJ = new Game(); try { pantau(G); } catch { /* catatan tidak boleh mengganggu game */ } G.boot().then(() => { window.RJ_OK = 1; }).catch((e) => { console.error(e); const t = $('#loadt'); if (!t.textContent.includes('WebGL2')) t.textContent = 'Gagal memuat: ' + e.message + '. Coba muat ulang halaman.'; });

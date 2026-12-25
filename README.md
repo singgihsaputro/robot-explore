@@ -90,3 +90,14 @@ Membuat ulang aset: `fetch_overture.py` mengunduh data, `build_world.py` menyusu
 - Three.js: lisensi MIT, lihat `vendor/three.LICENSE`.
 - Bentuk robot, suara, dan antarmuka dibuat khusus untuk game ini.
 - Tinggi dan tampilan banyak bangunan, termasuk ikon kota, adalah interpretasi dari data peta dan informasi umum, bukan salinan persis.
+
+## Analytics
+
+Halaman `/analytics` menampilkan jumlah pengunjung, lama main, karakter dan simulasi favorit, asal kunjungan, perangkat, dan kelancaran game. Halaman ini hanya bisa dibuka dengan username dan password.
+
+- `src/catat.js` mengirim catatan pemakaian dari game: tanpa cookie, dengan id acak yang baru setiap halaman dibuka.
+- `worker/index.js` menerima catatan itu, menyimpannya di Durable Object (SQLite), dan menyajikan dasbornya. Berkas game tidak melewati Worker.
+- Alamat IP dan user agent tidak disimpan. Pengunjung unik dihitung dengan sidik acak yang garamnya diganti setiap hari, dan rincian per kunjungan terhapus setelah 90 hari.
+- Password hanya tersimpan sebagai hash di Durable Object, tidak di repo ini. Gantinya lewat tombol **Ganti password** di dasbor.
+
+Coba di komputer sendiri dengan `npx wrangler dev`.
