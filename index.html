@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Raksasa Jakarta</title>
+<meta name="claude:search" content="Game 3D jelajah bebas di browser: kendalikan robot harimau baja Macan Wojo dan robot humanoid Gatot Wesi di Jakarta dan Kepulauan Seribu. Pemain berjalan, lari, terbang, menyelam, merobohkan gedung, dan membongkar pasang part robot di hangar. Free roam mecha sandbox, open world city destruction game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Game 3D jelajah bebas: robot raksasa Macan Wojo dan Gatot Wesi di Jakarta dan Kepulauan Seribu.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800;900&display=swap">
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body data-s="load">
+<canvas id="c" aria-label="Dunia game"></canvas>
+
+<div id="hud">
+  <div id="loc"><b>Bundaran HI</b><span></span></div>
+  <div id="tr"><canvas id="mini" width="320" height="320"></canvas><div id="dmg"><b id="rp">Rp0</b><span id="cnt"></span></div></div>
+  <div id="ret"></div>
+  <div id="stat">
+    <div id="nums"><span id="mode">Darat</span><div><b id="spd">0</b> km/jam</div><div><b id="alt">0</b> <span id="altl">m tinggi</span></div></div>
+    <div id="en"><i></i></div>
+  </div>
+  <div id="sk"><button id="sk-q" data-do="none"><b>Q</b><span>Auman</span></button><button id="sk-e" data-do="none"><b>E</b><span>Laser</span></button></div>
+  <div id="menu"><button data-do="hangar">Hangar</button><button data-do="map">Peta</button><button data-do="tod">Waktu</button><button data-do="pause">Jeda</button></div>
+  <div id="joy"><i></i></div>
+  <div id="tb"><button data-key="lmb" class="big">Serang</button><button data-key="rmb">Tembak</button><button data-key="shift">Lari</button><button data-key="space">Naik</button><button data-key="x">Turun</button><button data-key="f">Terbang</button><button data-key="q">Auman</button><button data-key="e">Laser</button><button data-key="c">Ganti</button></div>
+</div>
+<div id="toast" role="status"></div>
+
+<section id="title">
+  <h1>Raksasa<br>Jakarta</h1>
+  <p>Dua robot raksasa, satu kota yang sudah dikosongkan, dan laut sampai Pulau Sebira. Jelajahi sesukamu.</p>
+  <div id="load"><div id="bar"><i></i></div><span id="loadt">Menyiapkan</span></div>
+  <button id="go" class="pri" data-do="play">Mulai main</button>
+  <div class="opt"><label>Kualitas <select id="qsel"><option value="rendah">Rendah</option><option value="sedang">Sedang</option><option value="tinggi">Tinggi</option></select></label><button id="qnote" data-do="reload" hidden>Muat ulang untuk menerapkan</button></div>
+  <small>Data peta © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Google Open Buildings (CC BY 4.0), Microsoft. Robot, suara, dan cerita karya asli untuk game ini.</small>
+</section>
+
+<section id="hangar" class="panel">
+  <header><h2 id="hname">Macan Wojo</h2><div><button data-do="swap">Ganti robot</button><button data-do="explode">Urai part</button><button class="pri" data-do="back">Selesai</button></div></header>
+  <div id="hbody"></div>
+</section>
+
+<section id="map"><canvas id="mapc"></canvas><header><h2>Jakarta dan Kepulauan Seribu</h2><button class="pri" data-do="back">Tutup</button></header><p>Ketuk di mana saja di peta untuk pindah ke sana.</p><div id="poi"></div></section>
+
+<section id="help" class="card"><h2>Cara main</h2>
+  <dl><dt>WASD</dt><dd>Bergerak, arah ikut kamera</dd><dt>Mouse</dt><dd>Melihat; roda untuk jarak kamera</dd><dt>Shift</dt><dd>Lari kencang dengan pendorong</dd><dt>Spasi</dt><dd>Lompat; tekan lagi di udara untuk terbang; naik saat terbang</dd><dt>F</dt><dd>Terbang atau berhenti terbang</dd><dt>X</dt><dd>Turun, mendarat, menyelam</dd><dt>Klik kiri</dt><dd>Cakar, pukul, tebas. Sambil lari jadi terkaman</dd><dt>Klik kanan</dt><dd>Tembak</dd><dt>Q</dt><dd>Auman atau hentakan bumi</dd><dt>E</dt><dd>Laser</dd><dt>C</dt><dd>Ganti robot</dd><dt>G</dt><dd>Hangar, bongkar pasang part</dd><dt>M</dt><dd>Peta dan pindah lokasi</dd><dt>T, R</dt><dd>Ganti waktu, hujan</dd><dt>P, N</dt><dd>Mode foto, suara</dd></dl>
+  <button class="pri" data-do="back">Lanjut main</button></section>
+
+<section id="pause" class="card"><h2>Jeda</h2><button class="pri" data-do="back">Lanjut main</button><button data-do="hangar">Hangar</button><button data-do="map">Peta</button><button data-do="help">Cara main</button><button data-do="rain">Hujan nyala atau mati</button><button data-do="music">Ambien nyala atau mati</button><button data-do="mute">Suara nyala atau mati</button></section>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

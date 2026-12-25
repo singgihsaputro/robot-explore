@@ -1,0 +1,111 @@
+// Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon).
+// Tidak memakai Three.js. Bisa juga dipanggil langsung di thread utama bila Worker tidak tersedia.
+export const S = { GLASS: 0, OFFICE: 1, APT: 2, HOUSE: 3, RUKO: 4, MALL: 5, CIVIC: 6, HOLY: 7, CANOPY: 8, CORE: 10, SLAB: 11, MARBLE: 12, GOLD: 13, DECK: 14, DECKTOP: 15, RAIL: 16, ROOF: 17, EQUIP: 18, BRONZE: 19, SEAT: 20, FIELD: 21 };
+
+export async function unpack(j) {
+  const s = atob(j.data), n = s.length, b = new Uint8Array(n); for (let i = 0; i < n; i++) b[i] = s.charCodeAt(i);
+  const buf = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), T = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, u4: Uint32Array, f4: Float32Array }, o = {};
+  for (const k in j.head) { const [t, off, len] = j.head[k]; o[k] = len ? new T[t](buf, off, len) : new T[t](buf); } return o;
+}
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/** penampung panel: tiap panel = keping datar yang bisa lepas sendiri */
+export class Panels {
+  constructor(n = 4096) { this.n = 0; this.m = 0; this.cap = n; this.al(n); this.ix = new Uint32Array(n * 2); this.pan = []; }
+  al(n) { const g = (T, k, o) => { const a = new T(n * k); if (o) a.set(o); return a; }; this.pos = g(Float32Array, 3, this.pos); this.ctr = g(Float32Array, 3, this.ctr); this.nrm = g(Int8Array, 4, this.nrm); this.uv = g(Float32Array, 2, this.uv); this.sty = g(Uint8Array, 4, this.sty); this.bld = g(Float32Array, 1, this.bld); }
+  grow(k, i) { if (this.n + k > this.cap) { this.cap = Math.max(this.cap * 2, this.n + k); this.al(this.cap); } if (this.m + i > this.ix.length) { const a = new Uint32Array(Math.max(this.ix.length * 2, this.m + i)); a.set(this.ix); this.ix = a; } }
+  /** P: [x,y,z,...], uv: [u,v,...], tri: indeks lokal */
+  add(P, N, UV, tri, st, seed, hh, bld) {
+    const k = P.length / 3; this.grow(k, tri.length); let cx = 0, cy = 0, cz = 0; for (let i = 0; i < k; i++) { cx += P[i * 3]; cy += P[i * 3 + 1]; cz += P[i * 3 + 2]; } cx /= k; cy /= k; cz /= k;
+    const o = this.n; for (let i = 0; i < k; i++) { const v = o + i; this.pos[v * 3] = P[i * 3]; this.pos[v * 3 + 1] = P[i * 3 + 1]; this.pos[v * 3 + 2] = P[i * 3 + 2]; this.ctr[v * 3] = cx; this.ctr[v * 3 + 1] = cy; this.ctr[v * 3 + 2] = cz; this.nrm[v * 4] = N[0] * 127; this.nrm[v * 4 + 1] = N[1] * 127; this.nrm[v * 4 + 2] = N[2] * 127; this.uv[v * 2] = UV[i * 2]; this.uv[v * 2 + 1] = UV[i * 2 + 1]; this.sty[v * 4] = st; this.sty[v * 4 + 1] = seed; this.sty[v * 4 + 2] = Math.min(255, hh); this.sty[v * 4 + 3] = hash(this.pan.length + cx * .37 + cz) * 255; this.bld[v] = bld; }
+    for (let i = 0; i < tri.length; i++) this.ix[this.m + i] = o + tri[i]; this.n += k; this.m += tri.length; this.pan.push(cx, cy, cz, o, k, bld);
+  }
+  quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld) { this.add([...a, ...b, ...c, ...d], N, [u0, v0, u0, v1, u1, v1, u1, v0], [0, 1, 2, 0, 2, 3], st, seed, hh, bld); }
+  out() { return { n: this.n, pos: this.pos.slice(0, this.n * 3), ctr: this.ctr.slice(0, this.n * 3), nrm: this.nrm.slice(0, this.n * 4), uv: this.uv.slice(0, this.n * 2), sty: this.sty.slice(0, this.n * 4), bld: this.bld.slice(0, this.n), ix: this.ix.slice(0, this.m), pan: new Float32Array(this.pan) }; }
+}
+export function earclip(p) {                      // p: [[x,z]..] CCW
+  const n = p.length, I = [...Array(n).keys()], T = []; let g = 0; const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  while (I.length > 3 && g++ < n * n) { let ok = false; for (let i = 0; i < I.length; i++) { const a = I[(i + I.length - 1) % I.length], b = I[i], c = I[(i + 1) % I.length]; if (cr(p[a], p[b], p[c]) <= 1e-7) continue; let bad = false; for (const q of I) if (q !== a && q !== b && q !== c && cr(p[a], p[b], p[q]) >= 0 && cr(p[b], p[c], p[q]) >= 0 && cr(p[c], p[a], p[q]) >= 0) { bad = true; break; } if (bad) continue; T.push(a, b, c); I.splice(i, 1); ok = true; break; } if (!ok) { I.splice(0, 1); } }
+  if (I.length === 3) T.push(...I); return T;
+}
+const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+function cap(B, p, T, y, st, seed, hh, bld, up = 1) { const P = [], UV = []; for (const q of p) { P.push(q[0], y, q[1]); UV.push(q[0], q[1]); } const t = up > 0 ? T.map((_, i) => T[i - i % 3 + (2 - i % 3)]) : T; B.add(P, [0, up, 0], UV, t, st, seed, hh, bld); }
+function walls(B, p, y0, y1, st, seed, hh, bld, pw, ph, v0 = 0) {
+  let u = 0; const n = p.length, H = y1 - y0, nv = Math.max(1, Math.round(H / ph));
+  for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < .05) continue; const nu = Math.max(1, Math.round(L / pw)), N = [dz / L, 0, -dx / L];
+    for (let k = 0; k < nu; k++) { const s = k / nu, e = (k + 1) / nu, ax = a[0] + dx * s, az = a[1] + dz * s, bx = a[0] + dx * e, bz = a[1] + dz * e; for (let j = 0; j < nv; j++) { const c = y0 + H * j / nv, d = y0 + H * (j + 1) / nv; B.quad([ax, c, az], [ax, d, az], [bx, d, bz], [bx, c, bz], N, u + L * s, u + L * e, c - v0, d - v0, st, seed, hh, bld); } } u += L; }
+}
+const scaleP = (p, k, c) => p.map((q) => [c[0] + (q[0] - c[0]) * k, c[1] + (q[1] - c[1]) * k]);
+export function boxAt(B, x, y, z, w, h, d, a, st, seed, bld) { const c = Math.cos(a), s = Math.sin(a), p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x + i * w / 2 * c - j * d / 2 * s, z + i * w / 2 * s + j * d / 2 * c]); walls(B, p, y, y + h, st, seed, 1, bld, 1e9, 1e9, y); cap(B, p, [0, 1, 2, 0, 2, 3], y + h, st, seed, 1, bld); }
+/** gedung poligon; det: 0 sederhana (jauh), 1 menengah, 2 menara lengkap dengan lantai + inti */
+export function building(B, p, y0, H, st, seed, bld, det) {
+  const T = earclip(p), hh = H / 2; let c = [0, 0]; for (const q of p) { c[0] += q[0] / p.length; c[1] += q[1] / p.length; }
+  if (st === S.CANOPY) { y0 = Math.max(y0, H - .5); walls(B, p, y0, H, S.EQUIP, seed, 1, bld, 1e9, 1e9); cap(B, p, T, H, S.CANOPY, seed, 1, bld); cap(B, p, T, y0, S.CANOPY, seed, 1, bld, -1); return c; }
+  const fl = st === S.GLASS ? 3.9 : 3.6, big = H - y0 > 40, pw = det === 0 ? 1e9 : big ? 7.8 : 9, ph = det === 0 ? 1e9 : big ? fl * 2 : Math.max(3.6, Math.min(7.2, (H - y0) / 2 + .1));
+  walls(B, p, y0, H, st, seed, hh, bld, pw, ph); cap(B, p, T, H, S.ROOF, seed, hh, bld); if (y0 > 2) cap(B, p, T, y0, S.SLAB, seed, hh, bld, -1);
+  const ok = inside(p, c[0], c[1]); let R = 1e9; for (const q of p) R = Math.min(R, Math.hypot(q[0] - c[0], q[1] - c[1]));
+  if (det === 2 || (det === 1 && H > 14)) { const nv = Math.max(1, Math.round((H - y0) / ph)); for (let j = 1; j < nv; j++) cap(B, p, T, y0 + (H - y0) * j / nv - .2, S.SLAB, seed, hh, bld); if (ok && big) walls(B, scaleP(p, .36, c), y0, H + 3, S.CORE, seed, hh, bld, 9, ph * 2); }
+  if (det === 2 || (det === 0 && H > 60)) {         // mahkota menara, ruang mesin, tiang
+    const k = hash(seed + p.length); if (ok && R > 7) { if (H > 90 && k < .55) { const q = scaleP(p, .62, c), h2 = H + 5 + k * 16; walls(B, q, H, h2, k < .3 ? st : S.EQUIP, seed, hh, bld, det ? 9 : 1e9, 9); cap(B, q, T, h2, S.ROOF, seed, hh, bld); } else boxAt(B, c[0], H, c[1], R * .8, 4.2, R * .7, k * 3, S.EQUIP, seed, bld); if (H > 150 && k > .35) boxAt(B, c[0], H + 4, c[1], .9, 18 + k * 24, .9, 0, S.EQUIP, seed, bld); }
+  } else if (det === 1 && ok && R > 5 && H > 8) { for (let i = 0; i < 2; i++) { const a = hash(seed * 3 + i) * 6.28, r = R * .45; boxAt(B, c[0] + Math.cos(a) * r, H, c[1] + Math.sin(a) * r, 1.6 + hash(seed + i) * 2.4, 1.2 + hash(seed * 7 + i) * 1.4, 1.8, a, S.EQUIP, seed, bld); } }
+  if (det >= 1 && !big && H > 6 && st !== S.HOLY) walls(B, p, H, H + .9, S.EQUIP, seed, hh, bld, 1e9, 9, H);
+  return c;
+}
+
+// ---------- jalan ----------
+class Rib { constructor() { this.p = []; this.u = []; this.i = []; this.n = 0; }
+  v(x, z, t, a, b) { this.p.push(x, t, z); this.u.push(a, b); return this.n++; }
+  strip(P, w, t, off = 0, u0 = 0, s0 = 0, s1 = 1e9) { let L = u0, pa = -1, pb = -1; const n = P.length; for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], c = P[i]; if (i) L += Math.hypot(c[0] - P[i - 1][0], c[1] - P[i - 1][1]); let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; let m = 1; if (i && i < n - 1) { const ex = c[0] - a[0], ez = c[1] - a[1], q = Math.hypot(ex, ez) || 1; m = 1 / Math.max(.5, Math.abs((ex * dx + ez * dz) / q)); } const h0 = off - w / 2, h1 = off + w / 2, A = this.v(c[0] - dz * h0 * m, c[1] + dx * h0 * m, t, L, h0), D = this.v(c[0] - dz * h1 * m, c[1] + dx * h1 * m, t, L, h1); if (pa >= 0) this.i.push(pa, pb, D, pa, D, A); pa = A; pb = D; } }
+  disc(x, z, r, t) { const c = this.v(x, z, t, 0, 0), o = this.n; for (let k = 0; k < 9; k++) this.v(x + Math.cos(k * .698) * r, z + Math.sin(k * .698) * r, t, 0, 0); for (let k = 0; k < 9; k++) this.i.push(c, o + (k + 1) % 9, o + k); }
+}
+const trim = (P, a) => { if (P.length < 2) return P; const Q = P.map((q) => q.slice()); for (const rev of [0, 1]) { if (rev) Q.reverse(); let r = a; while (Q.length > 1) { const d = Math.hypot(Q[1][0] - Q[0][0], Q[1][1] - Q[0][1]); if (d > r) { const k = r / d; Q[0] = [Q[0][0] + (Q[1][0] - Q[0][0]) * k, Q[0][1] + (Q[1][1] - Q[0][1]) * k]; break; } r -= d; Q.shift(); } if (rev) Q.reverse(); } return Q; };
+function deck(B, a, b, ya, yb, w, st, along, seed) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < .2) return along; const nx = -dz / L * w / 2, nz = dx / L * w / 2, th = 1.25, pr = st === S.RAIL ? .9 : 1.0, X = (p, s, y) => [p[0] + nx * s, y, p[1] + nz * s], NN = [nx / (w / 2), 0, nz / (w / 2)];
+  B.quad(X(a, -1, ya), X(a, 1, ya), X(b, 1, yb), X(b, -1, yb), [0, 1, 0], along, along + L, -w / 2, w / 2, st, seed, 1, -1);
+  for (const s of [1, -1]) { const lo = (y) => y < 2.6 ? 0 : y - th, N = [NN[0] * s, 0, NN[2] * s]; B.quad(X(a, s, lo(ya)), X(a, s, ya + pr), X(b, s, yb + pr), X(b, s, lo(yb)), N, along, along + L, 0, 2.2, S.DECK, seed, 1, -1); B.quad(X(a, s * .965, ya), X(a, s * .965, ya + pr), X(b, s * .965, yb + pr), X(b, s * .965, yb), [-N[0], 0, -N[2]], along, along + L, 0, 1, S.DECK, seed, 1, -1); B.quad(X(a, s * .965, ya + pr), X(a, s, ya + pr), X(b, s, yb + pr), X(b, s * .965, yb + pr), [0, 1, 0], along, along + L, 0, .3, S.DECK, seed, 1, -1); }
+  if (ya > 2.6 && yb > 2.6) B.quad(X(a, -1, ya - th), X(a, 1, ya - th), X(b, 1, yb - th), X(b, -1, yb - th), [0, -1, 0], along, along + L, 0, w, S.DECK, seed, 1, -1);
+  if (Math.floor((along + L) / 32) !== Math.floor(along / 32) && ya > 3.4) { const an = Math.atan2(dz, dx); boxAt(B, a[0], 0, a[1], 1.9, ya - th - 1.1, 2.4, an, S.DECK, seed, -1); boxAt(B, a[0], ya - th - 1.2, a[1], 2.2, 1.2, w * .86, an, S.DECK, seed, -1); }
+  return along + L;
+}
+
+/** ambil data petak; berkas boleh berisi satu petak, atau beberapa petak sekaligus (kunci -> petak) */
+const packs = new Map();
+export async function loadTile(url, key) { if (!url.includes('/packs/')) return (await fetch(url)).json(); if (!packs.has(url)) { const p = fetch(url).then((r) => r.json()); p.catch(() => packs.delete(url)); packs.set(url, p); if (packs.size > 5) packs.delete(packs.keys().next().value); } return (await packs.get(url))[key]; }
+export async function buildTile(j, key, ts, q) {
+  const D = await unpack(j), [tx, tz] = key.split('_').map(Number), out = { key }, sd = tx * 131 + tz * 17;
+  { // rumah
+    const n = D.Hx ? D.Hx.length : 0, C = ts / 4, cells = Array.from({ length: 16 }, () => []), X = new Float32Array(n), Z = new Float32Array(n); let x = 0, z = 0;
+    for (let i = 0; i < n; i++) { x += D.Hx[i]; z += D.Hz[i]; X[i] = x / q; Z[i] = z / q; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); }
+    const A = new Float32Array(n * 4), B = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0;
+    cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => D.Hw[b] * D.Hd[b] - D.Hw[a] * D.Hd[a]); for (const i of c) { A[o * 4] = X[i]; A[o * 4 + 1] = Z[i]; A[o * 4 + 2] = D.Hw[i] / 4; A[o * 4 + 3] = D.Hd[i] / 4; B[o * 4] = D.Ha[i] / 255 * Math.PI / 2; B[o * 4 + 1] = D.Hh[i] / 8; B[o * 4 + 2] = D.Hs[i]; B[o * 4 + 3] = hash(i + sd); o++; } }); cs[16] = o;
+    const G = 40, gs = ts / G, cnt = new Uint32Array(G * G + 1), gi = (i) => Math.min(G - 1, A[i * 4] / gs | 0) + G * Math.min(G - 1, A[i * 4 + 1] / gs | 0); for (let i = 0; i < n; i++) cnt[gi(i) + 1]++; for (let i = 0; i < G * G; i++) cnt[i + 1] += cnt[i]; const li = new Uint32Array(n), w = cnt.slice(); for (let i = 0; i < n; i++) li[w[gi(i)]++] = i;
+    out.H = { n, A, B, cs, grid: cnt, list: li };
+  }
+  const B = new Panels(8192), polys = [];
+  if (D.Bn) { let o = 0; for (let i = 0; i < D.Bn.length; i++) { const p = []; let x = 0, z = 0; for (let k = 0; k < D.Bn[i]; k++) { x += D.Bxy[o++]; z += D.Bxy[o++]; p.push([x / q, z / q]); } const h = D.Bh[i] / 10, b = D.Bb[i] / 10; building(B, p, b, h, D.Bs[i], hash(i * 1.7 + sd) * 255 | 0, i, 1); polys.push({ p, h, b, s: D.Bs[i] }); } }
+  const G = new Rib(), R = [], road = { n: [], w: [], c: [], f: [], a: [], b: [], m: [], xy: [], y: [] };
+  if (D.Rn) {
+    let o = 0, yo = 0; for (let i = 0; i < D.Rn.length; i++) { const P = [], Y = []; let x = 0, z = 0, hi = 0; for (let k = 0; k < D.Rn[i]; k++) { x += D.Rxy[o++]; z += D.Rxy[o++]; P.push([x / q, z / q]); const y = D.Ry[yo++] / 8; Y.push(y); hi = Math.max(hi, y); } R.push({ P, Y, hi, c: D.Rc[i], w: D.Rw[i] / 10, f: D.Rf[i] }); if (D.Rc[i] <= 4) { road.n.push(P.length); road.w.push(D.Rw[i] / 10); road.c.push(D.Rc[i]); road.f.push(D.Rf[i]); road.a.push(D.Ra[i]); road.b.push(D.Rb[i]); road.m.push(D.Rm[i]); for (let k = 0; k < P.length; k++) { road.xy.push(P[k][0], P[k][1]); road.y.push(Y[k]); } } }
+    const parts = R.map((r) => { if (r.hi < .3) return [r.P]; const a = []; let c = []; r.P.forEach((p, k) => { if (r.Y[k] < .3) c.push(p); else { if (c.length > 1) a.push(c); c = []; } }); if (c.length > 1) a.push(c); return a; });
+    R.forEach((r, i) => { const e = r.c <= 4 ? 4.6 : r.c === 9 ? 0 : 1.1; if (e) for (const P of parts[i]) { G.strip(P, r.w + e, 0); if (r.c <= 7) { G.disc(...P[0], (r.w + e) / 2, 0); G.disc(...P[P.length - 1], (r.w + e) / 2, 0); } } });
+    R.forEach((r, i) => { const t = r.c <= 4 ? 1 : r.c === 9 ? 5 : 2; for (const P of parts[i]) { G.strip(P, r.w, t); if (r.w > 3) { G.disc(...P[0], r.w / 2, t); G.disc(...P[P.length - 1], r.w / 2, t); } } });
+    R.forEach((r, i) => { if (r.c > 4 || r.w < 5) return; for (const P0 of parts[i]) { let L = 0; for (let k = 1; k < P0.length; k++) L += Math.hypot(P0[k][0] - P0[k - 1][0], P0[k][1] - P0[k - 1][1]); if (L < 22) continue; const P = trim(P0, 8), one = r.f & 1, nl = Math.max(one ? 1 : 2, Math.round(r.w / 3.4)); G.strip(P, .16, 3, r.w / 2 - .3); G.strip(P, .16, 3, -r.w / 2 + .3); for (let k = 1; k < nl; k++) { const of = -r.w / 2 + r.w * k / nl; G.strip(P, !one && k * 2 === nl ? .3 : .14, !one && k * 2 === nl ? 3 : 4, of); } } });
+    for (const r of R) if (r.hi >= .3) { let al = 0; for (let k = 1; k < r.P.length; k++) if (r.Y[k] >= .3 || r.Y[k - 1] >= .3) al = deck(B, r.P[k - 1], r.P[k], Math.max(.05, r.Y[k - 1]), Math.max(.05, r.Y[k]), r.w + .8, S.DECKTOP, al, (r.c <= 2 ? 128 : 0) + Math.round(r.w / 3.4)); }
+  }
+  if (D.Ln) { let o = 0, yo = 0; for (let i = 0; i < D.Ln.length; i++) { const P = [], Y = []; let x = 0, z = 0; for (let k = 0; k < D.Ln[i]; k++) { x += D.Lxy[o++]; z += D.Lxy[o++]; P.push([x / q, z / q]); Y.push(D.Ly[yo++] / 8); } if (Math.max(...Y) < .3) G.strip(P, 4.2, 6); else { let al = 0; for (let k = 1; k < P.length; k++) al = deck(B, P[k - 1], P[k], Math.max(.05, Y[k - 1]), Math.max(.05, Y[k]), 5.2, S.RAIL, al, 1); } } }
+  if (D.Zx) for (let i = 0; i < D.Zx.length; i++) { const a = D.Za[i] / 1000, w = D.Zw[i] / 10, x = D.Zx[i] / q, z = D.Zz[i] / q, dx = Math.sin(a), dz = Math.cos(a), P = [[x - dx * 2, z - dz * 2], [x + dx * 2, z + dz * 2]]; G.strip(P, w - .8, 7); }
+  out.G = { p: new Float32Array(G.p), u: new Float32Array(G.u), i: new Uint32Array(G.i) }; const pn = B.out(); out.P = pn; out.polys = polys;
+  out.road = { n: new Uint16Array(road.n), w: new Float32Array(road.w), c: new Uint8Array(road.c), f: new Uint8Array(road.f), a: new Uint32Array(road.a), b: new Uint32Array(road.b), m: new Uint16Array(road.m), xy: new Float32Array(road.xy), y: new Float32Array(road.y) };
+  if (D.At) { const nv = D.Av.length / 2, p = new Float32Array(nv * 3), ix = new Uint32Array(D.Ai.length); let v = 0, k = 0; for (let i = 0; i < D.At.length; i++) { const o = v; let x = 0, z = 0; for (let e = 0; e < D.An[i]; e++, v++) { x += D.Av[v * 2]; z += D.Av[v * 2 + 1]; p[v * 3] = x / q; p[v * 3 + 1] = D.At[i]; p[v * 3 + 2] = z / q; } for (let e = 0; e < D.Am[i]; e++, k++) ix[k] = o + D.Ai[k]; } out.A = { p, i: ix }; }
+  { const n = D.Tx ? D.Tx.length : 0, C = ts / 4, cells = Array.from({ length: 16 }, () => []); let x = 0, z = 0; const X = [], Z = []; for (let i = 0; i < n; i++) { x += D.Tx[i]; z += D.Tz[i]; X.push(x / q); Z.push(z / q); cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); } const T = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0; cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => D.Tk[a] - D.Tk[b]); for (const i of c) { T[o * 4] = X[i]; T[o * 4 + 1] = Z[i]; T[o * 4 + 2] = .75 + hash(i + sd) * .6; T[o * 4 + 3] = D.Tk[i] + hash(i * 3 + sd) * .9; o++; } }); cs[16] = o; out.T = { n, T, cs }; }
+  { const n = D.Px ? D.Px.length : 0, L = new Float32Array(n * 3); for (let i = 0; i < n; i++) { L[i * 3] = D.Px[i] / q; L[i * 3 + 1] = D.Pz[i] / q; L[i * 3 + 2] = D.Pa[i] / 255 * Math.PI * 2; } out.L = L; }
+  return out;
+}
+export function buildTower(p, y0, H, st, seed, bld) { const B = new Panels(2048); building(B, p, y0, H, st, seed, bld, 2); return B.out(); }
+export const buffers = (o, a = []) => { for (const k in o) { const v = o[k]; if (ArrayBuffer.isView(v)) { if (!a.includes(v.buffer)) a.push(v.buffer); } else if (v && typeof v === 'object' && !Array.isArray(v)) buffers(v, a); } return a; };
+
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
+  self.onmessage = async (e) => {
+    const m = e.data; try { const r = m.t === 'tile' ? await buildTile(await loadTile(m.url, m.key), m.key, m.ts, m.q) : buildTower(...m.a); self.postMessage({ id: m.id, r }, buffers(r)); } catch (x) { self.postMessage({ id: m.id, err: String(x) }); }
+  };
+}

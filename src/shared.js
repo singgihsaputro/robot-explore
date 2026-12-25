@@ -1,0 +1,106 @@
+// Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise).
+import * as THREE from 'three';
+
+const v3 = (r = 0, g = 0, b = 0) => ({ value: new THREE.Vector3(r, g, b) });
+const f = (v = 0) => ({ value: v });
+export const U = {
+  uTime: f(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uFogSun: v3(),
+  uFogDen: f(2e-4), uFogH: f(.0018), uNight: f(), uWet: f(), uUnder: f(), uSeaCol: v3(.02, .16, .2), uSunVis: f(1),
+  uFarSh: { value: null }, uFarMat: { value: new THREE.Matrix4() }, uFarOn: f(), uNearC: v3(), uNearR: f(200),
+  uGround: { value: null }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
+  uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uFlashC: v3(1, .6, .3),
+};
+export const SEA = -1.0;                         // tinggi muka laut
+
+export const NOISE = /* glsl */`
+float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
+`;
+export const UNI = /* glsl */`
+uniform float uTime,uFogDen,uFogH,uNight,uWet,uUnder,uFarOn,uNearR,uSunVis,uShow;
+uniform vec3 uSunDir,uSunCol,uZen,uHor,uFogSun,uSeaCol,uNearC,uMapR,uFlashC;uniform vec4 uGrid,uFlash;uniform vec2 uGridN;
+uniform sampler2D uFarSh,uGround,uMap,uNoise;uniform mat4 uFarMat;
+`;
+export const SKYF = /* glsl */`
+vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSunDir),0.);
+  vec3 c=mix(uHor,uZen,1.-exp(-y*3.4));c=mix(c,uFogSun,pow(s,5.)*.75*exp(-y*2.6));return c+uSunCol*(pow(s,90.)*.12+pow(s,900.)*.5)*uSunVis;}
+`;
+export const FOG = /* glsl */`
+vec3 applyFog(vec3 col,vec3 wp){
+  vec3 d=wp-cameraPosition;float L=length(d);vec3 v=d/max(L,1e-3);
+  if(uUnder>.5){float dn=.017+.00004*L;vec3 T=exp(-L*vec3(3.1,1.05,.85)*dn);float up=exp(min(wp.y,0.)*.028);vec3 w=uSeaCol*(.35+.9*max(v.y*.5+.5,0.))*exp(min(cameraPosition.y,0.)*.022);return col*T*mix(vec3(.35,.7,.8),vec3(1),up)+w*(1.-T);}
+  float a=uFogH*v.y*L;float k=abs(a)>1e-3?(1.-exp(-clamp(a,-30.,30.)))/a:1.;
+  float od=uFogDen*exp(-uFogH*max(cameraPosition.y,0.))*L*k;float g=1.-exp(-max(od,0.));
+  float s=max(dot(v,uSunDir),0.);vec3 fc=mix(uHor,uFogSun,pow(s,5.)*.75);
+  float fl=uFlash.w*exp(-length(wp-uFlash.xyz)*.012);
+  return mix(col+col*uFlashC*fl*3.,fc+uFlashC*fl*.15,g);}
+float farShadow(vec3 wp){
+  float r=1.;
+  if(uFarOn>.5){vec3 s=(uFarMat*vec4(wp,1.)).xyz*.5+.5;
+    if(all(greaterThan(s,vec3(0.)))&&all(lessThan(s,vec3(1.)))){float t=1./float(textureSize(uFarSh,0).x);float z=s.z-.0012;float a=0.;
+      for(int i=0;i<4;i++){vec2 o=vec2(float(i&1)-.5,float(i>>1)-.5)*1.4*t;a+=step(z,texture2D(uFarSh,s.xy+o).x);}
+      float e=smoothstep(.5,.44,max(abs(s.x-.5),abs(s.y-.5)));float n=smoothstep(uNearR*.72,uNearR*.95,length(wp.xz-uNearC.xz));r=mix(1.,a*.25,e*n);}}
+  float cl=texture2D(uNoise,wp.xz*.00016+uTime*.0009).r*.65+texture2D(uNoise,wp.xz*.0006-uTime*.0012).g*.35;
+  return r*mix(1.,mix(.38,1.,smoothstep(.33,.45,cl)),(1.-uNight)*step(-.5,wp.y)*.85);}
+`;
+const C = THREE.ShaderChunk;
+C.fog_pars_vertex = 'varying vec3 vWPos;';
+C.fog_vertex = 'vWPos=transpose(mat3(viewMatrix))*mvPosition.xyz+cameraPosition;';
+C.fog_pars_fragment = 'varying vec3 vWPos;\n' + UNI + NOISE + FOG;
+C.fog_fragment = 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWPos);';
+{ // bayangan kota jauh ditempelkan setelah bayangan dekat lampu matahari
+  const k = C.lights_fragment_begin, a = k.indexOf('directionalLight = directionalLights[ i ];'), b = k.indexOf('#endif', a) + 6;
+  C.lights_fragment_begin = k.slice(0, b) + '\n directLight.color*=farShadow(vWPos);\n' + k.slice(b);
+}
+
+/** MeshStandardMaterial dengan sisipan GLSL. s: {vp,vn,vt,fp,fc,fr,fe} */
+export function std(p, s = {}, uni = {}) {
+  const m = new (s.phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)(p); m.fog = false;
+  m.onBeforeCompile = (h) => {
+    Object.assign(h.uniforms, U, uni);
+    h.vertexShader = h.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;\n' + (s.vp || ''))
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (s.vn || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (s.vt || ''));
+    h.fragmentShader = h.fragmentShader.replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n' + (s.fp || ''))
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (s.fc || ''))
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (s.fr || ''))
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (s.fn || ''))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (s.fe || ''))
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + (s.fa || ''));
+  };
+  const key = s.key; m.customProgramCacheKey = () => key; return m;
+}
+/** material kedalaman (bayangan) dengan vertex shader yang sama */
+export function depthOf(s, uni = {}, p = {}) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, ...p });
+  m.onBeforeCompile = (h) => {
+    Object.assign(h.uniforms, U, uni);
+    h.vertexShader = h.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;\n' + (s.vp || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (s.vt || ''));
+    if (s.dp) h.fragmentShader = h.fragmentShader.replace('#include <common>', '#include <common>\n' + s.dp).replace('#include <alphatest_fragment>', s.dc);
+  };
+  const key = s.key + '_d'; m.customProgramCacheKey = () => key; return m;
+}
+export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+export const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+export const angd = (a, b) => { let d = (b - a) % 6.283185307; if (d > Math.PI) d -= 6.283185307; if (d < -Math.PI) d += 6.283185307; return d; };
+export const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+
+/** tekstur noise ubin 256² (4 kanal, saling lepas) */
+export function makeNoise() {
+  const n = 256, d = new Uint8Array(n * n * 4);
+  for (let c = 0; c < 4; c++) {
+    const acc = new Float32Array(n * n); let amp = 1, tot = 0;
+    for (let cells = c === 2 ? 32 : 6; cells <= 128; cells *= 2) {
+      const g = new Float32Array(cells * cells).map(Math.random); tot += amp;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const u = x / n * cells, v = y / n * cells, i = u | 0, j = v | 0; let a = u - i, b = v - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
+        const i1 = (i + 1) % cells, j1 = (j + 1) % cells;
+        acc[y * n + x] += amp * lerp(lerp(g[j * cells + i], g[j * cells + i1], a), lerp(g[j1 * cells + i], g[j1 * cells + i1], a), b);
+      } amp *= .55;
+    }
+    for (let i = 0; i < n * n; i++) d[i * 4 + c] = clamp(acc[i] / tot, 0, 1) * 255;
+  }
+  const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+}

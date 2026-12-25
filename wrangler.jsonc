@@ -1,0 +1,6 @@
+{
+  // Konfigurasi Cloudflare: semua berkas disajikan sebagai aset statis, tanpa build.
+  "name": "robot-explore",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
