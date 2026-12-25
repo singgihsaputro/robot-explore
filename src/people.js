@@ -47,6 +47,7 @@ export class Warga {
   ok(e) { return e.cl > 0 && e.p[1] < .3 && e.p[(e.n - 1) * 3 + 1] < .3; }
   add(o) { if (this.L.length >= this.max) { const i = this.L.findIndex((c) => c.st < 2); if (i < 0) return null; this.L.splice(i, 1); } const c = { e: null, s: 0, dir: Math.random() < .5 ? 1 : -1, side: Math.random() < .5 ? 1 : -1, x: 0, y: 0, z: 0, a: rnd(6.28), g: 0, v: 0, ph: rnd(6.28), st: 0, t: 0, seed: Math.random(), ox: 0, oz: 0, fa: 0, tu: 0, pn: 0, film: 0, re: 0, ...o }; c.wk = .95 + rnd(.6); c.rn = 4 + rnd(2.6); c.lt = rnd(); this.L.push(c); return c; }
   spawn(P, first) {
+    if (this.sepi) return;
     const near = []; for (const L of this.tr.E.values()) for (const e of L) { if (!this.ok(e)) continue; const k = (e.n >> 1) * 3, d = Math.hypot(e.p[k] - P.x, e.p[k + 2] - P.z) - e.len / 2; if (d < 230) near.push(e); } if (!near.length) return; let g = 0, o = {}; const lim = Math.min(this.max * .92, near.reduce((a, e) => a + e.len, 0) / 5);
     while (this.L.length < lim && g++ < (first ? 900 : 60)) { const e = near[Math.random() * near.length | 0]; if (Math.random() > e.len / 60) continue; const s = rnd(e.len); this.tr.at(e, s, o); const d = Math.hypot(o.x - P.x, o.z - P.z); if (d > 250 || d < (first ? 12 : 90)) continue; const diam = Math.random() < .34, n = diam ? 1 + (Math.random() * 3.6 | 0) : 1, side = Math.random() < .5 ? 1 : -1; for (let i = 0; i < n && this.L.length < this.max; i++) this.add({ e, s: clamp(s + rnd(-1.1, 1.1) * (n > 1 ? 1 : 0), 0, e.len), side, st: diam ? 1 : 0, x: NaN }); }
   }

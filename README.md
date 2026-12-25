@@ -34,6 +34,8 @@ Tekan **I** atau buka menu **Simulasi bencana**. Setiap kejadian punya tiga ting
 - **Ledakan nuklir**: kilat, panas, gelombang kejut, angin balik, awan jamur, dan hujan hitam.
 - **Tsunami**: laut surut, gelombang berlumpur masuk ke daratan, arus balik, lumpur tertinggal.
 - **Gunung meletus**: hujan abu dari Gunung Salak, atau gunung fiksi yang tumbuh di tengah kota.
+- **Kiamat**: gambaran bebas dari tanda-tanda yang disebut di Al-Qur'an: sangkakala, matahari digulung, bintang jatuh, langit terbelah, gunung terangkat lalu hancur, laut mendidih, dan bumi yang menjadi rata. Malaikat sengaja tidak digambarkan, dan rumah ibadah dibiarkan berdiri.
+- **Incursion**: penghormatan penggemar untuk konsep di komik Marvel. Bumi lain muncul di langit merah dan terus mendekat, gravitasi melemah, lalu keduanya bertabrakan atau salah satunya hancur. Bukan produk resmi Marvel.
 
 Angka kerusakan berasal dari model sederhana untuk permainan, bukan alat perencanaan darurat. Rujukan yang dipakai:
 [Cipta dkk. 2018](https://www.mdpi.com/2076-3263/8/4/128) (guncangan di cekungan Jakarta),
@@ -41,7 +43,9 @@ Angka kerusakan berasal dari model sederhana untuk permainan, bukan alat perenca
 [USGS](https://volcanoes.usgs.gov/volcanic_ash/pinatubo_1991.html) (abu Pinatubo 1991),
 [Nature 2013](https://www.nature.com/articles/nature12741) (Chelyabinsk),
 [RERF](https://www.rerf.or.jp/library/scidata/scids/ds02/pdf/chapter01/cha01-p42-61.pdf) dan [History.com](https://history.com/topics/world-war-ii/bombing-of-hiroshima-and-nagasaki) (Hiroshima),
-[ICRC](https://www.icrc.org/en/article/faq-nuclear-weapons) (dampak kemanusiaan senjata nuklir).
+[ICRC](https://www.icrc.org/en/article/faq-nuclear-weapons) (dampak kemanusiaan senjata nuklir),
+[Az-Zumar 68](https://quran.com/39:68), [Al-Haqqah 13–16](https://www.alim.org/quran/tafsir/maududi/surah/69/13/), [At-Takwir](https://www.detik.com/hikmah/quran-online/at-takwir), [Ar-Rahman 37](https://www.liputan6.com/quran/ar-rahman/37), [Al-Qari'ah 5](https://www.liputan6.com/quran/al-qariah/5), dan [Al-Qiyamah 8–9](https://www.liputan6.com/quran/al-qiyamah/9) (tanda-tanda kiamat),
+[Nerdist](https://nerdist.com/article/incursions-explained-marvel-comics-doctor-strange-multiverse-of-madness/) (konsep incursion).
 
 ## Menjalankan
 

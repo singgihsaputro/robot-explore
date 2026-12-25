@@ -7,12 +7,14 @@ vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return
 void ball(inout vec3 P,inout vec3 N,vec3 c,vec3 c0,vec3 v,float t,float yg,vec3 r){
   const float g=15.;float t1=(v.y+sqrt(max(v.y*v.y+2.*g*max(c0.y-yg,0.),0.)))/g;float ta=min(t,t1);vec3 q=c0+v*ta;q.y-=.5*g*ta*ta;
   if(t>t1){float b=min(t-t1,1.);float vy=min(g*t1-v.y,24.)*.2;q.xz+=v.xz*.32*b*(1.-b*.5);q.y=max(yg,yg+vy*b-.5*g*b*b);}
-  vec3 ax=normalize(r-.5+vec3(.001,.002,.003));float a=(1.2+r.y*4.5)*min(t,t1+.35)*(r.z>.5?1.:-1.);P=q+rax(P-c,ax,a);N=rax(N,ax,a);}
+  vec3 ax=normalize(r-.5+vec3(.001,.002,.003));float a=(1.2+r.y*4.5)*min(t,t1+.35)*(r.z>.5?1.:-1.);P=rax(P-c,ax,a);N=rax(N,ax,a);float rb=smoothstep(t1-.1,t1+.45,t)*.74*smoothstep(1.2,3.5,length(P));P.y*=1.-rb;N=normalize(vec3(N.x,N.y/(1.-rb),N.z));P+=q;}
 `;
 const PV = /* glsl */`
 attribute vec3 aCtr;attribute vec4 aSty;attribute float aBld;attribute vec4 aRel;uniform highp sampler2D uBT;
 varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;uniform vec4 uGoy;
 ${MOVE}
+// panel raksasa tidak rebah utuh: ukurannya dibatasi supaya puing tidak mencuat puluhan meter
+vec3 pcg(vec3 q){return q*min(1.,6.5/max(length(q),.01));}
 void movePanel(inout vec3 P,inout vec3 N){
   vec3 r=h33(aCtr*1.37+aSty.w);vec4 A=vec4(0.),B=vec4(0.);
   if(aBld>=0.){int k=int(aBld+.5)*2;A=texelFetch(uBT,ivec2(k%256,k/256),0);B=texelFetch(uBT,ivec2((k+1)%256,(k+1)/256),0);}
@@ -29,16 +31,18 @@ void movePanel(inout vec3 P,inout vec3 N){
       P.xz+=sin(uTime*vec2(47.,41.)+h*.3)*.05*min(t*3.,1.)*step(tf,.01);
       if(h>hf){float tl=.17*pow(min(tf/Tn,1.),1.5),c=cos(tl),n=sin(tl);vec2 Q=vec2(-D.y,D.x);
         if(tf<Tn){vec2 w=P.xz-B.xy;float sp=dot(w,D),q=dot(w,Q),hp=P.y-B.w-hf;P.xz=B.xy+D*(sp*c+hp*n)+Q*q;P.y=B.w+hf-fall+hp*c-sp*n;P.y-=t*t*.12*step(tf,.01);}
-        else{float hp=h-hf,s2=dot(o,D);vec3 c0=vec3(B.xy+D*(s2*c+hp*n)+Q*dot(o,Q),0.).xzy;c0.y=max(hp*c-s2*n,.3)+B.w;vec3 v=vec3(od.x,0.,od.y)*(2.+r.x*r.x*15.);v.y=-g2*Tn*.55+r.z*3.;float yg=.2+r.y*pile;P=aCtr+(P-aCtr)*kc;ball(P,N,aCtr,c0,v,tf-Tn,yg,r);vBk=1.;}
-      }else{float th=sqrt(2.*(hf-h)/g2)+r.x*.22;if(tf>th){vec3 v=vec3(od.x,0.,od.y)*(2.5+r.x*r.x*(9.+B.z*.07));v.y=-1.5+r.z*7.;float yg=.15+r.y*pile;P=aCtr+(P-aCtr)*mix(1.,kc,min((tf-th)*3.,1.));ball(P,N,aCtr,aCtr,v,tf-th,yg*mix(1.,.3,r.x*r.x),r);vBk=1.;}else vDm=max(vDm,smoothstep(1.,0.,th-tf)*.9);}
+        else{float hp=h-hf,s2=dot(o,D);vec3 c0=vec3(B.xy+D*(s2*c+hp*n)+Q*dot(o,Q),0.).xzy;c0.y=max(hp*c-s2*n,.3)+B.w;vec3 v=vec3(od.x,0.,od.y)*(2.+r.x*r.x*15.);v.y=-g2*Tn*.55+r.z*3.;float yg=.2+r.y*pile*exp(-r.x*r.x*3.);P=aCtr+pcg((P-aCtr)*kc);ball(P,N,aCtr,c0,v,tf-Tn,yg,r);vBk=1.;}
+      }else{float th=sqrt(2.*(hf-h)/g2)+r.x*.22;if(tf>th){vec3 v=vec3(od.x,0.,od.y)*(2.5+r.x*r.x*(9.+B.z*.07));v.y=-1.5+r.z*7.;float yg=.15+r.y*pile;P=aCtr+mix(P-aCtr,pcg((P-aCtr)*kc),min((tf-th)*3.,1.));ball(P,N,aCtr,aCtr,v,tf-th,yg*exp(-r.x*r.x*3.),r);vBk=1.;}else vDm=max(vDm,smoothstep(1.,0.,th-tf)*.9);}
     }else if(A.z<1.5){t=max(0.,t-.3*r.x);float th=sqrt(2.*h/9.);vec2 od=normalize(o+(r.xz-.5)*5.+.01);
       if(t<th){float dr=4.5*t*t,k=min(dr/max(B.z,1.),1.);P.xz+=D*k*h*.22+od*k*h*.12*r.x;P.y-=dr;vDm=min(t*2.,1.);}
-      else{vec3 v=vec3(od.x,0.,od.y)*(1.5+r.x*r.x*9.);v.y=1.+r.z*5.;float yg=.12+r.y*min(pile+.5,3.);P=aCtr+(P-aCtr)*kc;ball(P,N,aCtr,vec3(aCtr.x+D.x*h*.2,yg,aCtr.z+D.y*h*.2),v,t-th,yg*mix(1.,.3,r.x*r.x),r);vBk=1.;}
+      else{vec3 v=vec3(od.x,0.,od.y)*(1.5+r.x*r.x*9.);v.y=1.+r.z*5.;float yg=.12+r.y*min(pile+.5,3.);P=aCtr+pcg((P-aCtr)*kc);ball(P,N,aCtr,vec3(aCtr.x+D.x*h*.2,yg,aCtr.z+D.y*h*.2),v,t-th,yg*mix(1.,.3,r.x*r.x),r);vBk=1.;}
     }else{float T=2.8+B.z*.02,s=dot(o,D);float hit=min(atan(max(h,.01),s),1.5708);float th=T*pow(hit/1.5708,1./2.4);vec2 Q=vec2(-D.y,D.x);
-      if(h<B.z*.05){vec3 v=vec3((r.x-.5)*14.,2.+r.y*7.,(r.z-.5)*14.);P=aCtr+(P-aCtr)*kc;ball(P,N,aCtr,aCtr,v,t,.1+r.y*2.,r);vBk=1.;}
+      if(h<B.z*.05){vec3 v=vec3((r.x-.5)*14.,2.+r.y*7.,(r.z-.5)*14.);P=aCtr+pcg((P-aCtr)*kc);ball(P,N,aCtr,aCtr,v,t,.1+r.y*2.,r);vBk=1.;}
       else if(t<th){float a=1.5708*pow(t/T,2.4),c=cos(a),n=sin(a);vec2 w=P.xz-B.xy;float sp=dot(w,D),q=dot(w,Q),hp=P.y-B.w;P.xz=B.xy+D*(sp*c+hp*n)+Q*q;P.y=B.w+hp*c-sp*n;float ns=dot(N.xz,D),nq=dot(N.xz,Q),ny=N.y;N.xz=D*(ns*c+ny*n)+Q*nq;N.y=ny*c-ns*n;}
-      else{vec2 l=B.xy+D*(s*cos(hit)+h*sin(hit))+Q*dot(o,Q);vec3 v=vec3(D.x,0.,D.y)*(1.+r.x*12.)+vec3(Q.x,0.,Q.y)*(r.z-.5)*14.;v.y=1.5+r.y*8.;float yg=.15+r.y*4.;P=aCtr+(P-aCtr)*kc;ball(P,N,aCtr,vec3(l.x,yg,l.y),v,t-th,yg*.7,r);vBk=1.;}
-    }}
+      else{vec2 l=B.xy+D*(s*cos(hit)+h*sin(hit))+Q*dot(o,Q);vec3 v=vec3(D.x,0.,D.y)*(1.+r.x*12.)+vec3(Q.x,0.,Q.y)*(r.z-.5)*14.;v.y=1.5+r.y*8.;float yg=.15+r.y*r.y*2.6;P=aCtr+pcg((P-aCtr)*kc);ball(P,N,aCtr,vec3(l.x,yg,l.y),v,t-th,yg*.7,r);vBk=1.;}
+    }
+    // puing di dekat kamera diratakan supaya pandangan tidak tertutup balok
+    if(vBk>.5){float k=max(smoothstep(5.,17.,length(P.xz+modelMatrix[3].xz-cameraPosition.xz)),smoothstep(6.,11.,P.y-B.w));P.y=mix(min(P.y,B.w+.12+.25*r.z),P.y,k);}}
   if(uGoy.x+uGoy.y>.001&&vBk<.5&&B.z>1.&&!col){ // gempa: makin tinggi gedung, makin lambat dan makin lebar ayunannya
     float H=B.z,q=clamp(position.y/H,0.,1.),w=6.2832/clamp(H*.024,.35,6.5),ph=fract(floor(aBld+.5)*.618)*1.4;vec2 D=vec2(cos(uGoy.w),sin(uGoy.w));float am=uGoy.x*pow(H/200.,.9)*pow(q,1.35);
     P.xz+=D*am*sin(uTime*w+ph)+vec2(-D.y,D.x)*am*.4*sin(uTime*w*.93+ph*2.)+D*uGoy.y*.07*min(H/14.,1.)*q*sin(uTime*13.+ph*4.);}

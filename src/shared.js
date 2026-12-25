@@ -12,6 +12,8 @@ export const U = {
   // bencana: ayunan gedung [tinggi, rendah, angin, arah], abu, kawah [x, z, r, aktif], padam [x, z, r, kuat], tsunami [muka, tinggi, jangkauan, surut], lumpur [kuat, batas]
   uGoy: { value: new THREE.Vector4(0, 0, 0, 0) }, uAbu: f(), uKawah: { value: new THREE.Vector4(0, 0, 0, 0) }, uHangus: { value: new THREE.Vector4(0, 0, 0, 0) }, uHangusR: f(1), uPadam: { value: new THREE.Vector4(0, 0, 0, 0) }, uTs: { value: new THREE.Vector4(-9e3, 0, 1, 0) }, uLumpur: { value: new THREE.Vector2() }, uJarak: { value: null }, uJarakR: { value: new THREE.Vector4(0, 0, 1, 0) },
   uLetus: { value: new THREE.Vector4(0, 0, 0, 0) }, uLetusB: { value: new THREE.Vector4(0, 0, 0, 0) }, uLetusC: { value: new THREE.Vector4(0, 0, 0, 0) },
+  // akhir zaman dan incursion, dijelaskan di akhir.js
+  uKia: { value: new THREE.Vector4(0, 0, 0, 0) }, uKib: { value: new THREE.Vector4(0, 0, 0, 0) }, uBum: { value: new THREE.Vector4(0, 1, 0, 0) }, uBumB: { value: new THREE.Vector4(0, 0, 0, 0) },
   // satu lampu sorot yang menerangi permukaan: posisi+kuat, arah, warna+cos tepi, [jarak redup, jarak halangan]
   uSuar: { value: new THREE.Vector4() }, uSuarD: v3(0, 0, 1), uSuarC: { value: new THREE.Vector4(1, .8, .5, .99) }, uSuarR: { value: new THREE.Vector2(90, 300) },
 };
@@ -106,6 +108,7 @@ export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) =>
 export const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const angd = (a, b) => { let d = (b - a) % 6.283185307; if (d > Math.PI) d -= 6.283185307; if (d < -Math.PI) d += 6.283185307; return d; };
 export const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+export const id = (v, n = 0) => v.toLocaleString('id-ID', { maximumFractionDigits: n }), jarakT = (m) => m < 950 ? Math.round(m / 10) * 10 + ' m' : id(m / 1000, 1) + ' km';
 
 /** tekstur noise ubin 256² (4 kanal, saling lepas) */
 export function makeNoise() {
