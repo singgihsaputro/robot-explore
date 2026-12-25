@@ -16,6 +16,15 @@ Semua menu ada di satu tempat (`Esc`), dan warna tampilannya mengikuti karakter 
 
 Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar, kaki, ekor, punggung, dan warna.
 
+## Pahlawan super
+
+Empat karakter seukuran manusia yang mulai sebagai warga biasa lalu berubah dengan tombol **V**. Semuanya rancangan asli.
+
+- **GUNTUR**, ksatria badai: palu yang bisa dilempar dan kembali, sambaran petir, badai, terbang supersonik.
+- **TOKEK**, pemanjat gedung: merayap di dinding, berayun dengan tali lentur (tahan klik kanan), tembakan getah.
+- **BAJRA**, zirah porselen berpendorong: tembakan telapak tangan, kawanan roket mini, kubah pendorong.
+- **SURYA**, tenaga matahari: bola api, sinar panas, ledakan suar, terbang paling cepat.
+
 ## Isi kota
 
 - Ikon yang dimodelkan khusus: kawasan Bundaran HI, Blok M (Pasaraya, Blok M Plaza, Blok M Square, terminal, Taman Literasi), One Belpark, Wisma 46, Kota Tua, Katedral, Pancoran, DPR, PIK, Jembatan Cinta, Pulau Pramuka, sampai mercusuar Pulau Sebira.

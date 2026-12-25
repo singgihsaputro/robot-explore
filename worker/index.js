@@ -4,7 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 import HAL_MASUK from './masuk.html';
 import HAL_DASBOR from './dasbor.html';
 
-const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang']);
+const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'tokek', 'bajra', 'surya', 'waluku']);
 const SIMULASI = new Set(['gempa', 'tornado', 'meteor', 'nuklir', 'tsunami', 'gunung', 'kiamat', 'incursion']);
 const RENTANG = { 1: 1, 7: 7, 30: 30, 90: 90, semua: 0 };
 const HARI = 864e5, WIB = 7 * 36e5, SESI_LAMA = 30 * HARI, SIMPAN_SESI = 90 * HARI;
