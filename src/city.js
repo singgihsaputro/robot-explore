@@ -5,6 +5,7 @@ import { panelMats, houseMats } from './cityshader.js';
 import { S, unpack, loadTile, buildTile, buildTower } from './worker.js';
 import { specials } from './landmarks.js';
 import { kawasan, selat, LEWAT, TANAM } from './kawasan.js';
+import { pencakar } from './pencakar.js';
 import { Hiasan } from './hiasan.js';
 
 const V3 = THREE.Vector3, NB = 32768;             // slot status bangunan
@@ -28,7 +29,7 @@ export class City {
     // menara
     this.tw = []; const FC = 2000, cells = new Map(); let o = 0;
     for (let i = 0; i < D.Sn.length; i++) { const p = []; let x = 0, z = 0; for (let k = 0; k < D.Sn[i]; k++) { x += D.Sxy[o++]; z += D.Sxy[o++]; p.push([x / w.q, z / w.q]); } this.tw.push({ cx: D.Sc[i * 2], cz: D.Sc[i * 2 + 1], p, H: D.Sh[i] / 10, b: D.Sb[i] / 10, s: D.Ss[i], name: w.names[i] }); }
-    for (const s of specials(w)) this.tw.push(s); kawasan(this.tw, this);
+    for (const s of specials(w)) this.tw.push(s); kawasan(this.tw, this); pencakar(this.tw);
     this.tg = new Map(); this.tw.forEach((t2, i) => {
       t2.i = i; t2.slot = i; t2.R = Math.max(...t2.p.map((q) => Math.hypot(q[0], q[1]))); t2.hp = t2.hp || 220 + t2.H * 5; t2.max = t2.hp; t2.sd = (i * 97 + 13) % 256; t2.fx = Math.round(t2.cx / FC); t2.fz = Math.round(t2.cz / FC); t2.ox = t2.cx - t2.fx * FC; t2.oz = t2.cz - t2.fz * FC; this.wb(i, 4, t2.ox, t2.oz, t2.H, t2.b);
       const k = t2.fx + '_' + t2.fz; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t2);
@@ -77,10 +78,10 @@ export class City {
       fc: `{vec2 w=vWPos.xz;vec4 g=gS(w);float n=texture2D(uNoise,w*.009).r,n2=texture2D(uNoise,w*.09).g,n3=texture2D(uNoise,w*.6).b;vec2 mu=(w-uMapR.xy)/uMapR.z;vec3 c;gR=.95;float L=length(vWPos-cameraPosition);
       vec3 sand=vec3(.70,.60,.43)*(.75+.35*n2+.15*n3);float pb=1.-smoothstep(235.,310.,distance(w,vec2(-9500.,-12440.)));vec3 ps=mix(sand,vec3(.70,.625,.49)*(.80+.24*n2+.14*n3),pb);
       if(g.x>0.){bool im=all(greaterThan(mu,vec2(.001)))&&all(lessThan(mu,vec2(.999)))&&w.y>-11600.;
-        if(im){vec3 m=texture2D(uMap,mu).rgb;float gn=smoothstep(.0,.05,m.g-m.r*.98);float nr=1.-smoothstep(14.,70.,L),n4=texture2D(uNoise,w*2.3).r;float ru=max(gn,smoothstep(.56,.70,n+(n2-.5)*.16));
+        if(im){vec3 m=texture2D(uMap,mu).rgb;float gn=smoothstep(.0,.05,m.g-m.r*.98);float nr=1.-smoothstep(14.,70.,L),n4=texture2D(uNoise,w*2.3).r;vec2 kA=w-vec2(-1880.,3480.),kB=vec2(1900.,-3950.);float kt=clamp(dot(kA,kB)/dot(kB,kB),0.,1.);float cb=max(max(1.-smoothstep(430.,700.,length(kA-kB*kt)),1.-smoothstep(950.,1300.,distance(w,vec2(600.,3380.)))),1.-smoothstep(520.,760.,distance(w,vec2(-2400.,5270.))));cb=max(cb,1.-smoothstep(600.,800.,distance(w,vec2(-1780.,3520.))));cb=max(cb,1.-smoothstep(760.,980.,distance(w,vec2(-420.,1780.))));float ru=max(gn,smoothstep(.56,.70,n+(n2-.5)*.16)*(1.-cb));
           vec2 pv=w*vec2(4.6,9.2);pv.x+=.5*mod(floor(pv.y),2.);vec2 pf=fract(pv),pi2=floor(pv);float nat=max(1.-smoothstep(.02,.09,min(pf.x,1.-pf.x)),1.-smoothstep(.04,.16,min(pf.y,1.-pf.y)));vec3 pav=mix(vec3(.245,.232,.215),vec3(.29,.175,.14),smoothstep(.66,.68,texture2D(uNoise,w*.0022+.7).b)*.8)*(.78+.36*h21(pi2));pav*=mix(.86,1.-.5*nat,nr);
           vec3 be=vec3(.255,.246,.229)*(.86+.22*n4);vec2 sl=fract(w/vec2(4.,4.));be*=1.-.35*(1.-smoothstep(.0,.012,min(min(sl.x,1.-sl.x),min(sl.y,1.-sl.y))))*nr;
-          vec3 ker=mix(be,pav,smoothstep(.46,.5,texture2D(uNoise,w*.0065+.31).g));float lm=smoothstep(.56,.74,n2*.6+n3*.4);ker=mix(ker,ker*vec3(.52,.55,.45),lm*.8);float ol=smoothstep(.70,.80,texture2D(uNoise,w*.14+.2).r)*smoothstep(.55,.7,texture2D(uNoise,w*.013+.6).g);ker*=1.-.38*ol;
+          vec2 gt=w/1.2,gi=floor(gt),gf=fract(gt);float gj=(1.-smoothstep(.0,.022,min(min(gf.x,1.-gf.x),min(gf.y,1.-gf.y))))*nr;vec2 gb=fract(w/vec2(9.6,9.6));float gp=1.-step(.075,min(gb.x,gb.y));vec3 gra=mix(vec3(.262,.256,.246),vec3(.17,.168,.166),gp*.8)*(.93+.10*h21(gi)*nr)*(.84+.18*n4+.16*n2)*(1.-.3*gj);vec3 ker=mix(mix(be,pav,smoothstep(.46,.5,texture2D(uNoise,w*.0065+.31).g)),gra,cb*.9);float lm=smoothstep(.56,.74,n2*.6+n3*.4);ker=mix(ker,ker*vec3(.52,.55,.45),lm*.8*(1.-cb*.85));float ol=smoothstep(.70,.80,texture2D(uNoise,w*.14+.2).r)*smoothstep(.55,.7,texture2D(uNoise,w*.013+.6).g);ker*=1.-.38*ol*(1.-cb*.7);
           vec3 rum=mix(vec3(.105,.155,.045),vec3(.235,.225,.095),smoothstep(.35,.7,n3))*(.55+.5*n4+.35*n2);rum=mix(rum,vec3(.24,.185,.125)*(.7+.5*n4),smoothstep(.60,.78,n2)*.7);
           vec3 dt=mix(ker*(.72+.42*n2+.18*n3),rum,ru);float dn=step(.965,h21(floor(w*5.5)))*nr*step(.35,n2);vec2 df=fract(w*5.5)-.5;dt=mix(dt,mix(vec3(.30,.19,.06),vec3(.16,.17,.05),h21(floor(w*5.5)+3.)),dn*(1.-smoothstep(.16,.24,length(df*vec2(1.,1.9)))));
           float gen=smoothstep(.60,.66,texture2D(uNoise,w*.021+.13).b)*(1.-ru)*max(uWet,.0);gR=mix(mix(.95,.5,uWet),.05,gen);dt*=1.-.5*gen;c=mix(dt,m*.72,smoothstep(500.,2600.,L));}
