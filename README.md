@@ -29,6 +29,7 @@ Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar,
 Tekan **I** atau buka menu **Simulasi bencana**. Setiap kejadian punya tiga tingkat kekuatan, laporan akibat, dan bisa dihentikan atau dipulihkan kapan saja.
 
 - **Gempa bumi**: gelombang P lalu S, gedung tinggi berayun lambat, rumah rapuh runtuh lebih dulu, likuefaksi di utara, gempa susulan.
+- Semua benda padat: jalan layang bisa dilewati, dipijak, dan dijebol; mobil antre tanpa saling tembus; mobil dan orang yang terlempar memantul dari dinding atau mendarat di atap; pohon dan lampu jalan roboh kena badan robot.
 - **Tornado**: dari puting beliung sampai EF5, dengan corong bervolume yang mengangkat atap, pohon, dan kendaraan.
 - **Meteor jatuh**: kilat datang dulu, gelombang kejut menyusul, lalu kawah dan hujan batu.
 - **Ledakan nuklir**: kilat, panas, gelombang kejut, angin balik, awan jamur, dan hujan hitam.
