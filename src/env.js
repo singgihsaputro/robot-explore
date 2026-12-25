@@ -9,23 +9,23 @@ export const QUAL = {
 };
 // kunci waktu per jam: [jam, tinggi, arah, warna matahari/bulan, kuat, zenit, cakrawala, kabut searah matahari, pantulan, kabut, malam, pajanan]
 const JAM = [
-  [0, 50, -30, [.55, .68, 1], .95, [.010, .014, .038], [.128, .086, .078], [.150, .104, .088], .95, 1.9e-4, 1, 1.28],
+  [0, 50, -30, [.55, .68, 1], .95, [.010, .014, .038], [.128, .086, .078], [.150, .104, .088], .60, 1.9e-4, 1, 1.28],
   [4.3, 30, -62, [.55, .68, 1], .7, [.015, .022, .056], [.145, .103, .102], [.17, .125, .115], .95, 1.95e-4, 1, 1.28],
   [4.75, 3, -80, [.7, .6, .7], .02, [.03, .05, .13], [.24, .17, .18], [.32, .2, .18], 1, 2e-4, .96, 1.26],
   [4.8, 2, 88, [1, .5, .3], .02, [.032, .054, .14], [.26, .18, .19], [.36, .22, .18], 1, 2e-4, .95, 1.26],
   [5.3, 2.5, 87, [1, .46, .24], .5, [.06, .11, .28], [.5, .3, .26], [1.1, .48, .24], 1, 2.1e-4, .72, 1.16],
   [5.9, 7, 86, [1, .6, .34], 3.4, [.11, .21, .48], [.72, .5, .41], [2.0, .92, .4], .84, 2.2e-4, .2, 1.02],
   [7, 17, 82, [1, .74, .5], 5.2, [.15, .31, .62], [.72, .66, .60], [1.6, .98, .54], .66, 1.9e-4, 0, .92],
-  [9.5, 40, 62, [1, .88, .72], 5.9, [.12, .32, .72], [.64, .73, .82], [1.1, 1, .88], .62, 1.35e-4, 0, .84],
-  [12, 58, 28, [1, .93, .82], 6.2, [.12, .32, .74], [.62, .74, .86], [.95, .95, .92], .62, 1.15e-4, 0, .82],
-  [15, 42, -52, [1, .86, .68], 5.9, [.12, .31, .7], [.66, .72, .78], [1.2, 1, .82], .64, 1.3e-4, 0, .85],
+  [9.5, 40, 62, [1, .88, .72], 5.9, [.12, .32, .72], [.64, .73, .82], [1.1, 1, .88], .52, 1.35e-4, 0, .87],
+  [12, 58, 28, [1, .93, .82], 6.2, [.12, .32, .74], [.62, .74, .86], [.95, .95, .92], .5, 1.15e-4, 0, .87],
+  [15, 42, -52, [1, .86, .68], 5.9, [.12, .31, .7], [.66, .72, .78], [1.2, 1, .82], .54, 1.3e-4, 0, .88],
   [16.6, 21, -72, [1, .7, .42], 5.6, [.125, .26, .58], [.72, .6, .5], [1.9, 1.04, .52], .75, 1.85e-4, .02, .95],
   [17.5, 9, -80, [1, .52, .23], 5.8, [.115, .2, .42], [.78, .51, .33], [2.4, 1.08, .38], .72, 2.1e-4, .3, 1.02],
   [18, 2, -82, [1, .34, .13], 1.7, [.085, .125, .32], [.62, .32, .24], [2.0, .66, .24], 1, 2.2e-4, .7, 1.12],
   [18.35, 1, -84, [.95, .4, .3], .14, [.046, .078, .22], [.37, .2, .205], [1.0, .36, .24], 1.05, 2.1e-4, .92, 1.24],
-  [18.9, 26, -62, [.6, .68, 1], .22, [.022, .034, .095], [.21, .13, .125], [.3, .17, .14], 1, 2e-4, 1, 1.28],
-  [20.5, 42, -40, [.55, .68, 1], .95, [.011, .016, .043], [.140, .092, .082], [.165, .112, .092], .95, 1.9e-4, 1, 1.28],
-  [24, 50, -30, [.55, .68, 1], .95, [.010, .014, .038], [.128, .086, .078], [.150, .104, .088], .95, 1.9e-4, 1, 1.28],
+  [18.9, 26, -62, [.6, .68, 1], .22, [.022, .034, .095], [.21, .13, .125], [.3, .17, .14], .8, 2e-4, 1, 1.28],
+  [20.5, 42, -40, [.55, .68, 1], .95, [.011, .016, .043], [.140, .092, .082], [.165, .112, .092], .60, 1.9e-4, 1, 1.28],
+  [24, 50, -30, [.55, .68, 1], .95, [.010, .014, .038], [.128, .086, .078], [.150, .104, .088], .60, 1.9e-4, 1, 1.28],
 ];
 const mixv = (a, b, t) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : a + (b - a) * t;
 export function jam(h) { h = ((h % 24) + 24) % 24; let i = 1; while (i < JAM.length - 1 && JAM[i][0] < h) i++; const a = JAM[i - 1], b = JAM[i], t = clamp((h - a[0]) / (b[0] - a[0]), 0, 1), q = a.map((v, n) => mixv(v, b[n], t)); return { el: q[1], az: q[2], sun: q[3], si: q[4], zen: q[5], hor: q[6], fs: q[7], env: q[8], den: q[9], night: q[10], ex: q[11] }; }
@@ -133,10 +133,10 @@ export class Env {
       varying vec2 vUv;uniform sampler2D tD,t,nz;uniform mat4 pI,P,V,vI;uniform float T,wet,night;
       vec3 vp(vec2 u){float z=texture2D(tD,u).x;vec4 p=pI*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
       void main(){gl_FragColor=vec4(0.);float z0=texture2D(tD,vUv).x;if(z0>=1.)return;vec3 p=vp(vUv);if(-p.z>700.)return;vec3 w=(vI*vec4(p,1.)).xyz,G=normalize(cross(dFdx(w),dFdy(w)));if(abs(w.y)>.45||abs(G.y)<.93)return;
-        vec2 q=texture2D(nz,w.xz*.31+T*.013*wet).rg+texture2D(nz,w.xz*1.7).gb-1.;float pu=smoothstep(.42,.56,texture2D(nz,w.xz*.03+.2).r);vec3 N=normalize(vec3(q.x*mix(.05,.022,wet*pu),1.,q.y*mix(.05,.022,wet*pu))),E=normalize(p),n=(V*vec4(N,0.)).xyz,d=reflect(E,n);
+        vec2 q=texture2D(nz,w.xz*.31+T*.013*wet).rg+texture2D(nz,w.xz*1.7).gb-1.;float pu=smoothstep(.52,.62,texture2D(nz,w.xz*.055+.2).r*.75+texture2D(nz,w.xz*.23).g*.25);vec3 N=normalize(vec3(q.x*mix(.05,.022,wet*pu),1.,q.y*mix(.05,.022,wet*pu))),E=normalize(p),n=(V*vec4(N,0.)).xyz,d=reflect(E,n);
         float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=.35*(1.+jt),h=0.;vec2 u=vUv;vec3 a=p,b=p;
         for(int i=0;i<26;i++){a=b;b=p+d*s;s*=1.29;vec4 c=P*vec4(b,1.);if(c.w<.1)break;u=c.xy/c.w*.5+.5;if(min(u.x,u.y)<0.||max(u.x,u.y)>1.)break;float zs=vp(u).z,df=zs-b.z;if(df>0.&&df<s*.75+.6){for(int k=0;k<5;k++){vec3 m=(a+b)*.5;vec4 f=P*vec4(m,1.);vec2 v=f.xy/f.w*.5+.5;if(vp(v).z>m.z){b=m;u=v;}else a=m;}h=1.;break;}}
-        if(h<.5)return;float F=.03+.97*pow(1.-max(dot(-E,n),0.),4.);vec2 e=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(0.),vec2(.12),1.-u);gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(7.)),F*e.x*e.y*max(wet*mix(.35,1.,pu),mix(.09,.44,pu)*night)*smoothstep(700.,380.,-p.z));}`);
+        if(h<.5)return;float F=.03+.97*pow(1.-max(dot(-E,n),0.),mix(4.6,2.7,wet)),bl=mix(.034,.004,pu)*min(1.,length(b-p)/22.);vec3 cr=vec3(0.);for(int k=0;k<5;k++){float o=(float(k)-2.+jt-.5)*.5;cr+=min(texture2D(t,clamp(u+vec2(o*bl*.16,o*bl),.002,.998)).rgb,vec3(7.));}cr*=.2;vec2 e=smoothstep(vec2(0.),vec2(.16,.10),u)*smoothstep(vec2(0.),vec2(.16,.42),1.-u);float A=min(1.,F*e.x*e.y*max(wet*mix(.60,1.5,pu),mix(.18,.85,pu)*night)*smoothstep(700.,380.,-p.z));gl_FragColor=vec4(cr*A,A);}`);
     this.mDn = M({ t: t(), e: v2(), th: { value: 0 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float th;vec3 s(vec2 o){vec3 c=min(texture2D(t,vUv+o*e).rgb,vec3(24.));if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.2,l);}return c;}
       void main(){vec3 c=s(vec2(0.))*.25+(s(vec2(1,1))+s(vec2(-1,1))+s(vec2(1,-1))+s(vec2(-1,-1)))*.125+(s(vec2(2,0))+s(vec2(-2,0))+s(vec2(0,2))+s(vec2(0,-2)))*.0625;gl_FragColor=vec4(c,1.);}`);
     this.mUp = M({ t: t(), e: v2(), k: { value: 1 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb*.25;for(int i=0;i<4;i++){float x=float(i&1)*2.-1.,y=float(i>>1)*2.-1.;c+=texture2D(t,vUv+e*vec2(x,y)).rgb*.125+texture2D(t,vUv+e*vec2(x,y)*vec2(float(i==0||i==3),float(i==1||i==2))*1.4).rgb*.0625;}gl_FragColor=vec4(c*k,1.);}`, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });

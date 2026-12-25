@@ -7,7 +7,7 @@ out = sys.argv[1]
 os.makedirs(f"{out}/assets/packs", exist_ok=True)
 for d in ("src", "vendor"):
     shutil.copytree(d, f"{out}/{d}", dirs_exist_ok=True)
-for f in ("index.html", "assets/map.jpg", "assets/robots.json"):
+for f in ("index.html", "assets/map.jpg", "assets/robots.json", "assets/roads.json"):
     shutil.copy(f, f"{out}/{f}")
 
 packs = {}
