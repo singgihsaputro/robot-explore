@@ -21,7 +21,7 @@ export class Sea {
         vec3 deep=mix(vec3(.035,.075,.062),vec3(.004,.045,.085),north),shal=mix(vec3(.13,.15,.09),vec3(.015,.33,.37),north);vec3 li=uSunCol*max(uSunDir.y,.05)*.55*sh+uHor*.4+uZen*.25;vec3 wc=mix(shal,deep,1.-exp(-dep*mix(.4,.16,north)))*li;wc+=shal*uSunCol*pow(max(dot(-V,uSunDir),0.)*.5+.5,3.)*max(vWPos.y+1.4,0.)*.12*sh;
         vec3 H=normalize(uSunDir+V);float sp=pow(max(dot(N,H),0.),mix(900.,240.,min(L/1500.,1.)))*7.;vec3 c=mix(wc,sk,F)+uSunCol*sp*sh*uSunVis;
         float al=clamp(1.-exp(-dep*mix(1.1,.95,north)),0.,1.);al=max(al,F);float fn=texture2D(uNoise,w*.09+uTime*.02).r*.6+texture2D(uNoise,w*.31-uTime*.03).g*.4;float fo=smoothstep(mix(1.3,.55,north),.05,dep+sin(uTime*.9+fn*7.)*.22)*smoothstep(.46,.64,fn);fo+=smoothstep(.5,.95,vA*(vWPos.y+1.+.2))*smoothstep(.52,.68,fn)*.6;float d=length(w-uWake.xy);fo+=uWake.w*smoothstep(26.,3.,d)*smoothstep(.35,.6,fn);fo=clamp(fo,0.,1.);
-        c=mix(c,vec3(.85)*(uSunCol*.3*sh*max(uSunDir.y,.15)+uHor*.7),fo*.85);al=max(al,fo);c=applyFog(c,vWPos);al=max(al,1.-exp(-L*.0011));al*=smoothstep(0.,.6,dep+fo*.6);gl_FragColor=vec4(c,al);}` });
+        c=mix(c,vec3(.85)*(uSunCol*.3*sh*max(uSunDir.y,.15)+uHor*.7),fo*.85);al=max(al,fo);if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=d;float sp=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),dot(l,uSuarD))*(1.-smoothstep(uSuarR.y+4.,uSuarR.y*1.2+20.,d));c+=uSuarC.rgb*uSuar.w*sp*(.05+.5*pow(max(dot(reflect(l,N),V),0.),24.))/(1.+d*d/(uSuarR.x*uSuarR.x*2.));}c=applyFog(c,vWPos);al=max(al,1.-exp(-L*.0011));al*=smoothstep(0.,.6,dep+fo*.6);gl_FragColor=vec4(c,al);}` });
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; env.scene.add(this.mesh); this.life(); this.boats(bots);
   }
   life() {

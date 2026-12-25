@@ -9,6 +9,8 @@ export const U = {
   uFarSh: { value: null }, uFarMat: { value: new THREE.Matrix4() }, uFarOn: f(), uNearC: v3(), uNearR: f(200),
   uGround: { value: null }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
   uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uHot: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, -999, 0, 0)) }, uFlashC: v3(1, .6, .3),
+  // satu lampu sorot yang menerangi permukaan: posisi+kuat, arah, warna+cos tepi, [jarak redup, jarak halangan]
+  uSuar: { value: new THREE.Vector4() }, uSuarD: v3(0, 0, 1), uSuarC: { value: new THREE.Vector4(1, .8, .5, .99) }, uSuarR: { value: new THREE.Vector2(90, 300) },
 };
 export const SEA = -1.0;                         // tinggi muka laut
 
@@ -21,7 +23,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2
 `;
 export const UNI = /* glsl */`
 uniform float uTime,uFogDen,uFogH,uNight,uWet,uUnder,uFarOn,uNearR,uSunVis,uShow;
-uniform vec3 uSunDir,uSunCol,uZen,uHor,uFogSun,uSeaCol,uNearC,uMapR,uFlashC;uniform vec4 uGrid,uFlash;uniform vec2 uGridN;
+uniform vec3 uSunDir,uSunCol,uZen,uHor,uFogSun,uSeaCol,uNearC,uMapR,uFlashC;uniform vec4 uGrid,uFlash,uSuar,uSuarC;uniform vec2 uGridN,uSuarR;uniform vec3 uSuarD;
 uniform vec4 uHot[6];uniform sampler2D uFarSh,uGround,uMap,uNoise;uniform mat4 uFarMat;
 `;
 export const SKYF = /* glsl */`
@@ -58,6 +60,7 @@ C.fog_fragment = 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWPos);';
 
 // cahaya jalanan yang hangat menerpa apa pun di dekat tanah pada malam hari
 const GLOW = 'if(uNight>.01&&uUnder<.5&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.56,.27)*uNight*.20*exp(-max(vWPos.y,0.)*.045);';
+const SUAR = `if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=max(d,.001);float c=dot(l,uSuarD);if(c>uSuarC.w){float sp=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),c);sp*=sp*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));float nl=max(dot(inverseTransformDirection(normal,viewMatrix),-l),0.);totalEmissiveRadiance+=diffuseColor.rgb*uSuarC.rgb*(uSuar.w*sp*(nl*.85+.15)/(1.+d*d/(uSuarR.x*uSuarR.x)));}}`;
 /** MeshStandardMaterial dengan sisipan GLSL. s: {vp,vn,vt,fp,fc,fr,fe} */
 export function std(p, s = {}, uni = {}) {
   const m = new (s.phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)(p); m.fog = false;
@@ -69,7 +72,7 @@ export function std(p, s = {}, uni = {}) {
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (s.fc || ''))
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (s.fr || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (s.fn || ''))
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (s.fe || '') + GLOW)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (s.fe || '') + GLOW + SUAR)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + (s.fa || ''));
   };
   const key = s.key; m.customProgramCacheKey = () => key; return m;
