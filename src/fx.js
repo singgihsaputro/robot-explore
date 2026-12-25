@@ -39,6 +39,7 @@ export class FX {
       fc: `{float r=length(vU),a=0.;float n=texture2D(uNoise,vU*.23+vC.y).r;vec3 c=vec3(.05,.045,.04);
       if(vC.x<.5){a=smoothstep(1.,.3,r+(n-.5)*.9)*.85;float cr=smoothstep(.05,.0,abs(texture2D(uNoise,vU*.16+vC.y).g-.5))*smoothstep(1.,.2,r);a=max(a*.8,cr*.9);}
       else if(vC.x<1.5){vec2 p=vU;a=smoothstep(.42,.34,length((p-vec2(0.,.25))*vec2(1.,1.15)));for(int i=0;i<4;i++){float x=float(i)*.27-.405;a=max(a,smoothstep(.16,.1,length((p-vec2(x,-.35+abs(x)*.35))*vec2(1.,.72))));}a*=.6*(.7+.5*n);}
+      else if(vC.x>2.5){a=smoothstep(.17,.10,abs(vU.x))*smoothstep(1.,.75,abs(vU.y))*.5*(.55+.75*n);c=vec3(.02);}
       else{a=smoothstep(.0,.05,.42-abs(vU.x))*smoothstep(.0,.05,.95-abs(vU.y))*.55*(.6+.7*n);}
       diffuseColor=vec4(c,a);}` })); cm.frustumCulled = false; cm.receiveShadow = true; cm.renderOrder = -12; sc.add(cm);
     // gelombang kejut
@@ -46,7 +47,7 @@ export class FX {
     // laser
     const bg = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true).translate(0, .5, 0).rotateX(Math.PI / 2); const BM = (co) => new THREE.ShaderMaterial({ uniforms: { uTime: U.uTime, c: { value: new THREE.Color(...co) }, a: { value: 1 } }, transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 n,v;varying float z;void main(){z=position.z;vec4 m=modelViewMatrix*vec4(position,1.);v=-normalize(m.xyz);n=normalize((modelViewMatrix*vec4(position.xy,0.,0.)).xyz);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 n,v;varying float z;uniform float uTime,a;uniform vec3 c;void main(){float f=abs(dot(normalize(n),v));float w=.8+.2*sin(z*90.-uTime*60.);gl_FragColor=vec4((c*pow(f,2.)*2.2+vec3(3.)*pow(f,9.))*w*a,1.);}' });
     this.beam = new THREE.Mesh(bg, BM([.1, 1, .8])); this.beam.visible = false; this.beam.frustumCulled = false; this.beam.renderOrder = 19; sc.add(this.beam);
-    this.shots = [...Array(18)].map(() => { const s = new THREE.Mesh(bg, BM([1, .6, .2])); s.visible = false; s.renderOrder = 19; s.frustumCulled = false; sc.add(s); s.v = new V3(); return s; });
+    this.shots = [...Array(34)].map(() => { const s = new THREE.Mesh(bg, BM([1, .6, .2])); s.visible = false; s.renderOrder = 19; s.frustumCulled = false; sc.add(s); s.v = new V3(); return s; });
     this.trails = [];
   }
   trail(n = 26) { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 6), a = new Float32Array(n * 2), ix = []; for (let i = 0; i < n - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('al', new THREE.BufferAttribute(a, 1)); g.setIndex(ix); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(.1, 1, .8) } }, transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, vertexShader: 'attribute float al;varying float a;void main(){a=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float a;uniform vec3 c;void main(){gl_FragColor=vec4((c*2.4+pow(a,3.)*1.5)*a*a,1.);}' })); m.frustumCulled = false; m.renderOrder = 19; this.env.scene.add(m); const t = { m, n, P: [], on: 0, a: null, b: null }; this.trails.push(t); return t; }

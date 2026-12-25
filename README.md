@@ -6,7 +6,11 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
 - **KARVANTH**: robot harimau Sumatra berloreng rapat, dengan surai pipi, cakar, dan ekor bercincin.
 - **SULUHAN**: robot penjaga mercusuar yang membawa lentera dan tongkat. Pada malam hari lentera kepalanya menyorot berputar seperti mercusuar.
+- **CAKRABAYU**: kesatria bermahkota Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
+- **KALAGENI**: raksasa bertanduk yang terilhami Batara Kala dan berubah menjadi hypercar. Ia bisa menyelip, menabrak gedung, dan memakai nitro.
 - **Manusia**: warga setinggi 1,7 m yang bisa berjalan, naik motor, dan berenang.
+
+Tekan `V` untuk berubah wujud. Pelat bodi jet dan mobil adalah zirah yang sama dengan yang dipakai robotnya, dan setiap pelat berpindah tempat saat berubah.
 
 Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar, kaki, ekor, punggung, dan warna.
 

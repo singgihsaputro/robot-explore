@@ -38,11 +38,11 @@ export const poly = (w, h, c = .22) => [[-w, -h + h * c * 2], [-w + w * c * 2, -
 
 
 /** material berpalet: P = [nama, hex, metalness, roughness, emissive?]; cat = indeks yang cat-nya bisa aus; gl = GLSL penentu kilau g dari k dan x */
-export function matPalet(key, P, fade, { cat, dasar = 0, gl, fp = '', fn = '' }) {
+export function matPalet(key, P, fade, { cat, dasar = 0, gl, fp = '', fn = '', aus = .4 }) {
   const N = P.length, u = { uK: { value: P.map((p) => new THREE.Color(p[1])) }, uKP: { value: P.map((p) => new V2(p[2], p[3])) }, uE: { value: P.map((p) => new THREE.Color(p[4] || '#000')) }, uGlow: { value: 1 }, uSeq: { value: 0 }, uPulse: { value: 0 }, uLamp: { value: 0 }, uFade: fade };
   const m = std({}, { key, vp: 'attribute vec2 aM;flat varying vec2 vM;varying vec3 vL;varying vec3 vN0;', vt: 'vM=aM;vL=position;vN0=normal;', fp: `flat varying vec2 vM;varying vec3 vL;varying vec3 vN0;uniform vec3 uK[${N}];uniform vec2 uKP[${N}];uniform vec3 uE[${N}];uniform float uGlow,uSeq,uPulse,uLamp,uFade;float kR,kM;vec3 kE;${fp}`, fn, fc: `if(uFade>0.&&uFade>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
     {int k=int(vM.x+.5);float x=vM.y;vec3 c=uK[k];kM=uKP[k].x;kR=uKP[k].y;vec3 an=abs(vN0);vec2 q=an.x>an.y&&an.x>an.z?vL.zy:an.y>an.z?vL.xz:vL.xy;float a=texture2D(uNoise,q*.11).r,b=texture2D(uNoise,q*.47+.3).g,s=texture2D(uNoise,q*vec2(.9,.12)+.6).b;
-    c*=.93+.14*a;if(${cat.map((i) => 'k==' + i).join('||')}){float w=smoothstep(.66,.74,b*.65+s*.35);c=mix(c,uK[${dasar}]*1.5,w*.4);kR=mix(kR,.4,w);kR+=.1*(b-.5);}else{kR=clamp(kR+.16*(s-.5),.05,1.);}c*=mix(.86,1.,smoothstep(-.9,.2,vN0.y));kR*=1.-.45*uWet;
+    c*=.93+.14*a;if(${cat.map((i) => 'k==' + i).join('||') || 'false'}){float w=smoothstep(.66,.74,b*.65+s*.35);c=mix(c,uK[${dasar}]*1.5,w*${aus.toFixed(2)});kR=mix(kR,.4,w);kR+=.1*(b-.5);}else{kR=clamp(kR+.16*(s-.5),.05,1.);}c*=mix(.86,1.,smoothstep(-.9,.2,vN0.y));kR*=1.-.45*uWet;
     kE=vec3(0.);float g=0.;${gl}if(g>0.){kE=uE[k]*g*(1.15+.5*uNight);c*=mix(1.,.55,uNight);}
     diffuseColor.rgb=c;}`, fr: 'metalnessFactor=kM;roughnessFactor=kR;', fe: 'totalEmissiveRadiance+=kE;' }, u); m.u = u; u.uPal = { value: [...Array(8)].map(() => new THREE.Color('#ffb545')) }; return m;
 }

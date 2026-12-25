@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Raksasa Jakarta</title>
-<meta name="claude:search" content="Game 3D jelajah bebas di browser: jadi robot Macan Wojo, Gatot Wesi, KARVANTH, SULUHAN, atau manusia biasa di Jakarta dan Kepulauan Seribu. Pemain berjalan, lari, terbang, menyelam, merobohkan gedung, dan membongkar pasang part robot di hangar. Free roam mecha sandbox, open world city destruction game.">
+<meta name="claude:search" content="Game 3D jelajah bebas di browser: jadi robot Macan Wojo, Gatot Wesi, KARVANTH, SULUHAN, CAKRABAYU yang berubah jadi jet, KALAGENI yang berubah jadi mobil, atau manusia biasa di Jakarta dan Kepulauan Seribu. Pemain berjalan, lari, terbang, menyelam, merobohkan gedung, dan membongkar pasang part robot di hangar. Free roam mecha sandbox, open world city destruction game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="description" content="Game 3D jelajah bebas: empat robot raksasa dan satu manusia biasa di Jakarta dan Kepulauan Seribu.">
+<meta name="description" content="Game 3D jelajah bebas: enam robot raksasa dan satu manusia biasa di Jakarta dan Kepulauan Seribu.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800;900&display=swap">
@@ -23,10 +23,10 @@
     <div id="nums"><span id="mode">Darat</span><div><b id="spd">0</b> km/jam</div><div><b id="alt">0</b> <span id="altl">m tinggi</span></div></div>
     <div id="en"><i></i></div>
   </div>
-  <div id="sk"><button id="sk-q" data-do="none"><b>Q</b><span>Auman</span></button><button id="sk-e" data-do="none"><b>E</b><span>Laser</span></button></div>
+  <div id="sk"><button id="sk-q" data-do="none"><b>Q</b><span>Auman</span></button><button id="sk-e" data-do="none"><b>E</b><span>Laser</span></button><button id="sk-v" data-do="none"><b>V</b><span></span></button></div>
   <div id="menu"><button data-do="kar">Karakter</button><button data-do="tele">Teleport</button><button data-do="time">Waktu</button><button data-do="hangar">Hangar</button><button data-do="pause">Menu</button></div>
   <div id="joy"><i></i></div>
-  <div id="tb"><button data-key="lmb" class="big">Serang</button><button data-key="rmb">Tembak</button><button data-key="shift">Lari</button><button data-key="space">Naik</button><button data-key="x">Turun</button><button data-key="f">Terbang</button><button data-key="q">Auman</button><button data-key="e">Laser</button><button data-key="v" class="ub">Naik</button><button data-do="kar">Ganti</button></div>
+  <div id="tb"><button data-key="lmb" class="big">Serang</button><button data-key="rmb">Tembak</button><button data-key="shift">Lari</button><button data-key="space">Naik</button><button data-key="x">Turun</button><button data-key="f">Terbang</button><button data-key="q">Auman</button><button data-key="e">Laser</button><button data-key="v" class="ub">Ke robot</button><button data-do="kar">Ganti</button></div>
 </div>
 <div id="toast" role="status"></div>
 <div id="fade"></div>
@@ -42,7 +42,7 @@
 </section>
 
 <section id="hangar" class="panel">
-  <header><h2 id="hname">Macan Wojo</h2><div><button data-do="explode" class="rb">Urai part</button><button data-do="jalan">Berjalan</button><button class="pri" data-do="back">Selesai</button></div></header>
+  <header><h2 id="hname">Macan Wojo</h2><div><button data-do="explode" class="rb">Urai part</button><button data-do="jalan">Berjalan</button><button id="hwj" data-do="wujud" hidden>Ubah wujud</button><button class="pri" data-do="back">Selesai</button></div></header>
   <div id="hkar" class="kars"></div>
   <div id="hbody"></div>
 </section>
@@ -58,7 +58,9 @@
 <section id="kar" class="card"><h2>Pilih karakter</h2><div id="kkar" class="kars"></div><button data-do="back">Batal</button></section>
 
 <section id="help" class="card"><h2>Cara main</h2>
-  <dl><dt>WASD</dt><dd>Bergerak, arah ikut kamera</dd><dt>Mouse</dt><dd>Melihat; roda untuk jarak kamera</dd><dt>Shift</dt><dd>Lari kencang dengan pendorong</dd><dt>Spasi</dt><dd>Lompat; tekan lagi di udara untuk terbang; naik saat terbang</dd><dt>F</dt><dd>Terbang atau berhenti terbang</dd><dt>X</dt><dd>Turun, mendarat, menyelam</dd><dt>Klik kiri</dt><dd>Serang jarak dekat. Sambil lari jadi terkaman</dd><dt>Klik kanan</dt><dd>Tembak</dd><dt>Q</dt><dd>Serangan area</dd><dt>E</dt><dd>Laser</dd><dt>C, angka, L</dt><dd>Karakter berikutnya, pilih langsung, atau buka daftarnya</dd><dt>B</dt><dd>Teleport</dd><dt>T, R</dt><dd>Atur waktu, hujan</dd><dt>G</dt><dd>Hangar, bongkar pasang part</dd><dt>M</dt><dd>Peta</dd><dt>P, N</dt><dd>Mode foto, suara</dd></dl>
+  <dl><dt>WASD</dt><dd>Bergerak, arah ikut kamera</dd><dt>Mouse</dt><dd>Melihat; roda untuk jarak kamera</dd><dt>Shift</dt><dd>Lari kencang dengan pendorong</dd><dt>Spasi</dt><dd>Lompat; tekan lagi di udara untuk terbang; naik saat terbang</dd><dt>F</dt><dd>Terbang atau berhenti terbang</dd><dt>X</dt><dd>Turun, mendarat, menyelam</dd><dt>Klik kiri</dt><dd>Serang jarak dekat. Sambil lari jadi terkaman</dd><dt>Klik kanan</dt><dd>Tembak</dd><dt>Q</dt><dd>Serangan area</dd><dt>E</dt><dd>Laser</dd><dt>C, angka, L</dt><dd>Karakter berikutnya, pilih langsung, atau buka daftarnya</dd><dt>V</dt><dd>Berubah wujud: CAKRABAYU jadi jet, KALAGENI jadi mobil</dd><dt>B</dt><dd>Teleport</dd><dt>T, R</dt><dd>Atur waktu, hujan</dd><dt>G</dt><dd>Hangar, bongkar pasang part</dd><dt>M</dt><dd>Peta</dd><dt>P, N</dt><dd>Mode foto, suara</dd></dl>
+  <h3>Saat menjadi jet atau mobil</h3>
+  <dl><dt>Mouse, A D</dt><dd>Membelokkan jet; A D menyetir mobil</dd><dt>W, S, Shift</dt><dd>Gas, rem, melaju kencang</dd><dt>Klik kiri, kanan</dt><dd>Jet: kanon, rudal berpandu. Mobil: tabrak, tembak</dd><dt>Q, E</dt><dd>Jet: dentum sonik, bom. Mobil: donat api, nitro</dd><dt>Spasi, X</dt><dd>Jet naik dan turun; rem tangan mobil</dd></dl>
   <h3>Saat menjadi manusia</h3>
   <dl><dt>F</dt><dd>Naik atau turun motor</dd><dt>E, klik</dt><dd>Merekam dengan ponsel</dd><dt>Q</dt><dd>Melambai</dd><dt>V</dt><dd>Naik lagi ke robot</dd></dl>
   <button class="pri" data-do="back">Lanjut main</button></section>
