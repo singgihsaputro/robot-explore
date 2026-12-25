@@ -5,7 +5,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **Macan Wojo**: harimau baja dengan ekor keris dan loreng menyala.
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
 - **KARVANTH**: robot harimau Sumatra berloreng rapat, dengan surai pipi, cakar, dan ekor bercincin.
-- **SULUHAN**: robot penjaga mercusuar yang membawa lentera dan tongkat. Pada malam hari lentera kepalanya menyorot berputar seperti mercusuar.
+- **SULUHAN**: kesatria suar bersayap cahaya. Sepuluh bulu sayap terlipat seperti jubah saat berjalan dan mengembang saat terbang. Ia membawa dua pedang cahaya, dan lensa di dadanya menyorot seperti mercusuar pada malam hari.
 - **CAKRABAYU**: kesatria bermahkota Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
 - **KALAGENI**: raksasa bertanduk yang terilhami Batara Kala dan berubah menjadi hypercar. Ia bisa menyelip, menabrak gedung, dan memakai nitro.
 - **Manusia**: warga setinggi 1,7 m yang bisa berjalan, naik motor, dan berenang.

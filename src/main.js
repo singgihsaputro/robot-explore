@@ -68,7 +68,7 @@ class Game {
   lihat(p) { for (const m of Object.values(this.P.mechs)) if (m.look1 && (p === null ? m.view : m === this.P.m)) m.look1(p); }
   travel(x, z, n, yaw) { const [sx, sz] = [clamp(x, this.city.gx + 500, this.city.gx + this.city.gw * 32 - 500), clamp(z, this.city.gz + 500, this.city.gz + this.city.gh * 32 - 500)]; const F = $('#fade'); F.className = 'on'; setTimeout(() => { F.className = ''; }, 420); this.P.warp(sx, sz, yaw); if (yaw !== undefined) this.P.cam.pitch = .02; this.act('back'); this.ui.toast(n || 'Pindah lokasi', '', 1); }
   save() { const o = {}; for (const [k, m] of Object.entries(this.P.mechs)) o[k] = [m.cfg, m.pal]; store.set('rakit', { o, t: this.P.type }); }
-  load() { const s = store.get('rakit'); if (!s?.o) return; for (const [k, m] of Object.entries(this.P.mechs)) { const [c, p] = s.o[k] || []; if (!c) continue; for (const q in m.cfg) if (c[q] && this.slotOk(k, q, c[q])) m.cfg[q] = c[q]; if (Array.isArray(p) && p.length === 4 && p.every((x) => /^#[0-9a-f]{6}$/i.test(x))) { m.pal = p; if (m.repaint) m.repaint(); else this.bots.paint(m.mat, p); } m.build(); } if (SPEC[s.t]) this.P.swap(s.t); }
+  load() { const s = store.get('rakit'); if (!s?.o) return; for (const [k, m] of Object.entries(this.P.mechs)) { const [c, p] = s.o[k] || []; if (!c || k === 'suluhan' && 'bor' in c) continue; for (const q in m.cfg) if (c[q] && this.slotOk(k, q, c[q])) m.cfg[q] = c[q]; if (Array.isArray(p) && p.length === 4 && p.every((x) => /^#[0-9a-f]{6}$/i.test(x))) { m.pal = p; if (m.repaint) m.repaint(); else this.bots.paint(m.mat, p); } m.build(); } if (SPEC[s.t]) this.P.swap(s.t); }
   slotOk(k, q, v) { return this.ui.opsi(k, q).includes(v); }
 
   tick(dt) {
