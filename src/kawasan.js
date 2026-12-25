@@ -196,7 +196,7 @@ const P_BEL = [[-3089, 12182], [-3112, 12181], [-3132, 12173], [-3143, 12164], [
 const JC = [[-35252, -43579], [-35164, -43539], [-35082, -43505], [-34980, -43469], [-34909, -43446]];   // jalur Jembatan Cinta
 
 /** [x, z, r, jalan?] bangunan kecil, rumah, dan pohon petak yang digantikan model khusus */
-export const LEWAT = [[4, -2, 50], [-253, 18, 12], [73, 116, 34], [4, -90, 17], [4, -126, 12], [4, -234, 13], [4, -160, 9], [4, -190, 9], [4, -215, 9], [-2754, 5487, 16], [-2477, 5482, 58], [-2236, 5437, 60], [-2486, 5372, 14], [-2109, 5163, 46], [-2128, 5122, 26], [-2688, 5342, 42], [-3103, 12125, 62], [-9600, -11330, 95], [-1055, -6617, 40], [1143, -2857, 30], [-2533, 1708, 60], [2278, 5317, 10], [-35138, -43542, 40, 1], [-35082, -43505, 40, 1], [-34980, -43469, 45, 1], [-35030, -43487, 40, 1], [-35195, -43570, 62, 1], [-23222, -49707, 24], [-40150, -109380, 22], [-8425, -17640, 20], [-23300, -49560, 14]];
+export const LEWAT = [[-2257, 2612, 60], [4, -2, 50], [-253, 18, 12], [73, 116, 34], [4, -90, 17], [4, -126, 12], [4, -234, 13], [4, -160, 9], [4, -190, 9], [4, -215, 9], [-2754, 5487, 16], [-2477, 5482, 58], [-2236, 5437, 60], [-2486, 5372, 14], [-2109, 5163, 46], [-2128, 5122, 26], [-2688, 5342, 42], [-3103, 12125, 62], [-9600, -11330, 95], [-1055, -6617, 40], [1143, -2857, 30], [-2533, 1708, 60], [2278, 5317, 10], [-35138, -43542, 40, 1], [-35082, -43505, 40, 1], [-34980, -43469, 45, 1], [-35030, -43487, 40, 1], [-35195, -43570, 62, 1], [-23222, -49707, 24], [-40150, -109380, 22], [-8425, -17640, 20], [-23300, -49560, 14]];
 
 /** [x, z] pohon kelapa tambahan, diisi oleh kawasan() */
 export const TANAM = [];
@@ -205,6 +205,8 @@ export const TANAM = [];
 export function kawasan(tw, city) {
   const cari = (x, z, r = 14) => { let b = null, m = r; for (const t of tw) { const e = Math.hypot(t.cx - x, t.cz - z); if (e < m) { m = e; b = t; } } return b; }, ganti = (x, z, build, o = {}) => { const t = cari(x, z); if (t) Object.assign(t, { build, p: ccw(t.p) }, o); return t; };
   const buat = (x, z, p, H, name, build, o = {}) => { const t = { cx: x, cz: z, p: ccw(p), H, b: 0, s: G.CAT, name, build, ...o }; tw.push(t); return t; }, dari = (P, H, name, build, o) => { const [x, z, p] = rel(P); return buat(x, z, p, H, name, build, o); }, rot = (p, a) => p.map((q) => [q[0] * Math.cos(a) - q[1] * Math.sin(a), q[0] * Math.sin(a) + q[1] * Math.cos(a)]);
+  // menara Istiqlal versi peta diganti model khusus di landmarks.js
+  { const i = tw.findIndex((t) => t.name === 'Masjid Istiqlal' && t.H > 80); if (i >= 0) tw.splice(i, 1); }
   // Bundaran HI
   const T = cari(6.6, -2, 20); if (T) Object.assign(T, { build: tugu, H: 29 });
   ganti(-115, 44, hotelIndo); ganti(-76, -121, hyatt); ganti(-53, -180, plaza, { tip: 1 }); ganti(-61, 183, bca, { tip: 1 }); ganti(-161, -225, keraton); ganti(84, -119, wisma, { tip: 1 }); ganti(90, -191, pullman); ganti(142, 61, deutsche); dari(HI_M, 98, 'Mandarin Oriental', mandarin);

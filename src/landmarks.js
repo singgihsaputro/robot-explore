@@ -26,5 +26,5 @@ const minaret = (B, t) => { loft(B, [el(3.2, 3.2, 0, 14), el(3, 3, 20, 14), el(3
 
 export function specials(w) {
   const ll = (lon, lat) => [(lon - 106.8230) * 111320 * Math.cos(-6.1950 * Math.PI / 180), -(lat + 6.1950) * 110574], mk = (lon, lat, p, H, name, build, o = {}) => { const [cx, cz] = ll(lon, lat); return { cx, cz, p, H, b: 0, s: S.MARBLE, name, build, ...o }; };
-  return [mk(106.82717, -6.1754, sq(22, 0).p, 118, 'Monumen Nasional', monas, { hp: 1500 }), mk(106.82306, -6.19498, el(5, 5, 0, 8).p, 30, 'Tugu Selamat Datang', tugu, { hp: 320 }), mk(106.802606, -6.218563, el(145, 125, 0, 28).p, 38, 'Stadion Utama GBK', gbk, { hp: 2200, s: S.CIVIC }), mk(106.83108, -6.17015, el(22, 22, 0, 16).p, 46, 'Masjid Istiqlal', kubah, { s: S.HOLY }), mk(106.8320, -6.1712, el(3.2, 3.2, 0, 10).p, 95, 'Menara Istiqlal', minaret, { s: S.HOLY })];
+  return [mk(106.82717, -6.1754, sq(22, 0).p, 118, 'Monumen Nasional', monas, { hp: 1500 }), mk(106.82306, -6.19498, el(5, 5, 0, 8).p, 30, 'Tugu Selamat Datang', tugu, { hp: 320 }), mk(106.802606, -6.218563, el(145, 125, 0, 28).p, 38, 'Stadion Utama GBK', gbk, { hp: 2200, s: S.CIVIC }), mk(106.83108, -6.17015, el(22, 22, 0, 16).p, 46, 'Masjid Istiqlal', kubah, { s: S.HOLY }), mk(106.8320, -6.1712, el(3.2, 3.2, 0, 10).p, 95, 'Menara Istiqlal', minaret, { s: S.HOLY, cx: 934, cz: -2616 })];
 }
