@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U, std, clamp, lerp, damp, sstep, angd, rnd } from './shared.js';
 import { unpack } from './worker.js';
+import { kepalaGatot } from './topeng.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, PI = Math.PI;
 
 /** katalog part per slot; angka = efek ke kemampuan */
@@ -31,6 +32,7 @@ export class Bots {
     const j = await (await fetch(url)).json(), D = await unpack({ head: { all: ['u1', 0, 0] }, data: j.data }); const buf = D.all.buffer; this.J = j.joints; this.geo = {};
     for (const n in j.parts) { const [o1, nv, o2, ni, c, s] = j.parts[n], ib = new THREE.InterleavedBuffer(new Int16Array(buf, o1, nv * 8), 8), g = new THREE.BufferGeometry(), p = new Float32Array(nv * 3), i16 = new Int16Array(buf, o1, nv * 8), i8 = new Int8Array(buf, o1, nv * 16), u8 = new Uint8Array(buf, o1, nv * 16), nr = new Int8Array(nv * 4), d = new Uint8Array(nv * 4); for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) { p[i * 3 + k] = i16[i * 8 + k] * s + c[k]; nr[i * 4 + k] = i8[i * 16 + 8 + k]; } for (let k = 0; k < 4; k++) d[i * 4 + k] = u8[i * 16 + 12 + k]; }
       g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(d, 4)); g.setIndex(new THREE.BufferAttribute(nv < 65536 ? new Uint16Array(buf, o2, ni).slice() : new Uint32Array(buf, o2, ni).slice(), 1)); g.computeBoundingSphere(); this.geo[n] = g; }
+    for (const k of ['makuta', 'radar', 'topeng']) this.geo['g_head_' + k] = kepalaGatot(k);
   }
   mat(pal, stripe) {
     const u = { uPal: { value: ['#888', '#888', '#17191c', '#c79a4a', '#a9adb2', '#0ff', '#0c0c0d', '#0ff'].map((c) => new THREE.Color(c)) }, uGlow: { value: 1 }, uStr: { value: stripe ? 1 : 0 }, uInst: { value: 0 } };
