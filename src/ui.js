@@ -12,7 +12,7 @@ const rp = (v) => v >= 1e12 ? 'Rp' + (v / 1e12).toFixed(2).replace('.', ',') + '
 // isi hangar per karakter: set siap pakai, slot part, label warna, daftar part untuk dilihat satu per satu
 const SETK = { ...SETS, karvanth: SET_KARVANTH, suluhan: SET_SULUHAN, orang: SET_ORANG }, SLOTK = { ...SLOTS, karvanth: {}, suluhan: { bor: { label: 'Lengan kiri (set Karang)', opt: { tidak: 'Pelindung lengan', ya: 'Bor batu' }, jika: (c) => c.set === 'karang' } }, orang: SLOT_ORANG }, PARTK = { karvanth: PART_KARVANTH, suluhan: PART_SULUHAN };
 const WARNA = { karvanth: ['Zirah', 'Tembaga', 'Rangka', 'Cahaya'], suluhan: ['Zirah', 'Tepi', 'Kuningan', 'Cahaya'], orang: ['Atasan', 'Bawahan', 'Aksesori', 'Kulit'] };
-export const KET = { macan: 'Harimau baja', gatot: 'Kesatria baja', karvanth: 'Ibex pemanjat', suluhan: 'Penjaga mercusuar', orang: 'Tinggi 1,7 m' };
+export const KET = { macan: 'Harimau baja', gatot: 'Kesatria baja', karvanth: 'Harimau Sumatra', suluhan: 'Penjaga mercusuar', orang: 'Tinggi 1,7 m' };
 const rapi = (t) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ''), jarak = (d) => d < 950 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(d < 9950 ? 1 : 0).replace('.', ',') + ' km';
 export const MODE = { ground: 'Darat', air: 'Lompat', fly: 'Terbang', swim: 'Menyelam' };
 export class UI {
