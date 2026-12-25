@@ -29,8 +29,8 @@ export function earclip(p) {                      // p: [[x,z]..] CCW
   if (I.length === 3) T.push(...I); return T;
 }
 const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
-function cap(B, p, T, y, st, seed, hh, bld, up = 1) { const P = [], UV = []; for (const q of p) { P.push(q[0], y, q[1]); UV.push(q[0], q[1]); } const t = up > 0 ? T.map((_, i) => T[i - i % 3 + (2 - i % 3)]) : T; B.add(P, [0, up, 0], UV, t, st, seed, hh, bld); }
-function walls(B, p, y0, y1, st, seed, hh, bld, pw, ph, v0 = 0) {
+export function cap(B, p, T, y, st, seed, hh, bld, up = 1) { const P = [], UV = []; for (const q of p) { P.push(q[0], y, q[1]); UV.push(q[0], q[1]); } const t = up > 0 ? T.map((_, i) => T[i - i % 3 + (2 - i % 3)]) : T; B.add(P, [0, up, 0], UV, t, st, seed, hh, bld); }
+export function walls(B, p, y0, y1, st, seed, hh, bld, pw, ph, v0 = 0) {
   let u = 0; const n = p.length, H = y1 - y0, nv = Math.max(1, Math.round(H / ph));
   for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < .05) continue; const nu = Math.max(1, Math.round(L / pw)), N = [dz / L, 0, -dx / L];
     for (let k = 0; k < nu; k++) { const s = k / nu, e = (k + 1) / nu, ax = a[0] + dx * s, az = a[1] + dz * s, bx = a[0] + dx * e, bz = a[1] + dz * e; for (let j = 0; j < nv; j++) { const c = y0 + H * j / nv, d = y0 + H * (j + 1) / nv; B.quad([ax, c, az], [ax, d, az], [bx, d, bz], [bx, c, bz], N, u + L * s, u + L * e, c - v0, d - v0, st, seed, hh, bld); } } u += L; }
@@ -71,22 +71,22 @@ function deck(B, a, b, ya, yb, w, st, along, seed) {
 /** ambil data petak; berkas boleh berisi satu petak, atau beberapa petak sekaligus (kunci -> petak) */
 const packs = new Map();
 export async function loadTile(url, key) { if (!url.includes('/packs/')) return (await fetch(url)).json(); if (!packs.has(url)) { const p = fetch(url).then((r) => r.json()); p.catch(() => packs.delete(url)); packs.set(url, p); if (packs.size > 5) packs.delete(packs.keys().next().value); } return (await packs.get(url))[key]; }
-export async function buildTile(j, key, ts, q) {
-  const D = await unpack(j), [tx, tz] = key.split('_').map(Number), out = { key }, sd = tx * 131 + tz * 17;
+export async function buildTile(j, key, ts, q, skip = []) {
+  const D = await unpack(j), [tx, tz] = key.split('_').map(Number), out = { key }, sd = tx * 131 + tz * 17, SK = skip.map(([x, z, r, jl]) => [x - tx * ts, z - tz * ts, r * r, jl]), kena = (x, z, jl) => SK.some((s) => (!jl || s[3]) && (x - s[0]) ** 2 + (z - s[1]) ** 2 < s[2]);
   { // rumah
-    const n = D.Hx ? D.Hx.length : 0, C = ts / 4, cells = Array.from({ length: 16 }, () => []), X = new Float32Array(n), Z = new Float32Array(n); let x = 0, z = 0;
-    for (let i = 0; i < n; i++) { x += D.Hx[i]; z += D.Hz[i]; X[i] = x / q; Z[i] = z / q; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); }
+    let n = D.Hx ? D.Hx.length : 0; const C = ts / 4, cells = Array.from({ length: 16 }, () => []), X = new Float32Array(n), Z = new Float32Array(n); let x = 0, z = 0;
+    for (let i = 0; i < n; i++) { x += D.Hx[i]; z += D.Hz[i]; X[i] = x / q; Z[i] = z / q; if (SK.length && kena(X[i], Z[i])) continue; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); }
     const A = new Float32Array(n * 4), B = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0;
-    cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => D.Hw[b] * D.Hd[b] - D.Hw[a] * D.Hd[a]); for (const i of c) { A[o * 4] = X[i]; A[o * 4 + 1] = Z[i]; A[o * 4 + 2] = D.Hw[i] / 4; A[o * 4 + 3] = D.Hd[i] / 4; B[o * 4] = D.Ha[i] / 255 * Math.PI / 2; B[o * 4 + 1] = D.Hh[i] / 8; B[o * 4 + 2] = D.Hs[i]; B[o * 4 + 3] = hash(i + sd); o++; } }); cs[16] = o;
+    cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => D.Hw[b] * D.Hd[b] - D.Hw[a] * D.Hd[a]); for (const i of c) { A[o * 4] = X[i]; A[o * 4 + 1] = Z[i]; A[o * 4 + 2] = D.Hw[i] / 4; A[o * 4 + 3] = D.Hd[i] / 4; B[o * 4] = D.Ha[i] / 255 * Math.PI / 2; B[o * 4 + 1] = D.Hh[i] / 8; B[o * 4 + 2] = D.Hs[i]; B[o * 4 + 3] = hash(i + sd); o++; } }); cs[16] = n = o;
     const G = 40, gs = ts / G, cnt = new Uint32Array(G * G + 1), gi = (i) => Math.min(G - 1, A[i * 4] / gs | 0) + G * Math.min(G - 1, A[i * 4 + 1] / gs | 0); for (let i = 0; i < n; i++) cnt[gi(i) + 1]++; for (let i = 0; i < G * G; i++) cnt[i + 1] += cnt[i]; const li = new Uint32Array(n), w = cnt.slice(); for (let i = 0; i < n; i++) li[w[gi(i)]++] = i;
     out.H = { n, A, B, cs, grid: cnt, list: li };
   }
   const B = new Panels(8192), polys = [];
-  if (D.Bn) { let o = 0; for (let i = 0; i < D.Bn.length; i++) { const p = []; let x = 0, z = 0; for (let k = 0; k < D.Bn[i]; k++) { x += D.Bxy[o++]; z += D.Bxy[o++]; p.push([x / q, z / q]); } const h = D.Bh[i] / 10, b = D.Bb[i] / 10; building(B, p, b, h, D.Bs[i], hash(i * 1.7 + sd) * 255 | 0, i, 1); polys.push({ p, h, b, s: D.Bs[i] }); } }
+  if (D.Bn) { let o = 0; for (let i = 0; i < D.Bn.length; i++) { const p = []; let x = 0, z = 0; for (let k = 0; k < D.Bn[i]; k++) { x += D.Bxy[o++]; z += D.Bxy[o++]; p.push([x / q, z / q]); } if (SK.length) { let cx = 0, cz = 0; for (const e of p) { cx += e[0] / p.length; cz += e[1] / p.length; } if (kena(cx, cz)) { polys.push({ p, h: -9, b: -9, s: S.RUKO }); continue; } } const h = D.Bh[i] / 10, b = D.Bb[i] / 10; building(B, p, b, h, D.Bs[i], hash(i * 1.7 + sd) * 255 | 0, i, 1); polys.push({ p, h, b, s: D.Bs[i] }); } }
   const G = new Rib(), R = [], road = { n: [], w: [], c: [], f: [], a: [], b: [], m: [], xy: [], y: [] };
   if (D.Rn) {
     let o = 0, yo = 0; for (let i = 0; i < D.Rn.length; i++) { const P = [], Y = []; let x = 0, z = 0, hi = 0; for (let k = 0; k < D.Rn[i]; k++) { x += D.Rxy[o++]; z += D.Rxy[o++]; P.push([x / q, z / q]); const y = D.Ry[yo++] / 8; Y.push(y); hi = Math.max(hi, y); } R.push({ P, Y, hi, c: D.Rc[i], w: D.Rw[i] / 10, f: D.Rf[i] }); if (D.Rc[i] <= 4) { road.n.push(P.length); road.w.push(D.Rw[i] / 10); road.c.push(D.Rc[i]); road.f.push(D.Rf[i]); road.a.push(D.Ra[i]); road.b.push(D.Rb[i]); road.m.push(D.Rm[i]); for (let k = 0; k < P.length; k++) { road.xy.push(P[k][0], P[k][1]); road.y.push(Y[k]); } } }
-    const parts = R.map((r) => { if (r.hi < .3) return [r.P]; const a = []; let c = []; r.P.forEach((p, k) => { if (r.Y[k] < .3) c.push(p); else { if (c.length > 1) a.push(c); c = []; } }); if (c.length > 1) a.push(c); return a; });
+    const pot = SK.some((s) => s[3]), parts = R.map((r) => { if (r.hi < .3 && !pot) return [r.P]; const a = []; let c = []; r.P.forEach((p, k) => { if (r.Y[k] < .3 && !(pot && kena(p[0], p[1], 1))) c.push(p); else { if (c.length > 1) a.push(c); c = []; } }); if (c.length > 1) a.push(c); return a; });
     R.forEach((r, i) => { const e = r.c <= 4 ? 4.6 : r.c === 9 ? 0 : 1.1; if (e) for (const P of parts[i]) { G.strip(P, r.w + e, 0); if (r.c <= 7) { G.disc(...P[0], (r.w + e) / 2, 0); G.disc(...P[P.length - 1], (r.w + e) / 2, 0); } } });
     R.forEach((r, i) => { const t = r.c <= 4 ? 1 : r.c === 9 ? 5 : 2; for (const P of parts[i]) { G.strip(P, r.w, t); if (r.w > 3) { G.disc(...P[0], r.w / 2, t); G.disc(...P[P.length - 1], r.w / 2, t); } } });
     R.forEach((r, i) => { if (r.c > 4 || r.w < 5) return; for (const P0 of parts[i]) { let L = 0; for (let k = 1; k < P0.length; k++) L += Math.hypot(P0[k][0] - P0[k - 1][0], P0[k][1] - P0[k - 1][1]); if (L < 22) continue; const P = trim(P0, 8), one = r.f & 1, nl = Math.max(one ? 1 : 2, Math.round(r.w / 3.4)); G.strip(P, .16, 3, r.w / 2 - .3); G.strip(P, .16, 3, -r.w / 2 + .3); for (let k = 1; k < nl; k++) { const of = -r.w / 2 + r.w * k / nl; G.strip(P, !one && k * 2 === nl ? .3 : .14, !one && k * 2 === nl ? 3 : 4, of); } } });
@@ -97,7 +97,7 @@ export async function buildTile(j, key, ts, q) {
   out.G = { p: new Float32Array(G.p), u: new Float32Array(G.u), i: new Uint32Array(G.i) }; const pn = B.out(); out.P = pn; out.polys = polys;
   out.road = { n: new Uint16Array(road.n), w: new Float32Array(road.w), c: new Uint8Array(road.c), f: new Uint8Array(road.f), a: new Uint32Array(road.a), b: new Uint32Array(road.b), m: new Uint16Array(road.m), xy: new Float32Array(road.xy), y: new Float32Array(road.y) };
   if (D.At) { const nv = D.Av.length / 2, p = new Float32Array(nv * 3), ix = new Uint32Array(D.Ai.length); let v = 0, k = 0; for (let i = 0; i < D.At.length; i++) { const o = v; let x = 0, z = 0; for (let e = 0; e < D.An[i]; e++, v++) { x += D.Av[v * 2]; z += D.Av[v * 2 + 1]; p[v * 3] = x / q; p[v * 3 + 1] = D.At[i]; p[v * 3 + 2] = z / q; } for (let e = 0; e < D.Am[i]; e++, k++) ix[k] = o + D.Ai[k]; } out.A = { p, i: ix }; }
-  { const n = D.Tx ? D.Tx.length : 0, C = ts / 4, cells = Array.from({ length: 16 }, () => []); let x = 0, z = 0; const X = [], Z = []; for (let i = 0; i < n; i++) { x += D.Tx[i]; z += D.Tz[i]; X.push(x / q); Z.push(z / q); cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); } const T = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0; cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => D.Tk[a] - D.Tk[b]); for (const i of c) { T[o * 4] = X[i]; T[o * 4 + 1] = Z[i]; T[o * 4 + 2] = .75 + hash(i + sd) * .6; T[o * 4 + 3] = D.Tk[i] + hash(i * 3 + sd) * .9; o++; } }); cs[16] = o; out.T = { n, T, cs }; }
+  { const n0 = D.Tx ? D.Tx.length : 0, C = ts / 4, cells = Array.from({ length: 16 }, () => []); let x = 0, z = 0, n = 0; const X = [], Z = []; for (let i = 0; i < n0; i++) { x += D.Tx[i]; z += D.Tz[i]; X.push(x / q); Z.push(z / q); /* hanya sebagian pohon yang ditanam supaya kota tidak tertutup daun */ if (hash(i * 5.3 + sd * 1.9) > .3 || SK.length && kena(X[i], Z[i])) continue; n++; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); } const T = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0; cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => D.Tk[a] - D.Tk[b]); for (const i of c) { T[o * 4] = X[i]; T[o * 4 + 1] = Z[i]; T[o * 4 + 2] = .75 + hash(i + sd) * .6; T[o * 4 + 3] = D.Tk[i] + hash(i * 3 + sd) * .9; o++; } }); cs[16] = o; out.T = { n, T, cs }; }
   { const n = D.Px ? D.Px.length : 0, L = new Float32Array(n * 3); for (let i = 0; i < n; i++) { L[i * 3] = D.Px[i] / q; L[i * 3 + 1] = D.Pz[i] / q; L[i * 3 + 2] = D.Pa[i] / 255 * Math.PI * 2; } out.L = L; }
   return out;
 }
@@ -106,6 +106,6 @@ export const buffers = (o, a = []) => { for (const k in o) { const v = o[k]; if 
 
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   self.onmessage = async (e) => {
-    const m = e.data; try { const r = m.t === 'tile' ? await buildTile(await loadTile(m.url, m.key), m.key, m.ts, m.q) : buildTower(...m.a); self.postMessage({ id: m.id, r }, buffers(r)); } catch (x) { self.postMessage({ id: m.id, err: String(x) }); }
+    const m = e.data; try { const r = m.t === 'tile' ? await buildTile(await loadTile(m.url, m.key), m.key, m.ts, m.q, m.skip) : buildTower(...m.a); self.postMessage({ id: m.id, r }, buffers(r)); } catch (x) { self.postMessage({ id: m.id, err: String(x) }); }
   };
 }

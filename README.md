@@ -1,11 +1,21 @@
 # Raksasa Jakarta
 
-Game 3D jelajah bebas di browser. Kamu mengendalikan dua robot raksasa orisinal di Jakarta dan Kepulauan Seribu: berjalan, berlari, terbang, menyelam, dan merobohkan gedung.
+Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu sebagai robot raksasa atau manusia biasa: berjalan, berlari, terbang, menyelam, dan merobohkan gedung.
 
 - **Macan Wojo**: harimau baja dengan ekor keris dan loreng menyala.
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
+- **KARVANTH**: robot ibex pemanjat dengan tanduk besar.
+- **SULUHAN**: robot penjaga mercusuar yang membawa lentera dan tongkat.
+- **Manusia**: warga setinggi 1,7 m yang bisa berjalan, naik motor, dan berenang.
 
-Setiap part bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar, kaki, ekor, punggung, dan warna.
+Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar, kaki, ekor, punggung, dan warna.
+
+## Isi kota
+
+- Ikon yang dimodelkan khusus: kawasan Bundaran HI, Blok M (Pasaraya, Blok M Plaza, Blok M Square, terminal, Taman Literasi), One Belpark, Wisma 46, Kota Tua, Katedral, Pancoran, DPR, PIK, Jembatan Cinta, Pulau Pramuka, sampai mercusuar Pulau Sebira.
+- Waktu bisa diatur dari pagi sampai malam, lengkap dengan hujan dan lampu kota.
+- Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
+- Teleport ke puluhan lokasi, dan menu **Reset kota** untuk mendirikan lagi semua bangunan yang roboh.
 
 ## Menjalankan
 
@@ -26,10 +36,13 @@ Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 | Spasi | Lompat, lalu terbang atau naik |
 | F / X | Terbang / turun dan menyelam |
 | Klik kiri / kanan | Serang / tembak |
-| Q / E | Auman atau hentakan / laser |
-| C / G | Ganti robot / hangar |
+| Q / E | Serangan area / laser |
+| C atau 1 sampai 5 | Ganti karakter |
+| G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |
+
+Saat menjadi manusia: F naik atau turun motor, E merekam dengan ponsel, Q melambai.
 
 Di HP, kontrol sentuh muncul otomatis.
 
@@ -46,4 +59,4 @@ Membuat ulang aset: `fetch_overture.py` mengunduh data, `build_world.py` menyusu
 - Data peta: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Google Open Buildings (CC BY 4.0), Microsoft. Berkas turunan data peta di `assets/` mengikuti ODbL.
 - Three.js: lisensi MIT, lihat `vendor/three.LICENSE`.
 - Bentuk robot, suara, dan antarmuka dibuat khusus untuk game ini.
-- Tinggi dan tampilan banyak bangunan adalah perkiraan, bukan salinan persis.
+- Tinggi dan tampilan banyak bangunan, termasuk ikon kota, adalah interpretasi dari data peta dan informasi umum, bukan salinan persis.

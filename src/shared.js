@@ -8,7 +8,7 @@ export const U = {
   uFogDen: f(2e-4), uFogH: f(.0018), uNight: f(), uWet: f(), uUnder: f(), uSeaCol: v3(.02, .16, .2), uSunVis: f(1),
   uFarSh: { value: null }, uFarMat: { value: new THREE.Matrix4() }, uFarOn: f(), uNearC: v3(), uNearR: f(200),
   uGround: { value: null }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
-  uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uFlashC: v3(1, .6, .3),
+  uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uHot: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, -999, 0, 0)) }, uFlashC: v3(1, .6, .3),
 };
 export const SEA = -1.0;                         // tinggi muka laut
 
@@ -22,7 +22,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2
 export const UNI = /* glsl */`
 uniform float uTime,uFogDen,uFogH,uNight,uWet,uUnder,uFarOn,uNearR,uSunVis,uShow;
 uniform vec3 uSunDir,uSunCol,uZen,uHor,uFogSun,uSeaCol,uNearC,uMapR,uFlashC;uniform vec4 uGrid,uFlash;uniform vec2 uGridN;
-uniform sampler2D uFarSh,uGround,uMap,uNoise;uniform mat4 uFarMat;
+uniform vec4 uHot[6];uniform sampler2D uFarSh,uGround,uMap,uNoise;uniform mat4 uFarMat;
 `;
 export const SKYF = /* glsl */`
 vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSunDir),0.);
@@ -56,6 +56,8 @@ C.fog_fragment = 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWPos);';
   C.lights_fragment_begin = k.slice(0, b) + '\n directLight.color*=farShadow(vWPos);\n' + k.slice(b);
 }
 
+// cahaya jalanan yang hangat menerpa apa pun di dekat tanah pada malam hari
+const GLOW = 'if(uNight>.01&&uUnder<.5&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.56,.27)*uNight*.20*exp(-max(vWPos.y,0.)*.045);';
 /** MeshStandardMaterial dengan sisipan GLSL. s: {vp,vn,vt,fp,fc,fr,fe} */
 export function std(p, s = {}, uni = {}) {
   const m = new (s.phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)(p); m.fog = false;
@@ -67,7 +69,7 @@ export function std(p, s = {}, uni = {}) {
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (s.fc || ''))
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (s.fr || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (s.fn || ''))
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (s.fe || ''))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (s.fe || '') + GLOW)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + (s.fa || ''));
   };
   const key = s.key; m.customProgramCacheKey = () => key; return m;
