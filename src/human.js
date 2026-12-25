@@ -1,9 +1,10 @@
 // Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat.
 import * as THREE from 'three';
 import { U, SEA, std, depthOf, clamp, damp, sstep, angd, rnd, lerp } from './shared.js';
-import { Mold, WARGA_VP, motor } from './people.js';
+import { Mold, motor } from './people.js';
 import { kepala, GARIS_GL } from './wajah.js';
 import { selRobot } from './padat.js';
+import { orang, Rangka, gaya, panjangDaur, TULANG_VP } from './tubuh.js';
 const V3 = THREE.Vector3, PI = Math.PI;
 export const SLOT_ORANG = {
   sosok: { label: 'Sosok', opt: { pria: 'Laki-laki', wanita: 'Perempuan' } },
@@ -13,9 +14,9 @@ export const SLOT_ORANG = {
   bawaan: { label: 'Bawaan', opt: { ransel: 'Ransel', kosong: 'Tanpa tas' } },
 };
 export const SET_ORANG = {
-  Raka: [{ sosok: 'pria', rambut: 'pendek', atasan: 'jaket', bawahan: 'panjang', bawaan: 'ransel' }, ['#46543f', '#25304a', '#d8d2c4', '#b98563']],
+  Raka: [{ sosok: 'pria', rambut: 'pendek', atasan: 'jaket', bawahan: 'panjang', bawaan: 'ransel' }, ['#5d6b52', '#3a4a66', '#d8d2c4', '#bd9276']],
   Sari: [{ sosok: 'wanita', rambut: 'kuncir', atasan: 'kaos', bawahan: 'panjang', bawaan: 'ransel' }, ['#d9c9a8', '#3b4a63', '#b5482f', '#cf9d7a']],
-  Dimas: [{ sosok: 'pria', rambut: 'topi', atasan: 'batik', bawahan: 'pendek', bawaan: 'kosong' }, ['#5a3018', '#3a3a34', '#22262b', '#96684a']],
+  Dimas: [{ sosok: 'pria', rambut: 'topi', atasan: 'batik', bawahan: 'pendek', bawaan: 'kosong' }, ['#5a3018', '#3a3a34', '#22262b', '#a5775a']],
   Laras: [{ sosok: 'wanita', rambut: 'kerudung', atasan: 'jaket', bawahan: 'rok', bawaan: 'kosong' }, ['#33584f', '#2b2a2e', '#a8646f', '#cb9a78']],
 };
 // warna: 0 kulit 1 atasan 2 bawahan 3 rambut 4 sepatu 5 tas 6 ponsel 7 kerudung 11 kaos dalam 12 logam 13 putih mata 14 iris 15 bibir 16 sol
@@ -46,25 +47,61 @@ export const KAIN = { fp: 'flat varying vec2 vB;varying vec3 vL,vLN;uniform vec3
       else if(k<4.5){c=uW[2]*(.75+.3*n2);hR=.55;}else if(k<5.5){c=mix(uW[2]*.35,uW[0]*.6,.35)*(.75+.25*wv+.2*n);hN=fo*.6;hR=.8;}
       else if(k<6.5){c=vec3(.015);hR=.12;}else if(k<7.5){c=uW[2]*(.8+.22*n+.1*wv);hN=fo*2.;hR=.78;}else if(k<12.5&&k>11.5){c=vec3(.6,.58,.52);hR=.3;}else if(k<13.5){c=vec3(.78,.77,.74);hR=.25;if(vL.y>1.5)c=mataW(vL,c,hR);}else if(k<14.5){c=vec3(.025,.014,.008);hR=.08;}else if(k<15.5){c=uW[3]*vec3(.95,.55,.5);hR=.45;}else if(k<16.5){c=vec3(.7,.69,.66)*(.7+.35*n2);hR=.7;}else{c=uW[2]*.42*(.8+.3*wv);hR=.86;}
       diffuseColor.rgb=c;}`, fr: 'roughnessFactor=hR;', fn: 'normal=normalize(normal+vec3(hN.x,hN.y,0.)*.8);', fe: 'if(abs(uPot.y)>.5)totalEmissiveRadiance+=vec3(.5,.8,2.)*exp(-abs(vL.y-uPot.x)*24.)*7.;if(vB.x<.5){vec3 S=normalize((viewMatrix*vec4(uSunDir,0.)).xyz);totalEmissiveRadiance+=uW[3]*vec3(1.,.42,.3)*uSunCol*pow(1.-max(dot(normalize(vNormal),normalize(vViewPosition)),0.),2.5)*.03*(1.-uNight);}' };
+/** resep bahan tubuh baru: kulit, rajut, denim, batik, sepatu, rambut; vM = bahan, uv (meter), teduh */
+export const BAHAN = { fp: 'varying vec4 vM;varying vec3 vL,vLN;uniform vec3 uW[4];uniform float uBt;uniform vec4 uPot;float hR,hH,hS;vec2 hN;' + GARIS_GL + `
+vec3 tonjol(vec3 N,vec3 V,float h){vec3 a=dFdx(-V),b=dFdy(-V),r=cross(b,N),t=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(h)*r+dFdy(h)*t);return normalize(abs(d)*N-g);}
+float garisJ(float d,float w){return smoothstep(w,w*.35,abs(d));}
+`, fc: `if(uPot.y>.5&&vL.y<uPot.x||uPot.y<-.5&&vL.y>uPot.x)discard;{float k=floor(vM.x+.5);vec2 w=vM.yz;float fw=fwidth(vL.y)+fwidth(vL.x)+fwidth(vL.z),dk=1.-smoothstep(.0006,.0022,fw);vec2 ww=vec2(vL.x+vL.z*.7,vL.y);float n=texture2D(uNoise,ww*1.7).r,n2=texture2D(uNoise,ww*7.3+.3).g,n3=texture2D(uNoise,(vM.x<.5||vM.x>23.5?ww:w)*23.).r;vec3 c;hR=.85;hN=vec2(0.);hH=0.;hS=0.;
+  if(k>22.5&&k<23.5){float h=vM.w,ik=step(.5,fract(uBt*.5+.0)*0.);vec2 q=w;q+=(texture2D(uNoise,w*9.).rg-.5)*.0045*h;float ld=smoothstep(.0006,.0022,fw);vec2 g=q/.0085,gi=floor(g);float d1=9.;vec2 dv=vec2(0.);float id=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 o=gi+vec2(float(i),float(j)),r=fract(sin(vec2(dot(o,vec2(127.1,311.7)),dot(o,vec2(269.5,183.3))))*43758.5453);vec2 e=o+r-g;float d=dot(e,e);if(d<d1){d1=d;dv=e;id=r.x;}}float gp=1.-sqrt(d1)*.95,st=texture2D(uNoise,q*31.).r*.5+texture2D(uNoise,q*67.+.3).g*.5;float tg=.30+.62*gp+(id-.5)*.30+(st-.5)*mix(.85,.25,ld);if(h>.10&&h>tg)discard;c=mix(vec3(.0055,.0042,.0038),vec3(.034,.023,.017),h*h*.75+.35*(st-.35));c*=.75+.5*id;diffuseColor.rgb=c;hR=.46+.2*(1.-st);hN=-dv*.75*(.3+h)+(vec2(st)-.5)*.5;}else{float kr=texture2D(uNoise,w*vec2(3.1,2.3)).r+.5*texture2D(uNoise,w*vec2(7.3,5.1)+.4).g;
+  if(k<.5||k>23.5){hS=1.;if(k<.5&&vL.y>1.447&&abs(vL.x)<.1&&abs(vL.z)<.14){float ro;vec2 hn;c=kulitW(uW[3],vL,vLN,step(1.5,uBt),n,n2,vec3(0.),ro,hn);hR=ro+.05;hN=hn;hH=texture2D(uNoise,(vL.xy+vL.z)*37.).g*.00022*dk;}
+    else{c=uW[3]*(.95+.16*n+.10*(n2-.5));hR=.54;hH=n3*.00030*dk;if(vM.y>4.9&&vM.y<5.1){float q=vM.z,b=exp(-pow((q-.42)/.055,2.))+exp(-pow((q-.70)/.045,2.));c*=mix(vec3(1.),vec3(.93,.76,.70),b*.55*step(.0,vLN.x*sign(vL.x)));c=mix(c,c*vec3(1.08,.84,.80),smoothstep(.78,1.,q)*.6);hH+=b*.00016*sin(q*300.)*dk;}else if(vL.y<.88&&vL.y>.74){float o=step(.2,vLN.x*sign(vL.x));c=mix(c*vec3(1.06,.93,.88),c,o);hH+=o*.0010*texture2D(uNoise,vec2(vL.z*9.,vL.y*2.6)).r;}}}
+  else if(k<1.5||k>18.5&&k<19.5){c=uW[0]*(.88+.20*n);float rib=step(18.5,k);
+    if(rib<.5&&(uBt>.5&&uBt<1.5||uBt>2.5)){vec2 q=w*vec2(1.,1.)*13.;q=mat2(.707,.707,-.707,.707)*q;vec2 f=fract(q)-.5;float a=min(length(f*vec2(1.,2.6)),length(f*vec2(2.6,1.)));float ptl=smoothstep(.36,.33,a)-smoothstep(.27,.24,a)*.55,dt=smoothstep(.085,.06,length(f));vec2 e=.5-abs(f);float gd=smoothstep(.055,.035,min(e.x,e.y))*.8,ck=texture2D(uNoise,q*.31).r;c*=.8+.4*ck;c=mix(c,vec3(.70,.50,.27),clamp(ptl+gd,0.,1.)*.88);c=mix(c,vec3(.86,.78,.60),dt);hR=.72;hH=n3*.00014*dk+kr*.0022;}
+    else if(rib<.5){float jr=sin(w.x*3600.)*sin(w.y*2700.);hH=(jr*.00009+n3*.00012)*dk+kr*.0026;c*=1.+.05*jr*dk;c*=.93+.14*n3;hR=.93;float sm=garisJ(abs(w.x)-.2595,.0022)*step(.9,vL.y);c*=1.-.3*sm;}
+    else{float r=abs(vL.y-1.43)<.03?w.x*900.:w.x*760.;float s=sin(r);hH=(s*.00055)*dk+kr*.001;c*=.80+.16*s*dk;hR=.95;}}
+  else if(k<2.5){float tw=sin((w.x+w.y*.55)*2300.);float pu=smoothstep(.62,.95,n2*.45+.55*n);c=uW[1]*(.80+.22*n+.12*tw*dk);float dp=smoothstep(.1,.8,vLN.z);c=mix(c,c*1.55+.025,(.40*exp(-pow((vL.y-.66)/.13,2.))+.32*exp(-pow((vL.y-.47)/.06,2.)))*dp*(.6+.6*n));c=mix(c,c*1.35+.012,pu*.3);
+    float sm=garisJ(w.x-.1178,.0030)+garisJ(w.x+.1178,.0030)*.7,jt=garisJ(abs(w.x-.1178)-.0052,.0011)*step(.45,fract(w.y*210.));float sk=garisJ(vL.y-(.955-1.45*max(0.,abs(vL.x)-.085)),.0032)*step(.075,abs(vL.x))*step(.02,vL.z);float hm=garisJ(vL.y-.062,.0016);c*=1.-.42*clamp(sm+sk+hm,0.,1.);c=mix(c,vec3(.50,.36,.17),jt*.5*dk);hH=tw*.00012*dk+kr*.0030-.0010*clamp(sm+sk+hm,0.,1.);hR=.90;}
+  else if(k<3.5){float st=texture2D(uNoise,vec2(atan(vL.x,vL.z+.01)*7.,vL.y*2.2)).b,s3=texture2D(uNoise,vL.xz*19.+vL.y*7.).r;c=mix(vec3(.010,.0075,.0065),vec3(.040,.027,.020),st*st*.9+s3*.3);hR=.42+.16*s3;hN=vec2(st-.5,s3-.5)*.8;}
+  else if(k<4.5){float jl=sin(vM.y*1500.)*sin(vM.z*1500.),lk=step(8.5,vM.y);c=mix(uW[2]*(.80+.22*n2),uW[2]*.55,lk);float pj=garisJ(vM.z-(.040+.22*max(0.,vM.y-.085)),.0016)*step(-.05,vM.y)*(1.-lk),tb=smoothstep(.0010,-.0010,vM.z-(.047-.9*(vM.y+.055)))*step(vM.y,-.02)*(1.-lk)+smoothstep(.0010,-.0010,vM.z-(.036+.35*max(0.,vM.y-.125)))*step(.115,vM.y)*(1.-lk);c=mix(c,uW[2]*.42,clamp(tb,0.,1.));c*=1.-.45*pj;hH=jl*.00016*dk-pj*.0008+n3*.0002;c*=mix(.72,1.,smoothstep(.02,.05,vM.z+lk));hR=.62;}
+  else if(k<5.5){float wv=sin(vL.x*2600.)*sin(vL.y*2600.);c=mix(uW[2]*.22,uW[0]*.45,.35)*(.80+.18*n+.10*wv*dk);hH=wv*.00012*dk+kr*.0030;hR=.72;}
+  else if(k<6.5){c=vec3(.012);hR=.10;if(vLN.x<-.5&&abs(vL.y-.80)<.068&&abs(vL.z-.022)<.032)c=vec3(.02,.025,.03);}
+  else if(k<7.5){float gl=texture2D(uNoise,ww*vec2(1.7,.6)).r;c=uW[2]*(.80+.26*gl);hH=gl*.0012+sin(vL.x*2400.)*sin(vL.y*2400.)*.00005*dk;hR=.70;}
+  else if(k<11.5&&k>10.5){float jr=sin(w.x*3600.)*sin(w.y*2700.);c=vec3(.70,.69,.66)*(.92+.12*n3+.04*jr*dk);hH=jr*.00008*dk+kr*.0020;hR=.90;}
+  else if(k<12.5&&k>11.5){float g=step(.0,sin(vM.z*6.283));c=vec3(.42,.41,.38)*(.55+.45*g*dk+.45*(1.-dk));hR=.32;hH=g*.0006*dk;}
+  else if(k<13.5){c=vec3(.78,.77,.74);hR=.25;if(vL.y>1.5)c=mataW(vL,c,hR);}else if(k<14.5){c=vec3(.020,.012,.008);hR=.4;}else if(k<15.5){c=uW[3]*vec3(.95,.55,.5);hR=.45;}
+  else if(k<16.5){float g=sin(vM.y*900.)*step(vM.z,.017);c=mix(vec3(.66,.65,.61),vec3(.50,.49,.46),smoothstep(.016,.004,vM.z))*(.78+.30*n2);c=mix(c,uW[1]*1.4+.05,garisJ(vM.z-.0195,.0018)*.7);hH=g*.0004*dk;hR=.72;}
+  else if(k<17.5){c=uW[2]*.42;hR=.86;}
+  else if(k<18.5){c=vec3(.62,.61,.57)*(.75+.25*sin(vM.z*6.283+vM.y*6.283));hR=.85;}
+  else if(k<20.5){c=vec3(.05,.035,.025);hR=.35;}
+  else if(k<21.5){c=vec3(.66,.65,.62)*(.82+.16*sin(vM.y*60.));hR=.95;hH=sin(vM.y*60.)*.0004*dk;}
+  else{float t=smoothstep(.72,.90,vM.z);c=mix(uW[3]*vec3(1.22,.98,.94),vec3(.72,.62,.55),t*.75);c=mix(c,vec3(.80,.68,.60),smoothstep(.20,.05,vM.z)*.35);hR=.28;}
+  diffuseColor.rgb=c*mix(vec3(vM.w),vec3(1.),hS*.18*vec3(1.,.5,.4));}}`, fr: 'roughnessFactor=hR;', fn: 'normal=normalize(tonjol(normal,vViewPosition,hH)+vec3(hN,0.)*.6);',
+  fe: `if(abs(uPot.y)>.5)totalEmissiveRadiance+=vec3(.5,.8,2.)*exp(-abs(vL.y-uPot.x)*24.)*7.;{vec3 Vv=normalize(vViewPosition),Sv=normalize((viewMatrix*vec4(uSunDir,0.)).xyz);float nv=max(dot(normal,Vv),0.),nl=dot(normalize(vNormal),Sv),fr=pow(1.-nv,3.);if(hS>.5){float ss=smoothstep(-.42,.02,nl)*smoothstep(.55,.0,nl);totalEmissiveRadiance+=uW[3]*vec3(1.,.42,.28)*uSunCol*(ss*.022+fr*.010)*vM.w*(1.-uNight);}else if(vM.x<2.5||vM.x>18.5&&vM.x<20.)totalEmissiveRadiance+=diffuseColor.rgb*uSunCol*fr*(.10+.10*max(nl,0.))*vM.w*(1.-uNight);}` };
 export class Orang {
   constructor(bots, scene, mat, set = SET_ORANG) {
-    this.type = 'orang'; const [cfg, pal] = Object.values(set)[0]; this.cfg = { ...cfg }; this.pal = [...pal]; this.root = new THREE.Group(); scene.add(this.root); this.root.rotation.order = 'YXZ'; this.meshes = []; this.steps = []; this.legs = []; this.arms = []; this.guns = null; this.act = null; this.explode = 0; this.jet = 0; this.ph = 0; this.g = 0; this.sit = 0; this.film = 0; this.wave = 0; this.prone = 0;
-    const u = this.u = { uPot: { value: new THREE.Vector4() }, uW: { value: [0, 1, 2, 3].map(() => new THREE.Color()) }, uBt: { value: 0 }, uPal: { value: [...Array(8)].map(() => new THREE.Color(.4, .9, .8)) } }; this.mat = { u };
-    const m = this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), std({ roughness: .8 }, { key: 'orang', vp: WARGA_VP + 'varying vec3 vL,vLN;', vn: 'vec3 pP=position,pN=normal;vLN=normal;warga(pP,pN);objectNormal=pN;', vt: 'transformed=pP;vL=position;', ...KAIN }, u)); m.customDepthMaterial = depthOf({ key: 'orang', vp: WARGA_VP, vt: 'vec3 pN=normal;warga(transformed,pN);' }); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.root.add(m);
+    this.type = 'orang'; const [cfg, pal] = Object.values(set)[0]; this.cfg = { ...cfg }; this.pal = [...pal]; this.root = new THREE.Group(); scene.add(this.root); this.root.rotation.order = 'YXZ'; this.meshes = []; this.steps = []; this.legs = []; this.arms = []; this.guns = null; this.act = null; this.explode = 0; this.jet = 0; this.ph = 0; this.lfs = 0; this.lj = 0; this.sit = 0; this.film = 0; this.wave = 0; this.prone = 0; this.lud = 0; this.llr = 0; this.ljl = 0; this.ltl = 0; this.ldg = 0; this.lbl = 0; this.lwk = 0; this.lR = new Rangka();
+    const u = this.u = { uPot: { value: new THREE.Vector4() }, uW: { value: [0, 1, 2, 3].map(() => new THREE.Color()) }, uBt: { value: 0 }, uB: { value: this.lR.larik }, uPal: { value: [...Array(8)].map(() => new THREE.Color(.4, .9, .8)) } }; this.mat = { u };
+    const m = this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), std({ roughness: .8 }, { key: 'orang', vp: TULANG_VP, vn: 'vec3 pP=position,pN=normal;vLN=normal;vM=aM;tulang(pP,pN);objectNormal=pN;', vt: 'transformed=pP;vL=position;', ...BAHAN }, u)); m.customDepthMaterial = depthOf({ key: 'orang', vp: TULANG_VP, vt: 'vec3 pN=normal;tulang(transformed,pN);' }, u); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.root.add(m);
     const [bg] = motor(1), n = bg.attributes.position.count; bg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); this.bm = mat.clone(); this.bm.onBeforeCompile = mat.onBeforeCompile; this.bm.customProgramCacheKey = mat.customProgramCacheKey; const b = this.bike = new THREE.Mesh(bg, this.bm); b.castShadow = b.receiveShadow = true; b.visible = false; this.root.add(b); this.mz = new THREE.Object3D(); this.mz.position.set(0, 1.5, .2); this.root.add(this.mz); this.repaint(); this.build();
   }
   repaint() { this.pal.forEach((p, i) => this.u.uW.value[i].set(p)); this.bm?.color.set(this.pal[0]).multiplyScalar(.9); }
-  build() { const g = badan(this.cfg).geo('aB', 2, true), D = (n, k, v) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(v), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; }; D('iA', 4, [0, 0, 0, 0]); this.iB = D('iB', 4, [0, 0, 0, 2]); this.iC = D('iC', 2, [0, 0]); g.instanceCount = 1; this.mesh.geometry.dispose(); this.mesh.geometry = g; this.tris = g.index.count / 3; this.u.uBt.value = (this.cfg.atasan === 'batik' ? 1 : 0) + (this.cfg.sosok === 'wanita' ? 2 : 0); if (this.u.uBt.value === 2) this.u.uBt.value = 2; }
+  build() { this.basi = { ...this.cfg }; if (this.jadwal) this.bangun(); }
+  /** jala dibuat saat pertama kali tampil */
+  bangun() { const c = this.basi, k = Object.values(c).join(); this.basi = null; this.jadwal = 1; if (k === this.kunci) return; this.kunci = k; const g = orang(c).geo(); this.mesh.geometry.dispose(); this.mesh.geometry = g; this.tris = g.index.count / 3; this.u.uBt.value = (c.atasan === 'batik' ? 1 : 0) + (c.sosok === 'wanita' ? 2 : 0); this.mesh.scale.setScalar(c.sosok === 'wanita' ? .955 : 1.015); }
   set(k, v) { this.cfg[k] = v; this.build(); }
   useSet(n) { const [c, p] = SET_ORANG[n]; this.cfg = { ...c }; this.pal = [...p]; this.repaint(); this.build(); }
   get name() { for (const [n, [c]] of Object.entries(SET_ORANG)) if (n === this.nm) return n; return this.nm || 'Raka'; }
   color(i, c) { this.pal[i] = c; this.repaint(); }
   start() { }
-  /** s: { v, mode, ride, turn, film, wave } */
+  /** s: { v, mode, ride, turn, film, wave, toleh, dongak } */
   update(dt, s) {
-    const g = s.ride ? 0 : s.mode === 'air' ? 1.25 : s.v > 2.6 ? 1 + clamp((s.v - 2.6) / 3.6, 0, 1) : s.v / 1.4; this.g = damp(this.g, g, 9, dt); const op = this.ph; this.ph += dt * (s.mode === 'swim' ? 4.5 + s.v * 1.6 : s.mode === 'air' ? 1.5 : s.v > 2.6 ? 5.6 + s.v * 1.35 : s.v * 4.5); if (s.mode === 'ground' && !s.ride && s.v > .5 && Math.floor(op / PI + .5) !== Math.floor(this.ph / PI + .5)) this.steps.push(1);
-    this.sit = damp(this.sit, s.ride ? 1 : 0, 10, dt); this.film = damp(this.film, s.film ? 1 : 0, 9, dt); this.wave = damp(this.wave, s.wave ? 1 : 0, 9, dt); this.prone = damp(this.prone, s.mode === 'swim' ? .5 + .45 * sstep(.2, 1.5, s.v) : 0, 5, dt); this.roll = damp(this.roll || 0, s.ride ? clamp(-s.turn * s.v * .035, -.6, .6) : 0, 6, dt);
-    const B = this.iB.array, C = this.iC.array; B[0] = this.ph % (PI * 2); B[1] = s.mode === 'swim' ? 1.35 : this.g; B[2] = this.prone < .01 ? 0 : this.prone; C[0] = this.sit > .02 ? -this.sit : this.film * (1 - this.wave) + this.wave * 2; C[1] = 0; this.iB.needsUpdate = this.iC.needsUpdate = true; this.bike.visible = this.sit > .5; this.root.rotation.z = this.roll; this.root.updateMatrixWorld(true);
+    if (this.basi) this.bangun();
+    this.lwk += dt; const darat = s.mode === 'ground' && !s.ride, v = s.v; this.lj = damp(this.lj, s.ride ? 0 : s.mode === 'air' ? 1.25 : v > 2.6 ? 1 + clamp((v - 2.6) / 3.6, 0, 1) : v / 1.4, 9, dt); this.ljl = damp(this.ljl, darat || s.mode === 'air' ? clamp(v / 1.15, 0, 1) : 0, 8, dt); this.llr = damp(this.llr, sstep(2.1, 3.7, v), 7, dt);
+    const o = this.lfs; this.lfs += dt * (s.mode === 'swim' ? .72 + v * .25 : s.mode === 'air' ? .15 : v / panjangDaur(this.ljl, this.llr)); this.ph = this.lfs * PI * 2; if (darat && v > .5 && Math.floor(o * 2) !== Math.floor(this.lfs * 2)) this.steps.push(1);
+    this.sit = damp(this.sit, s.ride ? 1 : 0, 10, dt); this.film = damp(this.film, s.film ? 1 : 0, 9, dt); this.wave = damp(this.wave, s.wave ? 1 : 0, 9, dt); this.prone = damp(this.prone, s.mode === 'swim' ? .5 + .45 * sstep(.2, 1.5, v) : 0, 5, dt); this.roll = damp(this.roll || 0, s.ride ? clamp(-s.turn * v * .035, -.6, .6) : 0, 6, dt); this.lud = damp(this.lud, s.mode === 'air' && !s.ride ? 1 : 0, s.mode === 'air' ? 7 : 12, dt);
+    const tl = s.toleh || 0; this.ltl = damp(this.ltl, Math.abs(tl) > 1.9 ? 0 : clamp(tl, -1.1, 1.1) * (1 - this.llr * .5), 5, dt); this.ldg = damp(this.ldg, clamp(s.dongak || 0, -.5, .45), 5, dt); this.lbl = damp(this.lbl, clamp((s.turn || 0) * .3, -1, 1), 6, dt);
+    gaya(this.lR, { ph: this.lfs % 1, g: this.ljl, r: this.llr, t: this.lwk, sit: this.sit, film: this.film * (1 - this.wave), wave: this.wave, udara: this.lud, renang: this.prone, toleh: this.ltl, dongak: this.ldg, belok: this.lbl }).selesai();
+    this.bike.visible = this.sit > .5; this.root.rotation.z = this.roll - this.lbl * this.llr * Math.min(1, v / 8) * .10 * (1 - this.sit); this.root.updateMatrixWorld(true);
   }
 }
 
@@ -93,7 +130,7 @@ export function langkah(P, dt) {
   halangan(P, p, r, bump); }
   const g2 = C.ground(p.x, p.z); let rf = p.y > -1.3 ? Math.max(C.roof(p.x, p.z, p.y, .7), C.dek(p.x, p.z, p.y + .7)) : -1e9; if (p.y < rf - .7) rf = -1e9; const fl = Math.max(g2, rf); P.floor = fl; P.roofed = rf > g2;
   if (P.mode === 'ground') { if (p.y > fl + .6) { P.mode = 'air'; v.y = Math.min(0, v.y); } else { p.y = damp(p.y, fl, 20, dt); v.y = 0; } } else if (p.y <= fl) { const im = -v.y; p.y = fl; if (P.mode === 'air') { P.mode = 'ground'; if (im > 3) P.sfx.play('langkah', 0, 2); if (im > 14) { P.fx.dust(p.x, p.y, p.z, 1.3, .4); P.shake = .25; } } v.y = Math.max(0, v.y); }
-  sp = Math.hypot(v.x, v.z); m.root.position.copy(p); m.root.rotation.y = P.yaw; P.filmT = Math.max(0, (P.filmT || 0) - dt); P.waveT = Math.max(0, (P.waveT || 0) - dt); m.update(dt, { v: P.pajang || (P.mode === 'swim' ? v.length() : sp), mode: P.mode, ride: P.ride, turn, film: P.filmT > 0, wave: P.waveT > 0 }); for (const _ of m.steps) P.sfx.play('langkah', 0, .5 + sp * .09); m.steps.length = 0;
+  sp = Math.hypot(v.x, v.z); m.root.position.copy(p); m.root.rotation.y = P.yaw; P.filmT = Math.max(0, (P.filmT || 0) - dt); P.waveT = Math.max(0, (P.waveT || 0) - dt); m.update(dt, { v: P.pajang || (P.mode === 'swim' ? v.length() : sp), mode: P.mode, ride: P.ride, turn, film: P.filmT > 0, wave: P.waveT > 0, toleh: P.pajang ? 0 : angd(P.yaw, c.yaw), dongak: P.pajang ? 0 : c.pitch }); for (const _ of m.steps) P.sfx.play('langkah', 0, .5 + sp * .09); m.steps.length = 0;
   for (const t of P.tr) t.on = 0; P.fx.beam.visible = false; P.beamOn = 0; P.wet = false; P.jetV = 0; P.spd = P.mode === 'swim' ? v.length() : sp; P.shake = Math.max(0, P.shake - dt * 2.6); kamera(P, dt); P.under = P.env.cam.position.y < SEA - .1;
 }
 function kamera(P, dt) {

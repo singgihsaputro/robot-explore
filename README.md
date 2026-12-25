@@ -8,7 +8,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **SULUHAN**: kesatria suar bersayap cahaya. Sepuluh bulu sayap terlipat seperti jubah saat berjalan dan mengembang saat terbang. Ia membawa dua pedang cahaya, dan lensa di dadanya menyorot seperti mercusuar pada malam hari.
 - **CAKRABAYU**: kesatria bermahkota Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
 - **KALAGENI**: raksasa bertanduk yang terilhami Batara Kala dan berubah menjadi hypercar. Ia bisa menyelip, menabrak gedung, dan memakai nitro.
-- **Manusia**: warga setinggi 1,7 m yang bisa berjalan, naik motor, dan berenang.
+- **Manusia**: warga setinggi 1,7 m yang bisa berjalan, naik motor, dan berenang. Badannya punya 22 tulang, tangan berjari, kain berlipat, dan rambut berhelai. Warga di jalan memakai tubuh yang sama dengan tiga tingkat detail.
 
 Tekan `V` untuk berubah wujud. Pelat bodi jet dan mobil adalah zirah yang sama dengan yang dipakai robotnya, dan setiap pelat berpindah tempat saat berubah.
 

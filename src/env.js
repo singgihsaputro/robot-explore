@@ -137,9 +137,9 @@ export class Env {
       vec3 vp(vec2 u){float z=texture2D(tD,u).x;vec4 p=pI*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
       void main(){vec2 ts=vec2(textureSize(tD,0)),v0=(floor(vUv*ts+.01)+.5)/ts;float z0=texture2D(tD,v0).x;float ao=1.,ry=0.;float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
         if(z0<1.){vec3 p=vp(v0);if(-p.z<900.){vec2 e=1./ts;vec3 a=vp(v0+vec2(e.x,0.))-p,b=p-vp(v0-vec2(e.x,0.)),c=vp(v0+vec2(0.,e.y))-p,d=p-vp(v0-vec2(0.,e.y));
-          bool kx=vUv.x<e.x*1.6||(vUv.x<1.-e.x*1.6&&abs(a.z)<abs(b.z)),ky=vUv.y<e.y*1.6||(vUv.y<1.-e.y*1.6&&abs(c.z)<abs(d.z));vec3 N=normalize(cross(kx?a:b,ky?c:d));float s=0.;float rad=mix(2.6,9.,smoothstep(40.,400.,-p.z));float rs=min(rad*P[1][1]/-p.z*.5,.12);
+          bool kx=vUv.x<e.x*1.6||(vUv.x<1.-e.x*1.6&&abs(a.z)<abs(b.z)),ky=vUv.y<e.y*1.6||(vUv.y<1.-e.y*1.6&&abs(c.z)<abs(d.z));vec3 N=normalize(cross(kx?a:b,ky?c:d));float s=0.;float rad=mix(mix(.28,2.6,smoothstep(2.,16.,-p.z)),9.,smoothstep(40.,400.,-p.z));float rs=min(rad*P[1][1]/-p.z*.5,.12);
           for(int i=0;i<11;i++){float f=(float(i)+n)/11.;float g=float(i)*2.4+n*6.283;vec2 o=vec2(cos(g),sin(g))*f*rs;o.x*=R.y/R.x;vec2 uo=(floor((v0+o)*ts)+.5)/ts;if(min(uo.x,uo.y)<0.||max(uo.x,uo.y)>1.)continue;vec3 q=vp(uo)-p;float l=length(q);s+=max(0.,dot(N,q)/(l+.001)-.08)*smoothstep(rad*1.4,rad*.3,l);}
-          ao=mix(clamp(1.-s/11.*2.3,0.,1.),1.,smoothstep(500.,900.,-p.z));}}
+          ao=mix(clamp(1.-s/11.*mix(1.5,2.3,smoothstep(2.,16.,-p.z)),0.,1.),1.,smoothstep(500.,900.,-p.z));}}
         if(sun.w>.01){vec2 d=(sun.xy-vUv);float w=1.;for(int i=0;i<14;i++){vec2 u=vUv+d*(float(i)+n)/14.;w=1.-float(i)/18.;ry+=step(1.,texture2D(tD,clamp(u,.001,.999)).x)*w*smoothstep(.55,.0,length((u-sun.xy)*vec2(R.x/R.y,1.)));}ry*=sun.w/14.;}
         gl_FragColor=vec4(ao,ry,0.,1.);}`);
     this.mSR = M({ tD: t(), t: t(), nz: U.uNoise, pI: { value: new THREE.Matrix4() }, P: { value: new THREE.Matrix4() }, V: { value: new THREE.Matrix4() }, vI: { value: new THREE.Matrix4() }, T: U.uTime, wet: U.uWet, night: U.uNight }, /* glsl */`
