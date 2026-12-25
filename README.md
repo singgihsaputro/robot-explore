@@ -19,7 +19,27 @@ Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar,
 - Ikon yang dimodelkan khusus: kawasan Bundaran HI, Blok M (Pasaraya, Blok M Plaza, Blok M Square, terminal, Taman Literasi), One Belpark, Wisma 46, Kota Tua, Katedral, Pancoran, DPR, PIK, Jembatan Cinta, Pulau Pramuka, sampai mercusuar Pulau Sebira.
 - Waktu bisa diatur dari pagi sampai malam, lengkap dengan hujan dan lampu kota.
 - Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
+- 665 gedung tinggi di Jakarta Pusat dan Selatan punya fasad, mahkota, dan lobi sendiri. Pasaraya, kantor Gojek di Blok M, dan kawasan SCBD dimodelkan lebih rinci.
 - Teleport ke puluhan lokasi, dan menu **Reset kota** untuk mendirikan lagi semua bangunan yang roboh.
+
+## Simulasi bencana
+
+Tekan **I** atau buka menu **Simulasi bencana**. Setiap kejadian punya tiga tingkat kekuatan, laporan akibat, dan bisa dihentikan atau dipulihkan kapan saja.
+
+- **Gempa bumi**: gelombang P lalu S, gedung tinggi berayun lambat, rumah rapuh runtuh lebih dulu, likuefaksi di utara, gempa susulan.
+- **Tornado**: dari puting beliung sampai EF5, dengan corong bervolume yang mengangkat atap, pohon, dan kendaraan.
+- **Meteor jatuh**: kilat datang dulu, gelombang kejut menyusul, lalu kawah dan hujan batu.
+- **Ledakan nuklir**: kilat, panas, gelombang kejut, angin balik, awan jamur, dan hujan hitam.
+- **Tsunami**: laut surut, gelombang berlumpur masuk ke daratan, arus balik, lumpur tertinggal.
+- **Gunung meletus**: hujan abu dari Gunung Salak, atau gunung fiksi yang tumbuh di tengah kota.
+
+Angka kerusakan berasal dari model sederhana untuk permainan, bukan alat perencanaan darurat. Rujukan yang dipakai:
+[Cipta dkk. 2018](https://www.mdpi.com/2076-3263/8/4/128) (guncangan di cekungan Jakarta),
+[Maeno dan Imamura](https://luk.staff.ugm.ac.id/jurnal/freepdf/MaenoImamuraKrakatauTsunamiGeneration.pdf) (tsunami Krakatau 1883),
+[USGS](https://volcanoes.usgs.gov/volcanic_ash/pinatubo_1991.html) (abu Pinatubo 1991),
+[Nature 2013](https://www.nature.com/articles/nature12741) (Chelyabinsk),
+[RERF](https://www.rerf.or.jp/library/scidata/scids/ds02/pdf/chapter01/cha01-p42-61.pdf) dan [History.com](https://history.com/topics/world-war-ii/bombing-of-hiroshima-and-nagasaki) (Hiroshima),
+[ICRC](https://www.icrc.org/en/article/faq-nuclear-weapons) (dampak kemanusiaan senjata nuklir).
 
 ## Menjalankan
 

@@ -39,6 +39,7 @@ export class FX {
       fc: `{float r=length(vU),a=0.;float n=texture2D(uNoise,vU*.23+vC.y).r;vec3 c=vec3(.05,.045,.04);
       if(vC.x<.5){a=smoothstep(1.,.3,r+(n-.5)*.9)*.85;float cr=smoothstep(.05,.0,abs(texture2D(uNoise,vU*.16+vC.y).g-.5))*smoothstep(1.,.2,r);a=max(a*.8,cr*.9);}
       else if(vC.x<1.5){vec2 p=vU;a=smoothstep(.42,.34,length((p-vec2(0.,.25))*vec2(1.,1.15)));for(int i=0;i<4;i++){float x=float(i)*.27-.405;a=max(a,smoothstep(.16,.1,length((p-vec2(x,-.35+abs(x)*.35))*vec2(1.,.72))));}a*=.6*(.7+.5*n);}
+      else if(vC.x>3.5){float q=vU.x+(texture2D(uNoise,vec2(vU.y*.11,vC.y*.37)).r-.5)*1.1+(texture2D(uNoise,vec2(vU.y*.7,vC.y)).g-.5)*.22,w=.055*(1.-vU.y*vU.y)+.004,b=vU.x+(texture2D(uNoise,vec2(vU.y*.2,vC.y*.9+.4)).b-.5)*1.7;a=smoothstep(w,w*.45,abs(q))*.96;a=max(a,smoothstep(.022,.006,abs(b))*.7*smoothstep(1.,.5,length(vU)));a=max(a,smoothstep(.2,.0,abs(q))*.22*smoothstep(1.,.6,abs(vU.y)));c=vec3(.012,.01,.009);}
       else if(vC.x>2.5){a=smoothstep(.17,.10,abs(vU.x))*smoothstep(1.,.75,abs(vU.y))*.5*(.55+.75*n);c=vec3(.02);}
       else{a=smoothstep(.0,.05,.42-abs(vU.x))*smoothstep(.0,.05,.95-abs(vU.y))*.55*(.6+.7*n);}
       diffuseColor=vec4(c,a);}` })); cm.frustumCulled = false; cm.receiveShadow = true; cm.renderOrder = -12; sc.add(cm);

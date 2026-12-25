@@ -11,7 +11,7 @@ void ball(inout vec3 P,inout vec3 N,vec3 c,vec3 c0,vec3 v,float t,float yg,vec3 
 `;
 const PV = /* glsl */`
 attribute vec3 aCtr;attribute vec4 aSty;attribute float aBld;attribute vec4 aRel;uniform highp sampler2D uBT;
-varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;
+varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;uniform vec4 uGoy;
 ${MOVE}
 void movePanel(inout vec3 P,inout vec3 N){
   vec3 r=h33(aCtr*1.37+aSty.w);vec4 A=vec4(0.),B=vec4(0.);
@@ -39,9 +39,12 @@ void movePanel(inout vec3 P,inout vec3 N){
       else if(t<th){float a=1.5708*pow(t/T,2.4),c=cos(a),n=sin(a);vec2 w=P.xz-B.xy;float sp=dot(w,D),q=dot(w,Q),hp=P.y-B.w;P.xz=B.xy+D*(sp*c+hp*n)+Q*q;P.y=B.w+hp*c-sp*n;float ns=dot(N.xz,D),nq=dot(N.xz,Q),ny=N.y;N.xz=D*(ns*c+ny*n)+Q*nq;N.y=ny*c-ns*n;}
       else{vec2 l=B.xy+D*(s*cos(hit)+h*sin(hit))+Q*dot(o,Q);vec3 v=vec3(D.x,0.,D.y)*(1.+r.x*12.)+vec3(Q.x,0.,Q.y)*(r.z-.5)*14.;v.y=1.5+r.y*8.;float yg=.15+r.y*4.;P=aCtr+(P-aCtr)*kc;ball(P,N,aCtr,vec3(l.x,yg,l.y),v,t-th,yg*.7,r);vBk=1.;}
     }}
+  if(uGoy.x+uGoy.y>.001&&vBk<.5&&B.z>1.&&!col){ // gempa: makin tinggi gedung, makin lambat dan makin lebar ayunannya
+    float H=B.z,q=clamp(position.y/H,0.,1.),w=6.2832/clamp(H*.024,.35,6.5),ph=fract(floor(aBld+.5)*.618)*1.4;vec2 D=vec2(cos(uGoy.w),sin(uGoy.w));float am=uGoy.x*pow(H/200.,.9)*pow(q,1.35);
+    P.xz+=D*am*sin(uTime*w+ph)+vec2(-D.y,D.x)*am*.4*sin(uTime*w*.93+ph*2.)+D*uGoy.y*.07*min(H/14.,1.)*q*sin(uTime*13.+ph*4.);}
 }`;
 const HV = /* glsl */`
-attribute vec4 iA,iB,aV;attribute vec2 iT;varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;
+attribute vec4 iA,iB,aV;attribute vec2 iT;varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;uniform vec4 uGoy;
 ${MOVE}
 void house(out vec3 P,out vec3 N){
   float w=iA.z,d=iA.w,h=iB.y,sd=iB.w,st=iB.z,rk=fract(sd*17.31),f=aV.w;
@@ -55,6 +58,7 @@ void house(out vec3 P,out vec3 N){
   vS=vec4(kind,sd*255.,h*.5,fract(sd*91.7)*255.);vBk=0.;vDm=max(-iT.x,0.);
   if(iT.x>0.&&uTime>iT.x){float t=uTime-iT.x;vec3 r=h33(vec3(iA.xy,f*7.)+sd*50.);float ca=cos(iB.x),sa=sin(iB.x);vec2 D=vec2(cos(iT.y),sin(iT.y));D=vec2(D.x*ca+D.y*sa,-D.x*sa+D.y*ca);
     vec3 v=N*(1.5+r.x*4.)+vec3(D.x,0.,D.y)*(2.+r.y*7.);v.y=f<3.5?r.y*3.:2.+r.z*6.;ball(P,N,c,c,v,t,.12+r.z*.5,r);vBk=1.;}
+  else if(uGoy.y>.001)P.xz+=vec2(sin(uTime*15.+sd*40.),cos(uTime*13.+sd*70.))*uGoy.y*.075*P.y/max(h,1.);
   float ca=cos(iB.x),sa=sin(iB.x);P.xz=vec2(P.x*ca-P.z*sa,P.x*sa+P.z*ca)+iA.xy;N.xz=vec2(N.x*ca-N.z*sa,N.x*sa+N.z*ca);
 }`;
 
@@ -202,7 +206,7 @@ void fasad(){gW=0.;gI=vec3(0.);
 const FC = 'fasad();diffuseColor.rgb=fC;';
 const FR = 'roughnessFactor=fR;metalnessFactor=fM;';
 const FNN = `{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vU),s1=dFdy(vU);vec3 T=q0*s1.y-q1*s0.y,Bt=q1*s0.x-q0*s1.x;float dt=max(dot(T,T),dot(Bt,Bt));if(dt>0.&&dot(fN,fN)>1e-6){float iv=inversesqrt(dt)*(s0.x*s1.y-s0.y*s1.x<0.?-1.:1.);normal=normalize(normal+(T*fN.x+Bt*fN.y)*iv);}}`;
-const FE = 'totalEmissiveRadiance+=fE;';
+const FE = 'fE*=nyala(vWPos);totalEmissiveRadiance+=fE;';
 
 export function panelMats(bt, far) {
   const df = far ? '#define FARM\n' : '', u = { uBT: { value: bt } }, s = { key: 'panel' + (far ? 'F' : ''), vp: df + PV, vn: 'vec3 pP=position,pN=normal;vU=uv;vS=aSty;vL=position;movePanel(pP,pN);objectNormal=pN;', vt: 'transformed=pP;', fp: FP, fc: FC, fr: FR, fn: FNN, fe: FE };
