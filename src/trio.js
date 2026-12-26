@@ -13,7 +13,7 @@ export const SET_BAJRA = { Gading: [P0, ['#e6e0d2', '#4d8f7f', '#b06a3c', '#b985
 export const SET_SURYA = { Fajar: [{ sosok: 'pria', rambut: 'ikal' }, ['#e4d9c2', '#7d3a14', '#f2a51d', '#b98563']], Senja: [W0, ['#3a2148', '#b84e1c', '#f5b942', '#c48f6c']], Khatulistiwa: [P0, ['#14493f', '#0e332d', '#f0b429', '#96684a']], Gerhana: [{ sosok: 'wanita', rambut: 'ikal' }, ['#1b1b20', '#33333c', '#ff9d2e', '#a87350']] };
 // ---------- badan dasar: baju ketat berotot, tangan mengepal, sepatu ----------
 const BADAN = { p: [[.95, .147, .103], [1.04, .150, .107], [1.14, .172, .120, 0, .005], [1.24, .188, .130, 0, .008], [1.31, .188, .119, 0, .004], [1.352, .18, .1], [1.385, .152, .084], [1.41, .114, .073], [1.432, .08, .064], [1.455, .058, .058]], w: [[.955, .131, .094], [1.04, .124, .091], [1.12, .141, .105, 0, .006], [1.2, .155, .121, 0, .015], [1.26, .157, .118, 0, .013], [1.32, .163, .1, 0, .003], [1.362, .156, .086], [1.39, .13, .073], [1.412, .094, .064], [1.436, .06, .057]] };
-function dasar(c, w) {
+export function dasar(c, w) {
   const m = new Mold(), f = c.sosok === 'wanita', ax = f ? .166 : .188, tr = f ? BADAN.w : BADAN.p, T = (b, k, r, x = 0, z = 0, n = 20) => m.tube([b, k], r, x, z, n), C = (b, k, a, e, r0, r1, n = 8, g = .5) => m.cone([b, k], a, e, r0, r1, n, g), bola = (b, k, x, y, z, a, h, d, n = 18) => T(b, k, [...Array(9)].map((_, i) => { const t = -PI / 2 + i * PI / 8; return [y + Math.sin(t) * h, Math.max(.0005, Math.cos(t) * a), Math.max(.0005, Math.cos(t) * d)]; }), x, z, n);
   T(0, w.badan, [[.80, .110, .088], [.835, .150, .106], [.89, .154, .110], ...tr], 0, 0, 36);
   for (const [s, a, d] of [[1, 1, 5], [-1, 3, 7]]) {
@@ -26,7 +26,7 @@ function dasar(c, w) {
   return { m, f, ax, tr, T, C, bola };
 }
 /** potongan pelindung yang mengikuti lekuk badan: y0..y1, tebal g */
-const rompi = (o, k, y0, y1, g, n = 36) => { const R = o.tr.filter((r) => r[0] >= y0 && r[0] <= y1), B = R.map(([y, a, b, x, z]) => [y, a + g, b + g, x, z]), a = R[0], b = R[R.length - 1]; o.T(0, k, [[a[0] - .004, a[1] - .004, a[2] - .004, 0, a[4] || 0], [a[0] - .003, a[1] + g * .8, a[2] + g * .8, 0, a[4] || 0], ...B, [b[0] + .004, b[1] + g * .6, b[2] + g * .6, 0, b[4] || 0], [b[0] + .002, b[1] - .006, b[2] - .006, 0, b[4] || 0]], 0, 0, n); };
+export const rompi = (o, k, y0, y1, g, n = 36) => { const R = o.tr.filter((r) => r[0] >= y0 && r[0] <= y1), B = R.map(([y, a, b, x, z]) => [y, a + g, b + g, x, z]), a = R[0], b = R[R.length - 1]; o.T(0, k, [[a[0] - .004, a[1] - .004, a[2] - .004, 0, a[4] || 0], [a[0] - .003, a[1] + g * .8, a[2] + g * .8, 0, a[4] || 0], ...B, [b[0] + .004, b[1] + g * .6, b[2] + g * .6, 0, b[4] || 0], [b[0] + .002, b[1] - .006, b[2] - .006, 0, b[4] || 0]], 0, 0, n); };
 // ---------- TOKEK: kepala tokek bermoncong, mata kubah berpupil tegak, bantalan rekat, dan ekor ----------
 function badanTokek(c) {
   const o = dasar(c, { badan: 29, kaki: 29, sepatu: 29, lengan: 29, tangan: 31 }), { m, T, C, bola, ax } = o;
@@ -74,7 +74,7 @@ function badanSurya(c) {
   return m;
 }
 // ---------- pose bertarung bersama ----------
-function laga(m, B, a, k, W, mix, s) {
+export function laga(m, B, a, k, W, mix, s) {
   const si = a.side || 1, R = si > 0 ? ['aR', 'eR', -1] : ['aL', 'eL', 1], L = si > 0 ? ['aL', 'eL', 1] : ['aR', 'eR', -1];
   if (a.name === 'tinju') { const c = W(0, .28), e = W(.30, .46), x = c * (1 - W(.68, 1)); B.w = mix(B.w, mix([.02, -.6 * si, 0], [.18, .62 * si, 0], e), x); B[R[0]] = mix(B[R[0]], mix([.35, R[2] * .5, 0], [1.55, R[2] * -.12, 0], e), x); B[R[1]][0] = lerp(B[R[1]][0], lerp(2.1, .06, e), x); B[L[0]] = mix(B[L[0]], [.9, L[2] * .1, 0], x); B[L[1]][0] = lerp(B[L[1]][0], 1.9, x); B.hL[0] = lerp(B.hL[0], .5 * si, x); B.hR[0] = lerp(B.hR[0], -.5 * si, x); B.kL[0] = lerp(B.kL[0], .5, x); B.kR[0] = lerp(B.kR[0], .4, x); B.dy -= .06 * x; B.tilt *= 1 - x * .5; }
   else if (a.name === 'tendang') { const c = W(0, .26), e = W(.28, .46), x = c * (1 - W(.70, 1)), H = si > 0 ? 'R' : 'L', G = si > 0 ? 'L' : 'R', q = si > 0 ? -1 : 1; B.w = mix(B.w, [-.42 * e, .5 * si, 0], x); B['h' + H] = mix(B['h' + H], mix([.9, q * .1, 0], [1.72, q * .34, 0], e), x); B['k' + H][0] = lerp(B['k' + H][0], lerp(1.9, .06, e), x); B['h' + G][0] = lerp(B['h' + G][0], -.12, x); B['k' + G][0] = lerp(B['k' + G][0], .28, x); B.aL = mix(B.aL, [.7, .5, 0], x); B.aR = mix(B.aR, [.7, -.5, 0], x); B.eL[0] = lerp(B.eL[0], 1.5, x); B.eR[0] = lerp(B.eR[0], 1.5, x); B.dy -= .03 * x; }
@@ -83,11 +83,11 @@ function laga(m, B, a, k, W, mix, s) {
   else if (a.name === 'himpun') { const c = W(0, .4), e = W(.42, .56), x = W(0, .1) * (1 - W(.86, 1)); B.w = mix(B.w, mix([.42, 0, 0], [-.30, 0, 0], e), x); B.n = mix(B.n, mix([.3, 0, 0], [-.35, 0, 0], e), x); B.aL = mix(B.aL, mix([1.1, -.35, 0], [1.2, 1.55, 0], e), x); B.aR = mix(B.aR, mix([1.1, .35, 0], [1.2, -1.55, 0], e), x); B.eL[0] = lerp(B.eL[0], lerp(1.9, .1, e), x); B.eR[0] = lerp(B.eR[0], lerp(1.9, .1, e), x); B.hL = mix(B.hL, [lerp(.7, .1, e), .16, 0], x); B.hR = mix(B.hR, [lerp(.6, .05, e), -.16, 0], x); B.kL[0] = lerp(B.kL[0], lerp(1.2, .1, e), x); B.kR[0] = lerp(B.kR[0], lerp(1.1, .1, e), x); B.dy -= .16 * x * (1 - e); B.tilt *= 1 - x; }
 }
 /** pukulan atau tendangan beruntun; pamungkas tiap hitungan ketiga */
-function pukul(P, nama, r, k, pamungkas) {
+export function pukul(P, nama, r, k, pamungkas) {
   const m = P.m, D = P.sinceHit < 1 ? ++P.combo : (P.combo = 0), f = P.mode === 'fly' ? P.aimRay()[1] : hadap(P), ak = D % 3 === 2, c = m.o.gerak.kilau; P.sinceHit = 0; P.arahT = .5; if (P.mode === 'ground') P.vel.addScaledVector(f, ak ? 14 : 8);
   m.start(nama, ak ? .52 : .36, { side: D % 2 ? -1 : 1, at: .40, hit: () => { const q = P.pos.clone().addScaledVector(f, 1.7).setY(P.pos.y + 1.2 + f.y * 1.4), a = P.strike(q, ak ? r * 1.35 : r, ak ? k * 1.3 : k, f); if (a.n) { kelap(P, q, ak ? 26 : 12, ak ? 18 : 11, c); if (ak) P.fx.wave(q.x, q.y - .6, q.z, r * 2, c, .35); } if (ak) pamungkas?.(q, f, a); } }); P.sfx.play('whoosh', 0, ak ? 1.1 : .7);
 }
-const sibuk = (m) => m.act && m.act.name !== 'jongkok' && m.act.t / m.act.dur < .72;
+export const sibuk = (m) => m.act && m.act.name !== 'jongkok' && m.act.t / m.act.dur < .72;
 const batang = (P, n, w, warna, o = {}) => { const g = new THREE.CylinderGeometry(w, w * (o.k || 1), 1, 7, 1, true); g.translate(0, .5, 0); g.rotateX(PI / 2); const M = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(g, o.mat || std({ color: warna, roughness: .35 }, { key: 'zirahbatang' })); m.visible = false; m.frustumCulled = false; m.castShadow = !o.mat; P.env.scene.add(m); M.push(m); } return M; };
 const rentang = (q, a, b) => { q.visible = true; q.position.copy(a); q.lookAt(b); q.scale.set(1, 1, a.distanceTo(b)); };
 // ---------- kekuatan TOKEK ----------

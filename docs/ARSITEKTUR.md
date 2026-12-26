@@ -299,7 +299,13 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 | `ambil.js` | Mengambil alih mobil dan motor, menabrak, tercebur |
 | `udara.js` | Lalu lintas udara, terbang, mendarat, parasut, jatuh ke laut |
 | `laut.js` | `B=1..3` lalu lintas laut, mengemudikan semua kapal, tenggelam, teleport, tsunami |
+| `kali.js` | Kali, kolam, jembatan, dan apa yang terjadi saat tercebur |
+| `senjata.js` | Senjata warga: genggaman, bidikan, peluru, kapan disimpan |
+| `wujud.js` | CANDRASA dan LESUS: berubah wujud, semua jurus, bayangan, langit pulih, tampilan tersimpan |
+| `dukung.js` | Lembar Dukung pengembang; `ASLI=1` memeriksa gambar yang benar-benar terpasang |
+| `zoom.js` | Halaman tidak bisa membesar di HP dan desktop |
 | `kinerja.js` | Waktu CPU per frame |
+| `bingkai.js` | Waktu gambar, panggilan, dan segitiga di beberapa tempat |
 | `dokumen.js` | Nama berkas dan fungsi di dokumen masih ada di kode |
 | `foto.js`, `potret.js` | Membuat gambar, bukan uji |
 | `jalan.js` | Penjalan satu skrip: server lokal, Chromium, mode manual |

@@ -22,8 +22,10 @@ Kecepatan dalam meter per detik (kalikan 3,6 untuk km/jam). Sumber: `SPEC` dan `
 | 0 | BAJRA | 1,85 m | lari 30 | 52 / 300 | Berzirah porselen |
 | - | SURYA | 1,85 m | lari 70 | 60 / 640 | Pembawa tenaga matahari |
 | = | WALUKU | kapal | | 190 / 900 | Kapal antarbintang, bisa ke luar angkasa |
+| [ | CANDRASA | 1,85 m | lari 50 | 40 / 250 | Pendekar pedang rembulan |
+| ] | LESUS | 1,8 m | lari 60 | 42 / 210 | Ninja penunggang angin |
 
-GUNTUR, TOKEK, BAJRA, dan SURYA mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka lari di tabel berlaku untuk wujud pahlawan.
+GUNTUR, TOKEK, BAJRA, SURYA, CANDRASA, dan LESUS mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka lari di tabel berlaku untuk wujud pahlawan.
 
 Robot bisa dibongkar pasang di hangar (`G`): bagian badan, warna, dan set jadi. Manusia bisa berganti sosok, rambut, dan baju.
 
@@ -47,7 +49,11 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 | TOKEK | Tendang | Ayun | Getah | Tarik |
 | BAJRA | Tinju | Telapak | Roket | Kubah |
 | SURYA | Hantam | Bola api | Suar | Sinar |
+| CANDRASA | Tebas | Sabit candra | Kelebat | Gerhana |
+| LESUS | Pukul | Pusaran | Bayangan | Angin lesus |
 | WALUKU | Plasma | Torpedo | Gravitasi | Ke angkasa |
+
+CANDRASA: tebasan ketiga membelah tanah; sabit candra membesar sambil melaju dan menembus rumah; gerhana meredupkan langit beberapa detik (`redup` di `src/candrasa.js`, dipulihkan `badai` di `src/guntur.js`). LESUS: pusaran diputar 0,4 detik di telapak lalu dibawa menerjang sampai 72 m; bayangan adalah tiga kembaran yang meniru geraknya dengan jeda 0,12 sampai 0,27 detik selama 15 detik dan ikut memukul; angin lesus berjalan 10 detik dan mengangkat mobil serta orang (yang bangun lagi).
 
 ![CAKRABAYU sebagai jet](gambar/monas-jet.jpg)
 
@@ -132,7 +138,7 @@ Tekan `F` dari dermaga, atau saat berenang di sampingnya.
 | Klik kiri, J / klik kanan, K | Serang / senjata jauh |
 | Q / E / V | Jurus / jurus pamungkas / berubah wujud |
 | Z / Shift + Z | Senjata warga berikutnya / sebelumnya |
-| 1 sampai 0, -, = / C / L | Pilih karakter / karakter berikutnya / layar karakter |
+| 1 sampai 0, -, =, [, ] / C / L | Pilih karakter / karakter berikutnya / layar karakter |
 | G / B / I | Hangar / teleport / simulasi |
 | M / T / R / U | Peta / waktu / hujan / menyeberang ke Jakarta satunya |
 | P / N / H / Esc | Mode foto / suara / bantuan / jeda |

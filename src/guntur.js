@@ -66,7 +66,8 @@ function aksi(P, k) {
 /** badai: awan menggelap, kilat menyambar sekeliling. Tetap diurus walau pemain berganti karakter */
 export function badai(P, dt) {
   if (P.badai > 0) { P.badai -= dt; P.bdT -= dt; if (P.bdT < 0 && P.badai > .4) { P.bdT = rnd(.10, .26); const a = rnd(6.28), r = 16 + 105 * Math.sqrt(Math.random()), x = P.pos.x + Math.cos(a) * r, z = P.pos.z + Math.sin(a) * r, h = P.city.ray(new V3(x, Math.max(330, P.pos.y + 60), z), new V3(0, -1, 0), 900); halilintar(P, h.p, 9.5, 1.2, new V3(Math.cos(a) * .4, -.8, Math.sin(a) * .4).normalize(), 7); if (P.sakti && Math.random() < .5) P.fx.petir(new V3(P.pos.x + rnd(-30, 30), P.pos.y + 220, P.pos.z + rnd(-30, 30)), P.m.ujung(), PETIR, 3); } }
-  else if (P.bk && !(P.badai > 0)) { const e = P.env; if (!P.bkT) { P.bkT = 1; if (!P.G?.bc?.s) e.kelamT = 0; } if (P.G?.bc?.s || e.kelam < .004) { if (!P.G?.bc?.s) [e.kc, e.kd, e.kn, e.kl, e.kc2] = P.bk; P.bk = null; P.bkT = 0; } }
+  else if (P.gh > 0) P.gh -= dt; // langit gerhana milik CANDRASA
+  else if (P.bk) { const e = P.env; if (!P.bkT) { P.bkT = 1; if (!P.G?.bc?.s) e.kelamT = 0; } if (P.G?.bc?.s || e.kelam < .004) { if (!P.G?.bc?.s) [e.kc, e.kd, e.kn, e.kl, e.kc2] = P.bk; P.bk = null; P.bkT = 0; } }
 }
 function lemparan(P, dt) {
   const m = P.m, q = P.pt, C = P.city; if (m.palu === 'tangan' || !q) return; const h = P.pos.clone().add(new V3(0, 1.45, 0)); q.a += dt * 26;

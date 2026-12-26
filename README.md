@@ -19,12 +19,14 @@ Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar,
 
 ## Pahlawan super
 
-Empat karakter seukuran manusia yang mulai sebagai warga biasa lalu berubah dengan tombol **V**. Semuanya rancangan asli.
+Enam karakter seukuran manusia yang mulai sebagai warga biasa lalu berubah dengan tombol **V**. Semuanya rancangan asli.
 
 - **GUNTUR**, ksatria badai: palu yang bisa dilempar dan kembali, sambaran petir, badai, terbang supersonik.
 - **TOKEK**, pemanjat gedung: merayap di dinding, berayun dengan tali lentur (tahan klik kanan), tembakan getah.
 - **BAJRA**, zirah porselen berpendorong: tembakan telapak tangan, kawanan roket mini, kubah pendorong.
 - **SURYA**, tenaga matahari: bola api, sinar panas, ledakan suar, terbang paling cepat.
+- **CANDRASA**, pendekar pedang rembulan: tebasan beruntun, sabit cahaya gelap yang melesat dari pedang besarnya, dan gerhana yang membelah gedung.
+- **LESUS**, ninja penunggang angin: pusaran di telapak tangan yang dihantamkan ke lawan, memecah diri jadi empat, dan angin lesus yang mengangkat mobil.
 
 ## Senjata
 
@@ -109,7 +111,7 @@ Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 | Q / E | Jurus / jurus pamungkas |
 | V | Berubah wujud, naik atau keluar |
 | Z | Ganti senjata saat menjadi manusia |
-| 1 sampai 9, 0, -, = atau C | Ganti karakter |
+| 1 sampai 9, 0, -, =, [, ] atau C | Ganti karakter |
 | G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |

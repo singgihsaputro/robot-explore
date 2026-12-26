@@ -32,9 +32,9 @@ export function kisi(m, tag, nu, nv, f, tutup = 0, bk = 0) {
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const A = o + j * W + i, B = o + j * W + (tutup ? (i + 1) % W : i + 1), C = A + W, D = B + W; bk ? m.i.push(A, C, B, B, C, D) : m.i.push(A, B, C, B, D, C); } return m;
 }
 /** helai rambut pipih meruncing mengikuti kurva; n = arah permukaan kulit kepala */
-function helai(m, k, P, n, w, t, sg = 7, uj = .12, NN = 6) {
+function helai(m, k, P, n, w, t, sg = 7, uj = .12, NN = 6, b = 0) {
   const c = new THREE.CatmullRomCurve3(P.map((p) => p.isVector3 ? p : new V3(...p)), false, 'centripetal'), nn = n.clone(), o = new V3(), T = new V3(), s = new V3(), q = new V3(), F = []; for (let i = 0; i <= sg; i++) { const u = i / sg; c.getPoint(u, o); c.getTangent(u, T); s.crossVectors(T, nn).normalize(); q.crossVectors(s, T).normalize(); nn.copy(q); const g = (u < .18 ? mix(.62, 1, u / .18) : 1) * mix(1, uj, ss(.45, 1, u)); F.push([o.clone(), s.clone(), q.clone(), w * g, t * mix(1, .4, u)]); }
-  return kisi(m, [0, k], NN, sg, (u, v) => { const [O, S, Q, a, b] = F[Math.round(v * sg)], r = u * 2 * PI, C = Math.cos(r) * a, D = Math.sin(r) * b; return [O.x + S.x * C + Q.x * D, O.y + S.y * C + Q.y * D, O.z + S.z * C + Q.z * D]; }, 1, 1);
+  return kisi(m, [b, k], NN, sg, (u, v) => { const [O, S, Q, a, h] = F[Math.round(v * sg)], r = u * 2 * PI, C = Math.cos(r) * a, D = Math.sin(r) * h; return [O.x + S.x * C + Q.x * D, O.y + S.y * C + Q.y * D, O.z + S.z * C + Q.z * D]; }, 1, 1);
 }
 // tempurung untuk akar rambut: th 0 di puncak, ph 0 ke depan
 const KP = new V3(0, 1.607, -.002); function kulit(th, ph, o = 0) { const n = new V3(Math.sin(th) * Math.sin(ph) / .0765, Math.cos(th) / .0815, Math.sin(th) * Math.cos(ph) / (Math.cos(ph) > 0 ? .0985 : .1015)), p = new V3(Math.sin(th) * Math.sin(ph) * .0765, Math.cos(th) * .0815, Math.sin(th) * Math.cos(ph) * (Math.cos(ph) > 0 ? .0985 : .1015)).add(KP); n.normalize(); return [p.addScaledVector(n, o), n]; }
@@ -89,6 +89,15 @@ function rambut(m, f, R) {
   const dasar = (yb, th, k = 3, nv = 16) => kisi(m, [0, k], 72, nv, (u, v) => { const a = (u - .5) * 2 * PI, y0 = yb(abs(a)), y = mix(y0, 1.688, 1 - (1 - v) ** 1.6), p = muka(a, Math.min(1.6879, y), f), n = new V3(p[0] / .0765, (y - 1.607) / .0815 + .001, p[2] / .10).normalize(), t = th(abs(a), v) * ss(-.02, .22, v) - .0012 * (1 - ss(0, .1, v)); return [p[0] + n.x * t, p[1] + n.y * t, p[2] + n.z * t]; }, 1);
   const tinggi = (a) => mix(mix(1.6405, 1.625, ss(.5, 1.2, a)), 1.603, ss(1.6, 2.7, a)), CR = new V3(.008, 1.692, -.050);
   if (R === 'pendek' || R === 'ikal') { dasar((a) => H(a) + .003, () => .0012, 3, 14); return; } // helainya dibuat cangkang()
+  // berlapis dan acak-acakan milik LESUS: jatuh melewati ikat kepala
+  if (R === 'acak' || R === 'gelombang') {
+    dasar((a) => H(a) + .002, (a, v) => .0030 + .0055 * ss(.1, .8, v), 3, 14); const gl = R === 'gelombang';
+    for (let i = 0; i < 172; i++) {
+      const r = Math.sqrt((i + .5) / 172), ph = i * 2.39996 % (2 * PI), F = Math.cos(ph), A = (n) => acak(i, n), t0 = .06 + r * mix(1.18, .98, F * .5 + .5), tw = (A(3) - .5) * .62 + .16, L = (.46 + .34 * A(2)) * (F > .55 ? .82 : 1), pt = Math.max(F, Math.cos(ph + tw)) > .83 ? .90 + .10 * A(4) : 9, an = .55 + .75 * A(5), P = []; let n0;
+      for (let j = 0; j <= 5; j++) { const q = j / 5, th = Math.min(pt, t0 + L * q), up = .0025 + .0165 * an * Math.sin(Math.min(1, q * 1.12) * PI) ** .8 + .0135 * ss(.92, 1.20, th) + .013 * q * q * A(6) + (pt < 9 ? .012 * q * q : 0), w = gl ? .16 * Math.sin(q * 7 + A(7) * 6) : 0, [p, n] = kulit(th, ph + tw * q ** 1.4 + w, up); if (!j) n0 = n; P.push(p); }
+      helai(m, 3, P, n0, .0088 + .0036 * A(8), .0030, 9, .05, 5);
+    } return;
+  }
   if (R === 'topi') {
     dasar((a) => H(a) + .003, (a, v) => .0055 * (1 - v), 3, 12); const TY = (a) => 1.6235 - .010 * ss(.9, 2.4, abs(a));
     kisi(m, [0, 5], 84, 22, (u, v) => { const a = (u - .5) * 2 * PI, q = v < .06 ? 0 : (v - .06) / .94, y0 = TY(a), t = q * PI / 2, r = Math.cos(t) ** .62, sg = 1 - .010 * ex(-(((((a / (PI / 3)) % 1 + 1) % 1 - .5) / .035) ** 2)) * ss(0, .1, q) * (1 - q), z = Math.cos(a), b = v < .06 ? -.004 * (1 - v / .06) : 0; return [Math.sin(a) * (.0845 + b) * r * sg, y0 + Math.sin(t) * (z > 0 ? .101 : .098) * sg - (v < .06 ? 0 : 0) - .004 * q * z, z * ((z > 0 ? .1085 : .110) + b) * r * sg - .002]; }, 1);
@@ -96,9 +105,14 @@ function rambut(m, f, R) {
     const [k, n] = kulit(0, 0, .0215); m.cone([0, 5], [k.x, 1.7215, -.002], [k.x, 1.7275, -.002], .0062, .0045, 10, .3); return;
   }
   // kuncir: tersisir ke belakang, poni belah tengah, ekor kuda berayun
-  const IK = new V3(0, 1.628, -.112); dasar((a) => H(a) + .0005, (a, v) => .0045 + .0075 * ss(.1, .8, v) + .003 * ss(1.6, 2.8, a), 3, 18);
+  const tg = R === 'tinggi', IK = tg ? new V3(0, 1.674, -.088) : new V3(0, 1.628, -.112); dasar((a) => H(a) + .0005, (a, v) => .0045 + .0075 * ss(.1, .8, v) + .003 * ss(1.6, 2.8, a), 3, 18);
   for (let i = 0; i < 92; i++) { const a = mix(.10, PI - .06, ((i >> 1) + .5) / 46) * (i & 1 ? 1 : -1), y0 = H(a) + .004, p0 = new V3(...muka(a, y0, f)), P = []; const e0 = p0.clone().sub(KP), e1 = IK.clone().sub(KP), n0 = new V3(e0.x / .0765 ** 2, e0.y / .0815 ** 2, e0.z / .10 ** 2).normalize(); for (let j = 0; j <= 7; j++) { const q = j / 7, d = e0.clone().lerp(e1, q); d.y += Math.sin(q * PI) * .050 * ss(1.7, .2, abs(a)); const s = 1 / Math.hypot(d.x / .0765, d.y / .0815, d.z / (d.z > 0 ? .0985 : .1015)), N = d.clone().normalize(); P.push(KP.clone().addScaledVector(d, s).addScaledVector(N, (.0022 + .0100 * Math.sin(q * PI) ** .8 + .0022 * (acak(i, 3) - .5)) * (j ? 1 : .1))); } helai(m, 3, P, n0, .0066 + .003 * acak(i, 2), .0022, 12, .55); }
   for (const s of [1, -1]) for (let i = 0; i < 15; i++) { const r = acak(i, 5), k = i / 14, p = new V3(.006 * s + s * k * .014, 1.6840 - k * .012, .042 + k * .014), L = mix(1.532, 1.575, r) - .010 * k, P = [p, new V3(s * (.022 + .012 * k), 1.683 - .010 * k, .076 + .007 * r), new V3(s * (.044 + .008 * k), 1.654 - .006 * k, .0965 - .004 * k), new V3(s * (.0640 + .006 * k), 1.612, .0815 - .012 * k), new V3(s * (.0745 + .003 * r), 1.578, .062 - .012 * k), new V3(s * (.0715 + .008 * r), L, .060 - .014 * k)]; helai(m, 3, P, new V3(s * .3, .5, .8).normalize(), .0052 + .002 * r, .0018, 16, .10); }
+  // kuncir tinggi milik CANDRASA: diikat di ubun-ubun, jatuh panjang di punggung, digoyang tulang 12
+  if (tg) {
+    const C = new V3(0, 1.684, -.098), Z = new V3(0, .62, -.785).normalize(), Y = new V3(0, .785, .62).normalize(); kisi(m, [0, 5], 20, 8, (u, v) => { const a = u * 2 * PI, b = v * 2 * PI, r = .0165 + .0065 * Math.cos(b), h = Math.sin(b) * .011; return [Math.cos(a) * r, C.y + Y.y * Math.sin(a) * r + Z.y * h, C.z + Y.z * Math.sin(a) * r + Z.z * h]; }, 1, 0);
+    for (let i = 0; i < 96; i++) { const a = i * 2.39996, r = Math.sqrt((i + .5) / 96), x = Math.cos(a) * r, y = Math.sin(a) * r, l = .80 + .26 * acak(i, 2), w = .016 * (acak(i, 3) - .5), P = [new V3(x * .012, 1.680 + y * .008, -.094 + y * .006), new V3(x * .018, 1.716 + y * .012, -.128 + y * .010), new V3(x * .031, 1.700 + y * .016, -.172 - y * .004), new V3(x * .040 + w * .3, 1.622, -.198 - y * .026), new V3(x * .043 + w * .6, 1.500, -.194 - y * .030), new V3(x * .038 + w, 1.500 - .160 * l, -.184 - y * .028), new V3(x * .020 + w * 1.5, 1.500 - .330 * l, -.188 - y * .014)]; helai(m, 3, P, new V3(x, y, -.6).normalize(), .0078, .0040, 15, .10, 5, 12); } return;
+  }
   kisi(m, [0, 5], 18, 8, (u, v) => { const a = u * 2 * PI, b = v * 2 * PI, r = .0135 + .0052 * Math.cos(b); return [Math.cos(a) * r, 1.628 + Math.sin(a) * r * .95 + Math.sin(b) * .003, -.1135 - Math.sin(b) * .0072]; }, 1, 0);
   for (let i = 0; i < 74; i++) { const a = i * 2.39996, r = Math.sqrt((i + .5) / 74), x = Math.cos(a) * r, y = Math.sin(a) * r, l = .88 + .2 * acak(i, 2), w = .010 * (acak(i, 3) - .5), P = [new V3(x * .010, 1.628 + y * .009, -.108), new V3(x * .017, 1.640 + y * .012, -.138), new V3(x * .029, 1.606 + y * .010, -.166 + y * .016), new V3(x * .034 + w * .4, 1.545, -.172 - y * .022), new V3(x * .031 + w, 1.545 - .100 * l, -.160 - y * .022), new V3(x * .020 + w * 1.6, 1.545 - .192 * l, -.166 - y * .014)]; helai(m, 3, P, new V3(x, y, -.6).normalize(), .0068, .0036, 13, .10, 5); }
 }

@@ -11,7 +11,7 @@ Semua yang dipakai gim ada di repo ini. Tidak ada model atau suara dari toko ase
 | `assets/roads.json` | 78 KB | 1.898 nama jalan dengan posisi dan arahnya |
 | `assets/lintas.json` | 54 KB | 1.708 potong jalan yang menjulur ke petak sebelahnya, untuk jembatan di perbatasan petak |
 | `assets/angkasa/` | 1,1 MB | Tekstur Bumi dan Bulan, katalog bintang, gambar menu planet |
-| `assets/wajah/` | 24 berkas, 414 KB | Potret karakter untuk menu |
+| `assets/wajah/` | 28 berkas, 458 KB | Potret karakter untuk menu |
 | `assets/og.jpg` | 179 KB | Gambar pratinjau saat tautan dibagikan, 1200 × 630 |
 | `vendor/three.module.min.js` | 692 KB | Three.js r170 (MIT) |
 

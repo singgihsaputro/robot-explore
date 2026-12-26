@@ -42,13 +42,13 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Nama tombol aksi di layar | `AKSI` di `src/player.js`; teks bantuan `BANTU` dan `SENTUH` di `src/ui.js` |
 | Senjata dan jurus robot | tabel `J` di `src/jurus.js`; pukulan dan pemicunya `melee`, `shoot`, `special`, `beam` di `src/player.js` |
 | Senjata warga: laju, peluru, panas, granat, roket, jurus pedang | `DATA` dan `JURUS` di `src/senjata.js`; bentuk dan bahan `src/alat.js`; lubang, retak kaca, jelaga, sayatan di dinding `src/bekas.js` |
-| Kekuatan pahlawan | objek `kuasa...` di `src/trio.js` dan `src/guntur.js` |
+| Kekuatan pahlawan | objek `kuasa...` di `src/trio.js` dan `src/guntur.js`; `kuasa` di `src/candrasa.js` (pedang rembulan) dan `src/lesus.js` (pusaran, bayangan, angin) |
 | Jet dan mobil (wujud kendaraan) | `src/kendara.js` |
 | Efek ledakan, debu, api, petir | `src/fx.js`, `src/awan.js` (awan volumetrik) |
 | Retakan tanah, lempeng yang terangkat, jejak kaki | `src/retak.js`; pemicunya `retakan`, `belah`, `decal` di `src/fx.js` |
 | Bentuk robot | `src/mech.js`, `karvanth.js`, `suluhan.js`, `cakrabayu.js`, `kalageni.js`, `waluku.js`; alat bentuknya `rakit.js` dan `ubah.js` |
 | Tubuh, wajah, rambut, baju manusia | bentuk: `src/tubuh.js`, `wajah.js`; bahan kulit dan kain: `BAHAN` dan `KAIN` di `src/human.js`; dipahat di pekerja latar lewat `pahat.js` |
-| Pahlawan super | `src/pahlawan.js` (dasar), `guntur.js`, `trio.js` |
+| Pahlawan super | `src/pahlawan.js` (dasar, bahan kain dan logamnya), `guntur.js`, `trio.js`, `candrasa.js`, `lesus.js` |
 | Kedipan, lirikan, napas, badan yang memantul | `src/hidup.js` (`Nyawa`, `WATAK` tiap robot) |
 | Kuat dan arah angin, hembusan, kain dan rambut yang berkibar | `src/angin.js` (`angin`, GLSL `ANGIN` dan `KIBAR`); kelonggaran tiap bagian baju: `longgar` di `src/tubuh.js` |
 | Hujan, percikan di tanah, daun beterbangan | `src/cuaca.js`; tetes di lensa: `mFin` di `src/env.js` |
@@ -92,6 +92,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 
 **Menambah karakter.** Modul sendiri yang mewarisi `Modular` (robot), `Ubah` (robot berubah wujud), atau `Pahlawan` (manusia berubah), lalu:
 `player.js` (`SPEC`, `URUT`, `AKSI`, `mechs`, dan `WARGA` bila manusia) → `ui.js` (`SETK`, `SLOTK`, `PARTK`, `WARNA`, `KET`, `KISAH`, `BANTU`, `SENTUH`) → jurus di `jurus.js` (robot) atau objek `kuasa...` (pahlawan) → potret dengan `K=<nama> node tools/uji/jalan.js potret` disalin ke `assets/wajah/` → `KARAKTER` di `worker/index.js` → README dan `docs/GIM.md`.
+
+Karakter yang didaftarkan di `NANTI` (`player.js`) baru dibuat saat pertama dipilih, supaya gim tetap cepat terbuka; warna tersimpannya dipasang lewat `lahir`. Pahlawan bisa punya kain (`kain`: jubah, mantel melingkar, atau syal), rambut dan ujung ikat kepala yang bergoyang (tulang 12), dan senjata (tulang 10).
 
 **Menambah senjata warga.** Bentuknya satu fungsi di `src/alat.js` (titik nol di pegangan, laras ke +z), daftarkan di `jalaAlat` dan isi `UKUR` (letak mulut laras, popor, pegangan tangan kiri). Lalu di `src/senjata.js`: nama di `TANGAN` dan `NAMA`, pose dan jeda di `DATA`, cara menembak di `tembak`. Label tombol ada di `AKSI` (`sj.<nama>`) pada `src/player.js`, ikon di `IKA` pada `src/ikon.js`, bantuan di tab Senjata pada `src/ui.js`. Senjata warga tidak pernah melukai orang (`gentar` membuat mereka lari) dan pelurunya tidak memanggil `city.blast`. Uji: `node tools/uji/semua.js senjata`.
 
@@ -141,6 +143,8 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Menara raksasa** di `megah.js` tersembunyi di Jakarta asal: `t.sem` benar dan `t.dead` benar. Jangan dihitung sebagai gedung roboh.
 - **Nilai NaN pada posisi atau yaw** menjalar ke suara dan kamera. Sebagian entri daftar teleport (`RJ.ui.tp`) tidak punya titik tuju, jadi periksa `tx` sebelum menghitung arah.
 - **Tombol huruf yang masih kosong** hanya O dan Y.
+- **`P.jr` berisi jurus yang sedang berjalan** (`gerak` di `src/jurus.js`). Nama properti di `this.m` pada modul pahlawan harus unik: `tj`, `lj`, dan banyak nama pendek lain sudah dipakai kelas dasarnya.
+- **Nilai `varying` bisa keluar dari 0..1 di tepi segitiga** karena MSAA. Shader cahaya yang memakai `exp` atau `pow` harus membatasinya dulu dengan `clamp`, kalau tidak satu piksel tak hingga menyebar jadi bercak kuning.
 - **Mode `?manual`** menghentikan putaran gim. `RJ.manual = 2` lalu `RJ.tick(dt)` memajukan waktu tanpa menggambar, `RJ.manual = 1` ikut menggambar. Uji memakai ini supaya cepat dan hasilnya tetap.
 
 ## Sebelum menyelesaikan pekerjaan

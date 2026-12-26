@@ -100,7 +100,7 @@ C.lights_fragment_maps = C.lights_fragment_maps.replace('iblIrradiance += getIBL
 // gedung sekitar terpantul di permukaan licin; berlaku untuk semua bahan standar
 C.lights_fragment_maps = C.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);
 {vec3 rr=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);float lk=min(length(fwidth(rr)),.5),kr=material.roughness;if(kr<.44&&uAtapP.w>.9&&uUnder<.5&&dot(vViewPosition,vViewPosition)<6.4e5){vec4 kp=kotaPantul(vWPos+inverseTransformDirection(geometryNormal,viewMatrix)*.6,rr,kr*.5+lk*.5+.01);radiance=mix(radiance,kp.rgb,kp.a*smoothstep(.44,.3,kr));}}`);
-C.fog_fragment = 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWPos);';
+C.fog_fragment = 'gl_FragColor.rgb=min(applyFog(gl_FragColor.rgb,vWPos),vec3(900.));'; // batas atas: kilau yang tak terhingga pernah menodai warna di sekitarnya
 { // bayangan buatan sendiri (bayang) menggantikan bayangan bawaan Three.js pada lampu matahari
   const k = C.lights_fragment_begin, a = k.indexOf('directionalLight = directionalLights[ i ];'), b = k.indexOf('#endif', a) + 6;
   C.lights_fragment_begin = k.slice(0, b) + '\n \n#ifdef TANAH\n directLight.color*=bayang(vWPos,vec3(0.),1.);\n#else\n directLight.color*=bayang(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix),dot(geometryNormal,directLight.direction));\n#endif\n' + k.slice(b);
