@@ -30,7 +30,9 @@ vec4 kotaPantul(vec3 P,vec3 r,float ks){
   float h=length(r.xz);if(uAtapP.w<.9||h<.08)return vec4(0.);
   float s=3.2/max(h,.3),t=s,m=1.,tp=0.,tm=0.,A=-9.,Am=-9.;bool kena=false;
   for(int i=0;i<15;i++){vec3 q=P+r*t;if(q.y<-.5||q.y>430.)break;A=atap(q.xz);float c=(q.y-A)/(t*ks+.2);if(c<0.){kena=true;break;}if(c<m){m=c;tm=t;Am=A;}tp=t;s*=1.29;t+=s;}
-  if(kena){float a=tp,b=t;for(int i=0;i<4;i++){float c=(a+b)*.5;vec3 q=P+r*c;float z=atap(q.xz);if(q.y<z){b=c;A=z;}else a=c;}t=b;m=0.;}else{if(m>=1.)return vec4(0.);t=tm;A=Am;}
+  if(kena){float a=tp,b=t;for(int i=0;i<4;i++){float c=(a+b)*.5;vec3 q=P+r*c;float z=atap(q.xz);if(q.y<z){b=c;A=z;}else a=c;}t=b;m=0.;
+    // tepi siluet dilembutkan ke samping sesuai sebaran sinar, supaya petak peta atap tidak terlihat bertangga
+    float rs=t*ks+.35;vec2 sm=vec2(-r.z,r.x)/h*rs,maju=r.xz/h*.9;vec3 h0=P+r*t;float cv=0.;for(int i=0;i<4;i++)cv+=smoothstep(-rs,rs*.6,atap(h0.xz+maju+sm*(float(i)*.6-.9))-h0.y);m=1.-clamp(cv*.5-1.,0.,1.);}else{if(m>=1.)return vec4(0.);t=tm;A=Am;}
   vec3 H=P+r*t;H.y=min(H.y,A);float id=floor(A*.5+.3),k=h21(vec2(id,id*.37+3.)),k2=fract(k*7.31);
   vec3 al=k<.36?mix(vec3(.10,.15,.21),vec3(.07,.12,.14),k2):k<.72?mix(vec3(.42,.40,.36),vec3(.54,.53,.51),k2):k<.86?vec3(.36,.29,.23):vec3(.30,.32,.35);
   float sn=max(dot(-r.xz/h,uSunDir.xz),0.)*uSunVis,fp=clamp(t*ks*.5,0.,1.);vec2 g=vec2((H.x+H.z)/3.1,H.y/3.7),f=fract(g);

@@ -52,6 +52,7 @@ Keadaan kendaraan ada di `c.st`:
 | 7 | Tergeser karena ditabrak, melambat, lalu menjadi 3 atau 4 |
 
 `src/ambil.js` memegang nomor 6: gas, rem, cengkeram ban, suspensi, lompatan di tanjakan, benturan dengan dinding (`city.push`), rumah, pohon, dan kendaraan lain (`traffic.tumpuk` memberi dalam dan arah dorongnya). Satu langkah dibagi menjadi beberapa bagian saat melaju kencang supaya tidak menembus dinding.
+- **Kabin di balik kaca** (`src/kabin.js`). Kaca kendaraan tidak punya isi sungguhan. Untuk piksel kaca yang lebih dekat dari 60 m, sinar pandang ditelusuri di dalam kotak kabin golongan badannya (`RUANG`): dasbor, setir, pengemudi, baris jok, lalu jendela seberang. Cahaya di dalamnya mengikuti langit yang tampak di tempat itu dan lampu kota malam hari.
 
 ## Pesawat
 
@@ -164,6 +165,14 @@ Peta langit yang sama punya kanal keempat. Siang hari isinya bagian tanah yang t
 - **Lampu taman dan dermaga** dibuat `lampuTaman` di `worker.js` saat petak disusun, karena data peta hanya punya lampu di jalan besar. Letaknya di tepi jalan setapak, pelataran, dan dermaga, minimal 14 m satu sama lain, dan tidak di jalan, air, atau bangunan. Di larik `L` sudutnya ditambah 100 sebagai tanda lampu pendek.
 - **Tiang sorot** apron Halim dan lapangan peti kemas ada di `TIANG` pada `src/pelabuhan.js`. Bangunan apa pun bisa menyumbang cahaya dengan mengisi `lp`: daftar `[x, z, jari-jari, kuat]` relatif ke pusatnya.
 - **Lampu kendaraan** (`sorot` di `traffic.js`) berupa bidang bercahaya di aspal, putih di depan dan merah di belakang. Kendaraan pemain dan senter memakai lampu sorot `uSuar` yang juga menerangi dinding.
+
+### Mata yang menyesuaikan terang
+
+`src/mata.js` mengukur gambar yang baru selesai: diperkecil ke kisi 16 × 16 (rata-rata log2 terang, bagian merah, bagian biru), lalu dirangkum ke satu titik dengan bobot lebih besar di tengah dan bawah layar. Titik itu bergerak perlahan dari nilai sebelumnya, 2,8 per detik ke arah terang dan 1,2 per detik ke arah gelap, dan langsung pas saat kamera melompat lebih dari 80 m. Penggabung akhir (`mFin`) mengalikan gambar dengan selisihnya terhadap terang acuan jam itu, yaitu angka terakhir tiap baris `JAM`.
+
+- Jangkauannya sengaja terbatas: paling redup 0,75 kali, paling terang 2,4 kali siang hari dan 1,3 kali malam hari, supaya malam tetap terasa malam.
+- Siang hari warna biru di tempat teduh dinetralkan sedikit, seperti kamera. Malam hari dan saat langit gelap oleh abu penetralnya mati, jadi cahaya ungu konser tidak berubah.
+- Mati di hangar, di bawah air, dan di luar angkasa.
 
 ## Tanah pecah
 
@@ -348,6 +357,7 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 | `wujud.js` | CANDRASA dan LESUS: berubah wujud, semua jurus, bayangan, langit pulih, tampilan tersimpan |
 | `konser.js` | Konser GBK: penonton, penampil, senjata dititipkan, naik ke tribun, bubar saat diserang; `K=gatot` untuk robot |
 | `lampu.js` | Cahaya malam: lampu jalan menerangi aspal, padam saat roboh dan saat siang, senja berangsur, lampu taman dan tiang sorot tidak di jalan, air, atau gedung |
+| `mata.js` | Penyesuaian terang: mati di hangar, bertahap saat gelap mendadak, langsung pas sesudah teleport, tempat teduh dibuka |
 | `iklan.js` | Videotron: jumlah, letak yang aman, ajakan pasang iklan, rusak, padam, pulih; `LIHAT=1` mencetak tiap letak |
 | `dukung.js` | Lembar Dukung pengembang; `ASLI=1` memeriksa gambar yang benar-benar terpasang |
 | `zoom.js` | Halaman tidak bisa membesar di HP dan desktop |

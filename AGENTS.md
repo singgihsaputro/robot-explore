@@ -71,10 +71,12 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Daftar lokasi teleport | `TEMPAT` di `src/kawasan.js` |
 | Langit, matahari, kabut, kualitas gambar | `src/env.js`, chunk GLSL di `src/shared.js` |
 | Cahaya kota malam hari: lampu jalan, kaki gedung, toko, teras | `src/lampu.js` (`Lampu`, `SOROT`), warnanya `kotaMalam` di `src/pantul.js`; lampu taman dan dermaga: `lampuTaman` di `src/worker.js`; tiang sorot: `TIANG` di `src/pelabuhan.js`; lampu depan lalu lintas: `sorot` di `src/traffic.js` |
+| Mata menyesuaikan terang: tempat teduh dibuka, silau diredupkan, biru dinetralkan | `src/mata.js`; terang yang dianggap wajar tiap jam: angka terakhir tiap baris `JAM` di `src/env.js` |
 | Bayangan | `src/bayang.js` (peta), `bayang`, `tepi`, `kontak` di chunk `FOG` pada `src/shared.js` |
 | Pantulan gedung di kaca dan genangan, gelap terang gang | `src/pantul.js`; pantulan layar `mSR` di `src/env.js` |
 | Tabrakan dengan gedung dan rumah | `src/city.js`, `src/padat.js` |
 | Ragam mobil dan motor: ukuran, warna, peluang muncul, laju, setir | tabel `RAGAM` di `src/ragam.js`; bentuk mobil `src/mobil.js`, bentuk motor `src/roda2.js` |
+| Kabin kendaraan di balik kaca: jok, pengemudi, setir | `src/kabin.js` (`RUANG` tiap golongan badan) |
 | Lalu lintas (menyetir sendiri, antre, terpental) / warga | `src/traffic.js` / `src/people.js` |
 | Mengambil alih kendaraan: ajakan naik, kemudi, benturan, klakson, turun, kamera | `src/ambil.js` (`P.stir` = yang sedang dikemudikan) |
 | Pesawat dan helikopter: jalur terbang, laju, cara mengemudi, parasut | `src/udara.js` (`WATAK` untuk sifat terbang); bentuk `src/pesawat.js`, kain `src/parasut.js`, gerak penerjun `payung` di `src/human.js` |
@@ -105,7 +107,7 @@ Karakter yang didaftarkan di `NANTI` (`player.js`) baru dibuat saat pertama dipi
 
 **Menambah senjata warga.** Bentuknya satu fungsi di `src/alat.js` (titik nol di pegangan, laras ke +z), daftarkan di `jalaAlat` dan isi `UKUR` (letak mulut laras, popor, pegangan tangan kiri). Lalu di `src/senjata.js`: nama di `TANGAN` dan `NAMA`, pose dan jeda di `DATA`, cara menembak di `tembak`. Label tombol ada di `AKSI` (`sj.<nama>`) pada `src/player.js`, ikon di `IKA` pada `src/ikon.js`, bantuan di tab Senjata pada `src/ui.js`. Senjata warga tidak pernah melukai orang (`gentar` membuat mereka lari) dan pelurunya tidak memanggil `city.blast`. Uji: `node tools/uji/semua.js senjata`.
 
-**Menambah ragam kendaraan.** Buat bentuknya sebagai satu fungsi di `mobil.js` atau `roda2.js` (roda lewat alat rodanya, supaya ikut berputar dan berbelok), daftarkan namanya, lalu tambah satu baris `R(...)` di `src/ragam.js`. Jumlah semua peluang `f` harus tetap 1. Kendaraan baru otomatis ikut lalu lintas dan bisa dikemudikan. Uji: `node tools/uji/semua.js ambil`.
+**Menambah ragam kendaraan.** Buat bentuknya sebagai satu fungsi di `mobil.js` atau `roda2.js` (roda lewat alat rodanya, supaya ikut berputar dan berbelok), daftarkan namanya, lalu tambah satu baris `R(...)` di `src/ragam.js`. Badan dengan nomor tipe baru juga butuh ukuran kabin di `RUANG` pada `src/kabin.js`. Jumlah semua peluang `f` harus tetap 1. Kendaraan baru otomatis ikut lalu lintas dan bisa dikemudikan. Uji: `node tools/uji/semua.js ambil`.
 
 **Menambah pesawat.** Buat bentuknya di `src/pesawat.js` dengan `Rangka`, daftarkan di `PESAWAT` (letak lampu, pintu, cakram baling-baling), beri sifat terbang di `WATAK` dan letak mata di `UKUR` (`src/kokpit.js`), lalu taruh satu dengan `buat(...)` di `susun()` pada `src/udara.js`. Pesawat tidak boleh merusak gedung dan selalu terbang tanpa penumpang. Uji: `node tools/uji/semua.js udara`.
 

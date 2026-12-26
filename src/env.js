@@ -1,5 +1,6 @@
 // Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses.
 import * as THREE from 'three';
+import { Mata, MATA } from './mata.js';
 import { Bayang } from './bayang.js';
 import { angin } from './angin.js';
 import { U, UNI, NOISE, SKYF, SEA, clamp, lerp, damp, makeNoise, sstep } from './shared.js';
@@ -13,28 +14,28 @@ export const QUAL = {
   sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], at: [768, 520, 256], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30, rin: 115 },
   tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], at: [1024, 680, 320], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50, rin: 165 },
 };
-// kunci waktu per jam: [jam, tinggi, arah, warna matahari/bulan, kuat, zenit, cakrawala, kabut searah matahari, pantulan, kabut, malam, pajanan]
+// kunci waktu per jam: [jam, tinggi, arah, warna matahari/bulan, kuat, zenit, cakrawala, kabut searah matahari, pantulan, kabut, malam, pajanan, terang acuan mata (log2, lihat mata.js)]
 const JAM = [
-  [0, 50, -30, [.55, .68, 1], .95, [.004, .009, .032], [.066, .059, .11], [.12, .078, .125], .5, 1.9e-4, 1, 1.05],
-  [4.3, 30, -62, [.55, .68, 1], .7, [.015, .022, .056], [.145, .103, .102], [.17, .125, .115], .95, 1.95e-4, 1, 1.28],
-  [4.75, 3, -80, [.7, .6, .7], .02, [.03, .05, .13], [.24, .17, .18], [.32, .2, .18], 1, 2e-4, .96, 1.26],
-  [4.8, 2, 88, [1, .5, .3], .02, [.032, .054, .14], [.26, .18, .19], [.36, .22, .18], 1, 2e-4, .95, 1.26],
-  [5.3, 2.5, 87, [1, .46, .24], .5, [.06, .11, .28], [.5, .3, .26], [1.1, .48, .24], 1, 2.1e-4, .72, 1.16],
-  [5.9, 7, 86, [1, .6, .34], 3.4, [.11, .21, .48], [.72, .5, .41], [2.0, .92, .4], .84, 2.2e-4, .2, 1.02],
-  [7, 17, 82, [1, .74, .5], 5.2, [.15, .31, .62], [.72, .66, .60], [1.6, .98, .54], .66, 1.9e-4, 0, .92],
-  [9.5, 40, 62, [1, .88, .72], 5.9, [.12, .32, .72], [.64, .73, .82], [1.1, 1, .88], 1.0, 1.35e-4, 0, .87],
-  [12, 58, 28, [1, .93, .82], 6.2, [.12, .32, .74], [.62, .74, .86], [.95, .95, .92], .84, 1.15e-4, 0, .87],
-  [15, 42, -52, [1, .86, .68], 5.9, [.12, .31, .7], [.66, .72, .78], [1.2, 1, .82], .96, 1.3e-4, 0, .88],
-  [16.6, 21, -72, [1, .7, .42], 5.6, [.125, .26, .58], [.72, .6, .5], [1.9, 1.04, .52], .75, 1.85e-4, .02, .95],
-  [17.5, 9, -80, [1, .52, .23], 5.8, [.073, .158, .412], [.79, .312, .297], [2.42, .68, .24], .94, 2.65e-4, .34, 1.04],
-  [18, 2, -82, [1, .34, .13], 1.7, [.063, .132, .38], [.66, .264, .26], [2.32, .65, .19], 1, 2.2e-4, .7, 1.12],
-  [18.35, 1, -84, [.95, .4, .3], .14, [.032, .074, .228], [.35, .167, .231], [1.0, .36, .24], 1.05, 2.1e-4, .92, 1.24],
-  [18.9, 26, -62, [.6, .68, 1], .22, [.01, .033, .107], [.14, .108, .196], [.29, .126, .21], .74, 2e-4, 1, 1.12],
-  [20.5, 42, -40, [.55, .68, 1], .72, [.006, .015, .055], [.064, .071, .142], [.112, .082, .157], .55, 1.9e-4, 1, 1.08],
-  [24, 50, -30, [.55, .68, 1], .72, [.004, .009, .032], [.066, .059, .11], [.12, .078, .125], .5, 1.9e-4, 1, 1.05],
+  [0, 50, -30, [.55, .68, 1], .95, [.004, .009, .032], [.066, .059, .11], [.12, .078, .125], .5, 1.9e-4, 1, 1.05, -3.7],
+  [4.3, 30, -62, [.55, .68, 1], .7, [.015, .022, .056], [.145, .103, .102], [.17, .125, .115], .95, 1.95e-4, 1, 1.28, -3.6],
+  [4.75, 3, -80, [.7, .6, .7], .02, [.03, .05, .13], [.24, .17, .18], [.32, .2, .18], 1, 2e-4, .96, 1.26, -3.5],
+  [4.8, 2, 88, [1, .5, .3], .02, [.032, .054, .14], [.26, .18, .19], [.36, .22, .18], 1, 2e-4, .95, 1.26, -3.5],
+  [5.3, 2.5, 87, [1, .46, .24], .5, [.06, .11, .28], [.5, .3, .26], [1.1, .48, .24], 1, 2.1e-4, .72, 1.16, -3.5],
+  [5.9, 7, 86, [1, .6, .34], 3.4, [.11, .21, .48], [.72, .5, .41], [2.0, .92, .4], .84, 2.2e-4, .2, 1.02, -3.6],
+  [7, 17, 82, [1, .74, .5], 5.2, [.15, .31, .62], [.72, .66, .60], [1.6, .98, .54], .66, 1.9e-4, 0, .92, -3.6],
+  [9.5, 40, 62, [1, .88, .72], 5.9, [.12, .32, .72], [.64, .73, .82], [1.1, 1, .88], 1.0, 1.35e-4, 0, .87, -2.9],
+  [12, 58, 28, [1, .93, .82], 6.2, [.12, .32, .74], [.62, .74, .86], [.95, .95, .92], .84, 1.15e-4, 0, .87, -2.75],
+  [15, 42, -52, [1, .86, .68], 5.9, [.12, .31, .7], [.66, .72, .78], [1.2, 1, .82], .96, 1.3e-4, 0, .88, -2.5],
+  [16.6, 21, -72, [1, .7, .42], 5.6, [.125, .26, .58], [.72, .6, .5], [1.9, 1.04, .52], .75, 1.85e-4, .02, .95, -3.15],
+  [17.5, 9, -80, [1, .52, .23], 5.8, [.073, .158, .412], [.79, .312, .297], [2.42, .68, .24], .94, 2.65e-4, .34, 1.04, -3.4],
+  [18, 2, -82, [1, .34, .13], 1.7, [.063, .132, .38], [.66, .264, .26], [2.32, .65, .19], 1, 2.2e-4, .7, 1.12, -3.25],
+  [18.35, 1, -84, [.95, .4, .3], .14, [.032, .074, .228], [.35, .167, .231], [1.0, .36, .24], 1.05, 2.1e-4, .92, 1.24, -3.3],
+  [18.9, 26, -62, [.6, .68, 1], .22, [.01, .033, .107], [.14, .108, .196], [.29, .126, .21], .74, 2e-4, 1, 1.12, -3.5],
+  [20.5, 42, -40, [.55, .68, 1], .72, [.006, .015, .055], [.064, .071, .142], [.112, .082, .157], .55, 1.9e-4, 1, 1.08, -3.75],
+  [24, 50, -30, [.55, .68, 1], .72, [.004, .009, .032], [.066, .059, .11], [.12, .078, .125], .5, 1.9e-4, 1, 1.05, -3.7],
 ];
 const mixv = (a, b, t) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : a + (b - a) * t;
-export function jam(h) { h = ((h % 24) + 24) % 24; let i = 1; while (i < JAM.length - 1 && JAM[i][0] < h) i++; const a = JAM[i - 1], b = JAM[i], t = clamp((h - a[0]) / (b[0] - a[0]), 0, 1), q = a.map((v, n) => mixv(v, b[n], t)); return { el: q[1], az: q[2], sun: q[3], si: q[4], zen: q[5], hor: q[6], fs: q[7], env: q[8], den: q[9], night: q[10], ex: q[11] }; }
+export function jam(h) { h = ((h % 24) + 24) % 24; let i = 1; while (i < JAM.length - 1 && JAM[i][0] < h) i++; const a = JAM[i - 1], b = JAM[i], t = clamp((h - a[0]) / (b[0] - a[0]), 0, 1), q = a.map((v, n) => mixv(v, b[n], t)); return { el: q[1], az: q[2], sun: q[3], si: q[4], zen: q[5], hor: q[6], fs: q[7], env: q[8], den: q[9], night: q[10], ex: q[11], mt: q[12] }; }
 export const WAKTU = { pagi: ['Pagi', 6.7], siang: ['Siang', 12], senja: ['Senja', 17.5], magrib: ['Magrib', 18.25], malam: ['Malam', 20.5] };
 export const TODS = Object.keys(WAKTU);
 
@@ -102,7 +103,7 @@ export class Env {
   tampak(x, y, z, r) { const P = this.frs?.planes; if (P) for (let i = 0; i < 4; i++) { const n = P[i].normal; if (n.x * x + n.y * y + n.z * z + P[i].constant < -r) return false; } return true; }
   update(dt, t, focus, under) {
     if (this.auto) this.setHour(this.h + dt / 60 * this.auto); const c = this.cur, g = this.tgt, k = 1 - Math.exp(-1.6 * dt); let moved = 0;
-    for (const n of ['el', 'az', 'si', 'env', 'den', 'night', 'ex']) { const o = c[n]; c[n] += (g[n] - c[n]) * k; if (n === 'el' || n === 'az') moved += Math.abs(c[n] - o); }
+    this.mata.dt += dt; for (const n of ['el', 'az', 'si', 'env', 'den', 'night', 'ex', 'mt']) { const o = c[n]; c[n] += (g[n] - c[n]) * k; if (n === 'el' || n === 'az') moved += Math.abs(c[n] - o); }
     for (const n of ['sun', 'zen', 'hor', 'fs']) for (let i = 0; i < 3; i++) c[n][i] += (g[n][i] - c[n][i]) * k;
     this.rain = damp(this.rain, this.rainT, .7, dt); angin.update(dt, { hujan: this.rain, badai: U.uGoy.value.z }); const w = this.rain, e = c.el * Math.PI / 180, a = c.az * Math.PI / 180, d = U.uSunDir.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e) * (.45 + .55 * sstep(24, 44, c.el))).normalize();
     // bola api yang lebih terang dari matahari mengambil alih arah cahaya dan bayangan
@@ -117,7 +118,7 @@ export class Env {
     this.sun.color.setRGB(...c.sun); this.sun.intensity = c.si * (1 - .8 * w) * (1 - .97 * G); if (kl) { this.sun.color.setRGB(...kl.c); this.sun.intensity = kl.k; } this.sun.position.copy(focus).addScaledVector(d, 600); this.sun.target.position.copy(focus);
     U.uNearC.value.copy(focus);
     this.fill.intensity = (.38 - .085 * c.night + .11 * w) * (1 - G * .55);
-    this.fill.color.setRGB(.68 - .16 * c.night, .86 - .16 * c.night, 1);
+    this.fill.color.setRGB(.82 - .30 * c.night, .91 - .21 * c.night, 1);
     this.envGround.color.setRGB(.126 + .035 * c.night, .117 - .032 * c.night, .113 - .048 * c.night); for (const q of this.shk) q.t += dt; this.shk = this.shk.filter((q) => q.t < 1.1); this.scene.environmentIntensity = c.env * (1 - .35 * G); this.ex = lerp(c.ex, 1.26, G ** 2.4) * (under ? 1.25 : 1); this.silau = Math.max(0, (this.silau || 0) - dt * (this.silauL || .8)); if (Math.abs((this.kelamT || 0) - G) > .02) this.envT = Math.min(this.envT, 1.1);
     this.flash = Math.max(0, this.flash - dt * 2.4); U.uFlash.value.w = this.flash; for (const l of this.lamps) l.intensity *= Math.exp(-dt * 5);
     // peta lingkungan diperbarui hanya saat langit berubah
@@ -166,8 +167,8 @@ export class Env {
       void main(){vec3 c=s(vec2(0.))*.25+(s(vec2(1,1))+s(vec2(-1,1))+s(vec2(1,-1))+s(vec2(-1,-1)))*.125+(s(vec2(2,0))+s(vec2(-2,0))+s(vec2(0,2))+s(vec2(0,-2)))*.0625;gl_FragColor=vec4(c,1.);}`);
     this.mUp = M({ t: t(), e: v2(), k: { value: 1 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb*.25;for(int i=0;i<4;i++){float x=float(i&1)*2.-1.,y=float(i>>1)*2.-1.;c+=texture2D(t,vUv+e*vec2(x,y)).rgb*.125+texture2D(t,vUv+e*vec2(x,y)*vec2(float(i==0||i==3),float(i==1||i==2))*1.4).rgb*.0625;}gl_FragColor=vec4(c*k,1.);}`, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
     this.mLangit = M({ uAtap: U.uAtap, uAtapP: U.uAtapP, uLangit: U.uLangit, uSunDir: U.uSunDir, uLmp: U.uLmp }, LANGIT_FS);
-    this.mFin = M({ aa: { value: 0 }, tajam: { value: 0 }, t: t(), tB: t(), tA: t(), tD: t(), tS: t(), sr: { value: 0 }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, nz: U.uNoise, ex: { value: 1 }, aoK: { value: 1 }, ray: { value: new THREE.Vector3() }, sp: { value: 0 }, un: U.uUnder, wet: U.uWet, T: U.uTime, R: v2(), hurt: { value: 0 }, sl: { value: 0 }, night: U.uNight }, /* glsl */`
-      varying vec2 vUv;uniform sampler2D t,tB,tA,tD,nz,tS;uniform float sr,sl;uniform vec4 sh[3];uniform float ex,aoK,sp,un,wet,T,hurt,night;uniform vec3 ray;uniform vec2 R;
+    this.mata = new Mata(M); this.mFin = M({ ...this.mata.u, aa: { value: 0 }, tajam: { value: 0 }, t: t(), tB: t(), tA: t(), tD: t(), tS: t(), sr: { value: 0 }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, nz: U.uNoise, ex: { value: 1 }, aoK: { value: 1 }, ray: { value: new THREE.Vector3() }, sp: { value: 0 }, un: U.uUnder, wet: U.uWet, T: U.uTime, R: v2(), hurt: { value: 0 }, sl: { value: 0 }, night: U.uNight }, /* glsl */`
+      varying vec2 vUv;uniform sampler2D t,tB,tA,tD,nz,tS;uniform float sr,sl;${MATA}uniform vec4 sh[3];uniform float ex,aoK,sp,un,wet,T,hurt,night;uniform vec3 ray;uniform vec2 R;
       uniform float aa,tajam;
       ${TEPI}
       vec3 aces(vec3 v){v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.432951)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
@@ -181,7 +182,7 @@ export class Env {
         if(sp>.01){float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 a=col;for(int i=1;i<6;i++)a+=texture2D(t,u-c*sp*.027*(float(i)-n)*smoothstep(.045,.42,dot(c,c))).rgb;col=a/6.;col.r=mix(col.r,texture2D(t,u-c*sp*.005).r,.5);}
         col*=1.+tt;
         vec2 A=vec2(1.,0.);if(aoK>0.){vec2 e=1.6/R;A=(texture2D(tA,u+e).xy+texture2D(tA,u-e).xy+texture2D(tA,u+vec2(e.x,-e.y)).xy+texture2D(tA,u+vec2(-e.x,e.y)).xy)*.25;}
-        col*=mix(vec3(1.),pow(vec3(A.x),vec3(1.,1.06,1.12)*1.25),aoK);col+=ray*A.y;col+=texture2D(tB,u).rgb*mix(.074,.166,night);
+        col*=mix(vec3(1.),pow(vec3(A.x),vec3(1.,1.06,1.12)*1.25),aoK);col+=ray*A.y;col+=texture2D(tB,u).rgb*mix(.074,.166,night);col*=mata();
         ${WARNA}
         col=mix(col,vec3(.7,.05,.02),hurt*dot(c,c)*1.6);col=mix(12.92*col,1.055*pow(max(col,1e-5),vec3(1./2.4))-.055,step(.0031308,col));col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.004;gl_FragColor=vec4(col,1.);}`);
   }
@@ -199,7 +200,7 @@ export class Env {
   }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
   render() {
-    const r = this.r, c = this.cam; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear;
+    const r = this.r, c = this.cam; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear; this.mata.ukur(this, this.cur.mt - 1.1 * U.uWet.value - 1.6 * (this.kelam || 0));
     const s = U.uSunDir.value.clone().multiplyScalar(1e4).add(c.position).project(c), f = c.getWorldDirection(new THREE.Vector3()).dot(U.uSunDir.value), on = this.q.ao && f > .1 && !U.uUnder.value ? sstep(.1, .6, f) * U.uSunVis.value * (1 - U.uNight.value * .7) : 0;
     if (this.q.ao) { const a = this.mAO.uniforms; a.tD.value = D; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.R.value.set(this.W >> 1, this.H >> 1); a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, 0, on); this.pass(this.mAO, this.ao); }
     // aspal kering dilewati di dalam shader; kaca gedung dekat dihitung kapan saja

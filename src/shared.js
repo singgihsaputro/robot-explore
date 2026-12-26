@@ -108,7 +108,7 @@ C.fog_pars_vertex = 'varying vec3 vWPos;';
 C.fog_vertex = 'vWPos=transpose(mat3(viewMatrix))*mvPosition.xyz+cameraPosition;';
 C.fog_pars_fragment = 'varying vec3 vWPos;\n' + UNI + NOISE + FOG + PANTUL;
 // cahaya langit siang sedikit dinetralkan supaya tempat teduh tidak kebiruan
-C.lights_fragment_maps = C.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance+=getIBLIrradiance(geometryNormal);iblIrradiance=mix(iblIrradiance,dot(iblIrradiance,vec3(.3,.59,.11))*vec3(1.02,1.,.97),.45*smoothstep(.12,.42,uSunDir.y)*(1.-uNight)*(1.-uUnder));');
+C.lights_fragment_maps = C.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance+=getIBLIrradiance(geometryNormal);iblIrradiance=mix(iblIrradiance,dot(iblIrradiance,vec3(.3,.59,.11))*vec3(1.02,1.,.97),mix(.32,.45,smoothstep(.12,.42,uSunDir.y))*(1.-uNight)*(1.-uUnder));');
 // gedung sekitar terpantul di permukaan licin; berlaku untuk semua bahan standar
 C.lights_fragment_maps = C.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);
 {vec3 rr=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);float lk=min(length(fwidth(rr)),.5),kr=material.roughness;if(kr<.44&&uAtapP.w>.9&&uUnder<.5&&dot(vViewPosition,vViewPosition)<6.4e5){vec4 kp=kotaPantul(vWPos+inverseTransformDirection(geometryNormal,viewMatrix)*.6,rr,kr*.5+lk*.5+.01);radiance=mix(radiance,kp.rgb,kp.a*smoothstep(.44,.3,kr));}}`);
