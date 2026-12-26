@@ -120,7 +120,9 @@ Di HP, kontrol sentuh muncul otomatis.
 
 - `index.html`, `src/`: game (modul JavaScript biasa, Three.js di `vendor/`)
 - `assets/`: peta, petak kota 2 km, dan model robot
-- `tools/`: skrip Python untuk membuat ulang `assets/`
+- `tools/`: skrip Python untuk membuat ulang `assets/`, dan `tools/uji/` untuk menguji gim
+- `docs/`: dokumentasi rinci: [isi gim](docs/GIM.md), [aset](docs/ASET.md), [arsitektur](docs/ARSITEKTUR.md), [peta kode](docs/PETA-KODE.md)
+- `AGENTS.md`: panduan singkat untuk AI atau pengembang yang mau mengubah gim ini; mulai dari sana
 
 Membuat ulang aset: `fetch_overture.py` mengunduh data, `build_world.py` menyusun petak kota (butuh `pyarrow`, `shapely`), dan `robots.py` memodelkan robot (butuh `bpy`).
 

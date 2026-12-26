@@ -1,0 +1,120 @@
+# Panduan untuk AI yang mengubah gim ini
+
+Raksasa Jakarta: gim 3D jelajah bebas di browser. Pemain menjadi robot raksasa, pahlawan super, kapal antariksa, atau warga biasa di Jakarta dan Kepulauan Seribu. Three.js r170, modul JavaScript biasa, tanpa langkah build. Situs: https://robot-explore.singdev.workers.dev/
+
+Baca berkas ini dulu. Yang lain dibuka hanya bila perlu:
+
+| Berkas | Isi |
+| --- | --- |
+| [docs/PETA-KODE.md](docs/PETA-KODE.md) | Semua modul, kelas, dan metode dengan nomor baris (dibuat otomatis) |
+| [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md) | Urutan frame, kota dan kehancuran, shader, tabrakan, kualitas |
+| [docs/GIM.md](docs/GIM.md) | Karakter, angka gerak, jurus, simulasi, tempat, tombol |
+| [docs/ASET.md](docs/ASET.md) | Tiap aset: ukuran, format biner, sumber, lisensi, cara membuat ulang |
+| [README.md](README.md) | Penjelasan untuk pemain |
+
+## Mulai dalam satu menit
+
+```bash
+python3 -m http.server 8000                                   # lalu buka http://localhost:8000
+npm install --no-save playwright && npx playwright install chromium   # sekali saja, untuk uji
+node tools/uji/semua.js                                       # semua uji, 4 sekaligus, sekitar 2 menit
+node tools/uji/semua.js teleport                              # hanya uji yang namanya cocok
+L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan ke tools/uji/hasil/foto.jpg
+```
+
+**Push ke `main` langsung tayang** di situs dalam waktu sekitar satu menit. Jalankan uji dulu, baru push.
+
+## Aturan yang harus dijaga
+
+1. **Desain asli.** Robot, pahlawan, kapal, dan menara punya nama, bentuk, dan warna sendiri. Jangan meniru karakter, properti, atau adegan berhak cipta, dan jangan memakai nama pahlawan Indonesia yang sudah ada (Gundala, Godam). Jangan memasukkan foto stok.
+2. **Tanpa logo.** Nama gedung ditulis dengan huruf biasa. Kendaraan tidak bermerek.
+3. **Tanpa darah dan korban.** Orang yang terpental bangun lagi.
+4. **Kiamat dibuat hormat.** Malaikat tidak digambarkan dan rumah ibadah (gaya `HOLY`) tetap berdiri di semua simulasi.
+5. **Repo ini publik.** Jangan menaruh kata sandi, token, atau data pribadi di kode, dokumen, commit, atau log. Akun `/analytics` disimpan sebagai secret Cloudflare.
+6. **Teks untuk pemain berbahasa Indonesia**, singkat, tanpa istilah teknis. Nama di kode juga berbahasa Indonesia.
+7. **Berkas baru yang bukan bagian situs** (dokumen, alat) harus ditulis di `.assetsignore`, kalau tidak ikut tersaji ke publik.
+
+## Peta cepat: mau ubah apa, buka mana
+
+| Mau mengubah | Buka |
+| --- | --- |
+| Kecepatan, lompatan, jarak kamera karakter | `SPEC` di `src/player.js` |
+| Nama tombol aksi di layar | `AKSI` di `src/player.js`; teks bantuan `BANTU` dan `SENTUH` di `src/ui.js` |
+| Senjata dan jurus robot | tabel `J` di `src/jurus.js`; pukulan dan pemicunya `melee`, `shoot`, `special`, `beam` di `src/player.js` |
+| Kekuatan pahlawan | objek `kuasa...` di `src/trio.js` dan `src/guntur.js` |
+| Jet dan mobil (wujud kendaraan) | `src/kendara.js` |
+| Efek ledakan, debu, api, petir | `src/fx.js`, `src/awan.js` (awan volumetrik) |
+| Bentuk robot | `src/mech.js`, `karvanth.js`, `suluhan.js`, `cakrabayu.js`, `kalageni.js`, `waluku.js`; alat bentuknya `rakit.js` dan `ubah.js` |
+| Tubuh, wajah, rambut, baju manusia | bentuk: `src/tubuh.js`, `wajah.js`; bahan kulit dan kain: `BAHAN` dan `KAIN` di `src/human.js`; dipahat di pekerja latar lewat `pahat.js` |
+| Pahlawan super | `src/pahlawan.js` (dasar), `guntur.js`, `trio.js` |
+| Simulasi bencana | `src/bencana.js`, `src/akhir.js` (kiamat, incursion), `src/seberang.js` (Jakarta satunya) |
+| Gedung ikonik | `src/kawasan.js`, `src/landmarks.js`; menara lain `src/pencakar.js`; menara raksasa dunia sana `src/megah.js` |
+| Tampilan dinding, kaca, lampu malam | `src/cityshader.js` |
+| Daftar lokasi teleport | `TEMPAT` di `src/kawasan.js` |
+| Langit, matahari, kabut, kualitas gambar | `src/env.js`, chunk GLSL di `src/shared.js` |
+| Tabrakan dengan gedung dan rumah | `src/city.js`, `src/padat.js` |
+| Mobil / warga | `src/traffic.js`, `src/mobil.js` / `src/people.js` |
+| Luar angkasa | `src/angkasa.js` |
+| Suara | `src/audio.js` (semua disintesis, tidak ada berkas suara) |
+| Menu, HUD, gaya | `src/ui.js`, `src/style.css`, `index.html`, ikon `src/ikon.js` |
+| Tombol papan ketik, perpindahan layar | `src/main.js` (`act`, `key`, `go`) |
+| Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan) |
+
+## Resep
+
+**Menambah tempat teleport.** Tambah satu baris `p(nama, x, z, xTuju, zTuju, jenis, keterangan, kata kunci)` di `TEMPAT`. Koordinat meter dari Bundaran HI, lihat rumus di bawah. Uji: `node tools/uji/semua.js teleport`.
+
+**Menambah gedung ikonik.** Tulis fungsi `(B, t, d) => {}` di `kawasan.js` dengan alat `kit(B, t, d)` (`dinding`, `tutup`, `kotak`, `loft`, `pipa`), lalu daftarkan di fungsi `kawasan()` lewat `buat(...)` untuk bangunan baru atau `ganti(x, z, build)` untuk mengganti bentuk kotak dari data peta. `d` bernilai benar saat pemain dekat (versi rinci). Gedung biasa cukup satu baris di `DAFTAR` pada `pencakar.js`.
+
+**Menambah simulasi.** Tambah entri `JENIS` di `bencana.js` dengan daftar tingkat `s`, lalu metode `m_<nama>(s, D)` untuk memulai dan `u_<nama>(s, D, dt)` untuk tiap frame. Kerusakan diatur lewat `s.F = { rumah, gedung, pohon }`: nilai di atas 0 berarti waktu runtuh, di bawah 0 berarti tingkat retak. Lengkapi teks akibat di `laporan()`, ikon di `ikon.js`, dan nama di `SIMULASI` pada `worker/index.js`. Uji: tambah baris `J=<nama>` di `tools/uji/semua.js`.
+
+**Menambah karakter.** Modul sendiri yang mewarisi `Modular` (robot), `Ubah` (robot berubah wujud), atau `Pahlawan` (manusia berubah), lalu:
+`player.js` (`SPEC`, `URUT`, `AKSI`, `mechs`, dan `WARGA` bila manusia) → `ui.js` (`SETK`, `SLOTK`, `PARTK`, `WARNA`, `KET`, `KISAH`, `BANTU`, `SENTUH`) → jurus di `jurus.js` (robot) atau objek `kuasa...` (pahlawan) → potret dengan `K=<nama> node tools/uji/jalan.js potret` disalin ke `assets/wajah/` → `KARAKTER` di `worker/index.js` → README dan `docs/GIM.md`.
+
+**Mengubah shader.** Pakai `std(params, { key, vp, vn, vt, fp, fc, fr, fn, fe, fa }, uniforms)` dari `shared.js`. Setiap varian wajib punya `key` unik; kalau sama, Three.js memakai ulang program lama dan perubahan tidak terlihat. Kalau vertex berubah, ubah juga pasangan `depthOf(...)` supaya bayangannya ikut.
+
+## Membaca kode dengan hemat
+
+Banyak baris sangat panjang (yang terpanjang sekitar 3.500 huruf), jadi membuka seluruh berkas boros.
+
+```bash
+grep -n "warp(" src/player.js | cut -c1-200          # cari dulu, potong barisnya
+sed -n 120p src/city.js | cut -c1-1500               # baca satu baris saja
+node tools/peta-kode.js                              # perbarui peta setelah fungsi berpindah
+```
+
+Baris pertama tiap modul menjelaskan isinya. Di konsol browser, `RJ` adalah objek gim: `RJ.P` pemain, `RJ.city` kota, `RJ.bc` bencana, `RJ.sb` Jakarta satunya, `RJ.ang` luar angkasa, `RJ.env` tampilan, `RJ.fx` efek, `RJ.traffic`, `RJ.ppl`, `RJ.ui`, `RJ.sfx`.
+
+## Koordinat
+
+Satuan meter. Titik nol Bundaran HI (bujur 106,8230, lintang −6,1950). `+x` ke timur, `+z` ke selatan, `y` ke atas, permukaan laut `y = -1`. Arah hadap: `(sin yaw, cos yaw)`.
+
+```
+x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) * 110574
+```
+
+## Jebakan yang sudah pernah terjadi
+
+- **Worker tidak mengenal importmap.** `tubuh.js`, `wajah.js`, dan `cetak.js` ikut dimuat di sana, jadi mengimpor Three.js dengan `'../vendor/three.module.min.js'`, bukan `'three'`. `worker.js` sama sekali tidak memakai Three.js.
+- **Teleport sebelum petak kota dimuat** membuat kamera menempel ke gedung. Selalu lewat `RJ.travel()` atau `P.warp(x, z, yaw, 1)`, yang memilih ulang tempat berdiri setelah kota siap.
+- **Jangan menjadwalkan kejadian dengan waktu mutlak** kalau pemain bisa berpindah dunia di tengahnya. Pakai jam simulasi `s.t`.
+- **Dunia satunya punya status bangunan terpisah** (`blA`, bukan `btA`). Kode yang membaca kerusakan harus lewat metode `city`, bukan teksturnya langsung.
+- **Menara raksasa** di `megah.js` tersembunyi di Jakarta asal: `t.sem` benar dan `t.dead` benar. Jangan dihitung sebagai gedung roboh.
+- **Nilai NaN pada posisi atau yaw** menjalar ke suara dan kamera. Sebagian entri daftar teleport (`RJ.ui.tp`) tidak punya titik tuju, jadi periksa `tx` sebelum menghitung arah.
+- **Tombol huruf yang masih kosong** hanya O, Y, dan Z.
+- **Mode `?manual`** menghentikan putaran gim. `RJ.manual = 2` lalu `RJ.tick(dt)` memajukan waktu tanpa menggambar, `RJ.manual = 1` ikut menggambar. Uji memakai ini supaya cepat dan hasilnya tetap.
+
+## Sebelum menyelesaikan pekerjaan
+
+1. `node tools/uji/semua.js` lulus semua. Uji ini juga mencocokkan nama berkas dan fungsi di dokumen dengan kode (`dokumen.js`).
+2. Perubahan yang terlihat sudah difoto dengan `foto` dan benar-benar dilihat, siang dan malam.
+3. Perubahan berat dibandingkan dengan `node tools/uji/jalan.js kinerja 640 360` sebelum dan sesudahnya, di mesin yang sama.
+4. `node tools/peta-kode.js` dijalankan bila ada fungsi baru, dan dokumen terkait diperbarui.
+5. Pesan commit berbahasa Indonesia, menyebut hasilnya bagi pemain.
+
+## Ide perbaikan berikutnya
+
+- Awan badai masih tampak tertarik di dekat cakrawala (`env.js`, `sky`).
+- Shader Mars paling berat di antara planet (`angkasa.js`).
+- Rumah adalah balok ber-instance dengan atap sederhana (`Hx`... di `worker.js`, bahan `houseMats` di `cityshader.js`); variasi bentuk per kawasan akan terasa saat berjalan sebagai manusia.
+- Dinding gedung tanpa resep di `pencakar.js` hanya mendapat bentuk otomatis dari fungsi `ragam`; tiap resep baru langsung memperkaya pemandangan.

@@ -3,6 +3,9 @@
 .assetsignore
 wrangler.jsonc
 README.md
+AGENTS.md
+CLAUDE.md
+docs
 tools
 preview
 worker

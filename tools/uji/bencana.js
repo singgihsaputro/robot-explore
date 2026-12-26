@@ -1,0 +1,14 @@
+// Uji simulasi bencana lewat menu: mulai, hentikan, laporan akibat, pulihkan. J=gempa,tornado,meteor,nuklir,tsunami,gunung,kiamat,incursion
+module.exports = async ({ p, step, settle, open, HASIL }) => {
+  await open(`q=rendah&jam=${process.env.JAM || 15}&at=430,-1780,3.14`); await p.evaluate(() => { RJ.nolock = 1; RJ.act('play'); }); await settle(); const mob = await p.evaluate(() => document.body.classList.contains('touch')); let n = 0;
+  const cek = () => p.evaluate(() => { const C = RJ.city, now = RJ.t; let mati = 0, nanti = 0, rumah = 0, rn = 0, retak = 0, pohon = 0; for (const T of C.tiles.values()) if (T) { for (const q of T.polys) if (q.dead) { mati++; } for (let i = 0; i < T.hd.length; i += 2) { if (T.hd[i] > 0) { rumah++; if (T.hd[i] > now) rn++; } if (T.hd[i] < 0) retak++; } for (let i = 0; i < T.td.length; i += 2) if (T.td[i]) pohon++; } for (const t of C.tw) if (t.dead && !(t.sem && !C.sem)) { mati++; if (C.btA[t.slot * 8] > now + .1) nanti++; } return { mati, nanti, rumah, rn, retak, pohon, simpan: C.saved.size, aw: !!RJ.bc.aw, s: RJ.bc.s?.n || null, sb: document.querySelector('#sb').hidden, st: JSON.stringify(C.stat).slice(0, 70) }; });
+  for (const j of process.env.J.split(',')) {
+    if (mob) await p.evaluate(() => RJ.act('sim')); else await p.keyboard.press('i'); await p.waitForTimeout(250); let st = await p.evaluate(() => RJ.state); if (st !== 'sim') console.log('SALAH menu tidak terbuka', st);
+    await p.click(`#sj [data-k=${j}]`); await p.click('#sd .kar:nth-child(2)'); if (!n++) await p.screenshot({ path: `${HASIL}/bu_menu${mob ? 'm' : ''}.png` });
+    await p.click('#sgo'); st = await p.evaluate(() => [RJ.state, RJ.bc.s?.n]); await step(j === 'tsunami' ? 560 : j === 'nuklir' ? 500 : 330, 1 / 30, 0); const a = await cek();
+    await p.evaluate(() => RJ.act('henti')); await step(4, 1 / 30, 0); const b = await cek(); await step(150, 1 / 30, 0); const c = await cek(); const naik = c.rumah - b.rumah;
+    await p.evaluate(() => RJ.act('akibat')); await p.waitForTimeout(150); await p.screenshot({ path: `${HASIL}/bu_${j}${mob ? 'm' : ''}.png` }); const ak = await p.evaluate(() => document.querySelector('#akibat').innerText.replace(/\s+/g, ' ').slice(0, 260));
+    await p.click('#akibat [data-do=pulih]'); await step(60, 1 / 30, 0); await settle(); const d = await cek(); const sisa = await p.evaluate(() => { const E = RJ.env, c = RJ.cek; return [E.kelam, E.kelamT, RJ.sea.surut, RJ.city.relief, RJ.city.air, RJ.traffic.laju, E.bola].map((v) => typeof v === 'number' ? +v.toFixed(3) : v); });
+    const ok = st[0] === 'play' && !b.nanti && !b.rn && naik === 0 && !d.mati && !d.rumah && !d.retak && !d.pohon && !d.s && d.sb; console.log(ok ? 'LULUS' : 'GAGAL', j, st.join(' '), '| jalan', JSON.stringify(a), '| henti rn', b.rn, b.nanti, naik, '| pulih', JSON.stringify(d), sisa.join()); if (n < 3) console.log(ak);
+  }
+};

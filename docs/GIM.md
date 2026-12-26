@@ -1,0 +1,119 @@
+# Isi gim
+
+Raksasa Jakarta adalah gim jelajah bebas tanpa misi dan tanpa kalah. Pemain memilih karakter, menjelajahi Jakarta dan Kepulauan Seribu, merobohkan gedung, menjalankan simulasi bencana, atau terbang ke luar angkasa. Semua bangunan bisa dipulihkan kapan saja.
+
+![Macan Wojo di Bundaran HI](gambar/bundaran-hi.jpg)
+
+## Karakter
+
+Kecepatan dalam meter per detik (kalikan 3,6 untuk km/jam). Sumber: `SPEC` dan `URUT` di `src/player.js`.
+
+| Tombol | Karakter | Tinggi | Jalan / lari / ngebut | Terbang / kencang | Ciri |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Macan Wojo | 12,5 m | 13 / 44 / 82 | 62 / 165 | Harimau baja, paling cepat di darat |
+| 2 | Gatot Wesi | 17,5 m | 9,5 / 29 / 62 | 72 / 185 | Kesatria baja bergaya wayang |
+| 3 | KARVANTH | 9,4 m | 8 / 37 / 72 | 52 / 130 | Harimau Sumatra, lompatannya paling tinggi |
+| 4 | SULUHAN | 17,5 m | 6,5 / 23 / 62 | 66 / 190 | Kesatria suar bersayap cahaya |
+| 5 | CAKRABAYU | 17 m | 9 / 30 / 66 | 76 / 190 | `V` menjadi jet tempur |
+| 6 | KALAGENI | 10,8 m | 6,2 / 21 / 52 | 50 / 125 | `V` menjadi mobil balap |
+| 7 | Manusia | 1,75 m | 1,45 / 3,6 / 6,8 | tidak | `F` naik motor, `E` merekam |
+| 8 | GUNTUR | 1,85 m | lari 44 | 46 / 372 | Ksatria badai berpalu |
+| 9 | TOKEK | 1,85 m | lari 31 | tidak | Memanjat dinding, berayun dengan getah |
+| 0 | BAJRA | 1,85 m | lari 30 | 52 / 300 | Berzirah porselen |
+| - | SURYA | 1,85 m | lari 70 | 60 / 640 | Pembawa tenaga matahari |
+| = | WALUKU | kapal | | 190 / 900 | Kapal antarbintang, bisa ke luar angkasa |
+
+GUNTUR, TOKEK, BAJRA, dan SURYA mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka lari di tabel berlaku untuk wujud pahlawan.
+
+Robot bisa dibongkar pasang di hangar (`G`): bagian badan, warna, dan set jadi. Manusia bisa berganti sosok, rambut, dan baju.
+
+![SCBD malam hari](gambar/scbd-malam.jpg)
+
+## Serangan
+
+Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
+
+| Karakter | Klik kiri | Klik kanan | Q | E |
+| --- | --- | --- | --- | --- |
+| Macan Wojo | Cakar | Sabit | Auman | Terkam |
+| Gatot Wesi | Pukul | Tinju emas | Rekah | Hujan tinju |
+| KARVANTH | Cakar | Sembur | Auman | Napas api |
+| SULUHAN | Tebas | Bulu suar | Kepak | Mercusuar |
+| CAKRABAYU | Tebas | Cakra | Beliung | Belah |
+| CAKRABAYU, jet | Kanon | Rudal | Sonik | Bom |
+| KALAGENI | Gerinda | Lahar | Roda api | Meriam |
+| KALAGENI, mobil | Tabrak | Tembak | Donat | Nitro |
+| GUNTUR | Palu | Lempar | Badai | Petir |
+| TOKEK | Tendang | Ayun | Getah | Tarik |
+| BAJRA | Tinju | Telapak | Roket | Kubah |
+| SURYA | Hantam | Bola api | Suar | Sinar |
+| WALUKU | Plasma | Torpedo | Gravitasi | Ke angkasa |
+
+![CAKRABAYU sebagai jet](gambar/monas-jet.jpg)
+
+## Tombol
+
+| Tombol | Fungsi |
+| --- | --- |
+| W A S D, mouse, roda mouse | Bergerak, melihat, jarak kamera |
+| Shift / Spasi | Lari kencang / lompat dan naik |
+| F / X | Terbang / turun dan menyelam |
+| Klik kiri, J / klik kanan, K | Serang / senjata jauh |
+| Q / E / V | Jurus / jurus pamungkas / berubah wujud |
+| 1 sampai 0, -, = / C / L | Pilih karakter / karakter berikutnya / layar karakter |
+| G / B / I | Hangar / teleport / simulasi |
+| M / T / R / U | Peta / waktu / hujan / menyeberang ke Jakarta satunya |
+| P / N / H / Esc | Mode foto / suara / bantuan / jeda |
+
+Di luar angkasa: `Q` daftar tujuan, `E` loncat ke tujuan berikutnya, `1` sampai `5` langsung ke tujuan, `V` pulang. Di HP semua fungsi ini muncul sebagai tombol sentuh. Huruf yang belum dipakai: O, Y, Z.
+
+## Simulasi bencana
+
+Dijalankan dari menu Simulasi (`I`). Setelahnya muncul laporan akibat: jumlah bangunan rusak dan penjelasan sebabnya. Data ada di `JENIS` pada `src/bencana.js`.
+
+| Simulasi | Tingkat |
+| --- | --- |
+| Gempa bumi | M6,0 · M7,2 · M8,7 |
+| Tornado | Puting beliung · EF3 · EF5 |
+| Meteor jatuh | Batu 20 m · Besi 6 m · Besi 50 m |
+| Ledakan nuklir | 15 kiloton · 150 kiloton · 1 megaton |
+| Tsunami | 2 m · 6 m · 15 m |
+| Gunung meletus | Salak VEI 4 · Salak VEI 6 · Gunung baru di kota (fiksi) |
+| Kiamat | Tiupan sangkakala · Langit terbelah · Hancur total |
+| Incursion | Kota di seberang · Nyaris · Bumi lain hancur · Tabrakan penuh |
+
+Urutan kejadiannya mengikuti kenyataan sejauh mungkin: gelombang P datang sebelum gelombang S, gelombang kejut ledakan tiba setelah cahayanya, dan laut surut sebelum tsunami. Sumber angkanya ada di README.
+
+![Tornado di Sudirman](gambar/tornado.jpg)
+
+### Jakarta di seberang
+
+Pada Incursion, Bumi lain turun dan di sana ada Jakarta yang lain, lengkap dengan 35 menara raksasa rancangan sendiri. Kota itu bisa didatangi dengan `U` atau terbang ke atas. Kerusakan di kedua kota terpisah.
+
+![Jakarta di seberang](gambar/seberang.jpg)
+
+## Tempat
+
+Menu teleport (`B`) memuat 33 tempat ikonik dan 12 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
+
+- **Pusat**: Bundaran HI, Hotel Indonesia, Grand Indonesia, Plaza Indonesia, Dukuh Atas, Monas, Istiqlal, Katedral
+- **Selatan**: SCBD, Blok M (Plaza, Pasaraya, Square, Taman Literasi), GBK, DPR/MPR, Pancoran, One Belpark
+- **Utara**: Kota Tua, PIK (gerbang pecinan dan pantai), JIS
+- **Kepulauan Seribu**: Tidung, Pramuka, Untung Jawa, Pari, Bidadari, Harapan, Sepa, Sebira
+
+![Kota Tua](gambar/kota-tua.jpg)
+
+## Luar angkasa
+
+WALUKU keluar dari atmosfer dengan `E`. Bumi, Bulan, Mars, Jupiter, dan Saturnus memakai ukuran, jarak, dan posisi sebenarnya untuk tanggal hari itu. Loncatan antarplanet mendekati kecepatan cahaya dan menampilkan lama perjalanan cahayanya.
+
+![WALUKU di orbit](gambar/angkasa.jpg)
+
+## Kota yang hidup
+
+- Lalu lintas mengikuti jaringan jalan asli, termasuk jalan layang. Kendaraan bisa terpental dan menjadi rongsokan.
+- Warga berjalan di trotoar, merekam dengan ponsel, lalu lari saat robot mendekat. Yang terpental bangun lagi.
+- Waktu bisa diatur dari 0 sampai 24 jam atau berjalan sendiri. Hujan membuat jalan basah dan memantul.
+- Robot bisa masuk laut dan menyelam; ada terumbu, ikan, dan kapal.
+
+![Berjalan sebagai manusia](gambar/manusia.jpg)

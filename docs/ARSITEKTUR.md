@@ -1,0 +1,137 @@
+# Arsitektur
+
+Gim ini berupa berkas statis: `index.html` memuat `src/main.js` sebagai modul, dan Three.js diambil dari `vendor/` lewat importmap. Tidak ada build. Daftar fungsi beserta nomor barisnya ada di [PETA-KODE.md](PETA-KODE.md).
+
+## Alur besar
+
+```
+index.html → main.js (Game = window.RJ)
+              ├─ env      renderer, langit, waktu, hujan, bayangan, pasca-proses
+              ├─ city     petak kota, menara, status bangunan, tabrakan, kerusakan
+              │            └─ 2 Web Worker (worker.js) menyusun geometri petak dan menara rinci
+              ├─ P        pemain, serangan, kamera  (jurus.js, kendara.js, pahlawan.js, human.js)
+              ├─ bc       simulasi bencana          (bencana.js, akhir.js)
+              ├─ sb       Jakarta satunya           (seberang.js)
+              ├─ ang      luar angkasa              (angkasa.js)
+              ├─ traffic, ppl, sea, fx              mobil, warga, laut, efek
+              └─ ui, sfx                            antarmuka dan suara
+```
+
+Layar yang sedang tampil ada di `RJ.state`: `load play pause kar tele sim akibat time hangar map help reset tuju`. Semua tombol dan klik berakhir di `RJ.act(nama, nilai)`; elemen HTML cukup diberi `data-do` dan `data-v`.
+
+## Urutan satu frame (`tick`)
+
+1. `P.update` gerak pemain, serangan, kamera
+2. Bila di luar angkasa, `ang` menggambar sendiri dan frame selesai di sini
+3. `bc.update` simulasi, `sb.update` Jakarta satunya
+4. `city.update` memuat dan membuang petak, menjalankan kejadian runtuh
+5. `traffic`, `ppl`, `sea`, `fx`
+6. `env.update` lalu `env.render`
+7. `ui.update`, `sfx.update`
+
+## Kota
+
+- **Petak 2 km** dimuat bertahap di sekitar pemain. Worker membuka data dan menyusun geometri; thread utama hanya mengunggahnya ke GPU. Bila Worker ditolak browser, `noWorker()` mengerjakannya di thread utama.
+- **Rumah** berupa balok ber-instance.
+- **Gedung** disusun dari panel: tiap panel fasad adalah keping yang bisa lepas sendiri.
+- **Menara** (sekitar 2.700) selalu ada sebagai bentuk sederhana. Yang dekat pemain ditukar dengan versi rinci, sebanyak batas `tower` pada tingkat kualitas.
+
+### Status bangunan
+
+Ribuan gedung digambar sekaligus, jadi status runtuh tidak disimpan di objek melainkan di tekstur `uBT` (256 × 256, larik `city.btA`). Tiap bangunan punya nomor `slot` dan 8 angka:
+
+| Indeks | Isi |
+| --- | --- |
+| 0 | Waktu mulai runtuh, 0 bila utuh |
+| 1 | Arah tumbang |
+| 2 | Cara runtuh: 1 ambruk ke bawah, 2 tumbang ke samping |
+| 3 | 1 berarti disembunyikan (sedang diganti versi rinci, atau hanya ada di dunia satunya) |
+| 4, 5 | Pusat bangunan |
+| 6, 7 | Tinggi dan alas |
+
+Vertex shader membaca tekstur ini dan menggerakkan panelnya sendiri, jadi runtuhnya gedung hampir tidak memakai CPU. Panel yang lepas satuan memakai atribut `aRel`: `x` di atas 0 adalah waktu lepas, di bawah 0 tingkat retak, `yzw` kecepatan awal.
+
+Merusak dari kode: `city.blast(posisi, jari, kuat, arah, opsi)` untuk ledakan, `city.fall(bangunan, waktu, arah, titik)` untuk merobohkan satu gedung, `city.reset()` untuk memulihkan semua.
+
+### Tabrakan
+
+`ground(x, z)` tinggi tanah, `solid(x, y, z)` apakah titik ada di dalam benda, `push(posisi, jari, y0, y1)` mendorong keluar dari dinding, `ray(asal, arah, jarak)` untuk bidikan dan kamera, `pijak(x, z, y)` permukaan yang bisa diinjak. Untuk gedung berbentuk rumit, `padat.js` menyusun sel tabrakan dari panel yang benar-benar terlihat, sehingga kanopi dan sela tiang bisa dilewati.
+
+## Jakarta satunya (Incursion)
+
+Kotanya tidak dimuat dua kali. `seberang.js` menggambar geometri yang sama sekali lagi dengan kamera yang dicerminkan, dan shader mengganti warna serta bentuknya. Kerusakannya terpisah di `blA`. Saat pemain menyeberang, `city.semesta(k)` menukar kedua status, lalu dunia yang ditinggalkan menjadi yang menggantung di atas. Menara dari `megah.js` hanya muncul di sana.
+
+## Shader
+
+`src/shared.js` berisi:
+
+- `U`: uniform global yang dipakai semua material (waktu, matahari, kabut, malam, basah, peta, titik panas, dan nilai bencana). Ubah sekali, semua material ikut.
+- Potongan GLSL `NOISE`, `UNI`, `SKYF`, `FOG`.
+- `std(params, bagian, uniforms)`: `MeshStandardMaterial` dengan sisipan. Bagiannya: `vp` deklarasi vertex, `vn` normal, `vt` posisi, `fp` deklarasi fragment, `fc` warna, `fr` kekasaran dan logam, `fn` normal, `fe` cahaya sendiri, `fa` oklusi, `key` nama unik.
+- `depthOf(...)`: pasangan untuk bayangan, harus memakai gerak vertex yang sama.
+
+Fasad gedung (`cityshader.js`) digambar prosedural dari nomor gaya, biji acak, dan posisi di dinding. Jendela, balkon, sirip, isi ruangan, dan lampu malam tidak memakai gambar.
+
+## Robot dan manusia
+
+- **Macan Wojo dan Gatot Wesi**: mesh dari `assets/robots.json`, dianimasikan `mech.js` dengan IK kaki.
+- **Robot lain**: geometri disusun kode lewat `rakit.js` (`prof`, `panel`, `cyl`, `bolt`, `hose`). `ubah.js` menambah pelat bodi yang menjadi zirah saat berubah wujud.
+- **Manusia**: `tubuh.js` dan `wajah.js` memahat badan di Worker (`pahat.js`), sekitar 170 ribu segitiga untuk pemain. Pahlawan adalah turunannya dengan zirah, kain, dan jubah yang disimulasikan.
+
+| Karakter | Segitiga |
+| --- | --- |
+| Macan Wojo / Gatot Wesi | 81 ribu / 53 ribu |
+| KARVANTH / SULUHAN | 77 ribu / 90 ribu |
+| CAKRABAYU / KALAGENI | 82 ribu / 102 ribu |
+| Manusia / pahlawan | 173 ribu / 166 ribu |
+| WALUKU | 43 ribu |
+
+## Kualitas dan kelancaran
+
+`QUAL` di `src/env.js`:
+
+| | Rendah | Sedang | Tinggi |
+| --- | --- | --- | --- |
+| Skala piksel maksimum | 1 | 1,25 | 1,6 |
+| MSAA / oklusi | 0 / tidak | 2 / ya | 4 / ya |
+| Peta bayangan | 1024 | 2048 | 4096 |
+| Jarak rumah / pohon | 1.100 / 260 m | 2.000 / 380 m | 3.000 / 520 m |
+| Mobil / warga | 120 / 130 | 230 / 320 | 340 / 560 |
+| Menara rinci, jaraknya | 14, 420 m | 30, 650 m | 50, 900 m |
+
+Bawaannya Rendah di layar sentuh dan Sedang di komputer. Selain itu `perf()` di `main.js` menurunkan resolusi saat rata-rata frame di atas 24 ms (paling rendah setengahnya) dan menaikkannya lagi di bawah 14,5 ms.
+
+Patokan sebelum menambah beban: satu adegan kota pada kualitas Sedang sekitar 200 sampai 300 panggilan gambar dan 2,5 sampai 4 juta segitiga; saat Jakarta satunya terlihat sekitar 400 dan 5 juta. Hindari membuat objek baru tiap frame dan membaca balik dari GPU.
+
+## Alamat dan penyimpanan
+
+| Parameter URL | Fungsi |
+| --- | --- |
+| `q=rendah\|sedang\|tinggi` | Kualitas |
+| `jam=0..24` atau `t=pagi\|siang\|senja\|magrib\|malam` | Waktu |
+| `at=x,z,arah` | Titik mulai, arah dalam radian |
+| `ajar` | Tampilkan tutorial lagi |
+| `manual` | Putaran gim dikendalikan uji |
+
+Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, sensitivitas, suara, favorit, dan rakitan robot.
+
+## Server
+
+`wrangler.jsonc` menyajikan repo ini sebagai aset statis di Cloudflare. Hanya `/analytics` dan `/api/*` yang melewati `worker/index.js`, dan catatannya disimpan di Durable Object SQLite. `src/catat.js` mengirim ringkasan tiap 45 detik tanpa cookie, dan diam di localhost, di mode `manual`, dan di browser otomatis. Karakter atau simulasi baru harus ditambahkan ke `KARAKTER` atau `SIMULASI` di worker, kalau tidak catatannya dibuang. Mencoba lokal: `npx wrangler dev --var AKUN_AWAL:uji:sandi-uji-123`.
+
+## Uji
+
+| Skrip di `tools/uji/` | Yang diperiksa |
+| --- | --- |
+| `semua.js` | Menjalankan semuanya, 4 sekaligus; kata di belakangnya menyaring nama |
+| `kapal.js` | WALUKU, luar angkasa, pulang, ganti karakter |
+| `tampilan.js` | Klik menu sungguhan, tata letak beberapa ukuran layar; `T=ketik` papan ketik |
+| `bencana.js` | `J=gempa,...` mulai, hentikan, laporan, pulihkan |
+| `seberang.js` | `B=1..4` menyeberang, kerusakan terpisah, tabrakan |
+| `teleport.js` | Kamera tidak menempel setelah teleport |
+| `kinerja.js` | Waktu CPU per frame |
+| `dokumen.js` | Nama berkas dan fungsi di dokumen masih ada di kode |
+| `foto.js`, `potret.js` | Membuat gambar, bukan uji |
+| `jalan.js` | Penjalan satu skrip: server lokal, Chromium, mode manual |
+
+Uji berjalan dengan WebGL perangkat lunak, jadi angka `kinerja` hanya untuk membandingkan sebelum dan sesudah di mesin yang sama.
