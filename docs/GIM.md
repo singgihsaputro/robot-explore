@@ -51,6 +51,22 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 
 ![CAKRABAYU sebagai jet](gambar/monas-jet.jpg)
 
+## Senjata warga
+
+Manusia biasa (dan pahlawan yang sedang menjadi warga) bisa memegang empat senjata. `Z` menggilir senapan, laser, basoka, pedang, lalu tangan kosong. Semua bentuknya rancangan sendiri tanpa merek.
+
+| Senjata | Klik kiri | Klik kanan | Q | E |
+| --- | --- | --- | --- | --- |
+| Senapan | Tembak beruntun, 30 peluru | Bidik | Granat | Isi peluru |
+| Laser | Sinar terus-menerus sampai kepanasan | Bidik | Granat | Sinar penuh |
+| Basoka | Roket lurus | Bidik | Granat | Roket yang mengejar kendaraan, pesawat, atau kapal yang terlihat di dekat bidikan |
+| Pedang | Tiga tebasan beruntun | Melesat lalu menusuk | Tebasan berputar | Melompat lalu membelah tanah |
+
+- Peluru meninggalkan lubang di beton, retak di kaca, dan percik di logam. Laser melelehkan dinding, roket dan granat meninggalkan jelaga. Bekasnya memudar setelah satu setengah menit atau saat dindingnya runtuh.
+- Mobil yang ditembaki ditinggalkan pengemudinya, lalu berasap, lalu meledak. Orang tidak pernah terluka: mereka kaget, mengangkat tangan, dan lari.
+- Laras terangkat sendiri kalau pemain berdiri mepet dinding. Senjata disimpan saat berenang, mengemudi, menjadi robot, atau berubah menjadi pahlawan.
+- Di HP, tombol Bidik membuat tembakan lebih tepat tanpa memperbesar gambar.
+
 ## Mengambil alih kendaraan
 
 Sebagai manusia, dekati mobil atau motor mana pun lalu tekan `F`. Pengemudinya turun dengan selamat dan pemain langsung menyetir. Kalau tidak ada kendaraan di dekatnya, motor sendiri yang datang. Datanya ada di `RAGAM` pada `src/ragam.js`; laju di bawah dalam km/jam.
@@ -115,12 +131,13 @@ Tekan `F` dari dermaga, atau saat berenang di sampingnya.
 | F / X | Terbang / turun dan menyelam |
 | Klik kiri, J / klik kanan, K | Serang / senjata jauh |
 | Q / E / V | Jurus / jurus pamungkas / berubah wujud |
+| Z / Shift + Z | Senjata warga berikutnya / sebelumnya |
 | 1 sampai 0, -, = / C / L | Pilih karakter / karakter berikutnya / layar karakter |
 | G / B / I | Hangar / teleport / simulasi |
 | M / T / R / U | Peta / waktu / hujan / menyeberang ke Jakarta satunya |
 | P / N / H / Esc | Mode foto / suara / bantuan / jeda |
 
-Di luar angkasa: `Q` daftar tujuan, `E` loncat ke tujuan berikutnya, `1` sampai `5` langsung ke tujuan, `V` pulang. Di HP semua fungsi ini muncul sebagai tombol sentuh. Huruf yang belum dipakai: O, Y, Z.
+Di luar angkasa: `Q` daftar tujuan, `E` loncat ke tujuan berikutnya, `1` sampai `5` langsung ke tujuan, `V` pulang. Di HP semua fungsi ini muncul sebagai tombol sentuh. Huruf yang belum dipakai: O dan Y.
 
 ## Simulasi bencana
 

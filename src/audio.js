@@ -70,6 +70,19 @@ export class Sfx {
     else if (n === 'gerinda') { this.tone(.75, 'sawtooth', 150, 620, .09 * a, { a: .1 }); this.noise(.75, 'bandpass', 2400, 5200, .3 * a, { q: 3, a: .12 }); }
     else if (n === 'gigi') { if (this.lim(n, .25)) return; this.noise(.12, 'bandpass', 900, 260, .26 * a, { q: 1.2 }); this.tone(.1, 'square', 96, 52, .07 * a); }
     else if (n === 'decit') { if (this.lim(n, .13)) return; this.noise(.24, 'bandpass', rnd(900, 1250), 780, .16 * a, { q: 9, a: .04 }); }
+    else if (n === 'senapan') { this.noise(.05, 'highpass', 3200, 1500, .85 * a); this.noise(.24, 'lowpass', 2700, 170, .95 * a, { rv: 1 }); this.tone(.13, 'sine', 170, 44, .9 * a); this.noise(.03, 'bandpass', 4300, 3200, .22 * a, { q: 5, at: .035 }); }
+    else if (n === 'peluncur') { this.tone(.55, 'sine', 118, 24, 1.1 * a); this.noise(.1, 'highpass', 3000, 1300, .8 * a); this.noise(1.7, 'bandpass', 950, 230, .95 * a, { q: .6, rv: 1 }); this.noise(1.1, 'highpass', 2500, 900, .28 * a, { a: .08 }); }
+    else if (n === 'laras') { const f = rnd(212, 221) * (a > 1.2 ? .74 : 1); this.tone(.13, 'sawtooth', f, f * .99, .034 * a, { a: .02 }); this.tone(.13, 'sine', f * 4.1, f * 4, .034 * a, { a: .02 }); this.noise(.12, 'bandpass', 5200, 6600, .10 * a, { q: 3, a: .02 }); }
+    else if (n === 'magasin') { this.noise(.04, 'bandpass', 2600, 1400, .30 * a, { q: 4 }); this.noise(.05, 'bandpass', 1500, 850, .36 * a, { q: 3, at: .075 }); this.tone(.05, 'square', 205, 118, .045 * a, { at: .075 }); }
+    else if (n === 'hunus') { this.noise(.42, 'bandpass', 2500, 7200, .24 * a, { q: 3, a: .12 }); this.tone(.7, 'sine', 3080, 3160, .022 * a, { at: .22, rv: 1 }); }
+    else if (n === 'tebas') { this.noise(.24, 'bandpass', 640, 4300, .42 * a, { q: 1.6, a: .07 }); this.noise(.16, 'highpass', 5200, 7400, .06 * a, { a: .06 }); }
+    else if (n === 'beradu') { if (this.lim(n, .06)) return; for (const f of [1830, 2740, 4120]) this.tone(.55, 'triangle', f * rnd(.97, 1.03), f * .985, .045 * a, { rv: 1 }); this.noise(.09, 'highpass', 4200, 7000, .42 * a); this.tone(.09, 'sine', 210, 70, .3 * a); }
+    else if (n === 'desing') { if (this.lim(n, .07)) return; const f = rnd(2300, 3300); this.tone(.36, 'sine', f, f * .34, .055 * a, { rv: 1 }); this.noise(.05, 'highpass', 5000, 7000, .22 * a); }
+    else if (n === 'pecah') { if (this.lim(n, .05)) return; this.noise(.2, 'highpass', 5200, 8200, .30 * a); for (let i = 0; i < 3; i++) { const f = rnd(2700, 5400); this.tone(.16, 'sine', f, f * .99, .026 * a, { at: rnd(.02, .16) }); } }
+    else if (n === 'tek') { if (this.lim(n, .035)) return; this.noise(.055, 'bandpass', rnd(1200, 2500), 700, .34 * a, { q: 1.5 }); }
+    else if (n === 'percik') { if (this.lim(n, .05)) return; this.noise(.17, 'bandpass', 1300, 3000, .3 * a); this.tone(.08, 'sine', 540, 240, .09 * a); }
+    else if (n === 'uap') { if (this.lim(n, .4)) return; this.noise(1.2, 'highpass', 2500, 4800, .2 * a, { a: .05 }); }
+    else if (n === 'denting2') { if (this.lim(n, .04)) return; const f = rnd(4100, 5400); this.tone(.11, 'sine', f, f * .995, .028 * a); this.tone(.06, 'sine', f * 1.62, f * 1.6, .013 * a); }
     else if (n === 'dash') { this.noise(.8, 'lowpass', 2600, 240, .5 * a, { a: .03 }); this.tone(.5, 'sawtooth', 70, 190, .1 * a); }
   }
   /** klakson kapal: dua nada rendah yang panjang; nada kecil = kapal besar, d = jarak ke kamera */

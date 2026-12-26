@@ -10,6 +10,7 @@ index.html → main.js (Game = window.RJ)
               ├─ city     petak kota, menara, status bangunan, tabrakan, kerusakan
               │            └─ 2 Web Worker (worker.js) menyusun geometri petak dan menara rinci
               ├─ P        pemain, serangan, kamera  (jurus.js, kendara.js, pahlawan.js, human.js)
+              ├─ sj       senjata warga (senjata.js, alat.js, bekas.js)
               ├─ ambil    mengemudi kendaraan orang (ambil.js, kejar() untuk kameranya)
               ├─ udara    pesawat, helikopter, parasut (udara.js, kokpit.js)
               ├─ laut     kapal: trayek, sandar, kemudi, tenggelam (pelayaran.js)
@@ -236,6 +237,20 @@ Tanda hidup semua karakter berasal dari `src/hidup.js`. Kelas `Nyawa` menghitung
 | CAKRABAYU / KALAGENI | 82 ribu / 102 ribu |
 | Manusia / pahlawan | 173 ribu / 166 ribu |
 | WALUKU | 43 ribu |
+
+## Senjata warga
+
+`RJ.sj` (`Persenjataan` di `src/senjata.js`) bekerja di dalam gerak manusia, bukan sesudahnya, supaya tangan dan laras tidak pernah tertinggal satu frame:
+
+1. `mulai(dt)` membaca tombol, mencari titik yang ditunjuk bidikan (`sinar`), dan menentukan arah badan. Hasilnya `null` kalau senjata sedang disimpan.
+2. `kaki(...)` menyesuaikan langkah: maju, mundur, atau menyamping sambil membidik.
+3. `pose(R, ...)` dipanggil setelah gaya jalan dan sebelum tulang dihitung akhir. Letak senjata ditentukan dulu, lalu kedua tangan meraih pegangannya (`R.raih`, `genggam`).
+4. `tembak(dt)` berjalan setelah badan jadi, jadi mulut laras yang dipakai adalah yang terlihat.
+5. `update(dt)` menggerakkan roket, granat, selongsong, dan sinar.
+
+`sinar(o, d, max)` adalah garis halus untuk peluru: tanah, air, menara, rumah, kendaraan (kotak badan dan kabin), pesawat, kapal, dan robot yang diparkir, lengkap dengan arah permukaannya. `city.ray` lebih kasar dan dipakai robot. Peluru, laser, dan pedang tidak memanggil `city.blast`; hanya roket, granat, dan jurus belah tanah yang merusak bangunan.
+
+`Bekas` (`src/bekas.js`) menggambar semua lubang, retak, jelaga, dan sayatan dalam dua panggilan: satu mengalikan warna di bawahnya, satu menambah pijar. Alfa sasaran dibiarkan karena dipakai pantulan. `Kilas` menggambar jejak peluru.
 
 ## Kualitas dan kelancaran
 

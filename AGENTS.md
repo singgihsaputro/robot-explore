@@ -41,6 +41,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Kecepatan, lompatan, jarak kamera karakter | `SPEC` di `src/player.js` |
 | Nama tombol aksi di layar | `AKSI` di `src/player.js`; teks bantuan `BANTU` dan `SENTUH` di `src/ui.js` |
 | Senjata dan jurus robot | tabel `J` di `src/jurus.js`; pukulan dan pemicunya `melee`, `shoot`, `special`, `beam` di `src/player.js` |
+| Senjata warga: laju, peluru, panas, granat, roket, jurus pedang | `DATA` dan `JURUS` di `src/senjata.js`; bentuk dan bahan `src/alat.js`; lubang, retak kaca, jelaga, sayatan di dinding `src/bekas.js` |
 | Kekuatan pahlawan | objek `kuasa...` di `src/trio.js` dan `src/guntur.js` |
 | Jet dan mobil (wujud kendaraan) | `src/kendara.js` |
 | Efek ledakan, debu, api, petir | `src/fx.js`, `src/awan.js` (awan volumetrik) |
@@ -92,6 +93,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 **Menambah karakter.** Modul sendiri yang mewarisi `Modular` (robot), `Ubah` (robot berubah wujud), atau `Pahlawan` (manusia berubah), lalu:
 `player.js` (`SPEC`, `URUT`, `AKSI`, `mechs`, dan `WARGA` bila manusia) → `ui.js` (`SETK`, `SLOTK`, `PARTK`, `WARNA`, `KET`, `KISAH`, `BANTU`, `SENTUH`) → jurus di `jurus.js` (robot) atau objek `kuasa...` (pahlawan) → potret dengan `K=<nama> node tools/uji/jalan.js potret` disalin ke `assets/wajah/` → `KARAKTER` di `worker/index.js` → README dan `docs/GIM.md`.
 
+**Menambah senjata warga.** Bentuknya satu fungsi di `src/alat.js` (titik nol di pegangan, laras ke +z), daftarkan di `jalaAlat` dan isi `UKUR` (letak mulut laras, popor, pegangan tangan kiri). Lalu di `src/senjata.js`: nama di `TANGAN` dan `NAMA`, pose dan jeda di `DATA`, cara menembak di `tembak`. Label tombol ada di `AKSI` (`sj.<nama>`) pada `src/player.js`, ikon di `IKA` pada `src/ikon.js`, bantuan di tab Senjata pada `src/ui.js`. Senjata warga tidak pernah melukai orang (`gentar` membuat mereka lari) dan pelurunya tidak memanggil `city.blast`. Uji: `node tools/uji/semua.js senjata`.
+
 **Menambah ragam kendaraan.** Buat bentuknya sebagai satu fungsi di `mobil.js` atau `roda2.js` (roda lewat alat rodanya, supaya ikut berputar dan berbelok), daftarkan namanya, lalu tambah satu baris `R(...)` di `src/ragam.js`. Jumlah semua peluang `f` harus tetap 1. Kendaraan baru otomatis ikut lalu lintas dan bisa dikemudikan. Uji: `node tools/uji/semua.js ambil`.
 
 **Menambah pesawat.** Buat bentuknya di `src/pesawat.js` dengan `Rangka`, daftarkan di `PESAWAT` (letak lampu, pintu, cakram baling-baling), beri sifat terbang di `WATAK` dan letak mata di `UKUR` (`src/kokpit.js`), lalu taruh satu dengan `buat(...)` di `susun()` pada `src/udara.js`. Pesawat tidak boleh merusak gedung dan selalu terbang tanpa penumpang. Uji: `node tools/uji/semua.js udara`.
@@ -137,7 +140,7 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Bahan bawaan Three.js** (`MeshStandardMaterial` polos) gagal digambar di adegan kota karena bayangannya memakai cara sendiri. Selalu lewat `std(...)`.
 - **Menara raksasa** di `megah.js` tersembunyi di Jakarta asal: `t.sem` benar dan `t.dead` benar. Jangan dihitung sebagai gedung roboh.
 - **Nilai NaN pada posisi atau yaw** menjalar ke suara dan kamera. Sebagian entri daftar teleport (`RJ.ui.tp`) tidak punya titik tuju, jadi periksa `tx` sebelum menghitung arah.
-- **Tombol huruf yang masih kosong** hanya O, Y, dan Z.
+- **Tombol huruf yang masih kosong** hanya O dan Y.
 - **Mode `?manual`** menghentikan putaran gim. `RJ.manual = 2` lalu `RJ.tick(dt)` memajukan waktu tanpa menggambar, `RJ.manual = 1` ikut menggambar. Uji memakai ini supaya cepat dan hasilnya tetap.
 
 ## Sebelum menyelesaikan pekerjaan

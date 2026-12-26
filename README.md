@@ -108,13 +108,14 @@ Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 | Klik kiri / kanan | Serang / senjata jarak jauh |
 | Q / E | Jurus / jurus pamungkas |
 | V | Berubah wujud, naik atau keluar |
+| Z | Ganti senjata saat menjadi manusia |
 | 1 sampai 9, 0, -, = atau C | Ganti karakter |
 | G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |
 | U | Menyeberang ke Jakarta satunya (simulasi Incursion) |
 
-Saat menjadi manusia: F naik kendaraan terdekat (atau motor sendiri), E merekam dengan ponsel, Q melambai. Saat menyetir: W S gas dan rem, A D belok, Shift ngebut, Spasi rem tangan, Q klakson, E jarak kamera, F turun. Di pesawat: W S gas, mouse mengarahkan, Spasi dan X naik turun, E sampai kamera kokpit, F melompat dengan parasut. Di kapal: W S maju mundur, A D kemudi, Shift tenaga penuh, Q klakson, E sampai ruang kemudi, F turun.
+Saat menjadi manusia: F naik kendaraan terdekat (atau motor sendiri), E merekam dengan ponsel, Q melambai, Z memilih senapan, laser, basoka, atau pedang. Saat menyetir: W S gas dan rem, A D belok, Shift ngebut, Spasi rem tangan, Q klakson, E jarak kamera, F turun. Di pesawat: W S gas, mouse mengarahkan, Spasi dan X naik turun, E sampai kamera kokpit, F melompat dengan parasut. Di kapal: W S maju mundur, A D kemudi, Shift tenaga penuh, Q klakson, E sampai ruang kemudi, F turun.
 
 Di HP, kontrol sentuh muncul otomatis.
 
