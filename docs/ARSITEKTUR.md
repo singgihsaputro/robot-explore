@@ -72,6 +72,10 @@ Kotanya tidak dimuat dua kali. `seberang.js` menggambar geometri yang sama sekal
 
 Fasad gedung (`cityshader.js`) digambar prosedural dari nomor gaya, biji acak, dan posisi di dinding. Jendela, balkon, sirip, isi ruangan, dan lampu malam tidak memakai gambar.
 
+Modul `src/senja.js` menyatukan pencahayaan awan, pantulan kota, lapisan cat robot dan pemrosesan warna. Kubah langit dan peta pantulan memakai uniform yang sama. Hanya peta pantulan yang menambahkan siluet menara. Jalan dan pantulan layar berbagi pola genangan serta kemiringan riak hujan. Pada kualitas Sedang dan Tinggi, pantulan layar memudar saat cuaca kering dan lampu kota redup.
+
+Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo dan Gatot Wesi ke bahan jalan. Bayangan kontak mengikuti tinggi kaki. Titik mulai bawaan berada di sisi timur Bundaran HI dan kamera menghadap Tugu Selamat Datang saat pemain mulai bergerak. Parameter lokasi di URL tetap diutamakan.
+
 ## Robot dan manusia
 
 - **Macan Wojo dan Gatot Wesi**: mesh dari `assets/robots.json`, dianimasikan `mech.js` dengan IK kaki.
@@ -99,7 +103,7 @@ Fasad gedung (`cityshader.js`) digambar prosedural dari nomor gaya, biji acak, d
 | Mobil / warga | 120 / 130 | 230 / 320 | 340 / 560 |
 | Menara rinci, jaraknya | 14, 420 m | 30, 650 m | 50, 900 m |
 
-Bawaannya Rendah di layar sentuh dan Sedang di komputer. Selain itu `perf()` di `main.js` menurunkan resolusi saat rata-rata frame di atas 24 ms (paling rendah setengahnya) dan menaikkannya lagi di bawah 14,5 ms.
+Bawaannya Rendah di layar sentuh dan Sedang di komputer. Pengatur resolusi di `perf()` memakai `Kinerja` dari `src/senja.js`. Setiap 50 frame, skala turun setelah dua periode di atas 23 ms dengan lebih dari 12 frame lambat, atau satu periode di atas 34 ms. Skala pulih setelah dua periode stabil di bawah 18,6 ms. Batasnya 50–100% dari resolusi internal tiap tingkat. Jeda panjang dan waktu memuat dilewati. Kualitas Sedang dan Tinggi mempertahankan ukuran keluaran minimal satu piksel per piksel CSS dan menyaring tepi kontras di tahap akhir.
 
 Patokan sebelum menambah beban: satu adegan kota pada kualitas Sedang sekitar 200 sampai 300 panggilan gambar dan 2,5 sampai 4 juta segitiga; saat Jakarta satunya terlihat sekitar 400 dan 5 juta. Hindari membuat objek baru tiap frame dan membaca balik dari GPU.
 

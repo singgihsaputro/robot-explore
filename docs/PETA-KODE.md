@@ -62,23 +62,29 @@ Perakit geometri kecil. Berkas ini, tubuh.js, dan wajah.js juga dimuat pekerja l
 
 ## src/city.js
 
-Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (266 baris, 61 KB)
+Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (377 baris, 65 KB)
 
-**class City** (17): `noWorker()` 26, `job(m, cb)` 27, `local(j)` 28, `done(d, w)` 29, `init(url)` 31, `wb(slot, off, a, b, c, d)` 50, `alloc(n)` 51, `pmesh(P, base, mat, dep, rel = true, relA)` 52, `mGround()` 58, `mTrees()` 107, `dist(k, x, z)` 134, `siap(x, z, r, menara)` 136, `stream(x, z, force)` 140, `drop(k, T)` 147, `make(r)` 148, `unitHouse()` 160, `update(dt, cam, P, frame)` 162, `near(x, z, r, f)` 177, `towers(x, z)` 178, `hide(t, v)` 183, `sample(x, z)` 186, `ground(x, z)` 187, `inP(p, x, z)` 188, `polysNear(x, z, r, f)` 190, `sisi(x, z, r, f)` 192, `batal(p, x0, z0, y0, y1)` 194, `penuh(t)` 195, `roof(x, z, y, st = 3)` 196, `solid(x, y, z)` 197, `push(pos, r, y0, y1, st = 2.5)` 199, `ray(o, d, max)` 200, `houses(x, z, r, f)` 201, `kotak(x, z, r, f)` 203, `houseAt(x, z, y, r = 0)` 204, `benda(o, r, py)` 206, `pijak(x, z, y, st = .8)` 214, `tebang(x, z, r, D, y = 0)` 216, `reset()` 224, `semesta(k)` 231, `save(T)` 239, `blast(p, r, k = 1, dir = null, o = {})` 241, `hitPan(m, org, p, r, k, D, polys, only)` 250, `fall(q, T, D, p)` 257
+**class City** (18): `noWorker()` 27, `job(m, cb)` 28, `local(j)` 29, `done(d, w)` 30, `init(url)` 32, `wb(slot, off, a, b, c, d)` 51, `alloc(n)` 52, `pmesh(P, base, mat, dep, rel = true, relA)` 53, `bayangKaki(m)` 60, `mGround()` 71, `mTrees()` 160, `dist(k, x, z)` 245, `siap(x, z, r, menara)` 247, `stream(x, z, force)` 251, `drop(k, T)` 258, `make(r)` 259, `unitHouse()` 271, `update(dt, cam, P, frame)` 273, `near(x, z, r, f)` 288, `towers(x, z)` 289, `hide(t, v)` 294, `sample(x, z)` 297, `ground(x, z)` 298, `inP(p, x, z)` 299, `polysNear(x, z, r, f)` 301, `sisi(x, z, r, f)` 303, `batal(p, x0, z0, y0, y1)` 305, `penuh(t)` 306, `roof(x, z, y, st = 3)` 307, `solid(x, y, z)` 308, `push(pos, r, y0, y1, st = 2.5)` 310, `ray(o, d, max)` 311, `houses(x, z, r, f)` 312, `kotak(x, z, r, f)` 314, `houseAt(x, z, y, r = 0)` 315, `benda(o, r, py)` 317, `pijak(x, z, y, st = .8)` 325, `tebang(x, z, r, D, y = 0)` 327, `reset()` 335, `semesta(k)` 342, `save(T)` 350, `blast(p, r, k = 1, dir = null, o = {})` 352, `hitPan(m, org, p, r, k, D, polys, only)` 361, `fall(q, T, D, p)` 368
 
 ## src/cityshader.js
 
-GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (238 baris, 38 KB)
+GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (255 baris, 39 KB)
 
-- `MOVE` 4, `panelMats()` 230, `houseMats()` 234
+- `MOVE` 4, `panelMats()` 247, `houseMats()` 251
+
+## src/detail-macan.js
+
+Tambahan per-bagian mengikuti IK, warna hangar dan animasi urai yang sudah ada. (102 baris, 5 KB)
+
+- `gabung()` 8 (dalam), `detailMacan()` 29
 
 ## src/env.js
 
-Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (188 baris, 29 KB)
+Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (211 baris, 29 KB)
 
-- `QUAL` 6, `jam()` 32, `WAKTU` 33, `TODS` 34
+- `QUAL` 7, `jam()` 33, `WAKTU` 34, `TODS` 35
 
-**class Env** (37): `setQ(q)` 51, `setNear(R)` 58, `sky()` 59, `setTod(n, now)` 91, `setHour(h, now)` 92, `shock(p, r)` 94, `mark()` 95, `update(dt, t, focus, under)` 96, `dirtyEnv(m, w)` 121, `renderFar(focus, d)` 122, `boom(p, k = 1, col)` 129, `post()` 132, `resize()` 170, `pass(m, rt)` 176, `render()` 177
+**class Env** (38): `setQ(q)` 52, `setNear(R)` 59, `sky()` 60, `setTod(n, now)` 97, `setHour(h, now)` 98, `shock(p, r)` 100, `mark()` 101, `update(dt, t, focus, under)` 102, `dirtyEnv(m, w)` 129, `renderFar(focus, d)` 130, `boom(p, k = 1, col)` 137, `post()` 140, `resize()` 183, `pass(m, rt)` 195, `render()` 196
 
 ## src/fx.js
 
@@ -144,9 +150,9 @@ KARVANTH: mecha harimau Sumatra, dibuat prosedural. Set zirah, inti heksagon, da
 
 ## src/kawasan.js
 
-Detail kawasan ikonik: Bundaran HI, Dukuh Atas, Blok M, One Belpark, PIK, Kota Tua, dan Kepulauan Seribu. (297 baris, 78 KB)
+Detail kawasan ikonik: Bundaran HI, Dukuh Atas, Blok M, One Belpark, PIK, Kota Tua, dan Kepulauan Seribu. (301 baris, 79 KB)
 
-- `G` 6, `C` 8, `kotak` 11, `bulat` 12, `ccw` 14, `pusat` 15, `geser` 18, `n` 18, `skala` 19, `kit()` 22, `menara()` 47, `podium()` 62, `kanopi` 67, `figur()` 69 (dalam), `atapTimur()` 78 (dalam), `pohonPot` 84, `bus` 140, `LEWAT` 211, `TANAM` 214, `kawasan()` 217, `selat()` 258, `TEMPAT` 264
+- `G` 6, `C` 8, `kotak` 11, `bulat` 12, `ccw` 14, `pusat` 15, `geser` 18, `n` 18, `skala` 19, `kit()` 22, `menara()` 47, `podium()` 62, `kanopi` 67, `figur()` 69 (dalam), `atapTimur()` 78 (dalam), `pohonPot` 84, `bus` 140, `LEWAT` 211, `TANAM` 215, `kawasan()` 221, `selat()` 262, `TEMPAT` 268
 
 ## src/kendara.js
 
@@ -162,19 +168,19 @@ Bangunan ikonik bentuk khusus: Monas, Tugu Selamat Datang, Stadion Utama GBK, ku
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (94 baris, 28 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (112 baris, 28 KB)
 
-**class Game** (20): `boot()` 21, `simpan` 29, `simpanJam()` 30, `pernah(k)` 31, `once(k, s, f)` 32, `hooks()` 33, `events()` 53, `key(k)` 61, `motor()` 64, `pulih()` 66, `press(k, v)` 67, `act(a, v)` 68, `go(s)` 73, `lihat(p)` 74, `travel(x, z, n, yaw)` 75, `save()` 76, `load()` 77, `slotOk(k, q, v)` 78, `tick(dt)` 80, `rainFx(dt)` 89, `perf(dt)` 91
+**class Game** (21): `boot()` 22, `simpan` 30, `simpanJam()` 31, `pernah(k)` 32, `once(k, s, f)` 33, `hooks()` 34, `events()` 54, `key(k)` 62, `motor()` 65, `pulih()` 67, `press(k, v)` 68, `act(a, v)` 69, `go(s)` 77, `lihat(p)` 78, `travel(x, z, n, yaw)` 79, `save()` 80, `load()` 81, `slotOk(k, q, v)` 82, `tick(dt)` 84, `rainFx(dt)` 95, `perf()` 97
 
 ## src/mech.js
 
-Robot: merakit part, bongkar pasang, dan animasi prosedural dengan IK. (137 baris, 29 KB)
+Robot: merakit part, bongkar pasang, dan animasi prosedural dengan IK. (150 baris, 29 KB)
 
-- `SLOTS` 9, `SETS` 25, `ik2()` 59 (dalam)
+- `SLOTS` 11, `SETS` 27, `ik2()` 72 (dalam)
 
-**class Bots** (30): `load(url)` 31, `mat(pal, stripe)` 37, `paint(m, p)` 53, `vmat(a, b)` 54
+**class Bots** (32): `load(url)` 33, `mat(pal, stripe)` 40, `paint(m, p)` 66, `vmat(a, b)` 67
 
-**class Mech** (65): `tiger` 67, `node(p, j, from, sx = 1)` 68, `put(node, name, flip = 1, at, slot = '')` 69, `build(changed)` 70, `jets()` 84, `set(slot, val)` 85, `useSet(n)` 86, `color(i, c)` 87, `start(name, dur, o = {})` 88, `update(dt, s)` 91, `foot(L, p, duty, amp, lift, s)` 101, `aTiger(dt, s, k, a)` 104, `aGatot(dt, s, k, a)` 120
+**class Mech** (78): `tiger` 80, `node(p, j, from, sx = 1)` 81, `put(node, name, flip = 1, at, slot = '')` 82, `build(changed)` 83, `jets()` 97, `set(slot, val)` 98, `useSet(n)` 99, `color(i, c)` 100, `start(name, dur, o = {})` 101, `update(dt, s)` 104, `foot(L, p, duty, amp, lift, s)` 114, `aTiger(dt, s, k, a)` 117, `aGatot(dt, s, k, a)` 133
 
 ## src/megah.js
 
@@ -232,7 +238,7 @@ Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu ba
 
 ## src/player.js
 
-Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (229 baris, 49 KB)
+Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (235 baris, 49 KB)
 
 - `SPEC` 17, `TOMBOL` 32, `WARGA` 34, `URUT` 35, `AKSI` 37
 
@@ -240,13 +246,13 @@ Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (229 baris
 
 ## src/rakit.js
 
-Dasar mecha modular dari dokumen spesifikasi: perakit geometri, material berpalet, dan sistem lepas-pasang set (0–0,8 lepas, 0,8–2,1 pasang, 2,1–2,5 kunci). (80 baris, 16 KB)
+Dasar mecha modular dari dokumen spesifikasi: perakit geometri, material berpalet, dan sistem lepas-pasang set (0–0,8 lepas, 0,8–2,1 pasang, 2,1–2,5 kunci). (81 baris, 16 KB)
 
-- `A` 6, `face` 36, `poly` 37, `matPalet()` 41, `easeOutBack` 50
+- `A` 7, `face` 37, `poly` 38, `matPalet()` 42, `easeOutBack` 51
 
-**class Bag** (7): `add(g, mat, M, ex = 0)` 9, `prof(mat, a, dir, pts, n = 16, sx = 1, ex = 0, roll = 0)` 13, `cyl(mat, a, b, r0, r1 = r0, n = 16, c = .04, sx = 1, ex = 0)` 18, `ball(mat, c, r, n = 18)` 19, `ring(mat, c, dir, R, r, n = 28, k = 8, ex = 0, sq = 1)` 20, `hose(mat, pts, r, n = 26, k = 8)` 21, `bolt(c, dir, r = .07)` 22, `piston(a, b, r = .13, k = .56)` 23, `loft(mat, S, n = 16, e = .72, ex = 0)` 25, `panel(mat, P, d, M, o = {})` 27, `geo()` 33
+**class Bag** (8): `add(g, mat, M, ex = 0)` 10, `prof(mat, a, dir, pts, n = 16, sx = 1, ex = 0, roll = 0)` 14, `cyl(mat, a, b, r0, r1 = r0, n = 16, c = .04, sx = 1, ex = 0)` 19, `ball(mat, c, r, n = 18)` 20, `ring(mat, c, dir, R, r, n = 28, k = 8, ex = 0, sq = 1)` 21, `hose(mat, pts, r, n = 26, k = 8)` 22, `bolt(c, dir, r = .07)` 23, `piston(a, b, r = .13, k = .56)` 24, `loft(mat, S, n = 16, e = .72, ex = 0)` 26, `panel(mat, P, d, M, o = {})` 28, `geo()` 34
 
-**class Modular** (51): `mesh(node, part, f, o, s = 1, mat = this.mat)` 57, `node(p, at, from, name)` 58, `tris` 59, `color(i, c)` 60, `set(k, v)` 61, `useSet(n)` 62, `start(name, dur, o = {})` 63, `foot(L, p, duty, amp, lift, s)` 64, `ada(q)` 65, `build()` 66, `swap(dt)` 68, `look1(part)` 74, `lihat(s)` 75
+**class Modular** (52): `mesh(node, part, f, o, s = 1, mat = this.mat)` 58, `node(p, at, from, name)` 59, `tris` 60, `color(i, c)` 61, `set(k, v)` 62, `useSet(n)` 63, `start(name, dur, o = {})` 64, `foot(L, p, duty, amp, lift, s)` 65, `ada(q)` 66, `build()` 67, `swap(dt)` 69, `look1(part)` 75, `lihat(s)` 76
 
 ## src/sea.js
 
@@ -260,11 +266,19 @@ Jakarta di seberang: kota dari Bumi satunya, menggantung terbalik di atas kota k
 
 **class Seberang** (7): `dekat` 22, `atur(H, k, cv, E = 0)` 24, `gambar(r, c)` 27, `lewat()` 38, `naik()` 43, `angkat(dt)` 47, `pulang(diam)` 54, `mati()` 58, `update(dt)` 59
 
+## src/senja.js
+
+Bagian langit yang dipakai bersama oleh kamera dan peta pantulan. (152 baris, 7 KB)
+
+- `AWAN` 2, `KOTA_PANTUL` 25, `PELAPIS` 48, `TEPI` 71, `WARNA` 91, `AIR_JALAN` 128
+
+**class Kinerja** (106): `reset()` 108, `frame(ms, scale)` 109
+
 ## src/shared.js
 
-Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (135 baris, 13 KB)
+Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (140 baris, 14 KB)
 
-- `U` 6, `SEA` 22, `NOISE` 24, `UNI` 31, `SKYF` 43, `FOG` 47, `std()` 87, `depthOf()` 103, `clamp` 112, `lerp` 112, `damp` 112, `sstep` 113, `angd` 114, `rnd` 115, `id` 116, `jarakT` 116, `makeNoise()` 119
+- `U` 6, `SEA` 22, `NOISE` 24, `UNI` 31, `SKYF` 43, `FOG` 47, `std()` 89, `depthOf()` 105, `clamp` 114, `lerp` 114, `damp` 114, `sstep` 115, `angd` 116, `rnd` 117, `id` 118, `jarakT` 118, `makeNoise()` 121
 
 ## src/suluhan.js
 
@@ -282,9 +296,9 @@ Tiga kepala GATOT, rancangan asli bergaya satria wayang: alis menukik, mata sipi
 
 ## src/traffic.js
 
-Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (74 baris, 22 KB)
+Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (88 baris, 22 KB)
 
-**class Traffic** (10): `bayang(n)` 19, `tile(k, T)` 20, `drop(k)` 21, `at(e, s, o)` 22, `samping(c)` 24, `petak()` 26, `sekitar(x, z, r, f)` 27, `tumpuk(a, b, m = 0)` 29, `pilih(c)` 31, `penuh(c)` 33, `jaga(c, go)` 35, `tendang(p, r, v)` 45, `spawn(P, first)` 46, `bersih()` 50, `hit(p, r, k = 1)` 52, `update(dt, P, D)` 53
+**class Traffic** (10): `bayang(n)` 33, `tile(k, T)` 34, `drop(k)` 35, `at(e, s, o)` 36, `samping(c)` 38, `petak()` 40, `sekitar(x, z, r, f)` 41, `tumpuk(a, b, m = 0)` 43, `pilih(c)` 45, `penuh(c)` 47, `jaga(c, go)` 49, `tendang(p, r, v)` 59, `spawn(P, first)` 60, `bersih()` 64, `hit(p, r, k = 1)` 66, `update(dt, P, D)` 67
 
 ## src/trio.js
 

@@ -64,6 +64,8 @@ Dipakai `Hs`, `Bs`, `Ss`, dan shader fasad (`S` di `src/worker.js`): 0 kaca, 1 k
 
 `parts` berisi mesh yang sudah dipanggang: `t_*` Macan Wojo, `g_*` Gatot Wesi, `b_*` modul punggung, `v_*` kendaraan (mpv, sedan, truk, bus, bajaj, kapal). `joints` berisi letak sendi tiap robot, `data` isi mesh.
 
+Sesudah data dibaca, `detailMacan()` di `src/detail-macan.js` menyatukan rotor, pelat pipi, sensor, komponen hidraulik dan selubung pendorong dengan geometri bagian asal. Atribut normal, warna bahan dan indeks mengikuti format di atas. Tambahan ini memakai sendi serta palet hangar yang sama dan tidak mengubah berkas biner.
+
 ### `assets/angkasa/bintang.bin`
 
 5.044 bintang, 6 byte tiap bintang, dibaca `bintang()` di `src/angkasa.js`.

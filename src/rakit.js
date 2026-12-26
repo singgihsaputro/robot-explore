@@ -1,5 +1,6 @@
 // Dasar mecha modular dari dokumen spesifikasi: perakit geometri, material berpalet, dan sistem lepas-pasang set (0–0,8 lepas, 0,8–2,1 pasang, 2,1–2,5 kunci).
 import * as THREE from 'three';
+import { PELAPIS } from './senja.js';
 import { U, std, clamp, lerp, damp, sstep, rnd, angd } from './shared.js';
 const V3 = THREE.Vector3, V2 = THREE.Vector2, M4 = THREE.Matrix4, PI = Math.PI;
 // ---------- pembantu: panel ber-bevel, piston, baut, selang, cincin ----------
@@ -44,7 +45,7 @@ export function matPalet(key, P, fade, { cat, dasar = 0, gl, fp = '', fn = '', a
     {int k=int(vM.x+.5);float x=vM.y;vec3 c=uK[k];kM=uKP[k].x;kR=uKP[k].y;vec3 an=abs(vN0);vec2 q=an.x>an.y&&an.x>an.z?vL.zy:an.y>an.z?vL.xz:vL.xy;float a=texture2D(uNoise,q*.11).r,b=texture2D(uNoise,q*.47+.3).g,s=texture2D(uNoise,q*vec2(.9,.12)+.6).b;
     c*=.93+.14*a;if(${cat.map((i) => 'k==' + i).join('||') || 'false'}){float w=smoothstep(.66,.74,b*.65+s*.35);c=mix(c,uK[${dasar}]*1.5,w*${aus.toFixed(2)});kR=mix(kR,.4,w);kR+=.1*(b-.5);}else{kR=clamp(kR+.16*(s-.5),.05,1.);}c*=mix(.86,1.,smoothstep(-.9,.2,vN0.y));kR*=1.-.45*uWet;
     kE=vec3(0.);float g=0.;${gl}if(g>0.){kE=uE[k]*g*(1.15+.5*uNight);c*=mix(1.,.55,uNight);}
-    diffuseColor.rgb=c;}`, fr: 'metalnessFactor=kM;roughnessFactor=kR;', fe: 'totalEmissiveRadiance+=kE;' }, u); m.u = u; u.uPal = { value: [...Array(8)].map(() => new THREE.Color('#ffb545')) }; return m;
+    diffuseColor.rgb=c;}`, fr: 'metalnessFactor=kM;roughnessFactor=clamp(kR,.09,1.);', fe: 'totalEmissiveRadiance+=kE;', fa: PELAPIS }, u); m.u = u; u.uPal = { value: [...Array(8)].map(() => new THREE.Color('#ffb545')) }; return m;
 }
 
 export const easeOutBack = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;

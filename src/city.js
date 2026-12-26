@@ -1,6 +1,7 @@
 // Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang.
 import * as THREE from 'three';
 import { U, std, depthOf, clamp, rnd, SEA } from './shared.js';
+import { AIR_JALAN } from './senja.js';
 import { panelMats, houseMats } from './cityshader.js';
 import { S, unpack, loadTile, buildTile, buildTower } from './worker.js';
 import { specials } from './landmarks.js';
@@ -55,24 +56,76 @@ export class City {
   }
 
   // ---------- tanah, laut dangkal, jalan ----------
+  // Posisi sendi sesudah IK. Oklusi diterapkan pada bahan jalan, tanpa bidang transparan.
+  bayangKaki(m) {
+    const kaki = this.tapak;
+    kaki[0].w = 0;
+    if ((m.type !== 'macan' && m.type !== 'gatot') || !m.root.visible || Math.abs(m.root.position.y) > 3) return;
+    const p = m.root.position;
+    kaki[0].set(p.x, p.z, 0, m.legs.length);
+    for (let i = 0; i < m.legs.length; i++) {
+      const sendi = m.legs[i], v = sendi.p.matrixWorld.elements;
+      kaki[i + 1].set(v[12], v[14], Math.max(0, v[13] - sendi.ankH), 1);
+    }
+  }
   mGround() {
+    this.tapak = Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 0));
     const base = { side: 0, depthWrite: false };
-    this.mG = std(base, { key: 'jalan', vp: 'varying vec2 vU;varying float vT;', vt: 'vU=uv;vT=position.y;transformed.y=0.;', vn: 'objectNormal=vec3(0.,1.,0.);', fp: 'varying vec2 vU;varying float vT;float gR,gN,gC;vec3 gL;',
+    this.mG = std(base, { key: 'jalan', vp: 'varying vec2 vU;varying float vT;', vt: 'vU=uv;vT=position.y;transformed.y=0.;', vn: 'objectNormal=vec3(0.,1.,0.);', fp: AIR_JALAN + 'uniform vec4 uTapak[5];varying vec2 vU;varying float vT;float gR,gN,gC;vec3 gL;',
       fc: `{float t=floor(vT+.5);vec2 w=vWPos.xz;float px=length(fwidth(w))+1e-4;float n=texture2D(uNoise,w*.021).r,n2=texture2D(uNoise,w*.17).g,n3=texture2D(uNoise,w*.9).b;vec3 c;gR=.92;gN=0.;
-      if(t<.5){float nr=1.-smoothstep(.03,.25,px);vec2 f=fract(w/.6),id=floor(w/.6);float j=(1.-smoothstep(.0,.03,min(min(f.x,1.-f.x),min(f.y,1.-f.y))))*nr;c=mix(vec3(.285,.272,.254),vec3(.225,.213,.203),step(.5,fract(floor(w.x/2.4)*.5+floor(w.y/2.4)*.5)))*(.74+.36*n+.2*n2)*(1.+.14*(h21(id)-.5)*nr)*(1.-.34*j);vec2 g=fract(vU*vec2(0.,1.));float gu=step(abs(abs(vU.y)-.0),.0);float km=smoothstep(.71,.79,texture2D(uNoise,w*.6+.1).r)*nr*smoothstep(.5,.65,texture2D(uNoise,w*.02).b);c=mix(c,c*.6,km*.6);c*=1.-.25*smoothstep(.6,.8,n2);}
+      if(t<.5){float nr=1.-smoothstep(.03,.25,px);vec2 f=fract(w/.6),id=floor(w/.6);float j=(1.-smoothstep(.0,.03,min(min(f.x,1.-f.x),min(f.y,1.-f.y))))*nr;c=mix(vec3(.222,.218,.205),vec3(.186,.183,.175),step(.5,fract(floor(w.x/2.4)*.5+floor(w.y/2.4)*.5)))*(.74+.36*n+.2*n2)*(1.+.14*(h21(id)-.5)*nr)*(1.-.34*j);vec2 g=fract(vU*vec2(0.,1.));float gu=step(abs(abs(vU.y)-.0),.0);float km=smoothstep(.71,.79,texture2D(uNoise,w*.6+.1).r)*nr*smoothstep(.5,.65,texture2D(uNoise,w*.02).b);c=mix(c,c*.6,km*.6);c*=1.-.25*smoothstep(.6,.8,n2);}
       else if(t<2.5){float nr=1.-smoothstep(.02,.2,px),bt=texture2D(uNoise,w*3.7).r;c=(t<1.5?vec3(.074,.074,.077):vec3(.115,.112,.108))*(.66+.5*n+.3*n2+.18*(n3-.5));c*=1.+(bt-.5)*.85*nr;
-        float jl=abs(fract(vU.y/3.4)-.5)*3.4;c*=1.+.16*(1.-smoothstep(.25,.6,abs(jl-.85)));c*=1.-.24*(1.-smoothstep(.0,.42,abs(jl-1.7)))*(.5+n2);
+        float jl=abs(fract(vU.y/3.4)-.5)*3.4;c*=1.+.068*(1.-smoothstep(.25,.6,abs(jl-.85)));c*=1.-.11*(1.-smoothstep(.0,.42,abs(jl-1.7)))*(.5+n2);
         vec2 tb=w*vec2(.055,.055),ti=floor(tb),tf=fract(tb);float th=h21(ti+7.);vec2 ts=vec2(.10+.22*h21(ti+2.),.07+.2*h21(ti+5.)),tp=abs(tf-.5-.16*(h22(ti)-.5));float pt=step(.6,th)*(1.-smoothstep(.0,.004+px*.06,max(tp.x-ts.x,tp.y-ts.y)));float pe=pt*smoothstep(-.012,-.002,max(tp.x-ts.x,tp.y-ts.y));c=mix(c,vec3(.046,.046,.049)*(.8+.4*bt),pt*.85);c*=1.-.5*pe*nr;
         vec2 mb=w/vec2(23.,31.),mi=floor(mb);vec2 mc=(fract(mb)-.3-.4*h22(mi+4.))*vec2(23.,31.);float mr=length(mc);if(h21(mi+9.)>.55&&mr<.44&&t<1.5){float rg=step(.36,mr)+step(.5,fract(mc.x*9.))*step(.5,fract(mc.y*9.));c=mix(vec3(.10,.095,.09),vec3(.05),clamp(rg,0.,1.)*.7);}
-        float ta=smoothstep(.6,.68,texture2D(uNoise,vec2(vU.x*.004,vU.y*.9)+.3).g)*(1.-smoothstep(.3,.9,abs(jl-.85)));c*=1.-.4*ta*nr;float cr=smoothstep(.018,.0,abs(texture2D(uNoise,w*.045).g-.5))*(1.-smoothstep(.1,.6,px));c*=1.-.4*cr;gR=.88-.1*n;}
-      else if(t<4.5){if(t>3.5&&fract(vU.x/8.)>.42)discard;float wr=texture2D(uNoise,w*.5).g;c=vec3(.74,.73,.69)*(.75+.3*n);if(wr<.27)discard;}
+        float ta=smoothstep(.6,.68,texture2D(uNoise,vec2(vU.x*.004,vU.y*.9)+.3).g)*(1.-smoothstep(.3,.9,abs(jl-.85)));c*=1.-.4*ta*nr;float cr=(1.-smoothstep(.0,.013,abs(texture2D(uNoise,w*.045).g-.5)))*(1.-smoothstep(.1,.6,px));c*=1.-.28*cr;
+        // Dua jejak ban lebih licin daripada bahu jalan. Lapisan agregat pecah di bawah lampu.
+        float roda=1.-smoothstep(.105,.38+px,abs(jl-.85));
+        float batu=smoothstep(.56,.72,bt)*nr;
+        c=mix(c,c*vec3(.77,.81,.88),.44+.33*roda);
+        c+=vec3(.032,.028,.022)*batu;
+        gR=.82-.10*n-.11*roda+.05*batu;}
+      else if(t<4.5){float dash=fract(vU.x/8.);
+        if(t>3.5&&dash>.42)discard;
+        float wr=texture2D(uNoise,w*.5).g;
+        c=vec3(.79,.78,.71)*(.75+.3*n);
+        c*=mix(.46,1.,smoothstep(.26,.51,wr));
+        gR=.62;
+        if(wr<.23)discard;}
       else if(t<5.5){c=vec3(.42,.38,.35)*(.7+.5*n);}
       else if(t<6.5){float ac=abs(abs(vU.y)-.72);float ri=1.-smoothstep(.05,.05+px,ac);c=vec3(.26,.23,.2)*(.5+.9*h21(floor(w*6.)));float sl=step(fract(vU.x/.65),.38)*(1.-step(1.25,abs(vU.y)))*(1.-smoothstep(.1,.4,px));c=mix(c,vec3(.4,.38,.36),sl);c=mix(c,vec3(.5),ri);}
       else{if(fract(vU.y/1.)>.5)discard;c=vec3(.76,.75,.72)*(.75+.3*n);if(n2<.2)discard;}
-      if(uSem>.5&&t<2.5){c=mix(c,vec3(.10,.115,.13)*(.7+.5*n),.6);}float pu=smoothstep(.42,.56,texture2D(uNoise,w*.03+.2).r);if(uWet>.02){c*=1.-.45*uWet;gR=mix(gR,mix(.32,.04,pu),uWet);gN=uWet*pu;}
-      gL=vec3(0.);if(uNight>.02&&t<2.5){float la=abs(fract(vU.x/34.+.5)-.5)*34.,Ld=length(vWPos-cameraPosition);vec3 hw=mix(vec3(1.,.55,.22),vec3(1.,.80,.56),step(.62,fract(sin(floor(w.x/900.)*12.9+floor(w.y/900.)*78.2)*437.5)));float pol=exp(-la*la*.011)*(t<.5?1.15:.85)+.16;gL=hw*pol*uNight*.62;
+      if(uSem>.5&&t<2.5){c=mix(c,vec3(.10,.115,.13)*(.7+.5*n),.6);}if(uWet>.02){
+        gN=genangan(uNoise,w);
+        c*=1.-(.32+.19*gN)*uWet;
+        gR=mix(gR,mix(.33,.066,gN),uWet);
+      }
+      gL=vec3(0.);if(uNight>.02&&t<2.5){float la=abs(fract(vU.x/34.+.5)-.5)*34.,Ld=length(vWPos-cameraPosition);vec3 hw=mix(vec3(1.,.55,.22),vec3(1.,.80,.56),step(.62,fract(sin(floor(w.x/900.)*12.9+floor(w.y/900.)*78.2)*437.5)));float pol=exp(-la*la*.011)*(t<.5?1.15:.85)+.16;gL=hw*pol*uNight*.38;
         if(t<1.5&&abs(vU.y)>.4){float s=sign(vU.y),ln2=floor(abs(vU.y)/3.4),q=vU.x*s+uTime*(15.+ln2*2.5),k=floor(q/42.),f=fract(q/42.)*42.,on=step(.42,h21(vec2(k,ln2*3.+s+5.)));float lx=abs(fract(abs(vU.y)/3.4)-.5)*3.4;float vf=smoothstep(170.,420.,Ld);gL+=on*vf*(vec3(1.,.86,.62)*exp(-abs(f-14.)*.10)*step(14.,f+13.)*.9*step(s,0.)+vec3(1.,.05,.02)*exp(-abs(f-10.)*.22)*.9*step(0.,s))*exp(-lx*lx*.9)*uNight*2.;gC=on*vf;}}
-      diffuseColor.rgb=c;}`, fe: 'totalEmissiveRadiance+=diffuseColor.rgb*gL*3.4*nyala(vWPos);', fr: 'roughnessFactor=gR;', fn: 'if(uWet>.05){vec2 q=texture2D(uNoise,vWPos.xz*.6+uTime*.5).rg-.5;vec3 k=normalize(vec3(q.x*.06,1.,q.y*.06));normal=normalize((viewMatrix*vec4(k,0.)).xyz);}' });
+      diffuseColor.rgb=c;}`, fe: 'totalEmissiveRadiance+=diffuseColor.rgb*gL*3.4*nyala(vWPos);', fr: 'roughnessFactor=gR;', fn: `{
+        float dist=length(vViewPosition);
+        if(uWet>.02 || dist<75.){
+          vec2 q=teksturAspal(uNoise,vWPos.xz,uWet,gN,uTime,1.-smoothstep(8.,29.,dist));
+          normal=normalize(mat3(viewMatrix)*vec3(q.x,1.,q.y));
+        }
+      }`, fa: `{
+        vec2 jarak=vWPos.xz-uTapak[0].xy;
+        if(uTapak[0].w>.5 && dot(jarak,jarak)<225. && uSem<.5){
+          float gelap=.32*exp(-dot(jarak,jarak)*.026);
+          for(int i=1;i<=4;i++){
+            if(float(i)>uTapak[0].w)break;
+            vec2 df=vWPos.xz-uTapak[i].xy;
+            float tinggi=uTapak[i].z;
+            gelap+=.84*exp(-dot(df,df)/(.98+tinggi*.8)-tinggi*.86);
+          }
+          float ao=1.-min(.92,gelap);
+          reflectedLight.indirectDiffuse*=ao;
+          reflectedLight.indirectSpecular*=ao;
+          reflectedLight.directDiffuse*=ao;
+          reflectedLight.directSpecular*=ao;
+          totalEmissiveRadiance*=ao;
+        }
+      }` }, { uTapak: { value: this.tapak } });
     this.mG.polygonOffset = false;
     this.mA = std(base, { key: 'area', vp: 'varying float vT;', vt: 'vT=position.y;transformed.y=0.;', vn: 'objectNormal=vec3(0.,1.,0.);', fp: 'varying float vT;float gR;float gW;',
       fc: `{float t=floor(vT+.5);vec2 w=vWPos.xz;float n=texture2D(uNoise,w*.013).r,n2=texture2D(uNoise,w*.11).g,n3=texture2D(uNoise,w*.7).b;vec3 c;gR=.95;gW=0.;vec3 gr=mix(vec3(.095,.128,.045),vec3(.21,.215,.095),n)*(.55+.55*n2+.5*(n3-.3));
@@ -105,27 +158,85 @@ export class City {
 
   // ---------- pohon ----------
   mTrees() {
-    const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), R = Math.random; // atlas: kiri-atas gugus daun, kanan-atas pelepah, bawah tajuk utuh & palem jauh
-    const leaf = (X, Y, l, w, a, col) => { x.save(); x.translate(X, Y); x.rotate(a); x.fillStyle = col; x.beginPath(); x.ellipse(l / 2, 0, l / 2, w / 2, 0, 0, 7); x.fill(); x.restore(); }, green = (k) => `rgb(${38 + k * 60 | 0},${56 + k * 70 | 0},${22 + k * 28 | 0})`;
+    const c = document.createElement('canvas'); const detail = !!this.q.ao, size = detail ? 1024 : 512;
+    c.width = c.height = size;
+    const x = c.getContext('2d');
+    let biji = 413;
+    const R = () => (biji = (Math.imul(1664525, biji) + 1013904223) >>> 0) / 4294967296;
+    x.scale(size / 512, size / 512); // atlas: kiri-atas gugus daun, kanan-atas pelepah, bawah tajuk utuh & palem jauh
+    const leaf = (X, Y, l, w, a, col) => { x.save(); x.translate(X, Y); x.rotate(a); x.fillStyle = col; x.beginPath();
+      x.moveTo(0, 0);
+      x.bezierCurveTo(l * .31, -w * .77, l * .73, -w * .57, l, 0);
+      x.bezierCurveTo(l * .64, w * .51, l * .44, w * .73, 0, 0);
+      x.fill();
+      if (detail) {
+        x.fillStyle = 'rgba(237,245,152,.19)';
+        x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(l * .58, -w * .57, l, 0); x.fill();
+      }
+      x.restore();
+    }, green = (k) => `rgb(${20 + k * 80 | 0},${61 + k * 85 | 0},${32 + k * 29 | 0})`;
     for (let i = 0; i < 860; i++) { const a = R() * 6.28, r = Math.sqrt(R()) * (108 - i * .02); leaf(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 12 + R() * 11, 5 + R() * 4, R() * 6.28, green(clamp(i / 860 * .75 + R() * .35 - .08, 0, 1))); }
-    x.save(); x.beginPath(); x.rect(258, 0, 254, 256); x.clip(); x.strokeStyle = '#7d8a3c'; x.lineWidth = 5; x.beginPath(); x.moveTo(385, 252); x.lineTo(385, 8); x.stroke(); for (let y = 12; y < 246; y += 4.4) { const l = 112 * Math.sin(Math.min(1, (256 - y) / 256 * 1.5 + .12) * 2.6) * (.85 + R() * .25); for (const s of [1, -1]) leaf(385, y + 4, l, 5.4, s > 0 ? -.5 : Math.PI + .5, green(.3 + R() * .6)); } x.restore();
+    x.save(); x.beginPath(); x.rect(258, 0, 254, 256); x.clip(); x.strokeStyle = '#809245'; x.lineWidth = 4; x.beginPath(); x.moveTo(385, 254); x.lineTo(385, 6); x.stroke();
+    for (let y = 8; y < 251; y += 4.1) {
+      const l = 116 * Math.sin(Math.PI * (.015 + y / 296)) ** .7;
+      for (const s of [1, -1]) {
+        const angle = .28 + .32 * (1 - y / 250) + .13 * R();
+        leaf(385, y, l * (.73 + R() * .35), 4.6 + R() * 2, s > 0 ? -angle : Math.PI + angle, green(.19 + R() * .72));
+      }
+    }
+    x.restore();
     for (let i = 0; i < 1100; i++) { const a = R() * 6.28, r = Math.sqrt(R()), X = 128 + Math.cos(a) * r * 112 * (1 + .12 * Math.sin(a * 5)), Y = 350 + Math.sin(a) * r * 74; leaf(X, Y, 13, 8, R() * 6.28, green(clamp(.75 - (Y - 280) / 170 + R() * .35, 0, 1))); } x.fillStyle = '#54432f'; x.fillRect(122, 410, 13, 102);
     x.fillRect(381, 330, 8, 182); for (let k = 0; k < 13; k++) { const a = k / 13 * 6.28; for (let t = 0; t < 1; t += .045) leaf(385 + Math.cos(a) * t * 100, 330 + Math.sin(a) * t * 52 + t * t * 46, 24, 6, a + (R() - .5) * 2.4, green(.3 + R() * .6)); }
-    const im = x.getImageData(0, 0, 512, 512), d = im.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = 56; d[i + 1] = 84; d[i + 2] = 30; } const t = new THREE.DataTexture(new Uint8Array(d.buffer), 512, 512); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; this.leafT = t;
+    const im = x.getImageData(0, 0, size, size), d = im.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = 56; d[i + 1] = 84; d[i + 2] = 30; } const t = new THREE.DataTexture(new Uint8Array(d.buffer), size, size); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; this.leafT = t;
     const G = () => ({ p: [], n: [], u: [], i: [], f: [] }), q = (g, a, b, c2, d2, n, u, fl) => { const o = g.p.length / 3; g.p.push(...a, ...b, ...c2, ...d2); for (let k = 0; k < 4; k++) { g.n.push(...n); g.f.push(fl); } g.u.push(u[0], u[1], u[2], u[1], u[2], u[3], u[0], u[3]); g.i.push(o, o + 1, o + 2, o, o + 2, o + 3); };
     const trunk = (g, h, r0, r1, bend = 0) => { for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28, b = (k + 1) / 5 * 6.28; q(g, [Math.cos(a) * r0, 0, Math.sin(a) * r0], [Math.cos(b) * r0, 0, Math.sin(b) * r0], [Math.cos(b) * r1 + bend, h, Math.sin(b) * r1], [Math.cos(a) * r1 + bend, h, Math.sin(a) * r1], [Math.cos(a + .6), .1, Math.sin(a + .6)], [0, 0, 0, 0], 1); } };
     const near = G(); trunk(near, 5.4, .42, .22); const L = [.004, .004, .496, .496]; for (let k = 0; k < 44; k++) { const a = k * 2.399, y = 1 - (k + .5) / 44 * 1.42, r = Math.sqrt(Math.max(.05, 1 - y * y)), c2 = [Math.cos(a) * r * (3.1 + (k * 7 % 5) * .3), 7.2 + y * 2.5, Math.sin(a) * r * (3.1 + (k * 7 % 5) * .3)], n = new V3(Math.cos(a) * r, y + .35, Math.sin(a) * r).normalize(), s = 1.4 + (k % 4) * .22, t1 = new V3(-Math.sin(a + k), .4 * Math.sin(k * 3), Math.cos(a + k)).normalize(), t2 = new V3().crossVectors(t1, n).normalize(), e = (i, j) => [c2[0] + (t1.x * i + t2.x * j) * s, c2[1] + (t1.y * i + t2.y * j) * s, c2[2] + (t1.z * i + t2.z * j) * s]; q(near, e(-1, -1), e(1, -1), e(1, 1), e(-1, 1), n.toArray(), L, 0); }
-    const palm = G(); trunk(palm, 9, .26, .16, .5); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.28 + k % 2 * .2, up = .55 - (k % 3) * .3, c2 = Math.cos(a), s = Math.sin(a); let pr = [.5, 9, 0]; for (let j = 0; j < 3; j++) { const t0 = (j + 1) / 3, r = 3.9 * t0, y = 9 + up * r * 1.1 - r * r * .16, nx = [.5 + c2 * r, y, s * r], w = .95; q(palm, [pr[0] - s * w, pr[1], pr[2] + c2 * w], [pr[0] + s * w, pr[1], pr[2] - c2 * w], [nx[0] + s * w, nx[1], nx[2] - c2 * w], [nx[0] - s * w, nx[1], nx[2] + c2 * w], [c2 * .4, .9, s * .4], [.51, .5 - j / 3 * .5, .995, .5 - (j + 1) / 3 * .5], 0); pr = nx; } }
+    // Lengkungan dan normal mengikuti tulang pelepah sampai ujung daun.
+    const palm = G(), fronds = detail ? 17 : 12, segments = detail ? 5 : 3;
+    trunk(palm, 9, .30, .16, .5);
+    for (let k = 0; k < fronds; k++) {
+      const a = k * 2.39996, dx = Math.cos(a), dz = Math.sin(a);
+      const up = .98 - (k + .5) / fronds * 1.24;
+      const len = 3.52 + Math.sin(k * 7.3) * .48 + .58 * (1 - Math.abs(up));
+      function point(f, side) {
+        const r = len * f, w = (.68 + .29 * Math.sin(Math.PI * f)) * side;
+        return [.5 + dx * r - dz * w, 9 + up * r - .135 * r * r, dz * r + dx * w];
+      }
+      for (let j = 0; j < segments; j++) {
+        const f = j / segments, t = (j + 1) / segments;
+        const dy = up - .135 * len * (f + t);
+        q(palm, point(f, -1), point(f, 1), point(t, 1), point(t, -1),
+          new V3(-dx * dy, 1, -dz * dy).normalize().toArray(),
+          [.51, .494 - f * .49, .995, .494 - t * .49], 0);
+      }
+    }
     const bb = (u, w, h) => { const g = G(); for (let k = 0; k < 2; k++) { const a = k * 1.57 + .4, c2 = Math.cos(a) * w, s = Math.sin(a) * w; q(g, [-c2, 0, -s], [c2, 0, s], [c2, h, s], [-c2, h, -s], [0, 1, 0], u, 0); } return g; };
     const mk = (g) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(g.u, 2)); b.setAttribute('aF', new THREE.Float32BufferAttribute(g.f, 1)); b.setIndex(g.i); return b; };
     this.tg4 = [mk(near), mk(palm), mk(bb([.004, .998, .496, .52], 4.6, 10.4)), mk(bb([.51, .998, .995, .52], 4.2, 11.6))];
     const vp = `uniform vec4 uGoy;attribute vec4 iT;attribute vec2 iK;attribute float aF;varying vec2 vU;varying float vF;varying float vR;varying float vH;${'vec3 rx(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}'}
       void tree(inout vec3 P,inout vec3 N){vU=uv;vF=aF;vR=fract(iT.w*7.3);vH=position.y;float a=iT.w*6.28*3.,c=cos(a),s=sin(a);P*=iT.z;P.xz=vec2(P.x*c-P.z*s,P.x*s+P.z*c);N.xz=vec2(N.x*c-N.z*s,N.x*s+N.z*c);float w=max(P.y-1.,0.);P.xz+=vec2(sin(uTime*1.3+iT.x*.2),cos(uTime*1.1+iT.y*.2))*w*w*.0028+(vec2(cos(uGoy.w),sin(uGoy.w))*(.6+.4*sin(uTime*4.1+iT.x*.05))+vec2(sin(uTime*7.+iT.y),cos(uTime*6.3+iT.x))*.18)*w*w*.03*uGoy.z;P.x+=sin(uTime*5.+position.x*3.+iT.x)*.05*(1.-aF);
       if(iK.x>0.&&uTime>iK.x){float t=min((uTime-iK.x)/1.1,1.);vec3 ax=vec3(sin(iK.y),0.,-cos(iK.y));float g=-1.5*t*t+(t>=1.?0.:0.);P=rx(P,ax,g);N=rx(N,ax,g);}P.xz+=iT.xy;}`;
-    this.mTr = std({ side: 2, roughness: .85 }, { key: 'pohon', vp, vn: 'vec3 pP=position,pN=normal;tree(pP,pN);objectNormal=pN;', vt: 'transformed=pP;', fp: 'varying vec2 vU;varying float vF;varying float vR;varying float vH;uniform sampler2D tL;uniform vec4 uPudar;', fc: 'if(vF>.5)diffuseColor.rgb=vec3(.2,.15,.1);else{vec4 q=texture2D(tL,vU);if(q.a<.42)discard;vec3 lc=pow(q.rgb,vec3(1.05));lc=mix(vec3(dot(lc,vec3(.3,.6,.1))),lc,.72)*mix(vec3(.62,.62,.52),vec3(1.0,.88,.68),vR)*mix(.62,1.2,smoothstep(4.2,9.2,vH))*(.72+.5*texture2D(uNoise,vWPos.xz*.05+vWPos.y*.09).g);diffuseColor.rgb=lc;}{vec3 fo=uNearC+vec3(0.,uPudar.x,0.)-cameraPosition;float fl=length(fo);vec3 fd=fo/fl,fw=vWPos-cameraPosition;float ft=dot(fw,fd);float fr=length(fw-fd*ft);float fa=max(1.-smoothstep(uPudar.x,uPudar.y,length(fw)),(1.-smoothstep(uPudar.z,uPudar.w,fr))*step(ft,fl-uPudar.x/3.)*step(0.,ft)*step(fl,220.));fa=max(fa,uShow*(1.-smoothstep(40.,52.,length(vWPos.xz-uNearC.xz))));if(fa*1.06>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}', fn: 'if(!gl_FrontFacing)normal=-normal;normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.25));', fa: 'reflectedLight.indirectSpecular*=.25;reflectedLight.directSpecular*=.3;' }, { tL: { value: t } });
+    this.mTr = std({ side: 2, roughness: .85 }, { key: 'pohon', vp, vn: 'vec3 pP=position,pN=normal;tree(pP,pN);objectNormal=pN;', vt: 'transformed=pP;', fp: 'varying vec2 vU;varying float vF;varying float vR;varying float vH;uniform sampler2D tL;uniform vec4 uPudar;', fc: 'if(vF>.5){float cincin=sin(vH*33.+vR*6.);float kulit=texture2D(uNoise,vWPos.xz*.64+vH*.16).r;diffuseColor.rgb=vec3(.216,.164,.108)*(.62+.72*kulit+cincin*.125);}else{vec4 q=texture2D(tL,vU);if(q.a<.42)discard;vec3 lc=pow(q.rgb,vec3(1.05));lc=mix(vec3(dot(lc,vec3(.3,.6,.1))),lc,.72)*mix(vec3(.70,.77,.66),vec3(1.08,1.02,.75),vR)*mix(.62,1.2,smoothstep(4.2,9.2,vH))*(.72+.5*texture2D(uNoise,vWPos.xz*.05+vWPos.y*.09).g);diffuseColor.rgb=lc;}{vec3 fo=uNearC+vec3(0.,uPudar.x,0.)-cameraPosition;float fl=length(fo);vec3 fd=fo/fl,fw=vWPos-cameraPosition;float ft=dot(fw,fd);float fr=length(fw-fd*ft);float fa=max(1.-smoothstep(uPudar.x,uPudar.y,length(fw)),(1.-smoothstep(uPudar.z,uPudar.w,fr))*step(ft,fl-uPudar.x/3.)*step(0.,ft)*step(fl,220.));fa=max(fa,uShow*(1.-smoothstep(40.,52.,length(vWPos.xz-uNearC.xz))));fa=smoothstep(.16,.79,fa);if(fa*1.06>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}', fn: 'if(!gl_FrontFacing)normal=-normal;normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.25));', fa: `reflectedLight.indirectSpecular*=.19;reflectedLight.directSpecular*=.24;
+      if(vF<.5){
+        float tembus=pow(max(0.,dot(normalize(vWPos-cameraPosition),uSunDir)),3.);
+        reflectedLight.indirectDiffuse+=diffuseColor.rgb*(uZen*.44+uSunCol*(.014+.14*tembus))*smoothstep(.6,8.8,vH);
+      }` }, { tL: { value: t } });
     this.dTr = depthOf({ key: 'pohon', vp, vt: 'vec3 pN=normal;tree(transformed,pN);', dp: 'varying vec2 vU;varying float vF;uniform sampler2D tL;', dc: 'if(vF<.5&&texture2D(tL,vU).a<.42)discard;' }, { tL: { value: t } });
     // lampu jalan
-    const lg = new THREE.BufferGeometry(), P = [], N = [], F = [], I = [], bx = (x0, y0, z0, x1, y1, z1, f) => { const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), o = P.length / 3; P.push(...b.attributes.position.array); N.push(...b.attributes.normal.array); for (let k = 0; k < 24; k++) F.push(f); I.push(...[...b.index.array].map((v) => v + o)); }; bx(-.09, 0, -.09, .09, 9, .09, 0); bx(-.06, 8.9, 0, .06, 9.05, 2.6, 0); bx(-.18, 8.82, 1.8, .18, 8.98, 2.9, 1);
+    const lg = new THREE.BufferGeometry(), P = [], N = [], F = [], I = [], bx = (x0, y0, z0, x1, y1, z1, f) => { const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), o = P.length / 3; P.push(...b.attributes.position.array); N.push(...b.attributes.normal.array); for (let k = 0; k < 24; k++) F.push(f); I.push(...[...b.index.array].map((v) => v + o)); };
+    // Tiang meruncing dengan alas, penopang miring, rumah lampu dan panel LED.
+    const tiang = (r0, r1, h, y, z = 0, miring = 0) => {
+      const b = new THREE.CylinderGeometry(r1, r0, h, detail ? 9 : 6, 1, true).rotateX(miring).translate(0, y, z);
+      const o = P.length / 3; P.push(...b.attributes.position.array); N.push(...b.attributes.normal.array);
+      for (let j = 0; j < b.attributes.position.count; j++) F.push(0);
+      for (const i of b.index.array) I.push(o + i);
+    };
+    tiang(.19, .136, .85, .425);
+    tiang(.114, .066, 7.45, 4.48);
+    tiang(.074, .065, 1.31, 8.55, .51, .93);
+    tiang(.065, .055, 1.56, 8.94, 1.77, 1.55);
+    bx(-.21, 8.87, 1.82, .21, 9.035, 2.94, 0);
+    bx(-.173, 8.823, 1.86, .173, 8.874, 2.90, 1);
     lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); lg.setAttribute('aF', new THREE.Float32BufferAttribute(F, 1)); lg.setIndex(I); this.lampG = lg;
     this.mL = std({ metalness: .6, roughness: .5 }, { key: 'lampu', vp: 'attribute vec3 iL;attribute vec2 iK;attribute float aF;varying float vF;', vn: 'float lc=cos(iL.z),ls=sin(iL.z);objectNormal.xz=vec2(normal.x*lc+normal.z*ls,-normal.x*ls+normal.z*lc);', vt: 'vF=aF;if(iK.x>0.&&uTime>iK.x){float t=min((uTime-iK.x)/.7,1.);float g=1.5*t*t;transformed=vec3(transformed.x,transformed.y*cos(g),transformed.z+transformed.y*sin(g));vF*=.0;}transformed.xz=vec2(transformed.x*lc+transformed.z*ls,-transformed.x*ls+transformed.z*lc)+iL.xy;', fp: 'varying float vF;', fc: 'diffuseColor.rgb=vec3(.42,.43,.44);{vec2 fo=uNearC.xz-cameraPosition.xz;float fl=length(fo)+.01;vec2 fd=fo/fl,fw=vWPos.xz-cameraPosition.xz;float ft=dot(fw,fd);if(ft>-1.&&ft<fl&&length(fw-fd*ft)<.5+fl*.08)discard;}', fe: 'totalEmissiveRadiance+=vF*mix(vec3(1.,.66,.30),vec3(1.,.86,.64),step(.62,fract(sin(floor(vWPos.x/900.)*12.9+floor(vWPos.z/900.)*78.2)*437.5)))*uNight*16.*nyala(vWPos);' });
   }

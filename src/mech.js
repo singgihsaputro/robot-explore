@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { U, std, clamp, lerp, damp, sstep, angd, rnd } from './shared.js';
 import { unpack } from './worker.js';
+import { PELAPIS } from './senja.js';
+import { detailMacan } from './detail-macan.js';
 import { kepalaGatot } from './topeng.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, PI = Math.PI;
 
@@ -32,23 +34,34 @@ export class Bots {
     const j = await (await fetch(url)).json(), D = await unpack({ head: { all: ['u1', 0, 0] }, data: j.data }); const buf = D.all.buffer; this.J = j.joints; this.geo = {};
     for (const n in j.parts) { const [o1, nv, o2, ni, c, s] = j.parts[n], ib = new THREE.InterleavedBuffer(new Int16Array(buf, o1, nv * 8), 8), g = new THREE.BufferGeometry(), p = new Float32Array(nv * 3), i16 = new Int16Array(buf, o1, nv * 8), i8 = new Int8Array(buf, o1, nv * 16), u8 = new Uint8Array(buf, o1, nv * 16), nr = new Int8Array(nv * 4), d = new Uint8Array(nv * 4); for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) { p[i * 3 + k] = i16[i * 8 + k] * s + c[k]; nr[i * 4 + k] = i8[i * 16 + 8 + k]; } for (let k = 0; k < 4; k++) d[i * 4 + k] = u8[i * 16 + 12 + k]; }
       g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(d, 4)); g.setIndex(new THREE.BufferAttribute(nv < 65536 ? new Uint16Array(buf, o2, ni).slice() : new Uint32Array(buf, o2, ni).slice(), 1)); g.computeBoundingSphere(); this.geo[n] = g; }
+    detailMacan(this.geo);
     for (const k of ['makuta', 'radar', 'topeng']) this.geo['g_head_' + k] = kepalaGatot(k);
   }
   mat(pal, stripe) {
     const u = { uPal: { value: ['#888', '#888', '#17191c', '#c79a4a', '#a9adb2', '#0ff', '#0c0c0d', '#0ff'].map((c) => new THREE.Color(c)) }, uGlow: { value: 1 }, uStr: { value: stripe ? 1 : 0 }, uInst: { value: 0 } };
-    const m = std({ clearcoat: .7, clearcoatRoughness: .16 }, { phys: true, key: 'robot', vp: 'attribute vec4 aD;varying vec4 vD;varying vec3 vL;', vt: 'vD=aD;vL=position;', fp: `varying vec4 vD;varying vec3 vL;uniform vec3 uPal[8];uniform float uGlow,uStr;float rM,rR,rE;vec3 rC,rG;
+    const m = std({ clearcoat: .58, clearcoatRoughness: .22 }, { phys: true, key: 'robot', vp: 'attribute vec4 aD;varying vec4 vD;varying vec3 vL;', vt: 'vD=aD;vL=position;', fp: `varying vec4 vD;varying vec3 vL;uniform vec3 uPal[8];uniform float uGlow,uStr;float rM,rR,rE;vec3 rC,rG;
       void robot(){int k=int(vD.x+.5);float ao=vD.y/255.,ed=vD.z,rn=vD.w/255.;vec3 p=vL;vec3 n3=vec3(texture2D(uNoise,p.zy*.11+rn).r,texture2D(uNoise,p.xz*.19+rn).g,texture2D(uNoise,p.xy*.53+rn*3.).b);float g=n3.x*.5+n3.y*.3+n3.z*.2;rC=uPal[k];rG=vec3(0.);rE=0.;
-        if(k<2){rM=.28;rR=.34+.22*n3.y;rC*=.86+.22*rn+.12*(g-.5);
-          if(uStr>.5&&k==0){float q=p.z*.62+.42*sin(p.y*1.5+rn*9.)+n3.x*1.5+rn*3.;float b=abs(fract(q)-.5)*2.;float t=smoothstep(.34,.27,b*(.75+.7*n3.y));rC=mix(rC,vec3(.022,.02,.02),t);rR=mix(rR,.22,t);float gl=smoothstep(.055,.02,b)*t;rG=uPal[5]*gl*max(uGlow-1.15,0.)*3.2;}
+        if(k<2){rM=.34;rR=.23+.18*n3.y;rC*=.86+.22*rn+.12*(g-.5);
+          if(uStr>.5&&k==0){float q=p.z*.62+.42*sin(p.y*1.5+rn*9.)+n3.x*1.5+rn*3.;float b=abs(fract(q)-.5)*2.;float lebar=max(.025,min(.28,fwidth(q)*1.15));
+          float t=1.-smoothstep(.31-lebar,.31+lebar,b*(.75+.7*n3.y));rC=mix(rC,vec3(.022,.02,.02),t);rR=mix(rR,.22,t);float gl=smoothstep(.055,.02,b)*t;rG=uPal[5]*gl*max(uGlow-1.15,0.)*3.2;}
           float pl=min(abs(fract(p.y*.62+rn)-.5),abs(fract(p.z*.47+rn*2.)-.5));rC*=1.-.35*smoothstep(.012,.004,pl)*step(.35,rn);
           float w=smoothstep(.5,.72,g+ed*.30);rC=mix(rC,vec3(.36,.35,.34),w*ed*.85);rM=mix(rM,.85,w*ed);float ch=smoothstep(.70,.73,n3.z*.6+n3.x*.4+ed*.12);rC=mix(rC,vec3(.2,.19,.18),ch*.7);rR=mix(rR,.7,ch);}
-        else if(k==2){rM=.8;rR=.36+.3*n3.y;rC*=.7+.9*n3.x;rC=mix(rC,vec3(.32),ed*smoothstep(.4,.6,g)*.7);}
-        else if(k==3){rM=1.;rR=.2+.3*n3.y;rC*=.8+.35*n3.x;}
+        else if(k==2){rM=.76;rR=.26+.22*n3.y;rC*=.7+.9*n3.x;rC=mix(rC,vec3(.32),ed*smoothstep(.4,.6,g)*.7);}
+        else if(k==3){rM=.92;rR=.17+.2*n3.y;rC*=.8+.35*n3.x;}
         else if(k==4){rM=1.;rR=.16+.24*n3.y;rC*=.8+.3*n3.x;}
         else if(k==6){rM=0.;rR=.75;}
         else{rM=0.;rR=.3;rG=uPal[k]*uGlow*(k==7?4.2:2.6)*(.9+.1*sin(uTime*4.+p.y*2.));rC*=.2;}
-        float dirt=smoothstep(.75,.25,ao)*.5+smoothstep(.55,.8,n3.x)*.22;if(k<5)rC=mix(rC,vec3(.16,.13,.10),dirt*.55*(1.-.6*uWet));rR=mix(rR,.8,dirt*.4);rR*=1.-.5*uWet;rE=ao;}`,
-      fc: 'robot();diffuseColor.rgb=rC;', fr: 'roughnessFactor=clamp(rR,.05,1.);metalnessFactor=rM;', fe: 'totalEmissiveRadiance+=rG;', fa: 'reflectedLight.indirectDiffuse*=rE;reflectedLight.indirectSpecular*=mix(.25,1.,rE);reflectedLight.directDiffuse*=mix(.72,1.,rE);' }, u); m.u = u; this.paint(m, pal); return m;
+        float dirt=smoothstep(.75,.25,ao)*.5+smoothstep(.55,.8,n3.x)*.22;if(k<5)rC=mix(rC,vec3(.16,.13,.10),dirt*.55*(1.-.6*uWet));rR=mix(rR,.8,dirt*.4);if(k<5){
+          // Baret halus mengikuti koordinat lokal, tidak bergeser ketika sendi berputar.
+          vec2 st=vec2(p.z+p.x*.63,p.y+p.x*.22);
+          float abras=texture2D(uNoise,st*vec2(.075,2.1)+rn).b;
+          float dekat=1.-smoothstep(12.,56.,length(vViewPosition));
+          rR+=dekat*(abras-.5)*.15;
+          rC*=1.+dekat*(abras-.5)*.11;
+          rC+=vec3(.026,.031,.04)*ed*ao;
+        }
+        rR*=1.-.45*uWet;rE=ao;}`,
+      fc: 'robot();diffuseColor.rgb=rC;', fr: 'roughnessFactor=clamp(rR,.05,1.);metalnessFactor=rM;', fe: 'totalEmissiveRadiance+=rG;', fa: 'reflectedLight.indirectDiffuse*=rE;reflectedLight.indirectSpecular*=mix(.25,1.,rE);reflectedLight.directDiffuse*=mix(.72,1.,rE);' + PELAPIS }, u); m.u = u; this.paint(m, pal); return m;
   }
   paint(m, p) { const c = m.u.uPal.value; c[0].set(p[0]); c[1].set(p[1]); c[3].set(p[2]); c[5].set(p[3]); c[7].set(p[3]); }
   vmat(a, b) { const m = std({ roughness: .5 }, { key: 'kendaraan1', vp: 'attribute vec4 aD;varying vec4 vD;', vt: 'vD=aD;', fp: 'varying vec4 vD;uniform vec3 cA,cB;', fc: 'int k=int(vD.x+.5);diffuseColor.rgb=(k==0?cA:k==1?cB:k==2?vec3(.05):k==3?vec3(.3,.2,.1):k==4?vec3(.85,.8,.68):vec3(.05))*(.55+.45*vD.y/255.)*(.8+.4*texture2D(uNoise,vWPos.xz*.1+vWPos.y*.07).g);' }, { cA: { value: new THREE.Color(...a) }, cB: { value: new THREE.Color(...b) } }); return m; }

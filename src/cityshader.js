@@ -66,7 +66,7 @@ void house(out vec3 P,out vec3 N){ambil();
     vec3 g=L?vec3(aV.x*2.*(hw-hd*k),h+rh,0.):vec3(0.,h+rh,aV.z*2.*(hd-hw*k));P=aV.y>1.5?g:e;
     float run=L?(sx!=0.?hd*k:hd):(sz!=0.?hw*k:hw);N=normalize(vec3(sx*rh,max(run,.1),sz*rh));c=vec3(sx*hw*.6,h+rh*.4,sz*hd*.6);
     float sl=length(vec2(run,rh))/max(run,.1);vU=vec2(sx!=0.?P.z:P.x,(sx!=0.?hw-abs(P.x):hd-abs(P.z))*sl);kind=rh>0.?(rk<(st==3.?.6:.25)||st>5.5?22.:23.):17.;}
-  vS=vec4(kind,sd*255.,h*.5,fract(sd*91.7)*255.);vBk=0.;vDm=max(-iT.x,0.);
+  vL=P;vS=vec4(kind,sd*255.,h*.5,fract(sd*91.7)*255.);vBk=0.;vDm=max(-iT.x,0.);
   if(iT.x>0.&&uTime>iT.x){float t=uTime-iT.x;vec3 r=h33(vec3(iA.xy,f*7.)+sd*50.);float ca=cos(iB.x),sa=sin(iB.x);vec2 D=vec2(cos(iT.y),sin(iT.y));D=vec2(D.x*ca+D.y*sa,-D.x*sa+D.y*ca);
     vec3 v=N*(1.5+r.x*4.)+vec3(D.x,0.,D.y)*(2.+r.y*7.);v.y=f<3.5?r.y*3.:2.+r.z*6.;ball(P,N,c,c,v,t,.12+r.z*.5,r);vBk=1.;}
   else if(uGoy.y>.001)P.xz+=vec2(sin(uTime*15.+sd*40.),cos(uTime*13.+sd*70.))*uGoy.y*.075*P.y/max(h,1.);
@@ -122,7 +122,7 @@ void fasad(){gW=0.;gI=vec3(0.);
   float st=floor(vS.x+.5),sd=floor(vS.y+.5)/255.,rn=floor(vS.w+.5)/255.,H=vS.z*2.;vec2 u=vU;float px=max(length(dFdx(u)),length(dFdy(u)))+1e-4;
   fC=vec3(.5);fE=vec3(0.);fR=.8;fM=0.;fN=vec2(0.);float nz=texture2D(uNoise,u*.043+sd).r,st2=texture2D(uNoise,vec2(u.x*.09+sd,u.y*.006)).g;
   if(st<.5){ // kaca
-    float md=floor(sd*3.99);vec3 tn=fract(sd*7.)<.35?vec3(.30,.44,.54):fract(sd*7.)<.6?vec3(.26,.40,.40):fract(sd*7.)<.85?vec3(.42,.45,.48):vec3(.50,.42,.34);
+    float md=floor(sd*3.99);vec3 tn=fract(sd*7.)<.35?vec3(.22,.405,.59):fract(sd*7.)<.6?vec3(.19,.38,.42):fract(sd*7.)<.85?vec3(.36,.42,.49):vec3(.52,.385,.30);
     vec2 g=vec2(u.x/1.56,u.y/3.9),id=floor(g),f=fract(g);float a=px/1.56,fd=smoothstep(.3,1.1,a);float m=ln(f.x,.03,a*.7),sp=1.-smoothstep(md==1.?.36:.2,(md==1.?.36:.2)+a*.5,f.y);
     float fin=md==2.?ln(fract(u.x/4.68),.045,a*.4):0.;vec3 gl=tn*(.78+.3*h21(id+sd*91.));vec3 sc=md==1.?vec3(.62,.63,.63):tn*.35;
     fC=mix(gl,sc,sp);fM=mix(.92,md==1.?.35:.75,sp);fR=mix(.07,.36,sp);fC=mix(fC,vec3(.12),m*.8);fR=mix(fR,.4,m);fC=mix(fC,vec3(.7,.7,.69),fin);fM=mix(fM,.2,fin);fR=mix(fR,.45,fin);
@@ -132,6 +132,12 @@ void fasad(){gW=0.;gI=vec3(0.);
     if(a<.6){float nr=1.-smoothstep(.25,.6,a);vec3 d=arah();float lob=step(u.y,5.2);vec2 rs=lob>.5?vec2(9.36,5.2):vec2(4.68,3.9);vec2 rp=mod(u,rs);float hr=h21(floor(u/rs)+sd*31.),on2=lob>.5?1.:step(hr,.42);vec3 in3=kamar(rp,rs,lob>.5?9.:6.,d,hr,0.,on2);
       float bl=step(.62,fract(hr*5.7))*step(rs.y*(.25+.6*fract(hr*3.1)),rp.y)*(1.-lob);in3=mix(in3,vec3(.62,.60,.55)*(.8+.2*step(.5,fract(rp.y*9.))),bl);
       float vis=(1.-sp)*(1.-m)*nr*(lob>.5?.85:.52)*pow(d.z,.7);kaca(vis,in3,mix(tn*1.5,vec3(1.),lob*.8),on2,vec3(1.,.9,.74)*.8);gW=(1.-m)*nr;
+      // Kelengkungan tipis tiap panel, lis atas berkilau dan bayangan ambang.
+      vec2 lentur=(f-.5)*(.016+.021*hr);
+      fN+=lentur*nr*(1.-m)*(1.-sp);
+      float naung=(1.-smoothstep(.0,.12,1.-f.y))*nr;
+      fE*=1.-.44*naung;
+      fC*=1.-.32*naung;
       float g2=ln(f.x,.012,a*.4)*(1.-sp);fN+=vec2((f.x<.5?1.:-1.)*g2*.5,0.)*nr;}
     if(u.y<5.2){float sl=1.-smoothstep(.0,.05+px,abs(u.y-5.05)-.13);fC=mix(fC,vec3(.45,.45,.46),sl);fM=mix(fM,.9,sl);fR=mix(fR,.3,sl);fE*=1.-sl;}
   }else if(st<1.5){ // kantor beton
@@ -199,7 +205,7 @@ void fasad(){gW=0.;gI=vec3(0.);
     float k=fract(sd*23.);vec3 b=k<.55?vec3(.46,.21,.12):k<.8?vec3(.33,.17,.12):k<.93?vec3(.38,.33,.29):vec3(.2,.27,.33);float a=smoothstep(.12,.3,px);float r=fract(u.y/.34),c=fract(u.x/.27);fC=b*(.5+.75*nz+.2*st2)*(.85+.3*h21(floor(u/vec2(.27,.34)))*(1.-a));fC*=mix(.7+.5*r,1.,a);fN=vec2(cos(c*6.28)*.35,-.2)*(1.-a);fR=.82;}
   else if(st>23.5)khusus(st,sd,rn,H,u,px,nz);
   else{float k=fract(sd*31.);vec3 b=k<.45?vec3(.5,.49,.47):k<.75?vec3(.42,.31,.25):k<.9?vec3(.3,.4,.45):vec3(.35,.45,.36);float a=smoothstep(.06,.16,px);fC=b*(.55+.65*nz)*mix(vec3(1.),vec3(1.,.68,.48),smoothstep(.5,.75,st2)*.6);fN=vec2(cos(u.x*6.28/.2)*.4*(1.-a),0.);fR=.55;fM=.3;}
-  if(uNight>.02&&st<8.5&&vBk<.01){float tg=vL.y,wm=fract(sd*43.);if(H>26.&&st<2.5){float up=exp(-u.y*.07)*.42*step(.5,wm);vec3 wc2=wm<.7?vec3(1.,.66,.34):vec3(1.,.82,.6);fE+=wc2*up*uNight*(.12+fC*.9)*(1.-gW*.7);
+  if(uNight>.02&&st<8.5&&vBk<.01){float wm=fract(sd*43.);if(H>26.&&st<2.5){float up=exp(-u.y*.07)*.42*step(.5,wm);vec3 wc2=wm<.7?vec3(1.,.66,.34):vec3(1.,.82,.6);fE+=wc2*up*uNight*(.12+fC*.9)*(1.-gW*.7);
       vec3 lc=wm<.22?vec3(1.,.30,.10):wm<.44?vec3(.15,.55,1.):wm<.62?vec3(1.,.78,.42):wm<.78?vec3(.75,.25,1.):vec3(.2,1.,.75);if(H>62.){float at=max(H-u.y,0.);float mh=step(at,1.1+px)+step(abs(at-4.4),.35+px*.5)*step(.5,fract(sd*9.));fE+=lc*mh*uNight*2.4;float vs=step(.66,fract(sd*21.))*ln(fract(u.x/11.7),.018,px*.1)*step(6.,u.y);fE+=lc*vs*uNight*1.5*(.75+.25*sin(uTime*.7-u.y*.05));}
       if(st<.5&&H>90.&&fract(sd*77.)<.3){vec2 q=u/vec2(1.56,3.9);vec2 qi=floor(q);float wv2=.5+.5*sin(qi.y*.35-uTime*1.4+sin(qi.x*.3+uTime*.6)*1.5);float dt2=step(.3,fract(q.x))*step(fract(q.x),.7)*step(.8,fract(q.y));fE+=lc*dt2*wv2*uNight*1.2*smoothstep(1.2,.3,px);}}
     else if(st>2.5)fE+=vec3(1.,.62,.32)*uNight*fC*exp(-u.y*.16)*.34;}
@@ -225,7 +231,18 @@ void semesta(){float st=floor(vS.x+.5),sd=floor(vS.y+.5)/255.,H=vS.z*2.;vec2 u=v
 const FC = 'fasad();if(uSem>.5)semesta();diffuseColor.rgb=fC;';
 const FR = 'roughnessFactor=fR;metalnessFactor=fM;';
 const FNN = `{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vU),s1=dFdy(vU);vec3 T=q0*s1.y-q1*s0.y,Bt=q1*s0.x-q0*s1.x;float dt=max(dot(T,T),dot(Bt,Bt));if(dt>0.&&dot(fN,fN)>1e-6){float iv=inversesqrt(dt)*(s0.x*s1.y-s0.y*s1.x<0.?-1.:1.);normal=normalize(normal+(T*fN.x+Bt*fN.y)*iv);}}`;
-const FE = 'fE*=nyala(vWPos);totalEmissiveRadiance+=fE;';
+const FE = /* glsl */`
+  fE*=nyala(vWPos);
+  totalEmissiveRadiance+=fE;
+  if(gW>.001 && vBk<.01 && vDm<.025 && gl_FrontFacing){
+    vec3 v=normalize(vViewPosition),r=inverseTransformDirection(reflect(-v,normal),viewMatrix);
+    float horizon=smoothstep(-.32,.52,r.y);
+    float fresnel=pow(1.-clamp(dot(v,normal),0.,1.),3.);
+    float sunset=pow(max(dot(r,uSunDir),0.),18.)*uSunVis;
+    vec3 pantul=mix(uHor*.32,uZen,horizon)*vec3(.51,.84,1.1);
+    pantul+=uFogSun*sunset*.43;
+    totalEmissiveRadiance+=pantul*gW*(.095+.25*fresnel)*(1.-uUnder);
+  }`;
 
 export function panelMats(bt, far) {
   const df = far ? '#define FARM\n' : '', u = { uBT: { value: bt } }, s = { key: 'panel' + (far ? 'F' : ''), vp: df + PV, vn: 'vec3 pP=position,pN=normal;vU=uv;vS=aSty;vL=position;movePanel(pP,pN);objectNormal=pN;', vt: 'transformed=pP;', fp: FP + SM, fc: FC, fr: FR, fn: FNN, fe: FE };

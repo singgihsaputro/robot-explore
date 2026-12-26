@@ -50,7 +50,9 @@ vec3 applyFog(vec3 col,vec3 wp){
   if(uUnder>.5){float dn=.017+.00004*L;vec3 T=exp(-L*vec3(3.1,1.05,.85)*dn);float up=exp(min(wp.y,0.)*.028);vec3 w=uSeaCol*(.35+.9*max(v.y*.5+.5,0.))*exp(min(cameraPosition.y,0.)*.022);return col*T*mix(vec3(.35,.7,.8),vec3(1),up)+w*(1.-T);}
   float a=uFogH*v.y*L;float k=abs(a)>1e-3?(1.-exp(-clamp(a,-30.,30.)))/a:1.;
   float od=uFogDen*exp(-uFogH*max(cameraPosition.y,0.))*L*k;float g=1.-exp(-max(od,0.));
-  float s=max(dot(v,uSunDir),0.);vec3 fc=mix(uHor,uFogSun,pow(s,5.)*.75);
+  float s=max(dot(v,uSunDir),0.);vec3 fc=mix(mix(uHor,uZen,.26*(1.-uWet)),uFogSun,pow(s,5.)*.75);
+  float lapis=exp(-max(0.,wp.y)*.009)*(1.-uNight)*uSunVis;
+  g+= (1.-g)*lapis*(1.-exp(-max(L-55.,0.)*.000093));
   float fl=uFlash.w*exp(-length(wp-uFlash.xyz)*.012);
   return mix(col+col*uFlashC*fl*3.,fc+uFlashC*fl*.15,g);}
 float farShadow(vec3 wp){
@@ -73,7 +75,7 @@ C.fog_fragment = 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWPos);';
 }
 
 // cahaya jalanan yang hangat menerpa apa pun di dekat tanah pada malam hari
-const GLOW = 'if(uNight>.01&&uUnder<.5&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.56,.27)*uNight*.20*nyala(vWPos)*exp(-max(vWPos.y,0.)*.045);';
+const GLOW = 'if(uNight>.01&&uUnder<.5&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.56,.27)*uNight*.117*nyala(vWPos)*exp(-max(vWPos.y,0.)*.045);';
 // abu gunung menumpuk di bidang yang menghadap atas; lumpur tsunami tertinggal sampai garis air
 // hangus oleh kilat panas: hanya sisi yang menghadap ledakan, yang terlindung tetap bersih
 const ALAM = `if(uHangus.w>.004&&uShow<.5){vec3 l=uHangus.xyz-vWPos;float n=texture2D(uNoise,vWPos.xz*.05+vWPos.y*.03).r*.5+texture2D(uNoise,vWPos.xz*.6+vWPos.y*.2).g*.5,f=smoothstep(-.02,.28,dot(inverseTransformDirection(normal,viewMatrix),normalize(l)));float k=clamp(uHangus.w*smoothstep(uHangusR*1.35,uHangusR*.4,length(l.xz))*mix(.12,1.,f)*(.5+.75*n),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.10+vec3(.013,.011,.010),k);roughnessFactor=mix(roughnessFactor,.95,k);metalnessFactor*=1.-k;}
@@ -117,11 +119,14 @@ export const id = (v, n = 0) => v.toLocaleString('id-ID', { maximumFractionDigit
 
 /** tekstur noise ubin 256² (4 kanal, saling lepas) */
 export function makeNoise() {
+  // Pertahankan pola awan, baret cat dan genangan saat kualitas diubah.
+  let seed = 71983;
+  const acak = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const n = 256, d = new Uint8Array(n * n * 4);
   for (let c = 0; c < 4; c++) {
     const acc = new Float32Array(n * n); let amp = 1, tot = 0;
     for (let cells = c === 2 ? 32 : 6; cells <= 128; cells *= 2) {
-      const g = new Float32Array(cells * cells).map(Math.random); tot += amp;
+      const g = new Float32Array(cells * cells).map(acak); tot += amp;
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
         const u = x / n * cells, v = y / n * cells, i = u | 0, j = v | 0; let a = u - i, b = v - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
         const i1 = (i + 1) % cells, j1 = (j + 1) % cells;

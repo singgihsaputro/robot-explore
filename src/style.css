@@ -92,3 +92,45 @@ body:has(#sb:not([hidden])) #toast{top:25%}#sb>div b{white-space:nowrap}#sb butt
 @media(min-width:760px){#tkar .kar span{display:none}#tkar .kar b{font-size:16px;white-space:nowrap}#kkar .kar{height:102px}}
 @media(max-width:1300px) and (min-width:760px){#tkar .kar{padding-left:8px}#tkar .kar b{font-size:13.5px}}
 @media(max-height:520px){.touch #ab{left:50%;right:auto;transform:translateX(-50%);top:calc(10px + var(--sat));width:min(420px,48vw)}.touch #ab dl div:nth-child(n+3){display:none}}
+
+/* Pemilih karakter. Titik tengah wajah berbeda di setiap lembar potret. */
+#title h1 {
+  font-family:"Big Shoulders Display","Barlow Condensed",Impact,"Arial Narrow",sans-serif;
+  color:#fff3de;
+  filter:drop-shadow(0 3px 9px #09101a55);
+}
+#tkar .kar {
+  isolation:isolate;
+  padding:8px 5px 10px;
+  align-items:center;
+  background-image:radial-gradient(ellipse at 50% 54%,color-mix(in srgb,var(--ak) 17%,transparent),transparent 78%);
+}
+#tkar .kar.on {box-shadow:inset 0 2px var(--ak),inset 0 -3px var(--ak)}
+#tkar .kar::after {background:linear-gradient(transparent 46%,#080e1490 69%,#080e14eb 95%,transparent)}
+#tkar .kar img {left:50%;right:auto;translate:-50% 0;height:164%;top:2%}
+#tkar .kar[data-v=orang] img {height:226%}
+#tkar .kar[data-v=gatot] img {left:35%;top:-13%}
+#tkar .kar[data-v=macan] img {left:67%;height:115%;top:5%}
+#tkar .kar[data-v=karvanth] img {left:79%;height:237%;top:-69%}
+#tkar .kar[data-v=waluku] img {height:72%;top:8%}
+#tkar .kar b {font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.02;text-shadow:0 1px 3px #000}
+@media(min-width:761px){
+  #title h1 {font-size:min(9.4vw,15vh,132px)}
+  #tkar {overflow-x:auto;touch-action:pan-x;scrollbar-width:thin;scrollbar-color:#ffffff54 transparent}
+  #tkar .kar {min-width:95px;height:clamp(64px,15vh,124px)}
+}
+@media(min-width:761px) and (max-height:630px){
+  #title {padding-top:calc(16px + var(--sat));gap:10px 18px}
+  #tpil dl {display:none}
+  #tpil h2 {font-size:36px}
+  #tpil p {margin:3px 0 8px;font-size:16px}
+}
+@media(max-width:760px) and (max-height:700px){
+  #title {gap:6px;padding-top:calc(12px + var(--sat));overflow-y:auto;touch-action:pan-y}
+  #title h1 {font-size:clamp(32px,8vh,50px)}
+  #tkar .kar {height:clamp(66px,14vh,95px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #tkar .kar img {transition:none}
+  #tkar .kar:hover img,#tkar .kar.on img {transform:none}
+}
