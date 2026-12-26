@@ -12,6 +12,7 @@ index.html → main.js (Game = window.RJ)
               ├─ P        pemain, serangan, kamera  (jurus.js, kendara.js, pahlawan.js, human.js)
               ├─ ambil    mengemudi kendaraan orang (ambil.js, kejar() untuk kameranya)
               ├─ udara    pesawat, helikopter, parasut (udara.js, kokpit.js)
+              ├─ laut     kapal: trayek, sandar, kemudi, tenggelam (pelayaran.js)
               ├─ armada   gambar pesawat dan kapal, lampu kelip (armada.js)
               ├─ bc       simulasi bencana          (bencana.js, akhir.js)
               ├─ sb       Jakarta satunya           (seberang.js)
@@ -28,7 +29,7 @@ Layar yang sedang tampil ada di `RJ.state`: `load play pause kar tele sim akibat
 2. Bila di luar angkasa, `ang` menggambar sendiri dan frame selesai di sini
 3. `bc.update` simulasi, `sb.update` Jakarta satunya
 4. `city.update` memuat dan membuang petak, menjalankan kejadian runtuh
-5. `traffic`, `ppl`, `sea`, `fx`, `udara`
+5. `traffic`, `ppl`, `sea`, `fx`, `udara`, `laut`
 6. `env.update` lalu `env.render`
 7. `ui.update`, `sfx.update`
 
@@ -63,6 +64,21 @@ Keadaan kendaraan ada di `c.st`:
 | `src/parasut.js` | Kain dan tali parasut |
 
 Urutan `st` pesawat bersayap: `parkir`, `dorong`, `taksi`, `lepas`, `naik`, `jelajah`, `final`, `gulir`, `taksi`, `parkir`. Yang jauh dari pemain menjadi `lewat` dan muncul lagi dari jalur `DATANG`. Helikopter bergantian `diam` dan `lintas`. Selain itu ada `pemain`, `tinggal`, `jatuh`, `rongsok`, dan `tenggelam`. `sibuk()` menjaga landasan hanya dipakai satu pesawat; yang akan mendarat berputar lagi kalau landasannya belum kosong.
+
+## Kapal
+
+| Berkas | Isi |
+| --- | --- |
+| `src/kapallaut.js` | Bentuk delapan kapal dan tabel `KAPAL` (ukuran lambung, tinggi geladak, letak mata dan lampu). `POLA` berisi cat, jendela, dan peti kemasnya dalam GLSL |
+| `src/pelayaran.js` | Lalu lintas dan cara mengemudi. `WATAK` sifat gerak, `SANDAR` tempat bersandar, `JALUR` titik laut yang aman, `TRAYEK` rute tiap jenis, `TETAP` dan `LABUH` kapal yang selalu ada |
+| `src/pelabuhan.js` | Derek dermaga, derek gantri, dan tumpukan peti kemas Tanjung Priok |
+
+Urutan `st` kapal: `tidur` (jauh, tidak digambar), `layar`, `merapat`, `sandar`, `lepas`, lalu `layar` lagi. Kapal nelayan bergantian `layar` dan `jaring`. Kapal siaga berstatus `labuh`. Selain itu ada `pemain`, `tinggal`, `tenggelam`, dan `karam`. `isi` mencatat dermaga yang terisi; kapal yang belum kebagian menunggu di luar.
+
+- `JALUR` dihitung dari peta kedalaman dan harus bebas dari poligon dermaga (jenis 11 di data petak), termasuk pemecah gelombang.
+- `goyang()` mengangkat dan memiringkan kapal dengan rumus ombak yang sama dengan shader laut (`GELOMBANG`). `tsunami()` menyeretnya.
+- Buih haluan dan jejak baling-baling semua kapal digambar satu jala (`Buih`).
+- Perahu yang terikat di dermaga pulau ditulis di `TAMBAT` oleh `src/kawasan.js`.
 
 **Membuat jenis kendaraan lain bisa diambil alih**: masukkan objek ke `ambil.sumber` dengan `cari(P)` (mengembalikan `{ k, jr }`), `naik(P, k)`, `minta(P, k)`, `jalan(P, k, dt)`, `lepas(P, k)`, dan `pindah(P, k)`. `k` perlu `x`, `y`, `z`, `nama`, `sumber`, dan `aksi` (kunci di `AKSI`). Supaya ikut padat dan kena ledakan, masukkan juga ke `sea.lain` dengan `dorong` dan `kena`.
 
@@ -267,6 +283,7 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 | `teleport.js` | Kamera tidak menempel setelah teleport |
 | `ambil.js` | Mengambil alih mobil dan motor, menabrak, tercebur |
 | `udara.js` | Lalu lintas udara, terbang, mendarat, parasut, jatuh ke laut |
+| `laut.js` | `B=1..3` lalu lintas laut, mengemudikan semua kapal, tenggelam, teleport, tsunami |
 | `kinerja.js` | Waktu CPU per frame |
 | `dokumen.js` | Nama berkas dan fungsi di dokumen masih ada di kode |
 | `foto.js`, `potret.js` | Membuat gambar, bukan uji |

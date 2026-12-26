@@ -57,6 +57,7 @@ Pilih WALUKU (tombol `=`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. 
 - Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
 - Lalu lintas berisi 16 ragam kendaraan rancangan sendiri tanpa merek: mobil keluarga, SUV, pikap, angkot, taksi, sedan, mobil sport, bus, truk, bajaj, motor bebek, matic, sport, dan trail. Semuanya bisa dikemudikan pemain, bisa penyok, dan rodanya benar-benar berputar.
 - Bandara Halim hidup: jet, pesawat baling-baling, pesawat kecil, dan helikopter terbang sendiri di atas kota dan bisa dikemudikan, lengkap dengan kokpit dan parasut.
+- Laut juga hidup: feri dan kapal cepat melayani Kepulauan Seribu, pinisi berjajar di Sunda Kelapa, dan kapal peti kemas bersandar di bawah derek Tanjung Priok. Semuanya bisa dikemudikan, begitu juga jetski.
 - 665 gedung tinggi di Jakarta Pusat dan Selatan punya fasad, mahkota, dan lobi sendiri. Pasaraya, kantor Gojek di Blok M, dan kawasan SCBD dimodelkan lebih rinci.
 - Teleport ke puluhan lokasi, dan **Pulihkan kota** untuk mendirikan lagi semua bangunan yang roboh.
 
@@ -113,7 +114,7 @@ Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 | P / N / H | Mode foto / suara / bantuan |
 | U | Menyeberang ke Jakarta satunya (simulasi Incursion) |
 
-Saat menjadi manusia: F naik kendaraan terdekat (atau motor sendiri), E merekam dengan ponsel, Q melambai. Saat menyetir: W S gas dan rem, A D belok, Shift ngebut, Spasi rem tangan, Q klakson, E jarak kamera, F turun. Di pesawat: W S gas, mouse mengarahkan, Spasi dan X naik turun, E sampai kamera kokpit, F melompat dengan parasut.
+Saat menjadi manusia: F naik kendaraan terdekat (atau motor sendiri), E merekam dengan ponsel, Q melambai. Saat menyetir: W S gas dan rem, A D belok, Shift ngebut, Spasi rem tangan, Q klakson, E jarak kamera, F turun. Di pesawat: W S gas, mouse mengarahkan, Spasi dan X naik turun, E sampai kamera kokpit, F melompat dengan parasut. Di kapal: W S maju mundur, A D kemudi, Shift tenaga penuh, Q klakson, E sampai ruang kemudi, F turun.
 
 Di HP, kontrol sentuh muncul otomatis.
 

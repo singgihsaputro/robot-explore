@@ -72,6 +72,8 @@ export class Sfx {
     else if (n === 'decit') { if (this.lim(n, .13)) return; this.noise(.24, 'bandpass', rnd(900, 1250), 780, .16 * a, { q: 9, a: .04 }); }
     else if (n === 'dash') { this.noise(.8, 'lowpass', 2600, 240, .5 * a, { a: .03 }); this.tone(.5, 'sawtooth', 70, 190, .1 * a); }
   }
+  /** klakson kapal: dua nada rendah yang panjang; nada kecil = kapal besar, d = jarak ke kamera */
+  terompet(nada, d = 0) { if (!this.c || !this.on || this.lim('terompet', .5)) return; const a = 1 / (1 + (d / 210) ** 1.5); if (a < .02) return; const f = 330 * nada, T = nada > .9 ? .5 : 1.7; for (const q of [1, 1.26, 1.5]) { this.tone(T, 'sawtooth', f * q, f * q * .985, .10 * a / q, { a: .09 }); this.tone(T, 'square', f * q * .5, f * q * .495, .05 * a / q, { a: .12 }); } }
   /** klakson kendaraan pemain; k golongan kendaraan: bus dan truk bernada rendah, motor nyaring */
   klakson(nada, k) { if (!this.c || !this.on || this.lim('klakson', .32)) return; const f = k === 5 ? 470 : k === 4 ? 520 : k > 1 ? 208 : 372, d = k > 1 && k < 4 ? .62 : .34; for (const q of [1, k === 5 ? 1.02 : 1.26]) { this.tone(d, 'square', f * q, f * q, .055, { a: .012 }); this.tone(d, 'sawtooth', f * q, f * q * .995, .04, { a: .012 }); } }
   /** tiupan panjang yang datang dari seluruh langit: nada dasar rendah, harmonik kuningan, napas, dan gema jauh */

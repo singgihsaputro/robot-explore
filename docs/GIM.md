@@ -86,6 +86,26 @@ Pesawat yang parkir bisa dipakai: tekan `F` di dekatnya. Yang selalu siap ada di
 - `F` di udara melompat keluar. `Spasi` membuka parasut merah putih, dan terbuka sendiri dekat tanah. Pesawatnya pulang sendiri.
 - Menabrak gedung membuat pesawat pecah menjadi asap dan pemain keluar dengan parasut. Gedungnya tidak rusak. Mendarat di laut membuat pesawat mengapung sebentar lalu tenggelam.
 
+## Kapal
+
+Feri berangkat dari Muara Angke ke Untung Jawa, Tidung, dan Pramuka. Kapal cepat berangkat dari Marina Ancol ke Bidadari, Pramuka, Harapan, dan Sepa. Di Tanjung Priok ada kapal peti kemas, kapal tunda, dan derek raksasa. Pinisi berjajar di Sunda Kelapa, perahu nelayan menebar jaring di teluk. Semuanya merapat, bersandar, lalu berangkat lagi sendiri.
+
+Tekan `F` dari dermaga, atau saat berenang di sampingnya.
+
+| Kapal | Laju penuh |
+| --- | --- |
+| Jetski | 95 km/jam |
+| Speedboat | 106 km/jam |
+| Kapal feri | 55 km/jam |
+| Kapal peti kemas | 37 km/jam |
+| Kapal tunda | 34 km/jam |
+| Pinisi | 36 km/jam |
+| Kapal nelayan | 36 km/jam |
+
+- `W` `S` maju dan mundur, `A` `D` kemudi, `Shift` tenaga penuh, `Spasi` berhenti, `Q` klakson, `E` kamera sampai ruang kemudi, `F` turun. Kapal besar butuh waktu untuk berhenti.
+- Kapal ikut naik turun bersama ombak, tertahan di air dangkal, dan bisa terseret tsunami. Yang rusak parah tenggelam; awaknya naik rakit, dan kapalnya kembali beberapa saat kemudian.
+- Teleport sambil mengemudi membawa kapalnya kalau tujuannya dekat laut.
+
 ## Tombol
 
 | Tombol | Fungsi |
@@ -129,7 +149,7 @@ Pada Incursion, Bumi lain turun dan di sana ada Jakarta yang lain, lengkap denga
 
 ## Tempat
 
-Menu teleport (`B`) memuat 36 tempat ikonik dan 13 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
+Menu teleport (`B`) memuat 40 tempat ikonik dan 13 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
 
 - **Pusat**: Bundaran HI, Hotel Indonesia, Grand Indonesia, Plaza Indonesia, Dukuh Atas, Monas, Istiqlal, Katedral
 - **Selatan**: SCBD, Blok M (Plaza, Pasaraya, Square, Taman Literasi), GBK, DPR/MPR, Pancoran, One Belpark
@@ -151,6 +171,6 @@ WALUKU keluar dari atmosfer dengan `E`. Bumi, Bulan, Mars, Jupiter, dan Saturnus
 - Warga berjalan di trotoar, merekam dengan ponsel, lalu lari saat robot mendekat. Yang terpental bangun lagi.
 - Kali dan kolam benar-benar cekung, dengan dinding batu, jembatan, dan kanstin di tepi jalan. Orang bisa tercebur, berenang, lalu naik lagi; robot bisa menyeberang.
 - Waktu bisa diatur dari 0 sampai 24 jam atau berjalan sendiri. Hujan membuat jalan basah dan memantul.
-- Robot bisa masuk laut dan menyelam; ada terumbu, ikan, dan kapal.
+- Robot bisa masuk laut dan menyelam; ada terumbu, ikan, dan kapal yang berlalu-lalang.
 
 ![Berjalan sebagai manusia](gambar/manusia.jpg)

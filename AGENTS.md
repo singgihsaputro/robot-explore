@@ -69,6 +69,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Lalu lintas (menyetir sendiri, antre, terpental) / warga | `src/traffic.js` / `src/people.js` |
 | Mengambil alih kendaraan: ajakan naik, kemudi, benturan, klakson, turun, kamera | `src/ambil.js` (`P.stir` = yang sedang dikemudikan) |
 | Pesawat dan helikopter: jalur terbang, laju, cara mengemudi, parasut | `src/udara.js` (`WATAK` untuk sifat terbang); bentuk `src/pesawat.js`, kain `src/parasut.js`, gerak penerjun `payung` di `src/human.js` |
+| Kapal: rute, tempat bersandar, laju, cara mengemudi, buih | `src/pelayaran.js`; bentuk dan cat `src/kapallaut.js` |
+| Derek dan peti kemas Tanjung Priok | `src/pelabuhan.js`; dinding peti `PETI` di `src/cityshader.js` |
 | Kokpit dan layar instrumennya | `src/kokpit.js` (`UKUR` untuk tiap jenis, `lukis` untuk layarnya) |
 | Landasan, helipad, cat taxiway | `src/landas.js` |
 | Luar angkasa | `src/angkasa.js` |
@@ -92,6 +94,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 **Menambah ragam kendaraan.** Buat bentuknya sebagai satu fungsi di `mobil.js` atau `roda2.js` (roda lewat alat rodanya, supaya ikut berputar dan berbelok), daftarkan namanya, lalu tambah satu baris `R(...)` di `src/ragam.js`. Jumlah semua peluang `f` harus tetap 1. Kendaraan baru otomatis ikut lalu lintas dan bisa dikemudikan. Uji: `node tools/uji/semua.js ambil`.
 
 **Menambah pesawat.** Buat bentuknya di `src/pesawat.js` dengan `Rangka`, daftarkan di `PESAWAT` (letak lampu, pintu, cakram baling-baling), beri sifat terbang di `WATAK` dan letak mata di `UKUR` (`src/kokpit.js`), lalu taruh satu dengan `buat(...)` di `susun()` pada `src/udara.js`. Pesawat tidak boleh merusak gedung dan selalu terbang tanpa penumpang. Uji: `node tools/uji/semua.js udara`.
+
+**Menambah kapal.** Buat bentuknya di `src/kapallaut.js` dengan `lambung` (y = 0 garis air, haluan ke +z), daftarkan di `KAPAL`, catnya di `POLA`, sifatnya di `WATAK` pada `src/pelayaran.js`, lalu beri tempat di `TETAP` atau rute di `TRAYEK`. Rute baru harus jauh dari daratan dan dari dermaga di data peta. Uji: `node tools/uji/semua.js laut`.
 
 **Mengubah shader.** Pakai `std(params, { key, vp, vn, vt, fp, fc, fr, fn, fe, fa }, uniforms)` dari `shared.js`. Setiap varian wajib punya `key` unik; kalau sama, Three.js memakai ulang program lama dan perubahan tidak terlihat. Kalau vertex berubah, ubah juga pasangan `depthOf(...)` supaya bayangannya ikut.
 

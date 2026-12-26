@@ -4,7 +4,7 @@ import { U, UNI, NOISE, FOG, std, depthOf } from './shared.js';
 import { Jala } from './mobil.js';
 const PI = Math.PI, V3 = THREE.Vector3, bul = (n) => Array.from({ length: n }, (_, i) => i);
 /** tanda bahan */
-export const CAT = 0, PTH = 1, LOG = 2, HTM = 3, KCA = 4, SRT = 5, MRH = 6, HJU = 7, PTI = 8, ABU = 9, GLP = 10, KYU = 11, CAT2 = 12, KRM = 13, PTK = 14, DSR = 15;
+export const CAT = 0, PTH = 1, LOG = 2, HTM = 3, KCA = 4, SRT = 5, MRH = 6, HJU = 7, PTI = 8, ABU = 9, GLP = 10, KYU = 11, CAT2 = 12, KRM = 13, PTK = 14, DSR = 15, JGA = 16, BDR = 17, JRG = 18, DEK = 19;
 /** bagian yang bergerak, dipakai sebagai [jenis, x, y, z poros] */
 export const GERAK = { BALING: 1, ROTOR: 2, EKOR: 3, RODA: 4, HIDUNG: 5, FLAP: 6, AILERON: 7, ELEVATOR: 8, KEMUDI: 9 };
 
@@ -55,15 +55,15 @@ const GLSL = /* glsl */`varying vec4 vD;varying vec3 vL;varying vec4 vG;float gK
   float kawung(vec2 p,float px){vec2 f=abs(fract(p)-.5),q=vec2(f.x+f.y,f.x-f.y)*.7071;float w=px+.012,d=length((q-vec2(.354,0.))*vec2(1.,1.95))-.265;return (1.-smoothstep(-w,w,d))*(1.-.8*(1.-smoothstep(.014-w*.5,.014+w,abs(q.y)))*step(abs(q.x-.354),.15));}`;
 
 /** warna dasar menurut tanda bahan k, jenis ty, dan letak L di badan */
-const ARMADA_FP = /* glsl */`
+const ALAT_FP = /* glsl */`
   float sk(vec2 q,vec2 h,float r){q=abs(q)-h+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
   float isi(float d,float px){return 1.-smoothstep(-px*.5,px*.5+.003,d);}
   float grs(float d,float w,float px){return (1.-smoothstep(w,w+px+.002,abs(d)))*(1.-smoothstep(.05,.18,px));}
   // deret jendela kabin: jarak p, ukuran h; menyala acak saat malam
   void kabin(inout vec3 b,vec2 q,float p,vec2 h,float px){float i=floor(q.x/p),jl=1.-smoothstep(.25,.7,px/p),d=sk(vec2((fract(q.x/p)-.5)*p,q.y),h,min(h.x,h.y)*.92),m=mix(4.*h.x*h.y/(p*h.y*2.6)*(1.-smoothstep(h.y*.9,h.y*1.4,abs(q.y))),isi(d,px),jl);b=mix(b,b*.80,isi(d-.025,px)*jl);gKc=max(gKc,m);gNy=max(gNy,m*mix(.55,step(.22,h11(i*1.7+vG.z*31.))*(.55+.5*h11(i+vG.z*7.)),jl));}
   void pintu(inout vec3 b,vec2 q,vec2 h,float px){b*=1.-.62*grs(sk(q,h,.16),.009,px);}
-  vec3 warna(int k,int ty,vec3 L,vec3 cat,float px){float ax=abs(L.x),n=texture2D(uNoise,L.zy*.071+L.x*.031).r;
-    vec3 b=k==0?cat:k==1?vec3(.74,.75,.755):k==2?vec3(.52,.525,.54):k==3?vec3(.020):k==4?vec3(.03,.04,.05):k==5?vec3(.8):k==6?vec3(.45,.02,.015):k==7?vec3(.01,.30,.07):k==8?vec3(.8):k==9?vec3(.36,.37,.385):k==10?vec3(.045):k==12?mix(cat,vec3(.9),.5):k==13?vec3(.70,.685,.64):vec3(.26,.045,.032);
+`, WARNA_FP = /* glsl */`  vec3 warna(int k,int ty,vec3 L,vec3 cat,float px){float ax=abs(L.x),n=texture2D(uNoise,L.zy*.071+L.x*.031).r;
+    vec3 b=k==0?cat:k==1?vec3(.74,.75,.755):k==2?vec3(.52,.525,.54):k==3?vec3(.020):k==4?vec3(.03,.04,.05):k==5?vec3(.8):k==6?vec3(.45,.02,.015):k==7?vec3(.01,.30,.07):k==8?vec3(.8):k==9?vec3(.36,.37,.385):k==10?vec3(.045):k==12?mix(cat,vec3(.9),.5):k==13?vec3(.70,.685,.64):k==16?vec3(.62,.135,.012):vec3(.26,.045,.032);if(ty>7)return laut(k,ty,L,cat,px,b,n);
     if(ty<2&&k==1&&ax<2.1){float c=ty==0?1.:.70,yc=ty==0?3.94:2.37,y=(L.y-yc)/c,z=L.z/c;bool bd=ty==0?L.y<5.99&&L.y>1.7&&ax<1.95:L.y<3.86&&L.y>.9&&ax<1.5;if(bd){
         b=mix(b,vec3(.33,.34,.36),1.-smoothstep(-px,px+.01,y+.98-.25*smoothstep(8.,18.,z)));
         float s=z+9.6-y*1.55-.35*y*y;b=mix(b,cat,1.-smoothstep(-px,px+.004,s));b=mix(b,mix(cat,vec3(.88),.45),gr(s-.62,.17,px));b=mix(b,mix(cat,vec3(.88),.70),gr(s-1.13,.07,px));
@@ -85,7 +85,8 @@ const ARMADA_FP = /* glsl */`
     return b*(.90+.16*n);}`;
 
 export class Armada {
-  constructor(env) {
+  /** pola = GLSL fungsi laut() untuk cat kapal */
+  constructor(env, pola = 'vec3 laut(int k,int ty,vec3 L,vec3 cat,float px,vec3 b,float n){return b;}') {
     this.env = env; this.J = new Map(); this.antre = []; this.minta = 0; this.fr = new THREE.Frustum(); this.M = new THREE.Matrix4(); this.b = new THREE.Sphere(); this.kelip = new Kelip(env);
     const vp = `attribute vec4 aD,aW,iG,iH;varying vec4 vD;varying vec3 vL;varying vec4 vG;
       void gerak(inout vec3 P,inout vec3 N){float k=aW.x;if(k<.5)return;vec3 c=aW.yzw;float s=P.x<0.?-1.:1.,a;int m;if(k<2.5||k>3.5&&k<4.5)c.x*=s;
@@ -93,7 +94,7 @@ export class Armada {
         else if(k<6.5){a=-iG.z*.62;m=0;P.z-=iG.z*.26;P.y-=iG.z*.05;}else if(k<7.5){a=-iH.x*.36*s;m=0;}else if(k<8.5){a=iH.y*.42;m=0;}else{a=-iH.z*.42;m=1;}
         float o=cos(a),i=sin(a);vec3 q=P-c,n=N;if(m==0){P.yz=c.yz+vec2(q.y*o-q.z*i,q.y*i+q.z*o);N.yz=vec2(n.y*o-n.z*i,n.y*i+n.z*o);}else if(m==1){P.xz=c.xz+vec2(q.x*o+q.z*i,q.z*o-q.x*i);N.xz=vec2(n.x*o+n.z*i,n.z*o-n.x*i);}else{P.xy=c.xy+vec2(q.x*o-q.y*i,q.x*i+q.y*o);N.xy=vec2(n.x*o-n.y*i,n.x*i+n.y*o);}
         if(k>3.5&&k<5.5)P=mix(P,c,smoothstep(.10,.02,iG.y));}`, vt = 'transformed=pP;vD=aD;vL=position;vG=vec4(iG.w,iH.w,fract(dot(instanceColor,vec3(3.7,5.1,7.3))),0.);';
-    this.mat = std({ roughness: .3, metalness: 0 }, { key: 'armada', vp, vn: 'vec3 pP=position,pN=normal;gerak(pP,pN);objectNormal=pN;', vt, fp: GLSL + ARMADA_FP, fc: `{int k=int(vD.x+.5),ty=int(vD.z+.5);vec3 L=vL,cat=diffuseColor.rgb;float px=length(fwidth(vL))*.7+1e-4;diffuseColor.rgb=warna(k,ty,L,cat,px)*vD.y/255.;if(vG.y>.01){float q=texture2D(uNoise,L.zy*.09+L.x*.05).r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.019,.018),smoothstep(.72-vG.y*.5,.9-vG.y*.4,q)*min(1.,vG.y*1.5));}}`,
+    this.mat = std({ roughness: .3, metalness: 0 }, { key: 'armada', vp, vn: 'vec3 pP=position,pN=normal;gerak(pP,pN);objectNormal=pN;', vt, fp: GLSL + ALAT_FP + pola + WARNA_FP, fc: `{int k=int(vD.x+.5),ty=int(vD.z+.5);vec3 L=vL,cat=diffuseColor.rgb;float px=length(fwidth(vL))*.7+1e-4;diffuseColor.rgb=warna(k,ty,L,cat,px)*vD.y/255.;if(vG.y>.01){float q=texture2D(uNoise,L.zy*.09+L.x*.05).r;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.019,.018),smoothstep(.72-vG.y*.5,.9-vG.y*.4,q)*min(1.,vG.y*1.5));}}`,
       fr: `{int k=int(vD.x+.5);if(k==4)gKc=1.;if(gKc>.01){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.05,.068),gKc);metalnessFactor=mix(metalnessFactor,.62,gKc);roughnessFactor=mix(roughnessFactor,.07,gKc);}
         else if(k==2){metalnessFactor=.92;roughnessFactor=.27;}else if(k==0||k==1||k==12){roughnessFactor=mix(.27,.14,uWet);metalnessFactor=.06;}else if(k==3||k==10){roughnessFactor=.78;}else if(k==9){roughnessFactor=.42;}else if(k==11){roughnessFactor=mix(.72,.3,uWet);}else if(k==13){roughnessFactor=mix(.44,.2,uWet);}else if(k>13){roughnessFactor=mix(.62,.3,uWet);}if(gLg>0.){metalnessFactor=.9;roughnessFactor=.25;}}`,
       fe: `{int k=int(vD.x+.5);float on=max(uNight,.4*uWet);if(k==5)totalEmissiveRadiance+=vec3(1.,.93,.80)*(.25+vG.x*(2.+uNight*14.));else if(k==6)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.3+on*7.);else if(k==7)totalEmissiveRadiance+=vec3(.03,1.,.22)*(.3+on*6.);else if(k==8)totalEmissiveRadiance+=vec3(1.,.95,.9)*(.2+on*5.);

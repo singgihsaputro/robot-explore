@@ -49,6 +49,7 @@ export const AKSI = {
   bajra: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'bajra.k': { lmb: 'Tinju', rmb: 'Telapak', q: 'Roket', e: 'Kubah', f: 'Terbang', v: 'Jadi warga', shift: 'Melesat' },
   surya: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'surya.k': { lmb: 'Hantam', rmb: 'Bola api', q: 'Suar', e: 'Sinar', f: 'Terbang', v: 'Jadi warga', shift: 'Melesat' },
   stir: { lmb: 'Klakson', rmb: '', q: 'Klakson', e: 'Kamera', f: 'Turun', v: 'Ke robot', shift: 'Ngebut', space: 'Rem', x: '' },
+  laut: { lmb: 'Klakson', rmb: '', q: 'Klakson', e: 'Kamera', f: 'Turun', v: 'Ke robot', shift: 'Ngebut', space: 'Rem', x: '' }, jetski: { lmb: 'Klakson', rmb: '', q: 'Klakson', e: 'Kamera', f: 'Turun', v: 'Ke robot', shift: 'Ngebut', space: 'Rem', x: '' },
   pesawat: { lmb: '', rmb: '', q: '', e: 'Kamera', f: 'Turun', v: 'Ke robot', shift: 'Gas penuh', space: 'Angkat', x: '' }, udara: { lmb: '', rmb: '', q: '', e: 'Kamera', f: 'Parasut', v: 'Ke robot', shift: 'Gas penuh', space: 'Naik', x: 'Rendah' },
   helidarat: { lmb: '', rmb: '', q: '', e: 'Kamera', f: 'Turun', v: 'Ke robot', shift: '', space: 'Naik', x: '' }, heli: { lmb: '', rmb: '', q: '', e: 'Kamera', f: 'Parasut', v: 'Ke robot', shift: 'Melaju', space: 'Naik', x: 'Rendah' },
   waluku: { lmb: 'Plasma', rmb: 'Torpedo', q: 'Gravitasi', e: 'Ke angkasa', f: '', v: 'Keluar', shift: 'Dorong' }, 'waluku.a': { lmb: '', rmb: '', q: 'Tujuan', e: 'Loncat', f: '', v: 'Pulang', shift: 'Dorong' },
