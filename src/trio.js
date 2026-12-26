@@ -88,7 +88,7 @@ function pukul(P, nama, r, k, pamungkas) {
   m.start(nama, ak ? .52 : .36, { side: D % 2 ? -1 : 1, at: .40, hit: () => { const q = P.pos.clone().addScaledVector(f, 1.7).setY(P.pos.y + 1.2 + f.y * 1.4), a = P.strike(q, ak ? r * 1.35 : r, ak ? k * 1.3 : k, f); if (a.n) { kelap(P, q, ak ? 26 : 12, ak ? 18 : 11, c); if (ak) P.fx.wave(q.x, q.y - .6, q.z, r * 2, c, .35); } if (ak) pamungkas?.(q, f, a); } }); P.sfx.play('whoosh', 0, ak ? 1.1 : .7);
 }
 const sibuk = (m) => m.act && m.act.name !== 'jongkok' && m.act.t / m.act.dur < .72;
-const batang = (P, n, w, warna, o = {}) => { const g = new THREE.CylinderGeometry(w, w * (o.k || 1), 1, 7, 1, true); g.translate(0, .5, 0); g.rotateX(PI / 2); const M = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(g, o.mat || new THREE.MeshStandardMaterial({ color: warna, roughness: .35 })); m.visible = false; m.frustumCulled = false; m.castShadow = !o.mat; P.env.scene.add(m); M.push(m); } return M; };
+const batang = (P, n, w, warna, o = {}) => { const g = new THREE.CylinderGeometry(w, w * (o.k || 1), 1, 7, 1, true); g.translate(0, .5, 0); g.rotateX(PI / 2); const M = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(g, o.mat || std({ color: warna, roughness: .35 }, { key: 'zirahbatang' })); m.visible = false; m.frustumCulled = false; m.castShadow = !o.mat; P.env.scene.add(m); M.push(m); } return M; };
 const rentang = (q, a, b) => { q.visible = true; q.position.copy(a); q.lookAt(b); q.scale.set(1, 1, a.distanceTo(b)); };
 // ---------- kekuatan TOKEK ----------
 const GETAH = [1.3, .62, .16];

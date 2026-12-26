@@ -6,7 +6,9 @@ const f = (v = 0) => ({ value: v });
 export const U = {
   uTime: f(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uFogSun: v3(),
   uFogDen: f(2e-4), uFogH: f(.0018), uNight: f(), uWet: f(), uUnder: f(), uSeaCol: v3(.02, .16, .2), uSunVis: f(1),
-  uFarSh: { value: null }, uFarMat: { value: new THREE.Matrix4() }, uFarOn: f(), uNearC: v3(), uNearR: f(200), uPudar: { value: new THREE.Vector4(9, 22, 5, 10.5) },
+  // bayangan: peta kedalaman 0 diri, 1 dekat, 2 kota, 3 jauh; uBm dunia ke peta; uBp [texel, peta per meter, dalam meter, hidup]; uKk bola penutup cahaya langit di kaki pemain
+  uB0: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uB0r: { value: null }, uB2r: { value: null }, uBm: { value: [0, 1, 2, 3].map(() => new THREE.Matrix4()) }, uBp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(1, 1, 1, 0)) }, uKk: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector4()) }, uKp: { value: new THREE.Vector4() },
+  uNearC: v3(), uPudar: { value: new THREE.Vector4(9, 22, 5, 10.5) },
   uGround: { value: null }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
   uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uHot: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, -999, 0, 0)) }, uFlashC: v3(1, .6, .3),
   // bencana: ayunan gedung [tinggi, rendah, angin, arah], abu, kawah [x, z, r, aktif], padam [x, z, r, kuat], tsunami [muka, tinggi, jangkauan, surut], lumpur [kuat, batas]
@@ -29,9 +31,9 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
 `;
 export const UNI = /* glsl */`
-uniform float uTime,uFogDen,uFogH,uNight,uWet,uUnder,uFarOn,uNearR,uSunVis,uShow;
+uniform float uTime,uFogDen,uFogH,uNight,uWet,uUnder,uSunVis,uShow;
 uniform vec3 uSunDir,uSunCol,uZen,uHor,uFogSun,uSeaCol,uNearC,uMapR,uFlashC;uniform vec4 uGrid,uFlash,uSuar,uSuarC;uniform vec2 uGridN,uSuarR;uniform vec3 uSuarD;
-uniform vec4 uHot[6];uniform sampler2D uFarSh,uGround,uMap,uNoise;uniform mat4 uFarMat;
+uniform vec4 uHot[6];uniform sampler2D uGround,uMap,uNoise;
 uniform vec4 uGoy,uKawah,uPadam,uTs,uJarakR,uLetus,uLetusB,uLetusC;uniform vec4 uHangus;uniform float uAbu,uHangusR,uSem;uniform vec2 uLumpur;uniform sampler2D uJarak;
 float nyala(vec3 p){return uPadam.w<.01?1.:1.-uPadam.w*smoothstep(uPadam.z,uPadam.z*.85,length(p.xz-uPadam.xy));}
 // dunia seberang: cahaya buatannya sian, ungu, dan emas pucat, bukan natrium
@@ -55,23 +57,38 @@ vec3 applyFog(vec3 col,vec3 wp){
   g+= (1.-g)*lapis*(1.-exp(-max(L-55.,0.)*.000093));
   float fl=uFlash.w*exp(-length(wp-uFlash.xyz)*.012);
   return mix(col+col*uFlashC*fl*3.,fc+uFlashC*fl*.15,g);}
-float farShadow(vec3 wp){
-  float r=1.;
-  if(uFarOn>.5){vec3 s=(uFarMat*vec4(wp,1.)).xyz*.5+.5;
-    if(all(greaterThan(s,vec3(0.)))&&all(lessThan(s,vec3(1.)))){float t=1./float(textureSize(uFarSh,0).x);float z=s.z-.0012;float a=0.;
-      for(int i=0;i<4;i++){vec2 o=vec2(float(i&1)-.5,float(i>>1)-.5)*1.4*t;a+=step(z,texture2D(uFarSh,s.xy+o).x);}
-      float e=smoothstep(.5,.44,max(abs(s.x-.5),abs(s.y-.5)));float n=smoothstep(uNearR*.72,uNearR*.95,length(wp.xz-uNearC.xz));r=mix(1.,a*.25,e*n);}}
+uniform highp sampler2DShadow uB0,uB1,uB2,uB3;uniform sampler2D uB0r,uB2r;uniform mat4 uBm[4];uniform vec4 uBp[4],uKk[8],uKp;
+const vec2 PIR[12]=vec2[12](vec2(0.2041,0.0000),vec2(-0.2607,0.2388),vec2(0.0399,-0.4547),vec2(0.3286,0.4286),vec2(-0.6030,-0.1067),vec2(0.5712,-0.3634),vec2(-0.1911,0.7107),vec2(-0.3644,-0.7016),vec2(0.7906,0.2887),vec2(-0.8224,0.3395),vec2(0.3965,-0.8472),vec2(0.2930,0.9341));
+float urai(vec4 v){return dot(v,vec4(.99609375,.0038909912,1.5199184e-5,5.9604645e-8));}
+// tepi bayangan melebar menurut jarak penghalang ke permukaan, seperti cahaya matahari sungguhan. n nol = tanah, yang tidak ikut membayangi
+float tepi(highp sampler2DShadow S,sampler2D R,int i,vec3 wp,vec3 n,float lb,mat2 M){
+  vec4 p=uBp[i];float tm=p.x/p.y;vec3 s=(uBm[i]*vec4(wp+n*tm,1.)).xyz;float w=smoothstep(.5,.47,max(abs(s.x-.5),abs(s.y-.5)))*step(s.z,1.);if(w<=0.)return 1.;
+  vec2 g=vec2(0.);if(dot(n,n)>.1){vec3 q=mat3(uBm[i])*n;q=vec3(q.xy/p.y,q.z*p.z);g=q.xy/min(q.z,-.34)*-1./(p.y*p.z);}
+  float z0=s.z-(tm*.55+.002)/p.z,t=p.x*.8,rs=lb*p.y,zb=0.,c=0.,a=0.;for(int j=0;j<4;j++){vec2 o=vec2(j<2?-.35:.35,(j&1)==0?-.9:.9);o=(j==1||j==2?o.yx:o)*t;a+=textureLod(S,vec3(s.xy+o,z0+dot(o,g)),0.);}a*=.25;
+  for(int j=0;j<6;j++){vec2 o=M*PIR[j*2+1]*rs;float z=urai(textureLod(R,s.xy+o,0.));if(z<z0+dot(o,g)){zb+=z;c+=1.;}}
+  if(c>.5){float r=min((z0-zb/c)*p.z*.0056,lb)*p.y;if(r>t*1.3&&!(c>5.5&&a<.01&&r<rs*.7)){a=0.;for(int j=0;j<12;j++){vec2 o=M*PIR[j]*r;a+=textureLod(S,vec3(s.xy+o,z0+dot(o,g)),0.);}a/=12.;}}
+  return mix(1.,a,w);}
+float bayang(vec3 wp,vec3 n,float hadap){
+  float r=1.;if(hadap>0.){float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853,c=cos(a),d=sin(a);mat2 M=mat2(c,d,-d,c);
+    if(uBp[0].w>.5)r=tepi(uB0,uB0r,0,wp,n,.015/uBp[0].y,M);
+    if(uBp[1].w>.5){vec4 p=uBp[1];vec3 s=(uBm[1]*vec4(wp+n*1.3*p.x/p.y,1.)).xyz;float w=smoothstep(.5,.46,max(abs(s.x-.5),abs(s.y-.5)))*step(s.z,1.);if(w>0.){s.z-=(.5*p.x/p.y+.004)/p.z;float k=0.;for(int j=0;j<5;j++)k+=textureLod(uB1,vec3(s.xy+M*PIR[j*2+1]*p.x*1.5,s.z),0.);r*=mix(1.,k*.2,w);}}
+    float w=0.;if(uBp[2].w>.5){vec3 s=(uBm[2]*vec4(wp,1.)).xyz;w=smoothstep(.5,.455,max(abs(s.x-.5),abs(s.y-.5)));if(w>0.&&r>.004)r*=mix(1.,tepi(uB2,uB2r,2,wp,n,min(2.2,.012/uBp[2].y),M),w);}
+    if(w<1.&&uBp[3].w>.5&&r>.004){vec4 p=uBp[3];float tm=p.x/p.y;vec3 s=(uBm[3]*vec4(wp+n*tm,1.)).xyz;float e=smoothstep(.5,.44,max(abs(s.x-.5),abs(s.y-.5)))*step(s.z,1.);if(e>0.){s.z-=(tm*1.3+1.)/p.z;float k=0.;for(int j=0;j<4;j++)k+=textureLod(uB3,vec3(s.xy+M*PIR[j*3+1]*p.x*1.3,s.z),0.);r*=mix(1.,k*.25,e*(1.-w));}}}
+  // titik acak tiap piksel diratakan di petak 2x2
+  vec2 u=fract(gl_FragCoord.xy*.5)*2.-1.;r-=clamp(dFdx(r)*u.x,-.1,.1);r-=clamp(dFdy(r)*u.y,-.1,.1);
   float cl=texture2D(uNoise,wp.xz*.00016+uTime*.0009).r*.65+texture2D(uNoise,wp.xz*.0006-uTime*.0012).g*.35;
-  return r*mix(1.,mix(.38,1.,smoothstep(.33,.45,cl)),(1.-uNight)*step(-.5,wp.y)*.85);}
+  return clamp(r,0.,1.)*mix(1.,mix(.38,1.,smoothstep(.33,.45,cl)),(1.-uNight)*step(-.5,wp.y)*.85);}
+// cahaya langit yang tertutup badan pemain: gelap lembut di bawah telapak dan perut, ada walau matahari tertutup awan
+float kontak(vec3 p,vec3 n){if(uKp.w<=0.)return 1.;vec3 e=p-uKp.xyz;if(dot(e,e)>uKp.w*uKp.w)return 1.;float a=1.;for(int i=0;i<8;i++){vec4 b=uKk[i];if(b.w<=0.)break;vec3 d=b.xyz-p;float l=dot(d,d),r=b.w*b.w;a*=1.-clamp((dot(n,d)/sqrt(max(l,1e-6))*.85+.15)*r/max(l,r*.8),0.,1.)*.86;}return mix(a,1.,smoothstep(.6,1.,length(e)/uKp.w));}
 `;
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = 'varying vec3 vWPos;';
 C.fog_vertex = 'vWPos=transpose(mat3(viewMatrix))*mvPosition.xyz+cameraPosition;';
 C.fog_pars_fragment = 'varying vec3 vWPos;\n' + UNI + NOISE + FOG;
 C.fog_fragment = 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWPos);';
-{ // bayangan kota jauh ditempelkan setelah bayangan dekat lampu matahari
+{ // bayangan buatan sendiri (bayang) menggantikan bayangan bawaan Three.js pada lampu matahari
   const k = C.lights_fragment_begin, a = k.indexOf('directionalLight = directionalLights[ i ];'), b = k.indexOf('#endif', a) + 6;
-  C.lights_fragment_begin = k.slice(0, b) + '\n directLight.color*=farShadow(vWPos);\n' + k.slice(b);
+  C.lights_fragment_begin = k.slice(0, b) + '\n \n#ifdef TANAH\n directLight.color*=bayang(vWPos,vec3(0.),1.);\n#else\n directLight.color*=bayang(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix),dot(geometryNormal,directLight.direction));\n#endif\n' + k.slice(b);
 }
 
 // cahaya jalanan yang hangat menerpa apa pun di dekat tanah pada malam hari
@@ -82,7 +99,7 @@ const ALAM = `if(uHangus.w>.004&&uShow<.5){vec3 l=uHangus.xyz-vWPos;float n=text
 if(uAbu>.004&&uShow<.5){float up=inverseTransformDirection(normal,viewMatrix).y,n=texture2D(uNoise,vWPos.xz*.07).r*.5+texture2D(uNoise,vWPos.xz*.7).g*.5;float k=smoothstep(.12,.62,up+uAbu*.3-.2+(n-.5)*.5)*smoothstep(0.,.35,uAbu*1.3-n*.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.275)*(.72+.5*n),k*.94);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.26,.25),uAbu*.25);roughnessFactor=mix(roughnessFactor,1.,k);metalnessFactor*=1.-k;}
 if(uLumpur.x>.004&&vWPos.y<uTs.y+1.&&uShow<.5){float s=jrk(vWPos.xz);if(s<uLumpur.y&&s>-40.){float n=texture2D(uNoise,vWPos.xz*.045+vWPos.y*.02).r,n2=texture2D(uNoise,vWPos.xz*.6+vWPos.y*.13).g,hm=tbl(s)*.92+(n-.5)*.7,k=smoothstep(hm+.1,hm-.25,vWPos.y)*uLumpur.x,up=smoothstep(.4,.9,inverseTransformDirection(normal,viewMatrix).y);vec3 md=mix(vec3(.165,.125,.085),vec3(.095,.072,.05),n)*(.7+.6*n2);diffuseColor.rgb=mix(diffuseColor.rgb,md,k*mix(.55+.3*n2,.92,up));diffuseColor.rgb*=1.-.35*k*smoothstep(.5,0.,abs(vWPos.y-hm+.15));roughnessFactor=mix(roughnessFactor,mix(.75,.18,smoothstep(.45,.6,n)*up),k);metalnessFactor*=1.-k;}}`;
 // lubang kawah: [bahan, kelipatan jari-jari]
-const LUB = { terrain: 1, jalan: 1, area: 1, panel: 1.3, panelF: 1.3, house: 1.3, pohon: 1.6, lampu: 1.6, jejak: 1.8, papan: 1.3 }, TETAP = /robot|orang|warga|zirah|kaca|lampion|gunung/;
+const LUB = { terrain: 1, jalan: 1, area: 1, panel: 1.3, panelF: 1.3, house: 1.3, pohon: 1.6, lampu: 1.6, jejak: 1.8, papan: 1.3 }, TETAP = /robot|orang|warga|zirah|kaca|lampion|gunung/, TANAH = /^(jalan|area|terrain|jejak|gunung)$/;
 const SEMESTA = 'if(uSem>.5&&uShow<.5)totalEmissiveRadiance=smc(totalEmissiveRadiance,vWPos);';
 const SUAR = `if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=max(d,.001);float c=dot(l,uSuarD);if(c>uSuarC.w){float sp=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),c);sp*=sp*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));float nl=max(dot(inverseTransformDirection(normal,viewMatrix),-l),0.);totalEmissiveRadiance+=diffuseColor.rgb*uSuarC.rgb*(uSuar.w*sp*(nl*.85+.15)/(1.+d*d/(uSuarR.x*uSuarR.x)));}}`;
 /** MeshStandardMaterial dengan sisipan GLSL. s: {vp,vn,vt,fp,fc,fr,fe} */
@@ -92,12 +109,12 @@ export function std(p, s = {}, uni = {}) {
     Object.assign(h.uniforms, U, uni);
     h.vertexShader = h.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;\n' + (s.vp || ''))
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (s.vn || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (s.vt || ''));
-    h.fragmentShader = h.fragmentShader.replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n' + (s.fp || ''))
+    h.fragmentShader = (TANAH.test(s.key) ? '#define TANAH\n' : '') + h.fragmentShader.replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n' + (s.fp || ''))
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (LUB[s.key] ? `if(uKawah.w>.5&&length(vWPos.xz-uKawah.xy)<uKawah.z*${LUB[s.key].toFixed(2)})discard;` : '') + (s.fc || ''))
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (s.fr || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (s.fn || ''))
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (TETAP.test(s.key) ? '' : ALAM) + (s.fe || '') + GLOW + (TETAP.test(s.key) ? '' : SEMESTA) + SUAR)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + (s.fa || ''));
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + (TETAP.test(s.key) ? '' : '{float kk=' + (s.kk || '') + 'kontak(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix));reflectedLight.indirectDiffuse*=kk;reflectedLight.indirectSpecular*=mix(.35,1.,kk);}') + (s.fa || ''));
   };
   const key = s.key; m.customProgramCacheKey = () => key; return m;
 }

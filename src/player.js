@@ -101,7 +101,7 @@ export class Player {
     else if (man && !show) { this.type = t; this.lepas(); const [x, z] = [this.pos.x, this.pos.z], y = this.yaw; if (this.mode !== 'swim') this.warp(x, z, y); this.pos.y += 14; this.mode = this.mode === 'swim' ? 'swim' : 'air'; }
     else if (!tm) this.lepas();
     if (b.kapal) { this.kend = 'kapal'; this.laju = this.pit = this.vz2 = this.luncur = this.gaung = 0; this.rol = this.tr0 = 0; this.vel.set(0, 0, 0); this.darat = show || this.mode === 'ground' && man; if (!show && !this.darat && this.mode !== 'fly') this.pos.y += 9; this.mode = 'fly'; }
-    this.type = t; b.root.visible = true; b.act = null; b.jadi?.(show); if (this.mode === 'fly' && tm) { this.mode = 'air'; } if (b.build.length && b.meshes.length) { b.build('semua'); for (const m of b.meshes) m.pop = 0; } else if (b.look1) b.pulse = 1; this.vel.multiplyScalar(tm ? 0 : 1); this.cam.snap = 1; this.cam.cur = this.sp.dist; this.cam.dist = this.sp.dist; this.env.setNear(tm ? 46 : this.env.q.nearR); this.env.cam.near = tm ? .12 : .6; this.env.cam.updateProjectionMatrix();
+    this.type = t; b.root.visible = true; b.act = null; b.jadi?.(show); if (this.mode === 'fly' && tm) { this.mode = 'air'; } if (b.build.length && b.meshes.length) { b.build('semua'); for (const m of b.meshes) m.pop = 0; } else if (b.look1) b.pulse = 1; this.vel.multiplyScalar(tm ? 0 : 1); this.cam.snap = 1; this.cam.cur = this.sp.dist; this.cam.dist = this.sp.dist; this.env.bay.jangkau(tm); this.env.cam.near = tm ? .12 : .6; this.env.cam.updateProjectionMatrix();
     if (!tm) { const c = b.mat.u.uPal.value[5]; this.fx.wave(this.pos.x, this.pos.y, this.pos.z, 26, [c.r * 1.5, c.g * 1.5, c.b * 1.5], .8); this.sfx.play('pasang'); } this.tint(); this.on.swap?.();
   }
   tint() { const c = this.m.mat.u.uPal.value[5]; for (const t of this.tr) t.m.material.uniforms.c.value.copy(c); this.fx.beam.material.uniforms.c.value.copy(c); this.gc = [c.r, c.g, c.b]; }
@@ -195,7 +195,7 @@ export class Player {
   /** jebol ruas atau pilar jalan layang */
   dobrak(h, v, spd) {
     const C = this.city, T = h.T, A = h.dek ? T.r.dk : T.r.pl, i = h.i, D = v.clone().normalize(), x = T.x + (h.dek ? (A[i] + A[i + 3]) / 2 : A[i]), z = T.z + (h.dek ? (A[i + 2] + A[i + 5]) / 2 : A[i + 1]), y = h.dek ? h.y : A[i + 2] / 2; if (!C.putus(T, A[h.dek ? i + 7 : i + 4], A[h.dek ? i + 8 : i + 5], D, Math.min(1.6, spd / 40), U.uTime.value)) return;
-    this.fx.dust(x, y, z, 9, 1.1); this.fx.awan?.(x, y, z, 7, 3, { v: 9, up: 1, life: .6, k: .9 }); this.fx.chunks(x, y, z, 16, 17, 1.3); this.fx.sparks(x, y, z, 14, 16, [1, .75, .4]); this.sfx.play('hit'); this.sfx.play('crumble'); this.shake = Math.max(this.shake, .65); v.multiplyScalar(.9); C.stat.dek = (C.stat.dek || 0) + 1; C.stat.rp += 9e9; this.traffic.hit(new V3(x, y, z), 9, .5); C.env.mark();
+    this.fx.dust(x, y, z, 9, 1.1); this.fx.awan?.(x, y, z, 7, 3, { v: 9, up: 1, life: .6, k: .9 }); this.fx.chunks(x, y, z, 16, 17, 1.3); this.fx.sparks(x, y, z, 14, 16, [1, .75, .4]); this.sfx.play('hit'); this.sfx.play('crumble'); this.shake = Math.max(this.shake, .65); v.multiplyScalar(.9); C.stat.dek = (C.stat.dek || 0) + 1; C.stat.rp += 9e9; this.traffic.hit(new V3(x, y, z), 9, .5); C.env.mark(3);
   }
   /** ujung sayap lebar yang menyentuh gedung merontokkan kaca dan dinding, bukan menembusnya */
   sayap(S, dt) {

@@ -1,13 +1,14 @@
 // Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses.
 import * as THREE from 'three';
+import { Bayang } from './bayang.js';
 import { U, UNI, NOISE, SKYF, SEA, clamp, lerp, damp, makeNoise, sstep } from './shared.js';
 import { AIR_JALAN, AWAN, KOTA_PANTUL, TEPI, WARNA } from './senja.js';
 import { LANGIT } from './akhir.js';
 
 export const QUAL = {
-  rendah: { pr: 1, msaa: 0, ao: 0, sh: 1024, far: 0, nearR: 110, house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14 },
-  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: 2048, far: 2048, nearR: 170, house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30 },
-  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: 4096, far: 4096, nearR: 230, house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50 },
+  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14 },
+  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30 },
+  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50 },
 };
 // kunci waktu per jam: [jam, tinggi, arah, warna matahari/bulan, kuat, zenit, cakrawala, kabut searah matahari, pantulan, kabut, malam, pajanan]
 const JAM = [
@@ -39,24 +40,16 @@ export class Env {
   constructor(canvas, q) {
     this.q = q; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false;
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = true;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(58, 1, .6, 30000); this.scale = 1;
     U.uNoise.value = makeNoise();
-    this.h = 17.5; this.auto = false; this.tgt = jam(this.h); this.cur = structuredClone(this.tgt); this.tod = 'senja'; this.nR = q.nearR; this.shk = []; this.rain = 0; this.rainT = 0; this.flash = 0;
-    const sun = this.sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; this.scene.add(sun, sun.target);
+    this.h = 17.5; this.auto = false; this.tgt = jam(this.h); this.cur = structuredClone(this.tgt); this.tod = 'senja'; this.shk = []; this.rain = 0; this.rainT = 0; this.flash = 0;
+    const sun = this.sun = new THREE.DirectionalLight(0xffffff, 3); this.scene.add(sun, sun.target); this.farCasters = []; this.bay = new Bayang(this);
     this.fill = new THREE.HemisphereLight(0xffffff, 0x8a7f70, .25); this.scene.add(this.fill);
     const sp = this.spot = new THREE.SpotLight(0xfff0d0, 0, 240, .32, .55, 1.25); this.scene.add(sp, sp.target);
     this.lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffa050, 0, 260, 1.6); this.scene.add(l); return l; });
-    this.sky(); this.post(); this.setQ(q); this.farCasters = []; this.farPos = new THREE.Vector3(1e9, 0, 0); this.farDirty = true; this.farT = 0; this.envT = -1;
+    this.sky(); this.post(); this.setQ(q); this.envT = -1;
   }
-  setQ(q) {
-    this.q = q; const s = this.sun.shadow; s.mapSize.set(q.sh, q.sh); s.map?.dispose(); s.map = null; const c = s.camera; c.near = 1; c.far = 1400; s.bias = -.0006; s.radius = 2.2; this.nR = 0; this.setNear(q.nearR);
-    this.farRT?.dispose(); this.farRT = null; U.uFarOn.value = 0;
-    if (q.far) { const t = this.farRT = new THREE.WebGLRenderTarget(q.far, q.far, { depthTexture: new THREE.DepthTexture(q.far, q.far, THREE.UnsignedIntType), minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); t.depthTexture.minFilter = t.depthTexture.magFilter = THREE.NearestFilter; U.uFarSh.value = t.depthTexture; } else U.uFarSh.value = this.black;
-    this.farDirty = true; this.resize();
-  }
-  /** jangkauan bayangan dekat: kecil saat pemain manusia supaya tajam */
-  setNear(R) { if (R === this.nR) return; this.nR = R; const s = this.sun.shadow, c = s.camera; c.left = c.bottom = -R; c.right = c.top = R; c.updateProjectionMatrix(); s.normalBias = clamp(R / 600, .03, .28); U.uNearR.value = R; }
+  setQ(q) { this.q = q; this.bay.pasang(q); this.resize(); }
   sky() {
     const mat = this.skyMat = new THREE.ShaderMaterial({
       uniforms: { ...U, uCloud: { value: 1 } }, side: THREE.BackSide, depthWrite: false, depthTest: false,
@@ -98,14 +91,15 @@ export class Env {
   setHour(h, now) { this.h = ((h % 24) + 24) % 24; this.tgt = jam(this.h); let b = 'malam', d = 99; for (const k of TODS) { const e = Math.abs(((WAKTU[k][1] - this.h + 36) % 24) - 12); if (e < d) { d = e; b = k; } } this.tod = b; if (now) { this.cur = structuredClone(this.tgt); this.envT = -1; } this.envLeft = 3; }
   /** gelombang tekanan yang membiaskan gambar */
   shock(p, r) { this.shk.unshift({ p: p.clone ? p.clone() : new THREE.Vector3(...p), r, t: 0 }); this.shk.length = Math.min(3, this.shk.length); }
-  mark() { this.farDirty = true; }
+  /** bentuk kota berubah, bayangannya harus digambar ulang; dur = berapa detik lagi puingnya bergerak */
+  mark(dur) { this.bay.tandai(dur); }
   update(dt, t, focus, under) {
     if (this.auto) this.setHour(this.h + dt / 60 * this.auto); const c = this.cur, g = this.tgt, k = 1 - Math.exp(-1.6 * dt); let moved = 0;
     for (const n of ['el', 'az', 'si', 'env', 'den', 'night', 'ex']) { const o = c[n]; c[n] += (g[n] - c[n]) * k; if (n === 'el' || n === 'az') moved += Math.abs(c[n] - o); }
     for (const n of ['sun', 'zen', 'hor', 'fs']) for (let i = 0; i < 3; i++) c[n][i] += (g[n][i] - c[n][i]) * k;
     this.rain = damp(this.rain, this.rainT, .7, dt); const w = this.rain, e = c.el * Math.PI / 180, a = c.az * Math.PI / 180, d = U.uSunDir.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e) * (.45 + .55 * sstep(24, 44, c.el))).normalize();
     // bola api yang lebih terang dari matahari mengambil alih arah cahaya dan bayangan
-    const kl = this.bola && this.bola.k > c.si ? this.bola : null; if (kl) d.copy(kl.v); if (!!kl !== !!this.klA) { this.klA = !!kl; this.farDirty = true; this.farT = -1; moved = 1; }
+    const kl = this.bola && this.bola.k > c.si ? this.bola : null; if (kl) d.copy(kl.v); if (!!kl !== !!this.klA) { this.klA = !!kl; this.bay.jedaJ = -1; this.mark(); moved = 1; }
     const grey = (v, m) => { const l = v[0] * .3 + v[1] * .5 + v[2] * .2; return v.map((x) => lerp(x, l * .8, m)); }, hv = grey(c.hor, w * .75), zv = grey(c.zen, w * .8).map((x, i) => lerp(x, hv[i] * .7, w * .7)), fv = grey(c.fs, w * .85).map((x, i) => lerp(x, hv[i], w * .8));
     U.uHor.value.fromArray(hv); U.uZen.value.fromArray(zv); U.uFogSun.value.fromArray(fv); U.uSunCol.value.fromArray(c.sun).multiplyScalar(c.si * (1 - .75 * w)); U.uSunVis.value = 1 - w;
     U.uFogDen.value = c.den * (.6 + .2 * clamp(c.night, 0, 1) + 2.6 * w); U.uNight.value = clamp(c.night + w * .15, 0, 1); U.uWet.value = w; U.uTime.value = t; U.uUnder.value = under ? 1 : 0;
@@ -114,26 +108,16 @@ export class Env {
     if (kl) { U.uSunCol.value.fromArray(kl.c).multiplyScalar(kl.k); U.uSunVis.value = .6; U.uFogSun.value.lerp(U.uSunCol.value, clamp(kl.k * .02, 0, .5)); }
     const sk = clamp(1 - Math.max(c.night, G * .85), .02, 1); U.uSeaCol.value.set(.012, .17, .21).multiplyScalar(.25 + 1.1 * sk);
     this.sun.color.setRGB(...c.sun); this.sun.intensity = c.si * (1 - .8 * w) * (1 - .97 * G); if (kl) { this.sun.color.setRGB(...kl.c); this.sun.intensity = kl.k; } this.sun.position.copy(focus).addScaledVector(d, 600); this.sun.target.position.copy(focus);
-    { // tempelkan kamera bayangan ke grid texel supaya tidak bergetar
-      const tx = 2 * this.nR / this.q.sh, m = new THREE.Matrix4().lookAt(d, new THREE.Vector3(), THREE.Object3D.DEFAULT_UP), i = m.clone().invert(), p = focus.clone().applyMatrix4(i); p.x = Math.round(p.x / tx) * tx; p.y = Math.round(p.y / tx) * tx; p.applyMatrix4(m); this.sun.target.position.copy(p); this.sun.position.copy(p).addScaledVector(d, 700); U.uNearC.value.copy(p);
-    }
+    U.uNearC.value.copy(focus);
     this.fill.intensity = (.38 - .085 * c.night + .11 * w) * (1 - G * .55);
     this.fill.color.setRGB(.68 - .16 * c.night, .86 - .16 * c.night, 1);
     this.envGround.color.setRGB(.126 + .035 * c.night, .117 - .032 * c.night, .113 - .048 * c.night); for (const q of this.shk) q.t += dt; this.shk = this.shk.filter((q) => q.t < 1.1); this.scene.environmentIntensity = c.env * (1 - .35 * G); this.ex = lerp(c.ex, 1.26, G ** 2.4) * (under ? 1.25 : 1); this.silau = Math.max(0, (this.silau || 0) - dt * (this.silauL || .8)); if (Math.abs((this.kelamT || 0) - G) > .02) this.envT = Math.min(this.envT, 1.1);
     this.flash = Math.max(0, this.flash - dt * 2.4); U.uFlash.value.w = this.flash; for (const l of this.lamps) l.intensity *= Math.exp(-dt * 5);
     // peta lingkungan diperbarui hanya saat langit berubah
     this.envT -= dt; if (this.envT < 0 || (this.envLeft > 0 && moved > .0005 && this.envT < 4.4) || (Math.abs(w - (this.envRain || 0)) > .19 && this.envT < 4.2)) { this.envT = 5; this.envLeft -= .1; if (this.dirtyEnv(moved, w + G * 3 + U.uLetus.value.w * .6 + U.uKia.value.y * 2 + U.uKia.value.z + (U.uBum.value.w ? 2 + 4 / U.uBum.value.w : 0) + U.uBumB.value.z)) { this.envRain = w; const uu = U.uUnder.value; U.uUnder.value = 0; const t2 = this.pm.fromScene(this.envScene, 0, .1, 200); U.uUnder.value = uu; this.scene.environment = t2.texture; this.envRT?.dispose(); this.envRT = t2; } }
-    // bayangan kota jauh: dirender ulang sesekali saja
-    this.farT -= dt; if (this.farRT && (this.farPos.distanceTo(focus) > 260 || moved > .02 || this.farDirty) && this.farT < 0) this.renderFar(focus, d);
+    this.bay.atur(dt, focus, d);
   }
   dirtyEnv(m, w) { const k = [this.cur.el, this.cur.hor[0], this.cur.zen[2], w].map((x) => x.toFixed(2)).join(); if (k === this.envKey) return false; this.envKey = k; return true; }
-  renderFar(focus, d) {
-    this.farT = 1.4; this.farDirty = false; this.farPos.copy(focus); const R = 1900, c = this.farCam ||= new THREE.OrthographicCamera(-R, R, R, -R, 10, 9000); c.layers.set(2);
-    c.position.copy(focus).setY(0).addScaledVector(d, 4500); c.up.set(0, 0, 1); c.lookAt(focus.x, 0, focus.z); c.updateMatrixWorld(); const L = this.farCasters, sw = [];
-    for (const m of L) if (m.customDepthMaterial) { sw.push([m, m.material]); m.material = m.customDepthMaterial; m.layers.enable(2); }
-    const r = this.r, sm = r.shadowMap.autoUpdate, bg = this.scene.background; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.farRT); r.clear(); r.render(this.scene, c); r.setRenderTarget(null); r.shadowMap.autoUpdate = sm; for (const [m, o] of sw) m.material = o;
-    U.uFarMat.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); U.uFarOn.value = 1;
-  }
   boom(p, k = 1, col) { this.flash = Math.min(1.4, this.flash + k * .8); U.uFlash.value.set(p.x, p.y, p.z, this.flash); if (col) U.uFlashC.value.fromArray(col); const l = this.lamps[this.li = ((this.li || 0) + 1) % 3]; l.position.copy(p); l.intensity = 9000 * k; l.color.setRGB(...(col || [1, .55, .22])); }
 
   // ---------- pasca-proses ----------
@@ -194,7 +178,7 @@ export class Env {
   }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
   render() {
-    const r = this.r, c = this.cam; r.info.reset(); r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear;
+    const r = this.r, c = this.cam; r.info.reset(); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear;
     const s = U.uSunDir.value.clone().multiplyScalar(1e4).add(c.position).project(c), f = c.getWorldDirection(new THREE.Vector3()).dot(U.uSunDir.value), on = this.q.ao && f > .1 && !U.uUnder.value ? sstep(.1, .6, f) * U.uSunVis.value * (1 - U.uNight.value * .7) : 0;
     if (this.q.ao) { const a = this.mAO.uniforms; a.tD.value = D; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.R.value.set(this.W >> 1, this.H >> 1); a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, 0, on); this.pass(this.mAO, this.ao); }
     // Lewati penelusuran sinar pada aspal kering sampai lampu kota cukup terang.

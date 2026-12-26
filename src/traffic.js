@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { U, std, rnd, clamp } from './shared.js';
 import { motor } from './people.js';
 import { mobilBaru } from './mobil.js';
+import { siluet } from './bayang.js';
 const V3 = THREE.Vector3, KIND = [['v_mpv', .33, 2.4], ['v_sedan', .13, 2.5], ['v_truk', .06, 3.9], ['v_bus', .05, 6.2], ['v_bajaj', .07, 1.5], ['v_motor', .36, 1]];
 const PAL = [[.8, .8, .8], [.55, .57, .6], [.03, .03, .035], [.09, .1, .12], [.4, .03, .03], [.05, .12, .3], [.35, .3, .22], [.7, .7, .72]], BUS = [[.05, .2, .5], [.6, .1, .06], [.75, .75, .72]], TRK = [[.7, .5, .06], [.1, .3, .16], [.65, .65, .62], [.45, .06, .05]];
 /** setengah lebar dan setengah panjang tiap jenis */
@@ -26,7 +27,9 @@ export class Traffic {
       }
     }` });
     [bots.geo.v_motor, this.rg] = motor(); Object.assign(bots.geo, mobilBaru()); { const b = bots.geo.v_motor.attributes.aD; for (let i = 0; i < b.count; i++) b.array[i * 4 + 2] = 0; }
-    const jg = mobilBaru(1), buat = (g, f) => { const i = new THREE.InstancedMesh(g, m, Math.ceil(q.car * f * 1.6) + 8); i.instanceMatrix.setUsage(THREE.DynamicDrawUsage); i.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(i.count * 3).fill(.5), 3); i.frustumCulled = false; i.castShadow = i.receiveShadow = true; i.count = 0; env.scene.add(i); return i; }; this.im = KIND.map(([n, f]) => buat(bots.geo[n], f)); this.ij = KIND.map(([n, f]) => jg[n] ? buat(jg[n], f) : null); this.dk2 = (q.car > 300 ? 62 : q.car > 200 ? 42 : 24) ** 2; this.bayang(Math.min(q.car, 160));
+    const jg = mobilBaru(1), buat = (g, f) => { const i = new THREE.InstancedMesh(g, m, Math.ceil(q.car * f * 1.6) + 8); i.instanceMatrix.setUsage(THREE.DynamicDrawUsage); i.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(i.count * 3).fill(.5), 3); i.frustumCulled = false; i.castShadow = i.receiveShadow = true; i.count = 0; env.scene.add(i); return i; }; this.im = KIND.map(([n, f]) => buat(bots.geo[n], f)); this.ij = KIND.map(([n, f]) => jg[n] ? buat(jg[n], f) : null); { // yang jauh memakai bentuk ringan di peta bayangan; matriksnya dipakai bersama
+      const bh = new THREE.MeshBasicMaterial({ side: 2 }); this.ij.forEach((a) => { if (!a) return; a.castShadow = false; const s = a.sil = new THREE.InstancedMesh(siluet(a.geometry), bh, a.instanceMatrix.count); s.instanceMatrix = a.instanceMatrix; s.frustumCulled = false; s.castShadow = true; s.visible = false; env.scene.add(s); env.bay.wakil.push(s); }); }
+    this.dk2 = (q.car > 300 ? 62 : q.car > 200 ? 42 : 24) ** 2; this.bayang(Math.min(q.car, 160));
     const rm = this.rm = new THREE.InstancedMesh(this.rg, m, this.im[5].instanceMatrix.count); rm.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rm.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(rm.instanceMatrix.count * 3), 3); rm.frustumCulled = false; rm.castShadow = rm.receiveShadow = true; env.scene.add(rm);
   }
   /** bayangan kontak lembut di bawah tiap kendaraan yang dekat */
@@ -82,6 +85,6 @@ export class Traffic {
       const jh = this.ij[c.k] && (c.x - kx) ** 2 + (c.z - kz) ** 2 + (c.y - ky) ** 2 > this.dk2, m = (jh ? this.ij : this.im)[c.k], ct = jh ? cj : cnt, i = ct[c.k]; if (i >= m.instanceMatrix.count) continue; ct[c.k]++; if (c.st !== 1 && bn < this.by.instanceMatrix.count && (c.x - kx) ** 2 + (c.z - kz) ** 2 < 16900) { pos.set(c.x, c.y + .07, c.z); sc.set(HW[c.k] * 2 + .55, 1, HL[c.k] * 2 + .45); M.compose(pos, q.setFromEuler(e3), sc); M.toArray(this.by.instanceMatrix.array, bn++ * 16); } pos.set(c.x, c.y + .05, c.z); sc.set(1, c.st === 2 ? .8 : 1, 1); M.compose(pos, q.setFromEuler(e3), sc); M.toArray(m.instanceMatrix.array, i * 16); m.instanceColor.array.set(c.col, i * 3); if (c.k === 5 && !c.st) { M.toArray(this.rm.instanceMatrix.array, rn * 16); this.rm.instanceColor.array.set(c.jk, rn++ * 3); }
     }
     this.by.count = bn; this.by.instanceMatrix.needsUpdate = true; this.rm.count = rn; this.rm.instanceMatrix.needsUpdate = this.rm.instanceColor.needsUpdate = true;
-    for (const [L, n] of [[this.im, cnt], [this.ij, cj]]) L.forEach((m, i) => { if (!m) return; m.count = n[i]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
+    for (const [L, n] of [[this.im, cnt], [this.ij, cj]]) L.forEach((m, i) => { if (!m) return; m.count = n[i]; if (m.sil) m.sil.count = n[i]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
   }
 }

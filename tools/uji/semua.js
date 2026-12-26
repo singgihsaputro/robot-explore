@@ -10,8 +10,9 @@ const saring = process.argv.slice(2), akar = pt.join(__dirname, '../..'), judul 
 // periksa sintaks semua modul dulu, murah dan cepat
 const modul = fs.readdirSync(pt.join(akar, 'src')).filter((f) => f.endsWith('.js')), rusak = modul.filter((f) => require('child_process').spawnSync(process.execPath, ['--input-type=module', '--check'], { input: fs.readFileSync(pt.join(akar, 'src', f)) }).status); console.log(rusak.length ? 'GAGAL sintaks: ' + rusak.join(', ') : `sintaks ${modul.length} modul baik`); if (rusak.length) process.exit(1);
 const dok = require('child_process').spawnSync(process.execPath, [pt.join(__dirname, 'dokumen.js')], { encoding: 'utf8' }); console.log(dok.stdout.trim());
+const res = require('child_process').spawnSync(process.execPath, [pt.join(__dirname, 'kualitas.mjs')], { encoding: 'utf8' }); console.log((res.status ? 'GAGAL ' + res.stderr.slice(0, 300) : res.stdout).trim());
 const N = Math.max(1, Math.min(4, cpus().length)), lanjut = () => {
   while (jalan < N && i < L.length) { const d = L[i++], t = Date.now(); jalan++; let isi = ''; const a = spawn(process.execPath, [pt.join(__dirname, 'jalan.js'), ...d[0].split(' ')], { env: { ...process.env, ...Object.fromEntries(Object.entries(d[1] || {}).map(([k, v]) => [k, String(v)])) } }); a.stdout.on('data', (x) => { isi += x; }); a.stderr.on('data', (x) => { isi += x; });
     a.on('close', (kode) => { jalan--; if (kode) gagal++; console.log(`${kode ? 'GAGAL' : 'LULUS'} ${judul(d)} (${((Date.now() - t) / 1000).toFixed(0)} dtk)`); if (kode || /kinerja/.test(d[0])) console.log(isi.split('\n').filter((b) => b && (/kinerja/.test(d[0]) || !/^(LULUS|ok) /.test(b))).map((b) => '    ' + b.slice(0, 400)).join('\n')); lanjut(); }); }
-  if (!jalan && i >= L.length) { console.log(`${L.length - gagal} dari ${L.length} lulus, ${((Date.now() - t0) / 1000).toFixed(0)} dtk`); process.exit(gagal || dok.status ? 1 : 0); }
+  if (!jalan && i >= L.length) { console.log(`${L.length - gagal} dari ${L.length} lulus, ${((Date.now() - t0) / 1000).toFixed(0)} dtk`); process.exit(gagal || dok.status || res.status ? 1 : 0); }
 }; lanjut();

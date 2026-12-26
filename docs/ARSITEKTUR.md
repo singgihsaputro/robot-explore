@@ -76,6 +76,23 @@ Modul `src/senja.js` menyatukan pencahayaan awan, pantulan kota, lapisan cat rob
 
 Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo dan Gatot Wesi ke bahan jalan. Bayangan kontak mengikuti tinggi kaki. Titik mulai bawaan berada di sisi timur Bundaran HI dan kamera menghadap Tugu Selamat Datang saat pemain mulai bergerak. Parameter lokasi di URL tetap diutamakan.
 
+## Bayangan
+
+`src/bayang.js` mengganti bayangan matahari bawaan Three.js dengan empat peta kedalaman:
+
+| Lapis | Isi | Luas (robot / manusia, Sedang) | Digambar |
+| --- | --- | --- | --- |
+| 0 diri | hanya pemain | pas dengan badannya | tiap frame |
+| 1 dekat | mobil, warga, puing, benda bergerak | 90 / 36 m | tiap frame |
+| 2 kota | gedung, rumah, pohon, jalan layang | 230 / 80 m | disimpan, digambar ulang bila perlu |
+| 3 jauh | gedung tinggi saja | 1.900 m | disimpan, paling cepat tiap 1,4 detik |
+
+- Fungsi GLSL `bayang(titik, normal, hadap)` di `shared.js` menggabungkan keempatnya dan bayangan awan. Lapis 0 dan 2 mencari jarak penghalang lebih dulu (`tepi`), jadi tepi bayangan tajam di dekat benda dan melembut makin jauh. Bahan tanah memakai `TANAH`: tidak pernah menjadi penghalang, jadi tidak perlu digeser dan bayangannya menempel di kaki.
+- `kontak(titik, normal)` menggelapkan tanah dan dinding di sekitar delapan bola yang mewakili badan pemain (`uKk`). Mobil dan warga memakai bidang gelap lembut sendiri (`by` di `traffic.js`, `kk` di `people.js`).
+- Kota yang berubah bentuk harus memanggil `env.mark(detik)`: peta kota digambar ulang selama puingnya masih bergerak.
+- Mobil dan warga yang jauh membayangi lewat bentuk ringan (`siluet`, `orangBalok`) yang didaftarkan ke `env.bay.wakil`. Benda baru yang rumit dan banyak sebaiknya begitu juga.
+- Peta digambar dari dalam render utama (`renderer.shadowMap.render` diganti) karena hanya di situ Three.js siap memakai bahan kedalaman tiap benda. Sampler `uB0` sampai `uB3` tidak boleh kosong; bendanya gagal digambar.
+
 ## Robot dan manusia
 
 - **Macan Wojo dan Gatot Wesi**: mesh dari `assets/robots.json`, dianimasikan `mech.js` dengan IK kaki.
@@ -98,7 +115,7 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 | --- | --- | --- | --- |
 | Skala piksel maksimum | 1 | 1,25 | 1,6 |
 | MSAA / oklusi | 0 / tidak | 2 / ya | 4 / ya |
-| Peta bayangan | 1024 | 2048 | 4096 |
+| Peta bayangan: diri, dekat, kota, jauh | 768, 768, 1536, tidak ada | 1024, 1536, 3072, 2048 | 2048, 2560, 4096, 4096 |
 | Jarak rumah / pohon | 1.100 / 260 m | 2.000 / 380 m | 3.000 / 520 m |
 | Mobil / warga | 120 / 130 | 230 / 320 | 340 / 560 |
 | Menara rinci, jaraknya | 14, 420 m | 30, 650 m | 50, 900 m |

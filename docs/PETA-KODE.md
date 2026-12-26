@@ -32,6 +32,14 @@ Awan volumetrik: awan jamur, kolom letusan, dan corong tornado, dihitung dengan 
 
 **class Kubah** (76): `mulai(p, v)` 78, `maju(dt)` 79
 
+## src/bayang.js
+
+Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame), kota sekitar, dan kota jauh (keduanya disimpan lalu dipakai ulang). (69 baris, 11 KB)
+
+- `siluet()` 57, `orangBalok()` 65
+
+**class Bayang** (10): `pasang(q)` 18, `jangkau(man)` 23, `tandai(dur = 0)` 25, `letak(L, c, d, R)` 27, `badan(T)` 32, `atur(dt, f, d)` 38, `gambar()` 47
+
 ## src/bencana.js
 
 Simulasi bencana: gempa, tornado, meteor, nuklir, tsunami, letusan gunung, kiamat, dan incursion, lengkap dengan akibatnya pada kota. (337 baris, 84 KB)
@@ -80,11 +88,11 @@ Tambahan per-bagian mengikuti IK, warna hangar dan animasi urai yang sudah ada. 
 
 ## src/env.js
 
-Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (211 baris, 29 KB)
+Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (195 baris, 26 KB)
 
-- `QUAL` 7, `jam()` 33, `WAKTU` 34, `TODS` 35
+- `QUAL` 8, `jam()` 34, `WAKTU` 35, `TODS` 36
 
-**class Env** (38): `setQ(q)` 52, `setNear(R)` 59, `sky()` 60, `setTod(n, now)` 97, `setHour(h, now)` 98, `shock(p, r)` 100, `mark()` 101, `update(dt, t, focus, under)` 102, `dirtyEnv(m, w)` 129, `renderFar(focus, d)` 130, `boom(p, k = 1, col)` 137, `post()` 140, `resize()` 183, `pass(m, rt)` 195, `render()` 196
+**class Env** (39): `setQ(q)` 52, `sky()` 53, `setTod(n, now)` 90, `setHour(h, now)` 91, `shock(p, r)` 93, `mark(dur)` 95, `update(dt, t, focus, under)` 96, `dirtyEnv(m, w)` 120, `boom(p, k = 1, col)` 121, `post()` 124, `resize()` 167, `pass(m, rt)` 179, `render()` 180
 
 ## src/fx.js
 
@@ -230,11 +238,11 @@ Pencakar langit Jakarta Pusat dan Selatan: SCBD, Sudirman, Thamrin, Kuningan, Bl
 
 ## src/people.js
 
-Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu bangun lagi. Tidak ada korban. (61 baris, 14 KB)
+Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu bangun lagi. Tidak ada korban. (68 baris, 16 KB)
 
-- `motor()` 55
+- `motor()` 62
 
-**class Warga** (10): `ok(e)` 21, `add(o)` 22, `spawn(P, first)` 23, `tenang()` 28, `eject(c, n, toss)` 30, `toss(c, dx, dz, v)` 31, `path(c, o)` 32, `rejoin(c)` 33, `hit(p, r, k = 1)` 34, `update(dt, P, spd)` 35
+**class Warga** (11): `ok(e)` 26, `add(o)` 27, `spawn(P, first)` 28, `tenang()` 33, `eject(c, n, toss)` 35, `toss(c, dx, dz, v)` 36, `path(c, o)` 37, `rejoin(c)` 38, `hit(p, r, k = 1)` 39, `update(dt, P, spd)` 40
 
 ## src/player.js
 
@@ -262,7 +270,7 @@ Laut: permukaan berombak, buih pantai, terumbu, ikan, dan kapal. (57 baris, 13 K
 
 ## src/seberang.js
 
-Jakarta di seberang: kota dari Bumi satunya, menggantung terbalik di atas kota kita dan bisa didatangi. (72 baris, 11 KB)
+Jakarta di seberang: kota dari Bumi satunya, menggantung terbalik di atas kota kita dan bisa didatangi. (72 baris, 12 KB)
 
 **class Seberang** (7): `dekat` 22, `atur(H, k, cv, E = 0)` 24, `gambar(r, c)` 27, `lewat()` 38, `naik()` 43, `angkat(dt)` 47, `pulang(diam)` 54, `mati()` 58, `update(dt)` 59
 
@@ -276,9 +284,9 @@ Bagian langit yang dipakai bersama oleh kamera dan peta pantulan. (152 baris, 7 
 
 ## src/shared.js
 
-Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (140 baris, 14 KB)
+Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (157 baris, 17 KB)
 
-- `U` 6, `SEA` 22, `NOISE` 24, `UNI` 31, `SKYF` 43, `FOG` 47, `std()` 89, `depthOf()` 105, `clamp` 114, `lerp` 114, `damp` 114, `sstep` 115, `angd` 116, `rnd` 117, `id` 118, `jarakT` 118, `makeNoise()` 121
+- `U` 6, `SEA` 24, `NOISE` 26, `UNI` 33, `SKYF` 45, `FOG` 49, `std()` 106, `depthOf()` 122, `clamp` 131, `lerp` 131, `damp` 131, `sstep` 132, `angd` 133, `rnd` 134, `id` 135, `jarakT` 135, `makeNoise()` 138
 
 ## src/suluhan.js
 
@@ -296,9 +304,9 @@ Tiga kepala GATOT, rancangan asli bergaya satria wayang: alis menukik, mata sipi
 
 ## src/traffic.js
 
-Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (88 baris, 22 KB)
+Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (91 baris, 23 KB)
 
-**class Traffic** (10): `bayang(n)` 33, `tile(k, T)` 34, `drop(k)` 35, `at(e, s, o)` 36, `samping(c)` 38, `petak()` 40, `sekitar(x, z, r, f)` 41, `tumpuk(a, b, m = 0)` 43, `pilih(c)` 45, `penuh(c)` 47, `jaga(c, go)` 49, `tendang(p, r, v)` 59, `spawn(P, first)` 60, `bersih()` 64, `hit(p, r, k = 1)` 66, `update(dt, P, D)` 67
+**class Traffic** (11): `bayang(n)` 36, `tile(k, T)` 37, `drop(k)` 38, `at(e, s, o)` 39, `samping(c)` 41, `petak()` 43, `sekitar(x, z, r, f)` 44, `tumpuk(a, b, m = 0)` 46, `pilih(c)` 48, `penuh(c)` 50, `jaga(c, go)` 52, `tendang(p, r, v)` 62, `spawn(P, first)` 63, `bersih()` 67, `hit(p, r, k = 1)` 69, `update(dt, P, D)` 70
 
 ## src/trio.js
 

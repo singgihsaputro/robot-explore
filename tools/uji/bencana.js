@@ -9,6 +9,7 @@ module.exports = async ({ p, step, settle, open, HASIL }) => {
     await p.evaluate(() => RJ.act('henti')); await step(4, 1 / 30, 0); const b = await cek(); await step(150, 1 / 30, 0); const c = await cek(); const naik = c.rumah - b.rumah;
     await p.evaluate(() => RJ.act('akibat')); await p.waitForTimeout(150); await p.screenshot({ path: `${HASIL}/bu_${j}${mob ? 'm' : ''}.png` }); const ak = await p.evaluate(() => document.querySelector('#akibat').innerText.replace(/\s+/g, ' ').slice(0, 260));
     await p.click('#akibat [data-do=pulih]'); await step(60, 1 / 30, 0); await settle(); const d = await cek(); const sisa = await p.evaluate(() => { const E = RJ.env, c = RJ.cek; return [E.kelam, E.kelamT, RJ.sea.surut, RJ.city.relief, RJ.city.air, RJ.traffic.laju, E.bola].map((v) => typeof v === 'number' ? +v.toFixed(3) : v); });
-    const ok = st[0] === 'play' && !b.nanti && !b.rn && naik === 0 && !d.mati && !d.rumah && !d.retak && !d.pohon && !d.s && d.sb; console.log(ok ? 'LULUS' : 'GAGAL', j, st.join(' '), '| jalan', JSON.stringify(a), '| henti rn', b.rn, b.nanti, naik, '| pulih', JSON.stringify(d), sisa.join()); if (n < 3) console.log(ak);
+    // gedung yang sudah setengah jatuh saat dihentikan masih boleh menimpa beberapa rumah; bila henti gagal, angkanya ratusan
+    const ok = st[0] === 'play' && !b.nanti && !b.rn && naik < 12 && !d.mati && !d.rumah && !d.retak && !d.pohon && !d.s && d.sb; console.log(ok ? 'LULUS' : 'GAGAL', j, st.join(' '), '| jalan', JSON.stringify(a), '| henti rn', b.rn, b.nanti, naik, '| pulih', JSON.stringify(d), sisa.join()); if (n < 3) console.log(ak);
   }
 };

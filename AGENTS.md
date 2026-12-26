@@ -52,6 +52,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Tampilan dinding, kaca, lampu malam | `src/cityshader.js` |
 | Daftar lokasi teleport | `TEMPAT` di `src/kawasan.js` |
 | Langit, matahari, kabut, kualitas gambar | `src/env.js`, chunk GLSL di `src/shared.js` |
+| Bayangan | `src/bayang.js` (peta), `bayang`, `tepi`, `kontak` di chunk `FOG` pada `src/shared.js` |
 | Tabrakan dengan gedung dan rumah | `src/city.js`, `src/padat.js` |
 | Mobil / warga | `src/traffic.js`, `src/mobil.js` / `src/people.js` |
 | Luar angkasa | `src/angkasa.js` |
@@ -108,7 +109,7 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 
 1. `node tools/uji/semua.js` lulus semua. Uji ini juga mencocokkan nama berkas dan fungsi di dokumen dengan kode (`dokumen.js`).
 2. Perubahan yang terlihat sudah difoto dengan `foto` dan benar-benar dilihat, siang dan malam.
-3. Perubahan berat dibandingkan dengan `node tools/uji/jalan.js kinerja 640 360` sebelum dan sesudahnya, di mesin yang sama.
+3. Perubahan berat dibandingkan dengan `node tools/uji/jalan.js kinerja 640 360` (waktu CPU) dan `node tools/uji/jalan.js bingkai 640 360` (waktu gambar, panggilan, segitiga) sebelum dan sesudahnya, di mesin yang sama.
 4. `node tools/peta-kode.js` dijalankan bila ada fungsi baru, dan dokumen terkait diperbarui.
 5. Pesan commit berbahasa Indonesia, menyebut hasilnya bagi pemain.
 
