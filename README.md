@@ -55,6 +55,8 @@ Pilih WALUKU (tombol `=`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. 
 ## Isi kota
 
 - Ikon yang dimodelkan khusus: kawasan Bundaran HI, Blok M (Pasaraya, Blok M Plaza, Blok M Square, terminal, Taman Literasi), One Belpark, Wisma 46, Kota Tua, Katedral, Pancoran, DPR, PIK, Jembatan Cinta, Pulau Pramuka, sampai mercusuar Pulau Sebira.
+- Videotron di Bundaran HI, Semanggi, SCBD, Senayan, Blok M, Monas, Kota Tua, PIK, dan tempat ramai lain memutar contoh iklan karangan sendiri, lengkap dengan ajakan pasang iklan.
+- Stadion GBK bisa dimasuki, dan malam harinya ada konser: sekitar 20.000 penonton, grup tujuh orang dengan lagu sendiri, laser, konfeti, dan kembang api. Pilih **Konser Malam Lembayung** di menu teleport.
 - Waktu bisa diatur dari pagi sampai malam, lengkap dengan hujan dan lampu kota.
 - Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
 - Lalu lintas berisi 16 ragam kendaraan rancangan sendiri tanpa merek: mobil keluarga, SUV, pikap, angkot, taksi, sedan, mobil sport, bus, truk, bajaj, motor bebek, matic, sport, dan trail. Semuanya bisa dikemudikan pemain, bisa penyok, dan rodanya benar-benar berputar.

@@ -218,6 +218,33 @@ Dinding gedung dan rumah tetap satu bidang datar yang gambarnya prosedural. Di s
 
 `airDi` memakai ulang satu objek hasil. Salin nilainya bila perlu disimpan sebelum memanggilnya lagi.
 
+## Konser dan kerumunan
+
+`Konser` di `src/konser.js` adalah sutradaranya. Tiap frame ia menghitung ketukan `b`, lalu membagikannya ke penampil, layar, lampu, penonton, dan lagu.
+
+| Modul | Tugas |
+| --- | --- |
+| `stadion.js` | Bentuk stadion dan panggung, letak kursi, dan `UNDAK`: tinggi pijakan dihitung langsung dari rumus barisnya karena sel tabrakan 1 m terlalu kasar untuk anak tangga |
+| `ramai.js` | `Ramai` menggambar tiap gugus orang sekali panggil. Yang dekat (`n3` orang) memakai badan 3D, sisanya papan bergambar orang yang sama dari segala arah. Goyang, loncat, menyibak (`uUsik`), dan bubar (`uKt`) dihitung di shader |
+| `penampil.js` | Tujuh badan manusia dari `tubuh.js` dengan pose dari ketukan, mulut yang ikut menyanyi, dan perpindahan formasi |
+| `layar.js` | Gambar layar LED dan tangkapan kamera panggung |
+| `sorot.js` | Berkas lampu, laser, konfeti, kembang api; semuanya menambah cahaya tanpa menulis kedalaman |
+| `gubah.js`, `lagu.js` | Lagunya dihitung di pekerja latar per delapan birama, lalu disambung tepat di ketukan memakai jam suara. Bila suara mati, ketukan maju dengan jam gim |
+| `halaman.js` | Lapak, antrean, spanduk, dan letak orang di halaman |
+
+Semuanya disusun bertahap (`susun`) saat pemain mendekat dan disembunyikan saat jauh. `uKsr`, `uKsC`, dan `uKsB` membawa letak, warna, dan ketukan konser ke bahan lain, jadi tribun, halaman, dan dinding luar ikut berwarna.
+
+`guncang()` dipanggil saat ada ledakan atau runtuhan di dekat stadion, `bubarkan()` mengosongkannya, dan `pulih()` memulai lagi.
+
+## Videotron
+
+`src/iklan.js` melukis semua iklan ke satu lembar tekstur berisi 4 × 4 kotak: tiap iklan punya satu kotak gambar dan satu kotak tulisan. `Videotron` di `src/videotron.js` menggambar semua layar kota dalam satu panggilan, dengan dua sumber letak:
+
+- **Layar di gedung.** Alat `layar` di `kawasan.js` mencatat tiap layar LED di `t.vt` saat bangunan dibuat, jadi gedung ikonik baru yang memakai alat itu langsung ikut memutar iklan.
+- **Yang berdiri sendiri.** Daftar `TITIK`: tiang dua sisi di trotoar dan papan tegak di plaza. Masing-masing adalah bangunan kota biasa (`videotronKota`), sehingga bisa ditabrak dan diruntuhkan.
+
+Shadernya menyusun gambar dan tulisan menurut bentuk layar (menyamping di layar lebar, bertumpuk di layar tegak), menambahkan latar bergerak, lalu mengganti tayangan tiap 7,2 detik. `uAda` memuat keadaan tiap bangunan: 1 utuh, di bawah 0,7 rusak (baris bergeser, sebagian modul mati), 0 roboh. Titik sudut layar digeser sedikit ke arah kamera supaya tidak berebut kedalaman dengan dinding di belakangnya. Malam hari, warna iklan yang sedang tayang ikut jatuh di tanah di depan layar.
+
 ## Robot dan manusia
 
 - **Macan Wojo dan Gatot Wesi**: mesh dari `assets/robots.json`, dianimasikan `mech.js` dengan IK kaki.
@@ -268,7 +295,14 @@ Tanda hidup semua karakter berasal dari `src/hidup.js`. Kelas `Nyawa` menghitung
 
 Bawaannya Rendah di layar sentuh dan Sedang di komputer. Pengatur resolusi di `perf()` memakai `Kinerja` dari `src/senja.js`. Setiap 50 frame, skala turun setelah dua periode di atas 23 ms dengan lebih dari 12 frame lambat, atau satu periode di atas 34 ms. Skala pulih setelah dua periode stabil di bawah 18,6 ms. Batasnya 50–100% dari resolusi internal tiap tingkat. Jeda panjang dan waktu memuat dilewati. Kualitas Sedang dan Tinggi mempertahankan ukuran keluaran minimal satu piksel per piksel CSS dan menyaring tepi kontras di tahap akhir.
 
-Patokan sebelum menambah beban: satu adegan kota pada kualitas Sedang sekitar 200 sampai 300 panggilan gambar dan 2,5 sampai 4 juta segitiga; saat Jakarta satunya terlihat sekitar 400 dan 5 juta. Hindari membuat objek baru tiap frame dan membaca balik dari GPU.
+Yang tidak digambar karena tidak akan terlihat:
+
+- **Kendaraan dan warga di luar layar.** `env.pandang()` mencatat bidang layar sesudah kamera ditempatkan, `env.tampak(x, y, z, r)` memeriksanya. Yang di luar layar tetapi dekat hanya digambar bentuk ringannya ke peta bayangan.
+- **Badan yang terlalu rinci untuk jaraknya.** `ringkas()` di `src/bayang.js` menggabungkan titik yang berdekatan, dipakai untuk warga di atas 75 m dan pengendara motor yang jauh.
+- **Jalan di belakang kamera.** `Rib.out` di `src/worker.js` membagi jalan tiap petak jadi empat bagian yang dipotong tepat di garis tengahnya, dan `Rib.tutup` membuang tutup persimpangan yang bertumpuk.
+- **Puing** baru digambar sesudah ada yang pecah.
+
+Patokan sebelum menambah beban: satu adegan kota pada kualitas Sedang sekitar 200 sampai 300 panggilan gambar dan 1,5 sampai 3 juta segitiga; saat Jakarta satunya terlihat sekitar 400 dan 4 juta. Hindari membuat objek baru tiap frame dan membaca balik dari GPU.
 
 ## Alamat dan penyimpanan
 
@@ -302,6 +336,8 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 | `kali.js` | Kali, kolam, jembatan, dan apa yang terjadi saat tercebur |
 | `senjata.js` | Senjata warga: genggaman, bidikan, peluru, kapan disimpan |
 | `wujud.js` | CANDRASA dan LESUS: berubah wujud, semua jurus, bayangan, langit pulih, tampilan tersimpan |
+| `konser.js` | Konser GBK: penonton, penampil, senjata dititipkan, naik ke tribun, bubar saat diserang; `K=gatot` untuk robot |
+| `iklan.js` | Videotron: jumlah, letak yang aman, ajakan pasang iklan, rusak, padam, pulih; `LIHAT=1` mencetak tiap letak |
 | `dukung.js` | Lembar Dukung pengembang; `ASLI=1` memeriksa gambar yang benar-benar terpasang |
 | `zoom.js` | Halaman tidak bisa membesar di HP dan desktop |
 | `kinerja.js` | Waktu CPU per frame |

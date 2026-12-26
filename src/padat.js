@@ -35,15 +35,16 @@ export class Sel {
 }
 
 /** menara yang bentuknya jauh berbeda dari denah: tabrakannya memakai sel sepenuhnya */
-const PENUH = /^(Monumen Nasional|Tugu Selamat Datang|Stadion Utama GBK|Terminal Blok M|Alun-alun PIK|Pantai pasir putih PIK|Taman Literasi|Patung Dirgantara|Pagoda PIK|Gerbang pecinan PIK|Halte Bundaran HI|Kafe pantai PIK|Pintu MRT Bundaran HI|Jalur layang MRT|Mercusuar Pulau Sebira)$/;
+const PENUH = /^(Monumen Nasional|Tugu Selamat Datang|Stadion Utama GBK|Panggung konser|Panggung tengah|Gapura konser|Lapak [a-z ]+|Antrean gerbang [a-z ]+|Terminal Blok M|Alun-alun PIK|Pantai pasir putih PIK|Taman Literasi|Patung Dirgantara|Pagoda PIK|Gerbang pecinan PIK|Halte Bundaran HI|Kafe pantai PIK|Pintu MRT Bundaran HI|Jalur layang MRT|Mercusuar Pulau Sebira)$/;
 
 /** sel untuk bagian menara di luar denahnya; disusun saat pertama dibutuhkan dan diperbarui setelah panel lepas */
 export function selMenara(t, now, jatah) {
   if (!t.mesh || !t.build || t.atap || t.dead) return null; if (t.sel && t.selM === t.mesh && (!t.selB || now - t.selT < .3)) return t.sel; if (jatah && jatah.n <= 0) return t.selM === t.mesh ? t.sel : null; if (jatah) jatah.n--;
-  const g = t.mesh.geometry, P = g.attributes.position.array, I = g.index.array, A = g.attributes.aRel.array, X = t.ox, Z = t.oz, penuh = !!t.sem || PENUH.test(t.name || ''), p = t.p, f = penuh ? null : (x, z) => dalam(p, x, z);
+  const g = t.mesh.geometry, P = g.attributes.position.array, I = g.index.array, A = g.attributes.aRel.array, Y = t.undak ? g.attributes.aSty.array : null, X = t.ox, Z = t.oz, penuh = !!t.sem || PENUH.test(t.name || ''), p = t.p, f = penuh ? null : (x, z) => dalam(p, x, z);
   if (t.selM !== t.mesh) { // pilih segitiga yang keluar dari denah, sekali saja per model
-    const L = []; for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3; if (Math.min(P[a + 1], P[b + 1], P[c + 1]) > (t.sem ? 1e4 : penuh ? 135 : 48) || Math.max(P[a + 1], P[b + 1], P[c + 1]) < .3) continue; if (f && f(P[a] - X, P[a + 2] - Z) && f(P[b] - X, P[b + 2] - Z) && f(P[c] - X, P[c + 2] - Z)) continue; L.push(i); } t.selI = L; t.selM = t.mesh; }
+    const L = []; for (let i = 0; i < I.length; i += 3) { if (Y && Y[I[i] * 4] === 20) continue; const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3; if (Math.min(P[a + 1], P[b + 1], P[c + 1]) > (t.sem ? 1e4 : penuh ? 135 : 48) || Math.max(P[a + 1], P[b + 1], P[c + 1]) < .3) continue; if (f && f(P[a] - X, P[a + 2] - Z) && f(P[b] - X, P[b + 2] - Z) && f(P[c] - X, P[c + 2] - Z)) continue; L.push(i); } t.selI = L; t.selM = t.mesh; }
   const s = new Sel(t.R > 60 ? 1 : .5); s.penuh = penuh; for (const i of t.selI) { const a = I[i], b = I[i + 1] * 3, c = I[i + 2] * 3; if (A[a * 4] > 0) continue; const q = a * 3; s.segitiga(P[q] - X, P[q + 1], P[q + 2] - Z, P[b] - X, P[b + 1], P[b + 2] - Z, P[c] - X, P[c + 1], P[c + 2] - Z, f); }
+  if (Y) { const b = new Sel(1); for (let i = 0; i < I.length; i += 3) { const a = I[i], q = a * 3, e = I[i + 1] * 3, c = I[i + 2] * 3; if (Y[a * 4] === 20 && A[a * 4] > 0 && Math.abs(P[q + 1] - P[e + 1]) + Math.abs(P[q + 1] - P[c + 1]) < .02) b.segitiga(P[q] - X, P[q + 1], P[q + 2] - Z, P[e] - X, P[e + 1], P[e + 2] - Z, P[c] - X, P[c + 1], P[c + 2] - Z); } t.bolong = b.m.size ? b.m : null; } // undakan tribun punya hitungan sendiri; yang disimpan hanya bagian yang sudah runtuh
   t.sel = s; t.selB = 0; t.selT = now; return s;
 }
 

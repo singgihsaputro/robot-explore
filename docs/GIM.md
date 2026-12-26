@@ -172,15 +172,36 @@ Pada Incursion, Bumi lain turun dan di sana ada Jakarta yang lain, lengkap denga
 
 ## Tempat
 
-Menu teleport (`B`) memuat 40 tempat ikonik dan 13 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
+Menu teleport (`B`) memuat 41 tempat ikonik dan 13 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
 
 - **Pusat**: Bundaran HI, Hotel Indonesia, Grand Indonesia, Plaza Indonesia, Dukuh Atas, Monas, Istiqlal, Katedral
-- **Selatan**: SCBD, Blok M (Plaza, Pasaraya, Square, Taman Literasi), GBK, DPR/MPR, Pancoran, One Belpark
+- **Selatan**: SCBD, Blok M (Plaza, Pasaraya, Square, Taman Literasi), GBK (stadion yang bisa dimasuki, dengan konser malam), DPR/MPR, Pancoran, One Belpark
 - **Utara**: Kota Tua, PIK (gerbang pecinan dan pantai), JIS
 - **Timur**: Bandara Halim dengan landasan, taxiway, dan dua apron
 - **Kepulauan Seribu**: Tidung, Pramuka, Untung Jawa, Pari, Bidadari, Harapan, Sepa, Sebira
 
 ![Kota Tua](gambar/kota-tua.jpg)
+
+## Konser di GBK
+
+Pilih **Konser Malam Lembayung** di menu teleport. Waktunya pindah ke malam, dan stadionnya penuh.
+
+- Grup tujuh orang bernama **WUNGU** menyanyi dan menari dari panggung utama, lorong tengah, dan panggung kecil di tengah lapangan. Grup, lagu "Lembayung", lirik, tarian, dan lambang bunga bungurnya karangan sendiri.
+- Penontonnya sekitar 20.000 orang di tribun, lapangan, dan halaman (lebih sedikit di kualitas Rendah). Mereka mengayun tongkat lampu, melompat, merekam, ikut menyanyi, dan menyingkir saat pemain lewat.
+- Warna panggung, layar, laser, konfeti, dan kembang api mengikuti ketukan lagu. Denyutnya dibuat lembut, dan lebih lembut lagi bila perangkat meminta gerak dikurangi.
+- Halaman stadion punya gapura, lapak suvenir dan jajanan, pagar antrean di lima gerbang, serta orang yang mengobrol, berswafoto, dan berjalan keliling.
+- Warga bisa masuk lewat gerbang, berdiri di lapangan, dan naik tangga ke tribun. Senjata dititipkan di pintu masuk dan kembali saat keluar. Robot menunggu di halaman.
+- Kalau stadion atau panggungnya diserang, atau ada simulasi bencana, lagunya berhenti dan semua orang keluar dengan selamat. Setelah aman, konsernya mulai lagi.
+
+![Konser di GBK](gambar/konser.jpg)
+
+## Videotron
+
+![Videotron di Bundaran HI pada malam hari](gambar/videotron.jpg)
+
+Ada 68 layar yang memutar iklan bergantian: 16 menempel di gedung (Grand Hyatt, Menara BCA, Jembatan Grand Indonesia, Blok M Square, Plaza Blok M, One Belpark), sisanya di 26 tiang dan papan dua sisi, antara lain di Tosari, Dukuh Atas, Kuningan, Semanggi, SCBD, Senayan, DPR, Tanah Abang, Sarinah, Monas, Harmoni, Senen, Kota Tua, Ancol, JIS, Kelapa Gading, PIK, Pancoran, dan Blok M.
+
+Isinya contoh iklan karangan sendiri: Asuransi Injak, Bengkel Raksasa, Kopi Tubruk Robot, Kepulauan Seribu, Tur ke Bulan, Kali Bersih, dan konser Malam Lembayung. Tiap tiga tayangan muncul ajakan "Mau tambahkan iklan?" dengan alamat yang bisa dihubungi. Videotron yang gedungnya rusak jadi bergaris, yang roboh padam, dan semuanya menyala lagi setelah kota dipulihkan.
 
 ## Luar angkasa
 

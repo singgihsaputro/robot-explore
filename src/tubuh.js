@@ -29,6 +29,17 @@ export class Rangka {
   selesai(o = this.larik, at = 0) { for (let j = 0; j < NT; j++) { const m = this.m[j], r = this.r[j], s = j === 21 ? this.sk : 1; m.compose(this.p[j], this.g[j], T1.setScalar(s || 1e-5)); M.makeTranslation(-r.x, -r.y, -r.z); m.multiply(M); o.set(m.elements, at + j * 16); } return o; }
 }
 const E = new THREE.Euler(), A = new Q4(), Q1 = new Q4(), Q2 = new Q4(), M = new M4(), M2 = new M4(), X = new V3(), Y = new V3(), Z = new V3(), T1 = new V3(), T2 = new V3(), T3 = new V3(), T4 = new V3(), T5 = new V3(), T6 = new V3(), T7 = new V3(), T8 = new V3(), T9 = new V3();
+// ---------- tangan yang menggenggam ----------
+const bX = new V3(), bY = new V3(), bZ = new V3(), bM = new M4(), bQ = new Q4(), bI = new Q4(), bW = new V3(), bT = new V3(), bN = new V3(0, 0, 1);
+/**
+ * Tangan menggenggam batang. c pusat kepalan, ex arah sumbu x tangan saat lengan tergantung, ez arah batang di sisi telunjuk, siku arah siku, k kadar, tekuk lipatan jari.
+ * Semua dalam ruang badan. Hasilnya pusat kepalan yang benar-benar tercapai.
+ */
+export function genggam(R, kiri, c, ex, ez, siku, k, tekuk = 1.2, out = new V3()) {
+  const j = kiri ? 7 : 11, s = kiri ? 1 : -1; bZ.copy(ez).normalize(); bX.copy(ex).addScaledVector(bZ, -ex.dot(bZ)).normalize(); bY.crossVectors(bZ, bX); bQ.setFromRotationMatrix(bM.makeBasis(bX, bY, bZ)); bT.set(-s * .030, -.087, .004).applyQuaternion(bQ);
+  R.raih(kiri, bW.copy(c).sub(bT), siku, k); R.q[j].slerp(bI.copy(R.g[j - 1]).invert().multiply(bQ), k); R.q[j + 1].slerp(bI.setFromAxisAngle(bN, -s * tekuk), Math.max(k, .001)); R.hitung(j, j + 2); return kepalan(R, kiri, out);
+}
+export const kepalan = (R, kiri, out = new V3()) => out.set(kiri ? -.030 : .030, -.087, .004).applyQuaternion(R.g[kiri ? 7 : 11]).add(R.p[kiri ? 7 : 11]);
 // ---------- gerak: sudut sendi per fase langkah (0 = tumit menapak), derajat ----------
 const putar = (T) => { const n = T.length, F = [[T[n - 2][0] - 1, ...T[n - 2].slice(1)], ...T, [1 + T[1][0], ...T[1].slice(1)]], k = kurva(F); return (t) => k(t - Math.floor(t)); };
 const JALAN = putar([[0, 27, 4, 1, 0], [.08, 25, 14, -7, 0], [.18, 17, 17, 1, 0], [.32, 3, 7, 7, 0], [.46, -9, 5, 11, 5], [.56, -11, 20, 2, 26], [.64, -2, 44, -17, 12], [.74, 15, 61, -6, 0], [.86, 28, 34, 2, 0], [.95, 29, 7, 3, 0], [1, 27, 4, 1, 0]]);

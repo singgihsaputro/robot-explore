@@ -1,6 +1,6 @@
 # Aset
 
-Semua yang dipakai gim ada di repo ini. Tidak ada model atau suara dari toko aset: robot dibuat dengan skrip Blender, manusia dan robot KARVANTH, SULUHAN, CAKRABAYU, KALAGENI, dan WALUKU disusun oleh kode saat gim dibuka, dan suara disintesis dengan WebAudio.
+Semua yang dipakai gim ada di repo ini. Tidak ada model atau suara dari toko aset: robot dibuat dengan skrip Blender, manusia dan robot KARVANTH, SULUHAN, CAKRABAYU, KALAGENI, dan WALUKU disusun oleh kode saat gim dibuka, dan suara disintesis dengan WebAudio, termasuk lagu konser yang nada dan liriknya ditulis untuk gim ini (`src/gubah.js`).
 
 | Berkas | Ukuran | Isi |
 | --- | --- | --- |

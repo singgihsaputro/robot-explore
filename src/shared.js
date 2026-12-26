@@ -29,6 +29,8 @@ export const U = {
   // angin [laju x, laju z, geser pola x, z] dan empat hembusan [x, z, jangkauan, laju], dijelaskan di angin.js
   uAngin: { value: angin.u }, uHembus: { value: angin.h },
   // satu lampu sorot yang menerangi permukaan: posisi+kuat, arah, warna+cos tepi, [jarak redup, jarak halangan]
+  // cahaya konser di GBK [pusat x, z, kuat, denyut] dan warnanya: dua sapuan di dalam mangkuk, panggung, dinding luar
+  uKsr: { value: new THREE.Vector4(0, 0, 0, 0) }, uKsC: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uKsB: { value: 0 }, uKsK: { value: [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Vector3(0, 0, 0)) },
   uSuar: { value: new THREE.Vector4() }, uSuarD: v3(0, 0, 1), uSuarC: { value: new THREE.Vector4(1, .8, .5, .99) }, uSuarR: { value: new THREE.Vector2(90, 300) },
 };
 export const SEA = -1.0;                         // tinggi muka laut
@@ -43,11 +45,18 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2
 export const UNI = /* glsl */`
 uniform float uTime,uFogDen,uFogH,uNight,uWet,uUnder,uSunVis,uShow;
 uniform vec3 uSunDir,uSunCol,uZen,uHor,uFogSun,uSeaCol,uNearC,uMapR,uFlashC;uniform vec4 uGrid,uFlash,uSuar,uSuarC;uniform vec2 uGridN,uSuarR;uniform vec3 uSuarD;
-uniform vec4 uHot[6];uniform sampler2D uGround,uMap,uNoise;
+uniform vec4 uHot[6];uniform sampler2D uGround,uMap,uNoise;uniform vec4 uKsr;uniform vec3 uKsC[4];uniform float uKsB;
 uniform vec4 uGoy,uKawah,uPadam,uTs,uJarakR,uLetus,uLetusB,uLetusC;uniform vec4 uHangus;uniform float uAbu,uHangusR,uSem;uniform vec2 uLumpur;uniform sampler2D uJarak;
 float nyala(vec3 p){return uPadam.w<.01?1.:1.-uPadam.w*smoothstep(uPadam.z,uPadam.z*.85,length(p.xz-uPadam.xy));}
 // dunia seberang: cahaya buatannya sian, ungu, dan emas pucat, bukan natrium
 vec3 smc(vec3 e,vec3 p){float l=dot(e,vec3(.42,.42,.16)),h=fract(sin(floor(p.x/230.)*12.9+floor(p.z/230.)*78.2)*437.5);vec3 k=h<.56?vec3(.22,.98,1.18):h<.72?vec3(.74,.52,1.28):vec3(1.18,.98,.64);float s=max(e.r,max(e.g,e.b))-min(e.r,min(e.g,e.b));return mix(e,l*k*1.25,.62+.30*smoothstep(0.,.25,s/(l+.02)));}
+// cahaya konser yang menerpa permukaan di dalam dan sekitar stadion (bentuk tribunnya dari stadion.js)
+vec3 konser(vec3 p,vec3 n){if(uKsr.z<.001)return vec3(0.);vec3 q=vec3(p.x-uKsr.x,p.y,p.z-uKsr.y);float d=dot(q.xz,q.xz);if(d>1.7e5)return vec3(0.);
+  float e=length(q.xz/vec2(118.,139.)),u=length(q.xz/vec2(54.,76.)),i=(u-1.)*mix(63.5,92.7,q.z*q.z/(5776.*u*u+1.)),h=i<33.?2.2+.352*i:16.5+.484*(i-36.4);
+  bool bw=u>1.03&&p.y<h-1.3;if(bw&&e<.985)return vec3(.88,.80,1.)*(.17+.09*n.y)*uKsr.z;
+  if(!bw&&e<1.&&p.y<43.){vec3 l=normalize(vec3(-q.x*.8,52.-q.y,-q.z*.8)),s=vec3(-q.x*.75,11.-q.y,47.-q.z);float w=.5+.5*sin(q.x*.036+uTime*.33)*sin(q.z*.031-uTime*.24+q.y*.06),r=dot(s,s);
+    return ((mix(uKsC[0],uKsC[1],w)*(.30+.70*max(dot(n,l),0.))*(.55+.45*sin(e*9.-uTime*.7))*(.72+.28*uKsr.w))+uKsC[2]*(.22+.78*max(dot(n,s)/sqrt(r+1.),0.))*(520./(520.+r)))*uKsr.z;}
+  vec2 o=normalize(q.xz/vec2(13924.,19321.)+1e-9);float g=max(e-1.,0.);return uKsC[3]*uKsr.z*(g<.14&&p.y>.6?(.22+.78*max(dot(n.xz,o),0.))*(.30+.70*exp(-p.y*.035)):.34*exp(-max(g-.08,0.)*3.6)*exp(-p.y*.05));}
 float jrk(vec2 w){vec2 u=(w-uJarakR.xy)/uJarakR.z;return uJarakR.w<.5||min(u.x,u.y)<.002||max(u.x,u.y)>.998?9e3:texture2D(uJarak,u).r;}
 float tbl(float s){return uTs.y*(s<0.?1.:pow(max(0.,1.-s/uTs.z),.7));}
 float tsu(float s){float r=uTs.x-s;return r<=0.?0.:tbl(s)*(.5*(1.-exp(-r/7.))+.5*(1.-exp(-r/160.)))*uTs.w-.12*(1.-uTs.w);}
@@ -56,7 +65,8 @@ export const SKYF = /* glsl */`
 vec3 skyBase(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSunDir),0.);
   vec3 c=mix(uHor,uZen,1.-exp(-y*3.4));c=mix(c,uFogSun,pow(s,5.)*.75*exp(-y*2.6));return c+uSunCol*(pow(s,90.)*.12+pow(s,900.)*.5)*uSunVis;}
 `;
-export const FOG = /* glsl */`
+/** kabut saja; boleh dipakai di vertex shader */
+export const KABUT = /* glsl */`
 vec3 applyFog(vec3 col,vec3 wp){
   vec3 d=wp-cameraPosition;float L=length(d);vec3 v=d/max(L,1e-3);
   if(uUnder>.5){float dn=.017+.00004*L;vec3 T=exp(-L*vec3(3.1,1.05,.85)*dn);float up=exp(min(wp.y,0.)*.028);vec3 w=uSeaCol*(.35+.9*max(v.y*.5+.5,0.))*exp(min(cameraPosition.y,0.)*.022);return col*T*mix(vec3(.35,.7,.8),vec3(1),up)+w*(1.-T);}
@@ -67,6 +77,8 @@ vec3 applyFog(vec3 col,vec3 wp){
   g+= (1.-g)*lapis*(1.-exp(-max(L-55.,0.)*.000093));
   float fl=uFlash.w*exp(-length(wp-uFlash.xyz)*.012);
   return mix(col+col*uFlashC*fl*3.,fc+uFlashC*fl*.15,g);}
+`;
+export const FOG = KABUT + /* glsl */`
 uniform highp sampler2DShadow uB0,uB1,uB2,uB3;uniform sampler2D uB0r,uB2r;uniform mat4 uBm[4];uniform vec4 uBp[4],uKk[8],uKp;
 const vec2 PIR[12]=vec2[12](vec2(0.2041,0.0000),vec2(-0.2607,0.2388),vec2(0.0399,-0.4547),vec2(0.3286,0.4286),vec2(-0.6030,-0.1067),vec2(0.5712,-0.3634),vec2(-0.1911,0.7107),vec2(-0.3644,-0.7016),vec2(0.7906,0.2887),vec2(-0.8224,0.3395),vec2(0.3965,-0.8472),vec2(0.2930,0.9341));
 float urai(vec4 v){return dot(v,vec4(.99609375,.0038909912,1.5199184e-5,5.9604645e-8));}
@@ -115,6 +127,7 @@ if(uAbu>.004&&uShow<.5){float up=inverseTransformDirection(normal,viewMatrix).y,
 if(uLumpur.x>.004&&vWPos.y<uTs.y+1.&&uShow<.5){float s=jrk(vWPos.xz);if(s<uLumpur.y&&s>-40.){float n=texture2D(uNoise,vWPos.xz*.045+vWPos.y*.02).r,n2=texture2D(uNoise,vWPos.xz*.6+vWPos.y*.13).g,hm=tbl(s)*.92+(n-.5)*.7,k=smoothstep(hm+.1,hm-.25,vWPos.y)*uLumpur.x,up=smoothstep(.4,.9,inverseTransformDirection(normal,viewMatrix).y);vec3 md=mix(vec3(.165,.125,.085),vec3(.095,.072,.05),n)*(.7+.6*n2);diffuseColor.rgb=mix(diffuseColor.rgb,md,k*mix(.55+.3*n2,.92,up));diffuseColor.rgb*=1.-.35*k*smoothstep(.5,0.,abs(vWPos.y-hm+.15));roughnessFactor=mix(roughnessFactor,mix(.75,.18,smoothstep(.45,.6,n)*up),k);metalnessFactor*=1.-k;}}`;
 // lubang kawah: [bahan, kelipatan jari-jari]
 const LUB = { terrain: 1, jalan: 1, area: 1, panel: 1.3, panelF: 1.3, house: 1.3, rinci: 1.3, pohon: 1.6, lampu: 1.6, jejak: 1.8, papan: 1.3, tepian: 1.15 }, TETAP = /robot|orang|warga|zirah|kaca|lampion|gunung/, TANAH = /^(jalan|area|terrain|jejak|gunung)$/;
+const KONSER = 'if(uKsr.z>.001&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*(1.-metalnessFactor*.6)*konser(vWPos,inverseTransformDirection(normal,viewMatrix));';
 const SEMESTA = 'if(uSem>.5&&uShow<.5)totalEmissiveRadiance=smc(totalEmissiveRadiance,vWPos);';
 const SUAR = `if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=max(d,.001);float c=dot(l,uSuarD);if(c>uSuarC.w){float sp=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),c);sp*=sp*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));float nl=max(dot(inverseTransformDirection(normal,viewMatrix),-l),0.);totalEmissiveRadiance+=diffuseColor.rgb*uSuarC.rgb*(uSuar.w*sp*(nl*.85+.15)/(1.+d*d/(uSuarR.x*uSuarR.x)));}}`;
 // Langit yang tertutup gedung menggelapkan gang dan kaki gedung; tanah yang tersorot matahari memantulkan cahaya hangat ke dinding, orang, dan perut robot.
@@ -131,7 +144,7 @@ export function std(p, s = {}, uni = {}) {
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (LUB[s.key] ? `if(uKawah.w>.5&&length(vWPos.xz-uKawah.xy)<uKawah.z*${LUB[s.key].toFixed(2)})discard;` : '') + (s.fc || ''))
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (s.fr || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (s.fn || ''))
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (TETAP.test(s.key) ? '' : ALAM) + (s.fe || '') + GLOW + (TETAP.test(s.key) ? '' : SEMESTA) + SUAR)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (TETAP.test(s.key) ? '' : ALAM) + (s.fe || '') + GLOW + KONSER + (TETAP.test(s.key) ? '' : SEMESTA) + SUAR)
       .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + (s.ra || ''))
       .replace('#include <fog_fragment>', '#include <fog_fragment>\n' + (s.ak || ''))
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + CAHAYA + (TETAP.test(s.key) ? '' : '{float kk=' + (s.kk || '') + 'kontak(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix));reflectedLight.indirectDiffuse*=kk;reflectedLight.indirectSpecular*=mix(.35,1.,kk);}') + (s.fa || ''));

@@ -39,8 +39,8 @@ export function kit(B, t, d, rot = 0, dx = 0, dz = 0) {
     bola(x, y, z, r, st, sd, ry = r, n = 10, m = 5) { const R = []; for (let i = 0; i <= m; i++) { const a = -Math.PI / 2 + i / m * Math.PI; R.push({ y: y + Math.sin(a) * ry, p: bulat(Math.max(.01, Math.cos(a) * r), n, undefined, x, z) }); } k.loft(R, st, sd); },
     /** titik di sisi ke-i poligon p, f 0..1, e meter ke luar */
     tepi(p, i, f, e = 0) { const a = p[i], b = p[(i + 1) % p.length], x = b[0] - a[0], z = b[1] - a[1], l = Math.hypot(x, z) || 1; return [a[0] + x * f + z / l * e, a[1] + z * f - x / l * e, l]; },
-    /** layar LED di sisi ke-i */
-    layar(p, i, f0, f1, y0, y1, sd, e = .7) { const a = k.tepi(p, i, f0, e), b = k.tepi(p, i, f1, e), a1 = k.tepi(p, i, f0, .1), b1 = k.tepi(p, i, f1, .1); k.bidang([a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]], [b[0], y0, b[1]], G.LED, sd, 20); for (const y of [y0 - .35, y1]) k.bidang([a1[0], y, a1[1]], [a[0], y, a[1]], [b[0], y, b[1]], [b1[0], y, b1[1]], G.CAT, C.arang); for (const [q, q1] of [[a, a1], [b, b1]]) k.bidang([q[0], y0, q[1]], [q[0], y1, q[1]], [q1[0], y1, q1[1]], [q1[0], y0, q1[1]], G.CAT, C.arang); },
+    /** layar LED di sisi ke-i; didaftarkan di t.vt supaya videotron.js memutar iklan di depannya */
+    layar(p, i, f0, f1, y0, y1, sd, e = .7) { const a = k.tepi(p, i, f0, e), b = k.tepi(p, i, f1, e), a1 = k.tepi(p, i, f0, .1), b1 = k.tepi(p, i, f1, .1); if (!d) { const dunia = (q) => { const [x, z] = W(q[0], q[1]); return [x - t.ox + t.cx, z - t.oz + t.cz]; }; (t.vt ||= []).push({ a: dunia(a), b: dunia(b), y0, y1 }); } k.bidang([a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]], [b[0], y0, b[1]], G.LED, sd, 20); for (const y of [y0 - .35, y1]) k.bidang([a1[0], y, a1[1]], [a[0], y, a[1]], [b[0], y, b[1]], [b1[0], y, b1[1]], G.CAT, C.arang); for (const [q, q1] of [[a, a1], [b, b1]]) k.bidang([q[0], y0, q[1]], [q[0], y1, q[1]], [q1[0], y1, q1[1]], [q1[0], y0, q1[1]], G.CAT, C.arang); },
   };
   return k;
 }
@@ -267,7 +267,8 @@ export function selat(city) {
 
 // ---------- tempat teleport ----------
 const H0 = dariLandas(LANDAS[0], 1762, 200), H1 = dariLandas(LANDAS[0], 1764, 240), H2 = dariLandas(LANDAS[0], 1062, -188), H3 = dariLandas(LANDAS[0], 1030, -245), P0 = dariLandas(LANDAS[1], 82, -44), P1 = dariLandas(LANDAS[1], 70, -27);
-const p = (n, x, z, tx, tz, k, d, a) => ({ n, x, z, tx, tz, k, d, a });
+/** o: jam = waktu yang dipasang kalau masih siang, robot = tempat lain untuk badan besar */
+const p = (n, x, z, tx, tz, k, d, a, o) => ({ n, x, z, tx, tz, k, d, a, ...o });
 /** kapal nelayan yang terikat di dermaga pulau: [x, z, arah, warna]; digambar dan bisa dinaiki lewat pelayaran.js */
 export const TAMBAT = [];
 export const TEMPAT = [
@@ -280,7 +281,8 @@ export const TEMPAT = [
   p('Masjid Istiqlal', 1000, -2560, 934, -2700, 'ikon', 'Kubah dan menara', 'lapangan banteng'),
   p('Gereja Katedral Jakarta', 1078, -2812, 1130, -2855, 'ikon', 'Menara kerawang neo-gotik', 'lapangan banteng'),
   p('Kota Tua, Museum Fatahillah', -1050, -6680, -1065, -6610, 'ikon', 'Alun-alun dan museum', 'batavia fatahilah'),
-  p('Gelora Bung Karno', -2150, 2420, -2257, 2606, 'ikon', 'Stadion Utama', 'gbk senayan stadion'),
+  p('Gelora Bung Karno', -2250.7, 2414, -2255, 2606, 'ikon', 'Stadion Utama', 'gbk senayan stadion'),
+  p('Konser Malam Lembayung', -2257, 2588.5, -2257, 2653, 'ikon', 'Konser grup WUNGU di dalam GBK', 'konser musik wungu gbk senayan stadion panggung penonton', { jam: 19.5, robot: [-2250.7, 2414] }),
   p('Gedung DPR/MPR', -2440, 1585, -2533, 1708, 'ikon', 'Atap hijau bersayap', 'senayan parlemen'),
   p('Patung Pancoran', 2312, 5366, 2278, 5317, 'ikon', 'Patung Dirgantara', 'dirgantara'),
   p('Blok M Plaza', -2859, 5480, -2811, 5440, 'ikon', 'Mal di samping stasiun MRT', 'blok m bulungan melawai'),

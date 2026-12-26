@@ -1,0 +1,20 @@
+// Uji videotron: jumlah layar, letaknya tidak di jalan, air, gedung, atau pohon, isinya memuat ajakan pasang iklan, padam saat bangunannya roboh, dan pulih lagi. LIHAT=1 mencetak letak tiap layar.
+module.exports = async ({ p, step, settle, open }) => {
+  let bad = 0; const cek = (n, ok, v = '') => { if (!ok) bad++; console.log(ok ? 'LULUS' : 'GAGAL', n, v); }, nilai = (f, a) => p.evaluate(f, a);
+  await open('q=rendah&jam=20&at=54,47,1.95'); await nilai(() => { RJ.nolock = 1; RJ.act('play'); RJ.P.swap('orang'); }); await settle();
+  const a = await nilai(async () => { const I = await import('./src/iklan.js'), V = await import('./src/videotron.js'), v = RJ.vid; return { layar: v.n, bangunan: v.T.map((t) => t.name), titik: V.TITIK.length, teks: I.IKLAN.map((e) => e.tl.map((t) => t[0]).join(' ')), tayang: I.TAYANG.map((i) => I.IKLAN[i]?.n) }; });
+  cek('ada di banyak tempat', a.titik >= 20 && a.layar >= a.titik * 2, `${a.layar} layar, ${a.titik} berdiri sendiri`); cek('ada ajakan pasang iklan', a.teks.some((t) => t.includes('singgih.rochmad@gmail.com'.replace('@', ' @')))); cek('ajakannya tayang berkala', a.tayang.filter((n) => n === 'kontak').length >= 3 && a.tayang.every(Boolean), a.tayang.join());
+  const L = await nilai(async () => { const V = await import('./src/videotron.js'); return V.TITIK.map((t) => t.slice(0, 7)); }), salah = [];
+  for (const [n, x, z, yaw, w, h, y0] of L) {
+    await nilai(([x, z, y]) => RJ.P.warp(x + Math.sin(y) * 26, z + Math.cos(y) * 26, y + Math.PI, 1), [x, z, yaw]); for (let i = 0; i < 60; i++) { await step(3, .05, 0); if (await nilai(([x, z]) => RJ.city.siap(x, z, 60, 1) && !RJ.P.tata, [x, z])) break; await p.waitForTimeout(40); }
+    const e = await nilai(([n, x, z, yaw, w, h, y0]) => { const C = RJ.city, T = C.tw.find((t) => t.name === 'Videotron ' + n), f = C.bahan(x, z, 12), r = y0 < 3 ? w / 2 : 1.3, c = Math.cos(yaw), s = Math.sin(yaw), M = []; if (!T) return ['tidak dibangun']; T.dead = true; const mesh = T.mesh; T.mesh = null;
+      for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (f(X, Z) === 1) M.push('di aspal'); if (C.kali(X, Z)) M.push('di kali'); if (C.solid(X, 1.5, Z)) M.push('di gedung'); } if (C.sample(x, z)[0] < 1) M.push('di laut');
+      for (let i = -4; i <= 4; i++) for (let j = 0; j <= 4; j++) { const q = i / 4 * (w / 2 + .3), y = y0 - .2 + j / 4 * (h + .4); if (C.solid(x + q * c, y, z - q * s)) M.push('layar menembus gedung'); }
+      for (const t of C.tiles.values()) if (t) { const Q = t.r.T; for (let i = 0; i < Q.n; i++) { const d = Math.hypot(Q.T[i * 4] + t.x - x, Q.T[i * 4 + 1] + t.z - z); if (d < (y0 < 3 ? r + 1 : 3)) M.push('kena pohon'); } } T.dead = false; T.mesh = mesh; return [...new Set(M)]; }, [n, x, z, yaw, w, h, y0]); if (process.env.LIHAT) console.log(n, e.join() || 'baik'); if (e.length) salah.push(`${n}: ${e.join()}`);
+  }
+  cek('letaknya aman', !salah.length, salah.join(' | '));
+  const n0 = L[0][0], b = await nilai(async (n) => { const v = RJ.vid, i = v.T.findIndex((t) => t.name === 'Videotron ' + n), t = v.T[i], A = v.u.uAda.value, o = [A[i]]; v.t = 0; v.update(.1); o.push(A[i]); const hp = t.hp; t.hp = t.max * .5; v.t = 0; v.update(.1); o.push(A[i]); t.hp = hp; RJ.P.warp(t.cx, t.cz + 60, 3.14, 1); return { i, o }; }, n0); await settle();
+  await nilai((n) => { const t = RJ.city.tw.find((t) => t.name === 'Videotron ' + n), V = RJ.P.pos.constructor; RJ.city.blast(new V(t.cx, 4, t.cz), 9, 9, new V(0, 0, 1)); }, n0); await step(30, .05, 0); const c = await nilai((i) => [RJ.vid.T[i].dead, RJ.vid.u.uAda.value[i]], b.i);
+  cek('bergaris saat rusak', b.o[1] === 1 && b.o[2] > .05 && b.o[2] < .7, b.o.join()); cek('padam saat roboh', c[0] === true && c[1] === 0, c.join()); await nilai(() => RJ.pulih()); await step(10, .05, 0); const d = await nilai((i) => [!!RJ.vid.T[i].dead, RJ.vid.u.uAda.value[i]], b.i); cek('menyala lagi setelah dipulihkan', !d[0] && d[1] === 1, d.join());
+  if (bad) { console.log('GAGAL', bad, 'hal'); process.exitCode = 1; } else console.log('semua lulus');
+};

@@ -5,6 +5,7 @@ import { U, clamp, damp, sstep, angd, rnd, lerp } from './shared.js';
 import { S as GAYA } from './worker.js';
 import { RAGAM } from './ragam.js';
 import { jalaAlat, bahanAlat, UKUR } from './alat.js';
+import { genggam, kepalan } from './tubuh.js';
 import { Bekas, PELURU, KACA, JELAGA, SAYAT, LELEH } from './bekas.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, E3 = THREE.Euler, PI = Math.PI;
 const [DEBU, API, BUNGA, , , ASAP, KILAT, UAP] = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -23,16 +24,7 @@ const DATA = {
 };
 
 // ---------- tangan ----------
-const bX = new V3(), bY = new V3(), bZ = new V3(), bM = new M4(), bQ = new Q4(), bI = new Q4(), bW = new V3(), bT = new V3();
-/**
- * Tangan menggenggam batang. c pusat kepalan, ex arah sumbu x tangan saat lengan tergantung, ez arah batang di sisi telunjuk, siku arah siku, k kadar, tekuk lipatan jari.
- * Semua dalam ruang badan. Hasilnya pusat kepalan yang benar-benar tercapai.
- */
-function genggam(R, kiri, c, ex, ez, siku, k, tekuk = 1.2, out = new V3()) {
-  const j = kiri ? 7 : 11, s = kiri ? 1 : -1; bZ.copy(ez).normalize(); bX.copy(ex).addScaledVector(bZ, -ex.dot(bZ)).normalize(); bY.crossVectors(bZ, bX); bQ.setFromRotationMatrix(bM.makeBasis(bX, bY, bZ)); bT.set(-s * .030, -.087, .004).applyQuaternion(bQ);
-  R.raih(kiri, bW.copy(c).sub(bT), siku, k); R.q[j].slerp(bI.copy(R.g[j - 1]).invert().multiply(bQ), k); R.q[j + 1].slerp(bI.setFromAxisAngle(Z, -s * tekuk), Math.max(k, .001)); R.hitung(j, j + 2); return kepalan(R, kiri, out);
-}
-const kepalan = (R, kiri, out = new V3()) => out.set(kiri ? -.030 : .030, -.087, .004).applyQuaternion(R.g[kiri ? 7 : 11]).add(R.p[kiri ? 7 : 11]);
+const bX = new V3(), bM = new M4(), bI = new Q4(), bW = new V3(), bT = new V3();
 /** kurva halus lewat baris [t, a, b, ...] */
 function sampel(K, t) {
   const n = K.length; let i = 1; while (i < n - 1 && t > K[i][0]) i++; const a = K[i - 1], b = K[i], p = K[i - 2] || a, q = K[i + 1] || b, h = b[0] - a[0] || 1e-3, u = clamp((t - a[0]) / h, 0, 1), u2 = u * u, u3 = u2 * u, o = [];
@@ -83,7 +75,7 @@ export class Persenjataan {
 
   /** ganti senjata; tanpa nama = berikutnya, arah -1 = sebelumnya */
   ganti(k, arah = 1) {
-    if (k === undefined) k = TANGAN[(TANGAN.indexOf(this.kini) + arah + TANGAN.length) % TANGAN.length]; if (!(k in NAMA)) return; const lama = this.kini; this.kini = k; this.lepasBidik = 0; this.mt = this.gt = this.cd = 0; this.srg = null; this.sinarT = 0; this.ab = 0; this.an = 0; this.sg = 0; if (k === 'basoka' && this.kosong) this.mt = DATA.basoka.muat * .6;
+    if (k === undefined) k = TANGAN[(TANGAN.indexOf(this.kini) + arah + TANGAN.length) % TANGAN.length]; if (!(k in NAMA)) return; if (k && this.titip !== undefined) { this.G.once('titip', 3, () => this.G.ui.toast('Senjata disimpan selama konser', 'Dikembalikan saat kamu keluar dari area stadion')); return; } const lama = this.kini; this.kini = k; this.lepasBidik = 0; this.mt = this.gt = this.cd = 0; this.srg = null; this.sinarT = 0; this.ab = 0; this.an = 0; this.sg = 0; if (k === 'basoka' && this.kosong) this.mt = DATA.basoka.muat * .6;
     if (k !== lama) this.sfx.play(k === 'pedang' ? 'hunus' : k ? 'magasin' : 'kain', 0, k ? .8 : .5); if (k) this.P.filmT = this.P.waveT = 0; this.G.ui?.senjata(k); this.G.ui?.char();
   }
   jala(k) { let m = this.jl[k]; if (!m) { m = this.jl[k] = new THREE.Mesh(jalaAlat(k), this.mat); m.castShadow = m.receiveShadow = true; this.benda.add(m); } return m; }

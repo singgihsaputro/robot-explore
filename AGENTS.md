@@ -56,6 +56,13 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Paving plaza dan jalan setapak, pelat beton | `src/lantai.js`; jenis bidang tanah: `mGround` di `src/city.js` |
 | Kali, kolam, jembatan, dermaga, kanstin | bentuk: `src/tepian.js`; gambar air dan dinding: `src/kali.js`; sudut persimpangan: `simpang` di `src/worker.js` |
 | Bendera merah putih | `src/bendera.js` (`TIANG`, `LINGKAR`) |
+| Stadion GBK: tribun, gerbang, tangga, panggung | `src/stadion.js` (`GERBANG`, `TANGGA`, `PANGGUNG`, dan `UNDAK` untuk pijakan tiap baris kursi) |
+| Orang ramai di stadion: ragam baju, gaya, kerapatan, menyibak, bubar | `src/ramai.js` (`GAYA`, `rupaAcak`); kerapatannya per kualitas: `isi` di `src/konser.js` |
+| Konser: urutan acara, kapan mulai dan berhenti, tata cahaya | `src/konser.js` (`TATA`, `SIAPA`); tarian dan kostum penampil `src/penampil.js` (`ANGGOTA`, `TARI`, `ACARA`); layar panggung `src/layar.js`; lampu sorot, konfeti, kembang api `src/sorot.js` |
+| Lagu konser: nada, lirik, aransemen | `src/gubah.js` (`NADA`), urutan potongannya `URUTAN` di `src/lagu.js` |
+| Halaman stadion: gapura, lapak, antrean, spanduk | letak: `LAPAK` di `src/worker.js`; bentuk dan orangnya: `src/halaman.js` |
+| Iklan di videotron: isi, warna, urutan tayang | `IKLAN`, `TAYANG`, dan gambarnya di `src/iklan.js` |
+| Letak videotron, tiang, efek layar rusak, pantulan cahayanya di tanah | `src/videotron.js` (`TITIK`); layar di gedung: alat `layar` di `src/kawasan.js` |
 | Simulasi bencana | `src/bencana.js`, `src/akhir.js` (kiamat, incursion), `src/seberang.js` (Jakarta satunya) |
 | Gedung ikonik | `src/kawasan.js`, `src/landmarks.js`; menara lain `src/pencakar.js`; menara raksasa dunia sana `src/megah.js` |
 | Tampilan dinding, kaca, lampu malam, dinding rusak | `src/cityshader.js` |
@@ -103,6 +110,10 @@ Karakter yang didaftarkan di `NANTI` (`player.js`) baru dibuat saat pertama dipi
 
 **Menambah kapal.** Buat bentuknya di `src/kapallaut.js` dengan `lambung` (y = 0 garis air, haluan ke +z), daftarkan di `KAPAL`, catnya di `POLA`, sifatnya di `WATAK` pada `src/pelayaran.js`, lalu beri tempat di `TETAP` atau rute di `TRAYEK`. Rute baru harus jauh dari daratan dan dari dermaga di data peta. Uji: `node tools/uji/semua.js laut`.
 
+**Mengubah konser.** Semua mengikuti satu jam ketukan (`Konser.b`, 124 ketukan per menit, satu putaran `BIRAMA` × 4 ketukan). Bagian acara (`ACARA` di `penampil.js`) menentukan tarian, layar, lampu, dan potongan lagu sekaligus, jadi ubah di sana dulu. Grup, lagu, lirik, lambang, dan tongkat lampunya karangan sendiri: jangan memakai nama, wajah, lagu, atau logo artis sungguhan. Denyut cahaya tidak boleh lebih cepat dari 3 kali per detik dan diredam saat `P.still`. Uji: `node tools/uji/semua.js konser`.
+
+**Menambah iklan di videotron.** Tambah satu baris di `IKLAN` (`src/iklan.js`): tulisan `tl`, tiga warna `w`, dan nomor gerak latar `latar` (fungsi `latar` di shader `src/videotron.js`), lalu gambarnya di `GAMBAR` dengan nama yang sama dan masukkan namanya ke `TAYANG`. Lembar gambarnya memuat 8 iklan (4 × 4 kotak); lebih dari itu, besarkan lembarnya di `lembarIklan` dan `kotakI`. Iklan contoh harus karangan sendiri dan diberi `contoh: 1`. Iklan sungguhan hanya dipasang kalau pemilik repo memintanya. Videotron baru: satu baris di `TITIK`, lalu jalankan `node tools/uji/semua.js iklan`, yang memeriksa letaknya tidak di jalan, kali, gedung, atau pohon.
+
 **Mengubah shader.** Pakai `std(params, { key, vp, vn, vt, fp, fc, fr, fn, fe, fa }, uniforms)` dari `shared.js`. Setiap varian wajib punya `key` unik; kalau sama, Three.js memakai ulang program lama dan perubahan tidak terlihat. Kalau vertex berubah, ubah juga pasangan `depthOf(...)` supaya bayangannya ikut.
 
 ## Membaca kode dengan hemat
@@ -145,6 +156,8 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Tombol huruf yang masih kosong** hanya O dan Y.
 - **`P.jr` berisi jurus yang sedang berjalan** (`gerak` di `src/jurus.js`). Nama properti di `this.m` pada modul pahlawan harus unik: `tj`, `lj`, dan banyak nama pendek lain sudah dipakai kelas dasarnya.
 - **Nilai `varying` bisa keluar dari 0..1 di tepi segitiga** karena MSAA. Shader cahaya yang memakai `exp` atau `pow` harus membatasinya dulu dengan `clamp`, kalau tidak satu piksel tak hingga menyebar jadi bercak kuning.
+- **Lalu lintas dan warga di luar layar tidak digambar**, hanya bayangannya. Layarnya diambil dari `env.pandang()` sesudah kamera ditempatkan, jadi kode yang memindahkan kamera harus berjalan sebelum `traffic.update`.
+- **`position` di shader sendiri selalu dianggap `vec3`** oleh Three.js. Atribut berisi empat angka harus memakai nama lain.
 - **Mode `?manual`** menghentikan putaran gim. `RJ.manual = 2` lalu `RJ.tick(dt)` memajukan waktu tanpa menggambar, `RJ.manual = 1` ikut menggambar. Uji memakai ini supaya cepat dan hasilnya tetap.
 
 ## Sebelum menyelesaikan pekerjaan

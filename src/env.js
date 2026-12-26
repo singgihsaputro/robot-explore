@@ -96,6 +96,10 @@ export class Env {
   shock(p, r) { this.shk.unshift({ p: p.clone ? p.clone() : new THREE.Vector3(...p), r, t: 0 }); this.shk.length = Math.min(3, this.shk.length); angin.hembus(p.x, p.z, 30 + r * 5, 5 + r * .7, .5 + Math.min(1.2, r * .02)); }
   /** bentuk kota berubah, bayangannya harus digambar ulang; dur = berapa detik lagi puingnya bergerak */
   mark(dur) { this.bay.tandai(dur); }
+  /** bidang layar frame ini, dihitung sesudah kamera ditempatkan; dengannya lalu lintas dan warga di luar layar tidak ikut digambar */
+  pandang() { const c = this.cam; c.updateMatrixWorld(); (this.frs ||= new THREE.Frustum()).setFromProjectionMatrix((this.mfr ||= new THREE.Matrix4()).multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); }
+  /** mungkinkah bola (x, y, z) berjari-jari r tampak di layar? */
+  tampak(x, y, z, r) { const P = this.frs?.planes; if (P) for (let i = 0; i < 4; i++) { const n = P[i].normal; if (n.x * x + n.y * y + n.z * z + P[i].constant < -r) return false; } return true; }
   update(dt, t, focus, under) {
     if (this.auto) this.setHour(this.h + dt / 60 * this.auto); const c = this.cur, g = this.tgt, k = 1 - Math.exp(-1.6 * dt); let moved = 0;
     for (const n of ['el', 'az', 'si', 'env', 'den', 'night', 'ex']) { const o = c[n]; c[n] += (g[n] - c[n]) * k; if (n === 'el' || n === 'az') moved += Math.abs(c[n] - o); }

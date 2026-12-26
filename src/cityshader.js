@@ -96,6 +96,7 @@ vec3 lampu(float h){return h<.55?vec3(1.,.72,.42):h<.85?vec3(1.,.9,.72):vec3(.72
 vec3 cat(float s){float k=floor(s*9.);return k<1.?vec3(.78,.75,.68):k<2.?vec3(.7,.62,.5):k<3.?vec3(.62,.68,.62):k<4.?vec3(.8,.78,.76):k<5.?vec3(.72,.55,.42):k<6.?vec3(.55,.62,.68):k<7.?vec3(.74,.7,.52):k<8.?vec3(.66,.5,.48):vec3(.6,.59,.57);}
 // arah pandang di bidang dinding: x sepanjang dinding, y ke atas, z masuk ke dalam
 vec3 arah(){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vU),s1=dFdy(vU);float dt=s0.x*s1.y-s0.y*s1.x;float g=dt<0.?-1.:1.;vec3 T=normalize((q0*s1.y-q1*s0.y)*g+1e-9),B=normalize((q1*s0.x-q0*s1.x)*g+1e-9),N=normalize(cross(q0,q1)),I=normalize(-vViewPosition);return vec3(dot(I,T),dot(I,B),max(abs(dot(I,N)),.12));}
+uniform vec3 uKsK[7];
 // ruang sungguhan di balik kaca (interior mapping): p posisi di sel, s ukuran ruang, d kedalaman, jn 0 kantor 1 hunian 2 toko
 vec3 kamar(vec2 p,vec2 s,float d,vec3 r,float h,float jn,float on){
   p=clamp(p,vec2(0.),s);vec3 ir=1./max(abs(r),vec3(1e-3));float tx=(r.x>0.?s.x-p.x:p.x)*ir.x,ty=(r.y>0.?s.y-p.y:p.y)*ir.y,tz=d*ir.z,t=min(tx,min(ty,tz));vec3 q=vec3(p,0.)+r*t;float h2=fract(h*7.31),h3=fract(h*23.7);
@@ -222,8 +223,24 @@ void fasad(){gW=0.;gP=1.;gI=vec3(0.);
   else if(st<17.5){float k=fract(sd*5.9);vec3 b=k<.5?vec3(.46,.45,.43):k<.66?vec3(.34,.43,.38):k<.8?vec3(.45,.33,.28):vec3(.6,.6,.58);fC=b*(.6+.7*nz)*(1.-.14*max(ln(fract(u.x/6.),.01,px*.2),ln(fract(u.y/6.),.01,px*.2)));fR=mix(.92,.3,uWet*step(.55,nz));}
   else if(st<18.5){fC=vec3(.5,.51,.52)*(.7+.4*nz)*(.75+.25*step(.45,fract(u.y*3.)));fR=.55;fM=.4;if(vL.y>62.)fE=vec3(1.,.05,.03)*uNight*step(.72,rn)*(.25+smoothstep(.55,1.,sin(uTime*2.4+sd*30.)))*3.2;}
   else if(st<19.5){fC=vec3(.3,.24,.13)*(.7+.6*nz);fM=.85;fR=.42;}
-  else if(st<20.5){vec2 f=fract(u/vec2(.6,.8));float r=step(.12,f.x)*step(.3,f.y);fC=mix(vec3(.45),mix(vec3(.62,.07,.06),vec3(.75),step(.8,fract(floor(u.x/9.)*.37+sd))),mix(r,.7,smoothstep(.2,.7,px)));fR=.6;fE=fC*uNight*.25;}
-  else if(st<21.5){fC=vec3(.10,.24,.06)*(.8+.35*step(.5,fract(u.x/11.)))*(.85+.3*nz);fR=.9;fE=fC*uNight*.7;}
+  else if(st<20.5){ // tribun GBK: 0 sandaran di dinding undak, 1 pijakan, 2 kain penutup, 3 dari jauh
+    float q=floor(sd*255.+.5),y=vWPos.y,i=y<15.?(y-2.2)/.352:(y-16.5)/.486;vec2 R=y<15.?vec2(54.4,76.4)+i*vec2(.85,.82):vec2(85.4,106.4)+i*.86,o=(vWPos.xz-vec2(-2257.03,2605.49))/R;float w=atan(o.y,o.x)*6.36619772,g=fract(w),b=floor(w),lt=smoothstep(.066,.060,g),k=h11(b+floor(i/(y<15.?11.:12.))*7.);
+    vec3 c=k<.60?vec3(.52,.045,.040):k<.84?vec3(.66,.66,.64):vec3(.30,.31,.33),bt=vec3(.42,.41,.39)*(.72+.5*nz);fR=.6;
+    if(q<.5){vec2 f=vec2(abs(fract(u.x/.56)-.5)*.56,u.y);float s=smoothstep(.245,.245-.02-px,f.x)*smoothstep(.02,.05+px,f.y)*(1.-lt);fC=mix(bt*.55,c*(.62+.9*f.y)*(.9+.2*h21(vec2(floor(u.x/.56),b))),mix(s,.74,smoothstep(.2,.7,px)));fN.x+=(fract(u.x/.56)-.5)*1.2*s*(1.-smoothstep(.1,.3,px));}
+    else if(q<1.5){float s=smoothstep(.235,.235-.02-px,abs(fract(u.x/.56)-.5)*.56)*smoothstep(.36,.40+px,u.y)*(1.-lt);fC=mix(bt,c*.86,mix(s,.42,smoothstep(.2,.7,px)));fC=mix(fC,vec3(.70,.50,.06),lt*smoothstep(.10,.08,u.y));fR=mix(.9,.55,s);}
+    else if(q<2.5){float l=texture2D(uNoise,vec2(u.x*.21+vWPos.x*.013,y*.02)).r,m=sin(vWPos.x*5.1+l*9.)*.5+.5;fC=mix(vec3(.020,.008,.050),vec3(.095,.030,.21),smoothstep(.2,.9,m*.45+l*.6));fR=.55;fN.x+=(m-.5)*.5*(1.-smoothstep(.1,.4,px));}
+    else if(q>4.5){fC=vec3(.55,.56,.58);fM=.65;fR=.34;}else if(q>3.5){float r=fract((y-.352)/.30834);fC=mix(bt*(.95+.2*texture2D(uNoise,vWPos.xz*.7).r),vec3(.78,.56,.06),smoothstep(.80,.84,r)*step(nz,.5)*step(.352,y));fR=.8;}
+    else{float r=fract(i),z=vWPos.z-2605.49;vec3 pc=mix(vec3(.05,.03,.08),vec3(.30,.24,.34),h21(floor(vWPos.xz*1.6)+floor(y*2.)));fC=mix(c*.55+bt*.2,pc,uKsr.z>.001?.72:0.);fC=mix(fC,vec3(.055,.018,.12),smoothstep(44.,46.,z)*step(.001,uKsr.z));}
+    fE=q>2.5||q<1.5?fC*uNight*(uKsr.z>.001?.03:.25):vec3(0.);}
+  else if(st<21.5){ // lapangan GBK: 0 dari jauh, 1 lantai pelindung rumput saat konser, 2 lantai panggung utama, 3 lantai panggung tengah (hitam mengilap dengan lampu LED)
+    if(sd>.006){vec2 q=vWPos.xz-uKsr.xy,t=vec2(abs(fract(q.x)-.5),abs(fract(q.y)-.5));float sm=max(ln(fract(q.x+.5),.006,px),ln(fract(q.y+.5),.006,px))*(1.-smoothstep(.05,.3,px)),k=h21(floor(q)+.5),r=length(q),a=atan(q.x,q.y),e;fC=vec3(.013,.012,.017)*(.8+.4*k);fR=.15+.10*k*nz;fN=vec2(k-.5,fract(k*7.3)-.5)*.006;
+      if(sd>.010){float b=.40+.60*pow(abs(cos(a*3.)),.55),w=fract(r*.125-uKsB*.25),z=1.-smoothstep(.0,.42,abs(w-.5));e=max(z*z*.55*smoothstep(9.,6.,r),smoothstep(.10+px,.0,abs(r-6.6*b))*(.5+.5*uKsr.w));e=mix(e,(.5+.5*sin(q.y*.9-uKsB*1.5708))*smoothstep(2.6,.4,abs(q.x))*.5,step(8.,r));}
+      else{float w=fract((q.y+abs(q.x)*.35)*.10-uKsB*.25),z=1.-smoothstep(.0,.36,abs(w-.5));e=z*z*.42*smoothstep(26.,14.,abs(q.x))+.30*uKsr.w*exp(-length(q-vec2(0.,45.))*.16);}
+      float bk=1.;for(int i=0;i<7;i++){vec2 d=q-uKsK[i].xy;bk*=1.-uKsK[i].z*exp(-dot(d,d)*5.5);}fC*=bk;fR=mix(.30,fR,bk);e*=bk;fE=(uKsC[0]*(.55+.45*sin(r*.21-uKsB*.39))+uKsC[1]*(.55-.45*sin(r*.21-uKsB*.39)))*e*(.82+.36*k)*(1.-.75*sm)*mix(1.,.55+.9*smoothstep(.5,.2,max(t.x,t.y)),1.-smoothstep(.1,.5,px))*uKsr.z*1.5*nyala(vWPos);}
+    else if(sd>.002){vec2 w=vWPos.xz,t=w/vec2(1.2,2.4);t.y+=.5*mod(floor(t.x),2.);vec2 f=fract(t);float k=h21(floor(t)),l=max(ln(f.x,.012,px*.8),ln(f.y,.006,px*.4))*(1.-smoothstep(.05,.3,px)),d=texture2D(uNoise,w*.043).r,e=texture2D(uNoise,w*.61).g;fC=vec3(.105,.102,.112)*(.80+.25*k)*(.72+.5*d+.16*e)*(1.-.62*l);fR=mix(.42,.72,smoothstep(.35,.7,d*.6+e*.4));fN=(vec2(e,texture2D(uNoise,w*.57+.4).b)-.5)*.10*(1.-smoothstep(.03,.15,px));
+      vec2 q=vWPos.xz-vec2(-2257.03,2605.49);float g=length(q/vec2(54.,76.));fC=mix(fC,vec3(.62,.50,.05),ln(fract(g*9.),.004,px*.12)*step(.93,g)*step(g,.99)*.8);}
+    else if(uKsr.z>.001){fC=mix(vec3(.035,.032,.045),vec3(.22,.17,.26),h21(floor(vWPos.xz*1.4))*.6);fR=.9;}
+    else{fC=vec3(.10,.24,.06)*(.8+.35*step(.5,fract(u.x/11.)))*(.85+.3*nz);fR=.9;fE=fC*uNight*.7;}}
   else if(st<22.5){ // genteng tanah liat
     float k=fract(sd*23.);vec3 b=k<.55?vec3(.46,.21,.12):k<.8?vec3(.33,.17,.12):k<.93?vec3(.38,.33,.29):vec3(.2,.27,.33);float a=smoothstep(.12,.3,px);float r=fract(u.y/.34),c=fract(u.x/.27);fC=b*(.5+.75*nz+.2*st2)*(.85+.3*h21(floor(u/vec2(.27,.34)))*(1.-a));fC*=mix(.7+.5*r,1.,a);fN=vec2(cos(c*6.28)*.35,-.2)*(1.-a);fR=.82;}
   else if(st>23.5)khusus(st,sd,rn,H,u,px,nz);
