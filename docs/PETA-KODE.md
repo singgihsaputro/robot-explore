@@ -8,6 +8,14 @@ Dua simulasi akhir zaman: tanda-tanda kiamat yang disebut di Al-Qur'an, dan incu
 
 - `LANGIT` 9, `DIDIH` 67, `gunungGeo()` 71 (dalam), `AKHIR` 81, `siapBumi()` 83, `gunungAngkat()` 85, `rekah()` 89, `terangkat()` 94, `pecahan()` 98, `panggung()` 103, `arahLangit()` 104, `sapuDebu()` 106, `pentalSemua()` 107, `acakRuntuh()` 109, `redaAkhir()` 111, `bersihAkhir()` 112, `m_kiamat()` 115, `puncakKiamat()` 121, `u_kiamat()` 125, `gerakGunung()` 146, `m_incursion()` 154, `bumiHancur()` 157, `bertabrakan()` 158, `u_incursion()` 159, `duaKota()` 183, `laporanAkhir()` 194
 
+## src/ambil.js
+
+Mengambil alih kendaraan orang lain saat menjadi manusia: mencari yang terdekat, naik, mengemudi mobil dan motor, menabrak, lalu turun. (133 baris, 23 KB)
+
+- `kejar()` 128
+
+**class Ambil** (17): `nama(k)` 20, `jarak(c, p)` 22, `cari()` 24, `pandu(dt)` 29, `tombol()` 31, `panggil()` 33, `naik(k, langsung)` 37, `turunkan(c, sisi = 1, maju = .2)` 43, `jalanDekat(c)` 45, `minta()` 47, `tepi(c)` 49, `turun(pental, cebur)` 53, `pulih()` 57, `pental(c, x, y, z)` 59, `pindah()` 61, `kunci(k)` 63, `klakson()` 65, `lepas()` 67, `jalan(dt)` 70, `darat(c, dt)` 76, `tubuh(c, r, dt, f, ix)` 105, `benturan(c, i, x, z)` 110, `mobilLain(c, r)` 112, `orangLewat(c, r, dt)` 121
+
 ## src/angin.js
 
 Angin: satu medan untuk seluruh dunia. Pohon, kain, rambut, debu, hujan, bendera, dan suara membaca nilai yang sama. (41 baris, 4 KB)
@@ -24,9 +32,9 @@ Luar angkasa: Tata Surya dengan jarak, arah, dan ukuran sebenarnya pada tanggal 
 
 ## src/audio.js
 
-Semua suara disintesis langsung (WebAudio): langkah, auman, ledakan, mesin, laut, dan ambien berlaras pelog acak. (91 baris, 22 KB)
+Semua suara disintesis langsung (WebAudio): langkah, auman, ledakan, mesin, laut, dan ambien berlaras pelog acak. (94 baris, 22 KB)
 
-**class Sfx** (3): `start()` 5, `mute(v)` 13, `volume(v)` 14, `lim(k, s)` 15, `noise(dur, type, f0, f1, vol, o = {})` 16, `tone(dur, type, f0, f1, vol, o = {})` 17, `att(d)` 18, `play(n, d = 0, k = 1)` 19, `bunyi(n, a)` 22, `sangka(a, T, f0)` 74, `diam()` 83, `roar(a)` 84, `gong(f, v, d, at)` 85, `update(s)` 86
+**class Sfx** (3): `start()` 5, `mute(v)` 13, `volume(v)` 14, `lim(k, s)` 15, `noise(dur, type, f0, f1, vol, o = {})` 16, `tone(dur, type, f0, f1, vol, o = {})` 17, `att(d)` 18, `play(n, d = 0, k = 1)` 19, `bunyi(n, a)` 22, `klakson(nada, k)` 75, `sangka(a, T, f0)` 77, `diam()` 86, `roar(a)` 87, `gong(f, v, d, at)` 88, `update(s)` 89
 
 ## src/awan.js
 
@@ -48,7 +56,7 @@ Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame)
 
 ## src/bencana.js
 
-Simulasi bencana: gempa, tornado, meteor, nuklir, tsunami, letusan gunung, kiamat, dan incursion, lengkap dengan akibatnya pada kota. (338 baris, 84 KB)
+Simulasi bencana: gempa, tornado, meteor, nuklir, tsunami, letusan gunung, kiamat, dan incursion, lengkap dengan akibatnya pada kota. (338 baris, 85 KB)
 
 - `JENIS` 8
 
@@ -150,9 +158,9 @@ Tanda hidup semua karakter: kedip, lirikan, menoleh sendiri, napas yang makin be
 
 ## src/human.js
 
-Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat. (151 baris, 33 KB)
+Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat. (150 baris, 32 KB)
 
-- `SLOT_ORANG` 13, `SET_ORANG` 20, `badan()` 27, `KAIN` 45, `BAHAN` 55, `halangan()` 120, `langkah()` 127, `kamera()` 147 (dalam)
+- `SLOT_ORANG` 13, `SET_ORANG` 20, `badan()` 27, `KAIN` 45, `BAHAN` 55, `halangan()` 120, `langkah()` 127, `kamera()` 146 (dalam)
 
 **class Orang** (84): `repaint()` 91, `build()` 92, `bangun()` 94, `siapkan()` 96, `set(k, v)` 97, `useSet(n)` 98, `name` 99, `color(i, c)` 100, `start()` 101, `hidupi(dt, s)` 103, `update(dt, s)` 108
 
@@ -220,7 +228,7 @@ Permukaan lantai luar: bata paving bersilang untuk plaza dan jalur taman, pelat 
 
 Raksasa Jakarta: perakitan semua modul dan putaran utama. (117 baris, 28 KB)
 
-**class Game** (25): `boot()` 26, `simpan` 34, `simpanJam()` 35, `pernah(k)` 36, `once(k, s, f)` 37, `hooks()` 38, `events()` 58, `key(k)` 66, `motor()` 69, `pulih()` 71, `press(k, v)` 72, `act(a, v)` 73, `go(s)` 81, `lihat(p)` 82, `travel(x, z, n, yaw)` 83, `save()` 84, `load()` 85, `slotOk(k, q, v)` 86, `tick(dt)` 88, `petir(dt)` 100, `perf()` 102
+**class Game** (26): `boot()` 27, `simpan` 35, `simpanJam()` 36, `pernah(k)` 37, `once(k, s, f)` 38, `hooks()` 39, `events()` 59, `key(k)` 67, `pulih()` 71, `press(k, v)` 72, `act(a, v)` 73, `go(s)` 81, `lihat(p)` 82, `travel(x, z, n, yaw)` 83, `save()` 84, `load()` 85, `slotOk(k, q, v)` 86, `tick(dt)` 88, `petir(dt)` 100, `perf()` 102
 
 ## src/mech.js
 
@@ -240,11 +248,11 @@ Menara-menara Jakarta di seberang: hanya ada di dunia satunya. Semua bentuknya r
 
 ## src/mobil.js
 
-Badan kendaraan jalan raya: kulit melengkung dari irisan melintang, lengkung roda, kaca, lampu, velg. Rancangan umum, bukan merek tertentu. (103 baris, 19 KB)
+Badan kendaraan jalan raya: kulit melengkung dari irisan melintang, lengkung roda, kaca, lampu, velg. Rancangan umum, bukan merek tertentu. (171 baris, 36 KB)
 
-- `badan()` 34 (dalam), `mpv()` 51 (dalam), `sedan()` 62 (dalam), `bis()` 72 (dalam), `truk()` 82 (dalam), `bajaj()` 91 (dalam), `mobilBaru` 102
+- `badan()` 44 (dalam), `mpv()` 61 (dalam), `sedan()` 72 (dalam), `bis()` 82 (dalam), `truk()` 92 (dalam), `bajaj()` 101 (dalam), `hatch()` 112 (dalam), `suv()` 121 (dalam), `pikap()` 130 (dalam), `angkot()` 139 (dalam), `sport()` 148 (dalam), `bak()` 157 (dalam), `taksi()` 167 (dalam), `mobilBaru` 170
 
-**class Jala** (8): `muka(k, s, ...v)` 11, `dua(k, s, ...v)` 13, `kotak(k, x0, x1, y0, y1, z0, z1, t = 0)` 15, `putar(R, y, z, n, s, a0 = 0)` 17, `roda(x, r, z, w, jari = 5, n = 18)` 19, `lampu(k, x, y, z, r, d, n = 12)` 25, `geo()` 26
+**class Jala** (8): `muka(k, s, ...v)` 12, `luar(k, s, c, ...v)` 14, `batang(k, a, b, r0, r1 = r0, n = 8, s = 11)` 16, `loft(k, s, S, n = 7)` 18, `dua(k, s, ...v)` 20, `kotak(k, x0, x1, y0, y1, z0, z1, t = 0)` 22, `putar(R, y, z, n, s, a0 = 0)` 24, `roda(x, r, z, w, jari = 5, n = 18)` 26, `roda1(x, r, z, w, jari, n)` 27, `lampu(k, x, y, z, r, d, n = 12)` 33, `cermin()` 35, `geo()` 36
 
 ## src/padat.js
 
@@ -286,19 +294,25 @@ Pencakar langit Jakarta Pusat dan Selatan: SCBD, Sudirman, Thamrin, Kuningan, Bl
 
 ## src/people.js
 
-Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu bangun lagi. Tidak ada korban. (68 baris, 17 KB)
+Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu bangun lagi. Tidak ada korban. (65 baris, 16 KB)
 
-- `motor()` 62
+- `pengendaraMotor()` 64
 
-**class Warga** (11): `ok(e)` 26, `add(o)` 27, `spawn(P, first)` 28, `tenang()` 33, `eject(c, n, toss)` 35, `toss(c, dx, dz, v)` 36, `path(c, o)` 37, `rejoin(c)` 38, `hit(p, r, k = 1)` 39, `update(dt, P, spd)` 40
+**class Warga** (11): `ok(e)` 26, `add(o)` 27, `spawn(P, first)` 28, `tenang()` 33, `eject(c, n, toss)` 35, `pental(c, dx, dz, v)` 37, `toss(c, dx, dz, v)` 38, `path(c, o)` 39, `rejoin(c)` 40, `hit(p, r, k = 1)` 41, `update(dt, P, spd)` 42
 
 ## src/player.js
 
-Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (242 baris, 51 KB)
+Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (245 baris, 52 KB)
 
-- `SPEC` 20, `TOMBOL` 35, `WARGA` 37, `URUT` 38, `AKSI` 40
+- `SPEC` 21, `TOMBOL` 36, `WARGA` 38, `URUT` 39, `AKSI` 41
 
-**class Player** (55): `m` 60, `sp` 61, `back` 62, `manusia` 63, `sakti` 65, `bebas(x, z)` 67, `lensa()` 69, `ruang(x, z, yaw, pit, atas = 0)` 71, `pijak(x, z, yaw)` 77, `menata(dt)` 85, `warp(x, z, yaw, kam)` 89, `lepas()` 91, `dekat()` 92, `ubah()` 94, `naik()` 96, `swap(t)` 98, `tint()` 110, `aimRay()` 111, `target(max = 900)` 112, `kuasa(k)` 114, `hit(p, r, k, dir, o)` 116, `can(n, cd, en = 0)` 119, `melee()` 120, `retak(q, r)` 131, `strike(p, r, k, f)` 132, `later(t, f)` 133, `cannon(i)` 134, `fire(p, v, o)` 135, `shoot()` 136, `special()` 141, `beam()` 145, `update(dt, look)` 148, `tabrak(S, spd)` 184, `dobrak(h, v, spd)` 199, `sayap(S, dt)` 204, `injak(S, dt, spd, g2)` 209, `fly()` 214, `suar(dt)` 216, `toggleFly()` 223, `embus(m)` 225, `tiup()` 227, `step(L, spd)` 228, `trails(m)` 229, `doBeam(dt, m)` 230, `camera(dt, spd)` 231
+**class Player** (57): `m` 62, `sp` 63, `back` 64, `manusia` 65, `sakti` 67, `bebas(x, z)` 69, `lensa()` 71, `ruang(x, z, yaw, pit, atas = 0)` 73, `pijak(x, z, yaw)` 79, `menata(dt)` 87, `warp(x, z, yaw, kam)` 91, `lepas()` 93, `dekat()` 94, `ubah()` 96, `naik()` 98, `swap(t)` 100, `tint()` 112, `aimRay()` 113, `target(max = 900)` 114, `kuasa(k)` 116, `hit(p, r, k, dir, o)` 118, `can(n, cd, en = 0)` 121, `melee()` 122, `retak(q, r)` 133, `strike(p, r, k, f)` 134, `later(t, f)` 135, `cannon(i)` 136, `fire(p, v, o)` 137, `shoot()` 138, `special()` 143, `beam()` 147, `update(dt, look)` 150, `tabrak(S, spd)` 186, `dobrak(h, v, spd)` 201, `sayap(S, dt)` 206, `injak(S, dt, spd, g2)` 211, `fly()` 216, `suar(dt)` 218, `toggleFly()` 226, `embus(m)` 228, `tiup()` 230, `step(L, spd)` 231, `trails(m)` 232, `doBeam(dt, m)` 233, `camera(dt, spd)` 234
+
+## src/ragam.js
+
+Daftar ragam kendaraan jalan raya: ukuran, peluang muncul, warna, dan sifat kemudinya. Rancangan umum tanpa merek. (26 baris, 3 KB)
+
+- `RAGAM` 6, `acak()` 25
 
 ## src/rakit.js
 
@@ -327,6 +341,12 @@ Bagian 3D di dinding dan atap sekitar kamera: bingkai dan topi jendela, balkon, 
 **class Kolam** (110): `besar(n)` 112, `ambil()` 116, `lepas(i)` 117, `kirim()` 118
 
 **class Rinci** (130): `tulis(b, x, y, z, yaw, w, h, d, kd, warna, hu = 0, q3 = 0, zo = 0, miring = 0)` 136, `pada(b, D, u, v, w, h, d, kd, warna, hu, q3, zo, miring)` 141, `balok(a, b, w, h, kd, warna)` 143, `dinding(D, st, k)` 146, `jendela(D, u, v, hx, hy, topi, wr, w2, alum = 0)` 153, `ac(D, u, v, a)` 154, `ruko(D, k, kb, ada, petak, lantai, batas)` 155, `hunian(D, k, kb, ada, petak, lantai)` 165, `susun(D, k, kb, petak, lantai)` 176, `kantor(D, k, kb, petak, lantai, batas)` 187, `kaca(D, k, kb, ada, lantai, batas)` 192, `dinas(D, k, kb, petak, lantai, batas)` 196, `mal(D, k, kb, ada, batas)` 200, `atap(q, y, s, k)` 207, `toren(x, y, z, yaw, a, kaki, kl)` 221, `antena(x, y, z, yaw, h)` 225, `jemuran(x, y, z, yaw, s)` 226, `buntu(x, z, y)` 229, `panel(s, i, k)` 230, `lis(st, s)` 238, `rumah(T, i, k)` 239, `daftar()` 261, `pindai(c, R)` 265, `buang(q)` 275, `buat([, s, j, k])` 276, `segarkan(s)` 281, `update(dt, P, lihat)` 284
+
+## src/roda2.js
+
+Sepeda motor: bebek, matic, sport, dan trail. Rancangan umum, bukan merek tertentu. Letak jok, setang, dan pijakan sama supaya satu pose duduk pas di semuanya. Ditulis dengan +x di kanan, lalu dicerminkan karena di gim ini kiri kendaraan ada di +x. (65 baris, 17 KB)
+
+- `roda()` 6 (dalam), `setang()` 15 (dalam), `bebek()` 21 (dalam), `matic()` 34 (dalam), `sport()` 45 (dalam), `trail()` 56 (dalam), `motorBaru` 64
 
 ## src/rumput.js
 
@@ -394,9 +414,9 @@ Tiga kepala GATOT, rancangan asli bergaya satria wayang: alis menukik, mata sipi
 
 ## src/traffic.js
 
-Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (91 baris, 23 KB)
+Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (97 baris, 27 KB)
 
-**class Traffic** (11): `bayang(n)` 36, `tile(k, T)` 37, `drop(k)` 38, `at(e, s, o)` 39, `samping(c)` 41, `petak()` 43, `sekitar(x, z, r, f)` 44, `tumpuk(a, b, m = 0)` 46, `pilih(c)` 48, `penuh(c)` 50, `jaga(c, go)` 52, `tendang(p, r, v)` 62, `spawn(P, first)` 63, `bersih()` 67, `hit(p, r, k = 1)` 69, `update(dt, P, D)` 70
+**class Traffic** (12): `bayang(n)` 40, `tile(k, T)` 41, `drop(k)` 42, `at(e, s, o)` 43, `samping(c)` 45, `petak()` 47, `sekitar(x, z, r, f)` 48, `tumpuk(a, b, m = 0, h)` 50, `pilih(c)` 52, `penuh(c)` 54, `jaga(c, go)` 56, `tendang(p, r, v)` 66, `spawn(P, first)` 67, `bersih()` 71, `hit(p, r, k = 1)` 73, `update(dt, P, D)` 74
 
 ## src/trio.js
 
@@ -432,11 +452,11 @@ Dasar robot yang bisa berubah bentuk: rangka humanoid, pose, dan "keping" (pelat
 
 ## src/ui.js
 
-Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (172 baris, 43 KB)
+Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (178 baris, 45 KB)
 
-- `QRIS` 19, `KET` 26, `MODE` 46
+- `QRIS` 20, `KET` 27, `MODE` 47
 
-**class UI** (47): `toast(a, b = '', big)` 49, `bind()` 50, `opsi(k, q)` 61, `bilah()` 63, `slot(k)` 64, `char()` 66, `profil(t)` 73, `pilih(box)` 74, `dukung()` 77, `rail(s)` 79, `kual()` 80, `atur1()` 81, `geser(i)` 82, `atur()` 83, `bantu()` 84, `ajar(dt)` 89, `sim()` 96, `simbar()` 101, `seberang()` 103, `simisi()` 104, `akibat()` 105, `fade(tunggu)` 110, `waktu()` 112, `jamT()` 116, `tele()` 118, `daftar()` 125, `simpanSini()` 131, `base(city)` 133, `openMap(P)` 134, `drawMap()` 135, `arrow(x, a, b, yaw, r)` 141, `minimap()` 142, `local(p, R)` 149, `megah()` 151, `street()` 152, `angkasa()` 154, `angk()` 155, `tuju()` 158, `update(dt)` 159, `hangar()` 164
+**class UI** (48): `toast(a, b = '', big)` 50, `bind()` 51, `opsi(k, q)` 62, `bilah()` 64, `slot(k)` 65, `char()` 67, `profil(t)` 74, `pilih(box)` 75, `dukung()` 78, `rail(s)` 80, `kual()` 81, `atur1()` 82, `geser(i)` 83, `atur()` 84, `bantu()` 85, `ajar(dt)` 90, `sim()` 97, `simbar()` 102, `seberang()` 104, `simisi()` 105, `akibat()` 106, `fade(tunggu)` 111, `waktu()` 113, `jamT()` 117, `tele()` 119, `daftar()` 126, `simpanSini()` 132, `base(city)` 134, `openMap(P)` 135, `drawMap()` 136, `arrow(x, a, b, yaw, r)` 142, `minimap()` 143, `local(p, R)` 150, `megah()` 152, `street()` 153, `angkasa()` 155, `angk()` 156, `tuju()` 159, `ajakNaik()` 161, `update(dt)` 165, `hangar()` 170
 
 ## src/wajah.js
 

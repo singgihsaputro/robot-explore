@@ -33,6 +33,8 @@ export class Warga {
   tenang() { for (const c of this.L) { c.pn = 0; c.re = 0; if (c.st === 2) c.st = 0; } }
   /** orang keluar dari kendaraan */
   eject(c, n, toss) { for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, a = c.a || 0, q = this.add({ e: c.e, s: clamp(c.s, 0, c.e.len), side: s, x: c.x + Math.cos(a) * s * 1.5, y: c.y, z: c.z - Math.sin(a) * s * 1.5, st: 2, pn: rnd(14, 24) }); if (!q) return; if (toss) this.toss(q, Math.cos(a) * s, -Math.sin(a) * s, rnd(3, 6)); else this.rejoin(q); } }
+  /** pengendara motor c terlempar ke arah (dx, dz) */
+  pental(c, dx, dz, v) { if (!c.e) return; const q = this.add({ e: c.e, s: clamp(c.s, 0, c.e.len), side: 1, x: c.x, y: c.y + .5, z: c.z, st: 2, pn: rnd(14, 24) }); if (q) this.toss(q, dx, dz, v); }
   toss(c, dx, dz, v) { c.st = 3; c.t = 0; c.vx = dx * v + rnd(-1, 1); c.vz = dz * v + rnd(-1, 1); c.vy = 2.5 + v * .38; c.tw = rnd(3, 7) * (Math.random() < .5 ? 1 : -1); c.a = Math.atan2(-dx, -dz); c.pn = rnd(14, 24); c.film = 0; }
   path(c, o) { this.tr.at(c.e, c.s, o); const w = c.e.w / 2 + (c.tepi ? -.35 : .9 + c.lt * 1.5), l = c.side * (c.lf = (c.lf ?? w) + ((c.st === 2 ? w * (.15 + c.lt * .9) : w) - (c.lf ?? w)) * .03); o.tx = o.x + o.dz * l; o.tz = o.z - o.dx * l; if (!((c.cek = (c.cek ?? 0) - 1) > 0)) { c.cek = 9 + (Math.random() * 8 | 0); const s = c.side * (c.e.w / 2 + .9 + c.lt * 1.5), a = this.city.kali(o.x + o.dz * s, o.z - o.dx * s); c.tepi = a && a.j ? 1 : 0; } return o; } // trotoar di tepi kali: merapat ke jalan
   rejoin(c) { const o = this.path(c, {}); c.ox = c.x - o.tx; c.oz = c.z - o.tz; }
@@ -58,10 +60,5 @@ export class Warga {
     for (const k of this.K) for (const G of [k.jauh, k.titik, k.dekat]) if (G) { G.g.instanceCount = G.n; if (G.w) G.w.instanceCount = G.n; G.m.visible = G.n > 0; if (G.n) G.iA.needsUpdate = G.iB.needsUpdate = G.iC.needsUpdate = true; }
   }
 }
-/** sepeda motor bebek dan pengendaranya; tanda bahan sama dengan kendaraan lain (aD) */
-export function motor(tanpa) {
-  const T = (k) => [k, 255, 0, 0], m = new Mold(), r = new Mold(); for (const z of [.62, -.6]) { m.cone(T(2), [-.05, .29, z], [.05, .29, z], .29, .29, 18, .05).cone(T(4), [-.058, .29, z], [.058, .29, z], .17, .17, 14, .03).cone(T(2), [-.07, .29, z], [.07, .29, z], .05, .05, 8, .1); }
-  m.box(T(0), 0, .62, .4, .34, .5, .1, .8, -.08).box(T(0), 0, .34, .1, .26, .12, .56).box(T(0), 0, .55, -.38, .27, .26, .72, .9).box(T(2), 0, .73, -.28, .27, .1, .78, .85).box(T(0), 0, .93, .36, .3, .2, .2, .6).box(T(5), 0, .92, .475, .15, .1, .04).box(T(7), 0, .62, -.77, .16, .07, .05).box(T(4), 0, .45, -.8, .2, .1, .02).box(T(0), 0, .6, .64, .12, .05, .3).cone(T(2), [-.32, 1.0, .27], [.32, 1.0, .27], .018, .018, 5).cone(T(4), [.15, .3, -.1], [.15, .34, -.8], .035, .05, 6).cone(T(4), [0, .29, .62], [0, .85, .42], .035, .04, 5);
-  if (!tanpa) pengendara(r, (b) => b < .5 || b > 23.5 ? T(3) : b < 1.5 || b > 18.5 && b < 19.5 || b === 11 ? T(0) : T(2), T(1), T(2));
-  return [m.geo('aD', 4), r.geo('aD', 4)];
-}
+/** pengendara motor lalu lintas; tanda bahan sama dengan kendaraan lain (aD), rinci = kehalusan badan */
+export function pengendaraMotor(rinci) { const T = (k) => [k, 255, 0, 0], r = new Mold(); pengendara(r, (b) => b < .5 || b > 23.5 ? T(3) : b < 1.5 || b > 18.5 && b < 19.5 || b === 11 ? T(0) : T(2), T(1), T(2), rinci); return r.geo('aD', 4); }

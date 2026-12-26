@@ -9,7 +9,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **CAKRABAYU**: kesatria bermahkota Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
 - **KALAGENI**: raksasa bertanduk yang terilhami Batara Kala dan berubah menjadi hypercar. Ia bisa menyelip, menabrak gedung, dan memakai nitro.
 - **WALUKU**: kapal antarplanet sepanjang 33 m, dinamai dari rasi bajak (Orion) penanda musim tanam di Jawa. Haluannya terbelah seperti mata bajak dan tiga lengkung cahaya berputar di buritan.
-- **Manusia**: warga setinggi 1,7 m yang bisa berjalan, naik motor, dan berenang. Badannya punya 22 tulang, tangan berjari, kain berlipat, dan rambut berhelai. Warga di jalan memakai tubuh yang sama dengan tiga tingkat detail.
+- **Manusia**: warga setinggi 1,7 m yang bisa berjalan, berenang, dan mengambil alih mobil, motor, bus, atau bajaj mana pun di jalan. Badannya punya 22 tulang, tangan berjari, kain berlipat, dan rambut berhelai. Warga di jalan memakai tubuh yang sama dengan tiga tingkat detail.
 
 Tekan `V` untuk berubah wujud. Pelat bodi jet dan mobil adalah zirah yang sama dengan yang dipakai robotnya, dan setiap pelat berpindah tempat saat berubah.
 
@@ -55,7 +55,7 @@ Pilih WALUKU (tombol `=`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. 
 - Ikon yang dimodelkan khusus: kawasan Bundaran HI, Blok M (Pasaraya, Blok M Plaza, Blok M Square, terminal, Taman Literasi), One Belpark, Wisma 46, Kota Tua, Katedral, Pancoran, DPR, PIK, Jembatan Cinta, Pulau Pramuka, sampai mercusuar Pulau Sebira.
 - Waktu bisa diatur dari pagi sampai malam, lengkap dengan hujan dan lampu kota.
 - Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
-- Lalu lintas berisi MPV, sedan, bus, truk, bajaj, dan motor rancangan sendiri tanpa merek. Yang dekat memakai model rinci, yang jauh model ringan.
+- Lalu lintas berisi 16 ragam kendaraan rancangan sendiri tanpa merek: mobil keluarga, SUV, pikap, angkot, taksi, sedan, mobil sport, bus, truk, bajaj, motor bebek, matic, sport, dan trail. Semuanya bisa dikemudikan pemain, bisa penyok, dan rodanya benar-benar berputar.
 - 665 gedung tinggi di Jakarta Pusat dan Selatan punya fasad, mahkota, dan lobi sendiri. Pasaraya, kantor Gojek di Blok M, dan kawasan SCBD dimodelkan lebih rinci.
 - Teleport ke puluhan lokasi, dan **Pulihkan kota** untuk mendirikan lagi semua bangunan yang roboh.
 
@@ -112,7 +112,7 @@ Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 | P / N / H | Mode foto / suara / bantuan |
 | U | Menyeberang ke Jakarta satunya (simulasi Incursion) |
 
-Saat menjadi manusia: F naik atau turun motor, E merekam dengan ponsel, Q melambai.
+Saat menjadi manusia: F naik kendaraan terdekat (atau motor sendiri), E merekam dengan ponsel, Q melambai. Saat menyetir: W S gas dan rem, A D belok, Shift ngebut, Spasi rem tangan, Q klakson, E jarak kamera, F turun.
 
 Di HP, kontrol sentuh muncul otomatis.
 

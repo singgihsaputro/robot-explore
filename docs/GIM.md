@@ -16,7 +16,7 @@ Kecepatan dalam meter per detik (kalikan 3,6 untuk km/jam). Sumber: `SPEC` dan `
 | 4 | SULUHAN | 17,5 m | 6,5 / 23 / 62 | 66 / 190 | Kesatria suar bersayap cahaya |
 | 5 | CAKRABAYU | 17 m | 9 / 30 / 66 | 76 / 190 | `V` menjadi jet tempur |
 | 6 | KALAGENI | 10,8 m | 6,2 / 21 / 52 | 50 / 125 | `V` menjadi mobil balap |
-| 7 | Manusia | 1,75 m | 1,45 / 3,6 / 6,8 | tidak | `F` naik motor, `E` merekam |
+| 7 | Manusia | 1,75 m | 1,45 / 3,6 / 6,8 | tidak | `F` naik kendaraan apa pun di jalan, `E` merekam |
 | 8 | GUNTUR | 1,85 m | lari 44 | 46 / 372 | Ksatria badai berpalu |
 | 9 | TOKEK | 1,85 m | lari 31 | tidak | Memanjat dinding, berayun dengan getah |
 | 0 | BAJRA | 1,85 m | lari 30 | 52 / 300 | Berzirah porselen |
@@ -50,6 +50,23 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 | WALUKU | Plasma | Torpedo | Gravitasi | Ke angkasa |
 
 ![CAKRABAYU sebagai jet](gambar/monas-jet.jpg)
+
+## Mengambil alih kendaraan
+
+Sebagai manusia, dekati mobil atau motor mana pun lalu tekan `F`. Pengemudinya turun dengan selamat dan pemain langsung menyetir. Kalau tidak ada kendaraan di dekatnya, motor sendiri yang datang. Datanya ada di `RAGAM` pada `src/ragam.js`; laju di bawah dalam km/jam.
+
+| Kendaraan | Laju penuh | Kendaraan | Laju penuh |
+| --- | --- | --- | --- |
+| Mobil keluarga | 169 | Truk bak | 115 |
+| Mobil kecil | 173 | Bus | 119 |
+| SUV | 187 | Bajaj | 72 |
+| Angkot | 130 | Motor bebek | 119 |
+| Pikap | 151 | Motor matic | 122 |
+| Sedan | 209 | Motor sport | 259 |
+| Taksi | 187 | Motor trail | 144 |
+| Mobil sport | 317 | Truk boks | 112 |
+
+Sambil menyetir: `W` `S` gas, rem, mundur; `A` `D` belok; `Shift` ngebut; `Spasi` rem tangan; `Q` atau klik kiri klakson (orang di depan minggir); `E` jarak kamera; `F` turun. Kendaraan bisa penyok dan berasap, mendorong kendaraan lain, dan tercebur ke kali. Benturan keras saat naik motor membuat pemain terpental, lalu bangun lagi.
 
 ## Tombol
 
@@ -111,7 +128,7 @@ WALUKU keluar dari atmosfer dengan `E`. Bumi, Bulan, Mars, Jupiter, dan Saturnus
 
 ## Kota yang hidup
 
-- Lalu lintas mengikuti jaringan jalan asli, termasuk jalan layang. Kendaraan bisa terpental dan menjadi rongsokan.
+- Lalu lintas mengikuti jaringan jalan asli, termasuk jalan layang. Ada 16 ragam kendaraan, dari bajaj sampai mobil sport. Semuanya bisa terpental, penyok, menjadi rongsokan, atau diambil alih.
 - Warga berjalan di trotoar, merekam dengan ponsel, lalu lari saat robot mendekat. Yang terpental bangun lagi.
 - Kali dan kolam benar-benar cekung, dengan dinding batu, jembatan, dan kanstin di tepi jalan. Orang bisa tercebur, berenang, lalu naik lagi; robot bisa menyeberang.
 - Waktu bisa diatur dari 0 sampai 24 jam atau berjalan sendiri. Hujan membuat jalan basah dan memantul.

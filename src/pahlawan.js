@@ -47,13 +47,13 @@ export class Pahlawan extends Orang {
     const dp = depthOf({ key: 'ksatria', vp: RANGKA, vt: 'vec3 pN=normal;ksatria(transformed,pN);' }, u); this.g = new THREE.Group(); this.root.add(this.g); const mk = (p) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), this.hm); m.customDepthMaterial = dp; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; p.add(m); return m; }; this.hb = mk(this.g); this.pl = mk(this.root); this.pl.matrixAutoUpdate = false; if (o.alat) this.pl.geometry = o.alat().geo('aB', 2);
     if (o.kain) this.kain(o.kain); else this.jb = { visible: false }; this.S = {}; for (const k of SENDI) this.S[k] = [0, 0, 0]; Object.assign(this.S, { tilt: 0, roll: 0, dy: 0, wr: 1 }); this.tj = new V3(); this.g.visible = this.pl.visible = false; this.build(); this.repaint();
   }
-  repaint() { this.pal.forEach((p, i) => { this.hu?.uW.value[i].set(p); this.u.uW.value[i].set(i < 3 ? (this.o?.sipil || ['#444'])[i % 3] || '#888' : p); }); if (this.o) this.bm?.color.set(this.o.sipil[0]); }
+  repaint() { this.pal.forEach((p, i) => { this.hu?.uW.value[i].set(p); this.u.uW.value[i].set(i < 3 ? (this.o?.sipil || ['#444'])[i % 3] || '#888' : p); }); }
   build() { const c = this.cfg, k = this.cfg; this.cfg = { ...c, atasan: 'jaket', bawahan: 'panjang', bawaan: 'kosong', ...this.o?.baju }; super.build(); this.cfg = k; if (!this.hb) return; const g = this.o.badan(c).geo('aB', 2); this.trih = g.index.count / 3; this.hb.geometry.dispose(); this.hb.geometry = g; this.hu.uAx.value = c.sosok === 'wanita' ? .166 : .188; this.hu.uBt.value = c.sosok === 'wanita' ? 2 : 0; }
   useSet(n) { const [c, p] = this.o.sets[n]; this.cfg = { ...c }; this.pal = [...p]; this.repaint(); this.build(); }
   color(i, c) { this.pal[i] = c; this.repaint(); }
   start(name, dur, o = {}) { this.act = { name, dur, t: 0, ...o }; }
   /** pindah wujud seketika */
-  jadi(v) { this.hero = v ? 1 : 0; this.ub = null; this.act = null; this.u.uPot.value.y = this.hu.uPot.value.y = 0; this.mesh.visible = !v; this.g.visible = !!v; this.pl.visible = !!v && !!this.o.alat; this.jb.visible = !!v; this.sy = 0; this.palu = 'tangan'; this.jt = 0; if (v) this.bike.visible = false; }
+  jadi(v) { this.hero = v ? 1 : 0; this.ub = null; this.act = null; this.u.uPot.value.y = this.hu.uPot.value.y = 0; this.mesh.visible = !v; this.g.visible = !!v; this.pl.visible = !!v && !!this.o.alat; this.jb.visible = !!v; this.sy = 0; this.palu = 'tangan'; this.jt = 0; }
   /** pergantian wujud: garis cahaya naik dari kaki ke kepala */
   berubah(v) { this.jadi(1); this.hero = v ? 1 : 0; this.ub = { v, t: 0 }; this.mesh.visible = true; this.jt = 0; }
   // ---------- jubah: kain titik massa, ruang searah dunia dengan titik nol di kaki ----------

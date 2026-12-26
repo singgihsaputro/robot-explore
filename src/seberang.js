@@ -37,7 +37,7 @@ export class Seberang {
   /** menembus selaput: atas jadi bawah */
   lewat() {
     const { P, env, city: C, fx, sfx, ui, traffic, ppl, bc } = this.G, c = P.cam, H = this.H; bc.batal(); this.sem ^= 1; C.semesta(this.sem); this.mat.uniforms.uR.value.set(P.pos.x, P.pos.z, U.uTime.value, 0); P.pos.y = Math.min(H - P.pos.y, H / 2 - 1.5); P.vel.y = -Math.abs(P.vel.y); if (c.t) c.t.y = H - c.t.y; c.pitch = clamp(-c.pitch, .1, .9); if (P.pit) P.pit = -Math.abs(P.pit); P.py = undefined; P.lepas(); P.q = null;
-    this.rol = PI * (Math.random() < .5 ? -1 : 1); this.jeda = 2.6; this.tahan = 1; env.silau = 1.1; env.silauL = 1.9; P.shake = Math.max(P.shake, 1); sfx.play('sonik', 0, .8); sfx.play('erang', 0, .7); fx.bersih(); traffic.cars.length = 0; ppl.tenang(); document.body.classList.toggle('sem', !!this.sem); env.envT = -1; env.mark(); ui.simbar(); ui.toast(this.sem ? 'Jakarta di seberang' : 'Kembali ke Jakarta kita', this.sem ? 'Kota yang sama dari Bumi satunya. Kota kita sekarang ada di atasmu' : 'Kota di seberang masih ada di atasmu', 1); this.G.once?.('sem', 9999, () => {});
+    this.rol = PI * (Math.random() < .5 ? -1 : 1); this.jeda = 2.6; this.tahan = 1; env.silau = 1.1; env.silauL = 1.9; P.shake = Math.max(P.shake, 1); sfx.play('sonik', 0, .8); sfx.play('erang', 0, .7); fx.bersih(); traffic.cars = traffic.cars.filter((c) => c.st === 6); ppl.tenang(); document.body.classList.toggle('sem', !!this.sem); env.envT = -1; env.mark(); ui.simbar(); ui.toast(this.sem ? 'Jakarta di seberang' : 'Kembali ke Jakarta kita', this.sem ? 'Kota yang sama dari Bumi satunya. Kota kita sekarang ada di atasmu' : 'Kota di seberang masih ada di atasmu', 1); this.G.once?.('sem', 9999, () => {});
   }
   /** tombol U: diangkat menembus selaput lalu diturunkan di kota satunya */
   naik() {
@@ -52,7 +52,7 @@ export class Seberang {
   }
   /** kembalikan pemain ke dunia kita tanpa menunggu */
   pulang(diam) {
-    this.lf = null; if (!this.sem) return; const { P, env, city: C, traffic, ppl, ui, sfx, fx } = this.G; this.sem = 0; C.semesta(0); document.body.classList.remove('sem'); fx.bersih(); traffic.cars.length = 0; ppl.tenang(); env.silau = 1.3; env.silauL = .9; this.rol = 0; P.warp(P.pos.x, P.pos.z); P.cam.pitch = .12; env.envT = -1; env.mark(); ui.simbar(); if (!diam) { sfx.play('sonik', 0, .7); ui.toast('Kembali ke Jakarta kita', 'Bumi satunya menjauh', 1); }
+    this.lf = null; if (!this.sem) return; const { P, env, city: C, traffic, ppl, ui, sfx, fx } = this.G; this.sem = 0; C.semesta(0); document.body.classList.remove('sem'); fx.bersih(); traffic.cars = traffic.cars.filter((c) => c.st === 6); ppl.tenang(); env.silau = 1.3; env.silauL = .9; this.rol = 0; P.warp(P.pos.x, P.pos.z); P.cam.pitch = .12; env.envT = -1; env.mark(); ui.simbar(); if (!diam) { sfx.play('sonik', 0, .7); ui.toast('Kembali ke Jakarta kita', 'Bumi satunya menjauh', 1); }
   }
   /** hilangkan semuanya seketika */
   mati() { this.pulang(1); this.on = this.k = this.cv = this.E = 0; this.habis = 0; this.disk.visible = false; }

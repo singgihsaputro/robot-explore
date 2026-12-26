@@ -10,6 +10,7 @@ index.html → main.js (Game = window.RJ)
               ├─ city     petak kota, menara, status bangunan, tabrakan, kerusakan
               │            └─ 2 Web Worker (worker.js) menyusun geometri petak dan menara rinci
               ├─ P        pemain, serangan, kamera  (jurus.js, kendara.js, pahlawan.js, human.js)
+              ├─ ambil    mengemudi kendaraan orang (ambil.js, kejar() untuk kameranya)
               ├─ bc       simulasi bencana          (bencana.js, akhir.js)
               ├─ sb       Jakarta satunya           (seberang.js)
               ├─ ang      luar angkasa              (angkasa.js)
@@ -28,6 +29,25 @@ Layar yang sedang tampil ada di `RJ.state`: `load play pause kar tele sim akibat
 5. `traffic`, `ppl`, `sea`, `fx`
 6. `env.update` lalu `env.render`
 7. `ui.update`, `sfx.update`
+
+## Kendaraan
+
+`src/ragam.js` memuat satu tabel untuk semuanya: bentuk, ukuran, peluang muncul, warna, dan sifat kemudi. Tiap ragam menjadi dua jala ber-instance (rinci untuk yang dekat, ringan untuk yang jauh). Roda yang berputar, roda depan yang berbelok, dan lampu rem dikerjakan di vertex shader dari satu atribut per kendaraan (`iG`: jarak tempuh, sudut setir, rem, keutuhan), jadi jumlah panggilan gambar tidak bertambah. Keutuhan di bawah 1 membuat bodinya penyok dan catnya tergores.
+
+Keadaan kendaraan ada di `c.st`:
+
+| `st` | Arti |
+| --- | --- |
+| 0 | Melaju sendiri di jalurnya |
+| 1 | Terlempar di udara |
+| 2 | Rongsokan |
+| 3 | Berhenti dan ditinggal orangnya, nanti jalan lagi |
+| 4 | Parkir tanpa pengemudi |
+| 5 | Terbawa tsunami |
+| 6 | Dikemudikan pemain |
+| 7 | Tergeser karena ditabrak, melambat, lalu menjadi 3 atau 4 |
+
+`src/ambil.js` memegang nomor 6: gas, rem, cengkeram ban, suspensi, lompatan di tanjakan, benturan dengan dinding (`city.push`), rumah, pohon, dan kendaraan lain (`traffic.tumpuk` memberi dalam dan arah dorongnya). Satu langkah dibagi menjadi beberapa bagian saat melaju kencang supaya tidak menembus dinding.
 
 ## Kota
 
