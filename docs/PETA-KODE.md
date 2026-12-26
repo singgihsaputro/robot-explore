@@ -34,11 +34,11 @@ Awan volumetrik: awan jamur, kolom letusan, dan corong tornado, dihitung dengan 
 
 ## src/bayang.js
 
-Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame), kota sekitar, dan kota jauh (keduanya disimpan lalu dipakai ulang). (69 baris, 11 KB)
+Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame), kota sekitar, dan kota jauh (keduanya disimpan lalu dipakai ulang). (78 baris, 14 KB)
 
-- `siluet()` 57, `orangBalok()` 65
+- `siluet()` 66, `orangBalok()` 74
 
-**class Bayang** (10): `pasang(q)` 18, `jangkau(man)` 23, `tandai(dur = 0)` 25, `letak(L, c, d, R)` 27, `badan(T)` 32, `atur(dt, f, d)` 38, `gambar()` 47
+**class Bayang** (11): `pasang(q)` 21, `jangkau(man)` 27, `tandai(dur = 0)` 29, `letak(L, c, d, R)` 31, `badan(T)` 36, `atur(dt, f, d)` 42, `langit(env)` 52, `gambar()` 54
 
 ## src/bencana.js
 
@@ -76,9 +76,9 @@ Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumb
 
 ## src/cityshader.js
 
-GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (255 baris, 39 KB)
+GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (257 baris, 40 KB)
 
-- `MOVE` 4, `panelMats()` 247, `houseMats()` 251
+- `MOVE` 4, `panelMats()` 249, `houseMats()` 253
 
 ## src/detail-macan.js
 
@@ -88,11 +88,11 @@ Tambahan per-bagian mengikuti IK, warna hangar dan animasi urai yang sudah ada. 
 
 ## src/env.js
 
-Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (195 baris, 26 KB)
+Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (204 baris, 28 KB)
 
-- `QUAL` 8, `jam()` 34, `WAKTU` 35, `TODS` 36
+- `QUAL` 9, `jam()` 35, `WAKTU` 36, `TODS` 37
 
-**class Env** (39): `setQ(q)` 52, `sky()` 53, `setTod(n, now)` 90, `setHour(h, now)` 91, `shock(p, r)` 93, `mark(dur)` 95, `update(dt, t, focus, under)` 96, `dirtyEnv(m, w)` 120, `boom(p, k = 1, col)` 121, `post()` 124, `resize()` 167, `pass(m, rt)` 179, `render()` 180
+**class Env** (40): `setQ(q)` 53, `sky()` 54, `setTod(n, now)` 91, `setHour(h, now)` 92, `shock(p, r)` 94, `mark(dur)` 96, `update(dt, t, focus, under)` 97, `dirtyEnv(m, w)` 121, `boom(p, k = 1, col)` 122, `post()` 125, `resize()` 178, `pass(m, rt)` 190, `render()` 191
 
 ## src/fx.js
 
@@ -230,6 +230,12 @@ Dasar pahlawan super seukuran manusia: rangka berpose bebas, bahan zirah dan kai
 
 **class Pahlawan extends Orang** (40): `repaint()` 47, `build()` 48, `useSet(n)` 49, `color(i, c)` 50, `start(name, dur, o = {})` 51, `jadi(v)` 53, `berubah(v)` 55, `kain(k)` 57, `kibar(dt, v)` 63, `gaya(dt, s)` 78, `sendi(p, d, tangan = 1)` 99, `genggam()` 100, `telapak(s = 1, y = .76)` 102, `ujung(y = .44)` 104, `lepas(p, d, a)` 106, `update(dt, s)` 107
 
+## src/pantul.js
+
+Kota dilihat lurus dari atas (peta atap). Dipakai dua hal: pantulan gedung sekitar di kaca, cat mobil, dan genangan, serta cahaya langit yang tertutup gedung. (49 baris, 4 KB)
+
+- `TINGGI` 6, `ATAP` 8, `PANTUL` 13, `LANGIT_FS` 39
+
 ## src/pencakar.js
 
 Pencakar langit Jakarta Pusat dan Selatan: SCBD, Sudirman, Thamrin, Kuningan, Blok M. (157 baris, 32 KB)
@@ -284,9 +290,9 @@ Bagian langit yang dipakai bersama oleh kamera dan peta pantulan. (152 baris, 7 
 
 ## src/shared.js
 
-Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (157 baris, 17 KB)
+Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (170 baris, 19 KB)
 
-- `U` 6, `SEA` 24, `NOISE` 26, `UNI` 33, `SKYF` 45, `FOG` 49, `std()` 106, `depthOf()` 122, `clamp` 131, `lerp` 131, `damp` 131, `sstep` 132, `angd` 133, `rnd` 134, `id` 135, `jarakT` 135, `makeNoise()` 138
+- `U` 7, `SEA` 27, `NOISE` 29, `UNI` 36, `SKYF` 48, `FOG` 52, `std()` 117, `depthOf()` 135, `clamp` 144, `lerp` 144, `damp` 144, `sstep` 145, `angd` 146, `rnd` 147, `id` 148, `jarakT` 148, `makeNoise()` 151
 
 ## src/suluhan.js
 

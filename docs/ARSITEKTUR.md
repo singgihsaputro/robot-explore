@@ -67,12 +67,12 @@ Kotanya tidak dimuat dua kali. `seberang.js` menggambar geometri yang sama sekal
 
 - `U`: uniform global yang dipakai semua material (waktu, matahari, kabut, malam, basah, peta, titik panas, dan nilai bencana). Ubah sekali, semua material ikut.
 - Potongan GLSL `NOISE`, `UNI`, `SKYF`, `FOG`.
-- `std(params, bagian, uniforms)`: `MeshStandardMaterial` dengan sisipan. Bagiannya: `vp` deklarasi vertex, `vn` normal, `vt` posisi, `fp` deklarasi fragment, `fc` warna, `fr` kekasaran dan logam, `fn` normal, `fe` cahaya sendiri, `fa` oklusi, `key` nama unik.
+- `std(params, bagian, uniforms)`: `MeshStandardMaterial` dengan sisipan. Bagiannya: `vp` deklarasi vertex, `vn` normal, `vt` posisi, `fp` deklarasi fragment, `fc` warna, `fr` kekasaran dan logam, `fn` normal, `fe` cahaya sendiri, `ra` pantulan lingkungan, `fa` oklusi, `ak` alfa di akhir, `key` nama unik.
 - `depthOf(...)`: pasangan untuk bayangan, harus memakai gerak vertex yang sama.
 
 Fasad gedung (`cityshader.js`) digambar prosedural dari nomor gaya, biji acak, dan posisi di dinding. Jendela, balkon, sirip, isi ruangan, dan lampu malam tidak memakai gambar.
 
-Modul `src/senja.js` menyatukan pencahayaan awan, pantulan kota, lapisan cat robot dan pemrosesan warna. Kubah langit dan peta pantulan memakai uniform yang sama. Hanya peta pantulan yang menambahkan siluet menara. Jalan dan pantulan layar berbagi pola genangan serta kemiringan riak hujan. Pada kualitas Sedang dan Tinggi, pantulan layar memudar saat cuaca kering dan lampu kota redup.
+Modul `src/senja.js` menyatukan pencahayaan awan, pantulan kota, lapisan cat robot dan pemrosesan warna. Kubah langit dan peta pantulan memakai uniform yang sama. Hanya peta pantulan yang menambahkan siluet menara. Jalan dan pantulan layar berbagi pola genangan serta kemiringan riak hujan. Pantulan di aspal memudar saat cuaca kering dan lampu kota redup.
 
 Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo dan Gatot Wesi ke bahan jalan. Bayangan kontak mengikuti tinggi kaki. Titik mulai bawaan berada di sisi timur Bundaran HI dan kamera menghadap Tugu Selamat Datang saat pemain mulai bergerak. Parameter lokasi di URL tetap diutamakan.
 
@@ -92,6 +92,14 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 - Kota yang berubah bentuk harus memanggil `env.mark(detik)`: peta kota digambar ulang selama puingnya masih bergerak.
 - Mobil dan warga yang jauh membayangi lewat bentuk ringan (`siluet`, `orangBalok`) yang didaftarkan ke `env.bay.wakil`. Benda baru yang rumit dan banyak sebaiknya begitu juga.
 - Peta digambar dari dalam render utama (`renderer.shadowMap.render` diganti) karena hanya di situ Three.js siap memakai bahan kedalaman tiap benda. Sampler `uB0` sampai `uB3` tidak boleh kosong; bendanya gagal digambar.
+
+## Pantulan dan cahaya langit
+
+`src/pantul.js` memakai satu gambar yang sama untuk dua hal: peta atap, yaitu kota dilihat lurus dari atas (`uAtap`, lapis kelima di `bayang.js`, jangkauan 400, 520, atau 680 m menurut kualitas). Peta ini digambar ulang saat pemain bergeser seperlima jangkauannya atau saat gedung runtuh, paling cepat tiap 1,3 detik, pada lembar cadangan yang baru dipakai di frame berikutnya.
+
+- `kotaPantul(titik, arah, sebaran)` menelusuri sinar pantul di atas peta itu, jadi gedung sekitar muncul di kaca, cat mobil, dan zirah robot. Disisipkan ke `lights_fragment_maps`, jadi berlaku untuk semua bahan standar yang licin (kekasaran di bawah 0,44). Hanya Sedang dan Tinggi.
+- `langit(titik, normal)` memberi bagian langit yang tampak (0 sampai 1) dan bagian tanah sekitar yang tersorot matahari. Dihitung sekali ke peta kecil (`LANGIT_FS`) setiap peta atap atau arah matahari berubah. `std()` memakainya untuk menggelapkan gang dan kaki gedung serta memantulkan cahaya hangat dari tanah ke dinding dan orang. Berlaku di semua kualitas.
+- Pantulan layar (`mSR` di `env.js`) berlaku untuk aspal dan kaca gedung sampai 260 m. Yang tidak ada di layar diisi `kotaPantul`, jadi genangan tidak terpotong di tepi layar. Bahan fasad menyimpan seberapa licin permukaannya di alfa (`ak`).
 
 ## Robot dan manusia
 
@@ -116,6 +124,7 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 | Skala piksel maksimum | 1 | 1,25 | 1,6 |
 | MSAA / oklusi | 0 / tidak | 2 / ya | 4 / ya |
 | Peta bayangan: diri, dekat, kota, jauh | 768, 768, 1536, tidak ada | 1024, 1536, 3072, 2048 | 2048, 2560, 4096, 4096 |
+| Peta atap: ukuran, jangkauan | 384, 400 m, tanpa pantulan | 768, 520 m | 1024, 680 m |
 | Jarak rumah / pohon | 1.100 / 260 m | 2.000 / 380 m | 3.000 / 520 m |
 | Mobil / warga | 120 / 130 | 230 / 320 | 340 / 560 |
 | Menara rinci, jaraknya | 14, 420 m | 30, 650 m | 50, 900 m |

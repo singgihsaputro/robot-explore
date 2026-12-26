@@ -4,11 +4,12 @@ import { Bayang } from './bayang.js';
 import { U, UNI, NOISE, SKYF, SEA, clamp, lerp, damp, makeNoise, sstep } from './shared.js';
 import { AIR_JALAN, AWAN, KOTA_PANTUL, TEPI, WARNA } from './senja.js';
 import { LANGIT } from './akhir.js';
+import { LANGIT_FS, PANTUL } from './pantul.js';
 
 export const QUAL = {
-  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14 },
-  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30 },
-  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50 },
+  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], at: [384, 400, 160], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14 },
+  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], at: [768, 520, 256], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30 },
+  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], at: [1024, 680, 320], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50 },
 };
 // kunci waktu per jam: [jam, tinggi, arah, warna matahari/bulan, kuat, zenit, cakrawala, kabut searah matahari, pantulan, kabut, malam, pajanan]
 const JAM = [
@@ -134,20 +135,30 @@ export class Env {
           ao=mix(clamp(1.-s/11.*mix(1.5,2.3,smoothstep(2.,16.,-p.z)),0.,1.),1.,smoothstep(500.,900.,-p.z));}}
         if(sun.w>.01){vec2 d=(sun.xy-vUv);float w=1.;for(int i=0;i<14;i++){vec2 u=vUv+d*(float(i)+n)/14.;w=1.-float(i)/18.;ry+=step(1.,texture2D(tD,clamp(u,.001,.999)).x)*w*smoothstep(.55,.0,length((u-sun.xy)*vec2(R.x/R.y,1.)));}ry*=sun.w/14.;}
         gl_FragColor=vec4(ao,ry,0.,1.);}`);
-    this.mSR = M({ tD: t(), t: t(), nz: U.uNoise, pI: { value: new THREE.Matrix4() }, P: { value: new THREE.Matrix4() }, V: { value: new THREE.Matrix4() }, vI: { value: new THREE.Matrix4() }, T: U.uTime, wet: U.uWet, night: U.uNight }, /* glsl */`
-      varying vec2 vUv;uniform sampler2D tD,t,nz;uniform mat4 pI,P,V,vI;uniform float T,wet,night;
-      ${AIR_JALAN}
+    // Pantulan layar: aspal basah, genangan, dan kaca gedung yang dekat. Yang tidak tampak di layar diisi pantulan gedung dari peta atap, jadi tidak terpotong di tepi.
+    this.mSR = M({ ...U, tD: t(), t: t(), R: v2(), pI: { value: new THREE.Matrix4() }, P: { value: new THREE.Matrix4() }, V: { value: new THREE.Matrix4() }, vI: { value: new THREE.Matrix4() } }, UNI + NOISE + SKYF + PANTUL + AIR_JALAN + /* glsl */`
+      varying vec2 vUv;uniform sampler2D tD,t;uniform vec2 R;uniform mat4 pI,P,V,vI;
       vec3 vp(vec2 u){float z=texture2D(tD,u).x;vec4 p=pI*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
-      void main(){gl_FragColor=vec4(0.);float z0=texture2D(tD,vUv).x;if(z0>=1.)return;vec3 p=vp(vUv);if(-p.z>700.)return;vec3 w=(vI*vec4(p,1.)).xyz,G=normalize(cross(dFdx(w),dFdy(w)));if(abs(w.y)>.45||abs(G.y)<.93)return;
-        float pu=genangan(nz,w.xz);
-        vec2 q=teksturAspal(nz,w.xz,wet,pu,T,1.-smoothstep(8.,29.,-p.z));
-        vec3 N=normalize(vec3(q.x,1.,q.y)),E=normalize(p),n=(V*vec4(N,0.)).xyz,d=reflect(E,n);
+      void main(){gl_FragColor=vec4(0.);float z0=texture2D(tD,vUv).x;if(z0>=1.)return;vec3 p=vp(vUv);if(-p.z>700.)return;
+        // kemiringan dari tetangga yang kedalamannya paling dekat, supaya tepi benda tetap bersih
+        vec2 px=1./R;vec3 x1=vp(vUv+vec2(px.x,0.)),x0=vp(vUv-vec2(px.x,0.)),y1=vp(vUv+vec2(0.,px.y)),y0=vp(vUv-vec2(0.,px.y));
+        vec3 w=(vI*vec4(p,1.)).xyz,G=(vI*vec4(normalize(cross(abs(x1.z-p.z)<abs(x0.z-p.z)?x1-p:p-x0,abs(y1.z-p.z)<abs(y0.z-p.z)?y1-p:p-y0)),0.)).xyz,E=normalize(p),N;
+        bool tanah=abs(w.y)<.45&&abs(G.y)>.93;float pu=0.,F,K,lb;
+        if(tanah){K=max(smoothstep(.05,.23,uWet),smoothstep(.43,.67,uNight));if(K<.004)return;pu=genangan(uNoise,w.xz);vec2 q=teksturAspal(uNoise,w.xz,uWet,pu,uTime,1.-smoothstep(8.,29.,-p.z));N=normalize(vec3(q.x,1.,q.y));lb=mix(.034,.004,pu);}
+        else{F=1.-texture2D(t,vUv).a;if(F<.03||-p.z>260.)return;if(abs(G.y)<.08)G=normalize(vec3(G.x,0.,G.z));N=normalize(G+vec3(texture2D(uNoise,vec2(w.x+w.z,w.y)*.09).rg-.5,0.).xzy*.014);K=smoothstep(260.,150.,-p.z);lb=.006;}
+        vec3 n=(V*vec4(N,0.)).xyz,d=reflect(E,n);if(tanah)F=.03+.97*pow(1.-max(dot(-E,n),0.),mix(4.6,2.7,uWet));
         float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=.35*(1.+jt),h=0.;vec2 u=vUv;vec3 a=p,b=p;
-        for(int i=0;i<26;i++){a=b;b=p+d*s;s*=1.29;vec4 c=P*vec4(b,1.);if(c.w<.1)break;u=c.xy/c.w*.5+.5;if(min(u.x,u.y)<0.||max(u.x,u.y)>1.)break;float zs=vp(u).z,df=zs-b.z;if(df>0.&&df<s*.75+.6){for(int k=0;k<5;k++){vec3 m=(a+b)*.5;vec4 f=P*vec4(m,1.);vec2 v=f.xy/f.w*.5+.5;if(vp(v).z>m.z){b=m;u=v;}else a=m;}h=1.;break;}}
-        if(h<.5)return;float F=.03+.97*pow(1.-max(dot(-E,n),0.),mix(4.6,2.7,wet)),bl=mix(.034,.004,pu)*min(1.,length(b-p)/22.);vec3 cr=vec3(0.);for(int k=0;k<5;k++){float o=(float(k)-2.+jt-.5)*.5;cr+=min(texture2D(t,clamp(u+vec2(o*bl*.16,o*bl),.002,.998)).rgb,vec3(7.));}cr*=.2;vec2 e=smoothstep(vec2(0.),vec2(.16,.10),u)*smoothstep(vec2(0.),vec2(.16,.42),1.-u);float A=min(1.,F*e.x*e.y*max(wet*mix(.69,1.54,pu),mix(.1,.54,pu)*night*smoothstep(.25,.55,night))*smoothstep(700.,380.,-p.z));gl_FragColor=vec4(cr*A,A);}`);
+        for(int i=0;i<26;i++){a=b;b=p+d*s;s*=1.29;vec4 c=P*vec4(b,1.);if(c.w<.1)break;u=c.xy/c.w*.5+.5;if(min(u.x,u.y)<0.||max(u.x,u.y)>1.)break;float zs=vp(u).z,df=zs-b.z;if(df>(tanah?0.:.03-b.z*.0015)&&df<s*.75+.6){for(int k=0;k<5;k++){vec3 m=(a+b)*.5;vec4 f=P*vec4(m,1.);vec2 v=f.xy/f.w*.5+.5;if(vp(v).z>m.z){b=m;u=v;}else a=m;}h=1.;break;}}
+        if(h<.5&&!tanah)return;
+        vec3 cr=vec3(0.);float ed=0.;if(h>.5){float bl=lb*min(1.,length(b-p)/22.);for(int k=0;k<5;k++){float o=(float(k)-2.+jt-.5)*.5;cr+=min(texture2D(t,clamp(u+vec2(o*bl*.16,o*bl),.002,.998)).rgb,vec3(7.));}cr*=.2;vec2 e=smoothstep(vec2(0.),vec2(.16,.10),u)*smoothstep(vec2(0.),vec2(.16,.30),1.-u);ed=e.x*e.y;}
+        float A;if(tanah){A=min(1.,F*K*max(uWet*mix(.60,1.5,pu),mix(.18,.85,pu)*uNight*smoothstep(.25,.55,uNight))*smoothstep(700.,380.,-p.z));if(A<.004)return;
+          if(ed<.99){vec3 dw=(vI*vec4(d,0.)).xyz;dw.y=abs(dw.y);vec4 kp=kotaPantul(w+vec3(0.,.4,0.),dw,mix(.07,.02,pu));cr=mix(mix(skyBase(dw)*.8,kp.rgb,kp.a),cr,ed);}}
+        else A=min(.95,F*K*ed);
+        gl_FragColor=vec4(cr*A,A);}`);
     this.mDn = M({ t: t(), e: v2(), th: { value: 0 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float th;vec3 s(vec2 o){vec3 c=min(texture2D(t,vUv+o*e).rgb,vec3(24.));if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.2,l);}return c;}
       void main(){vec3 c=s(vec2(0.))*.25+(s(vec2(1,1))+s(vec2(-1,1))+s(vec2(1,-1))+s(vec2(-1,-1)))*.125+(s(vec2(2,0))+s(vec2(-2,0))+s(vec2(0,2))+s(vec2(0,-2)))*.0625;gl_FragColor=vec4(c,1.);}`);
     this.mUp = M({ t: t(), e: v2(), k: { value: 1 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb*.25;for(int i=0;i<4;i++){float x=float(i&1)*2.-1.,y=float(i>>1)*2.-1.;c+=texture2D(t,vUv+e*vec2(x,y)).rgb*.125+texture2D(t,vUv+e*vec2(x,y)*vec2(float(i==0||i==3),float(i==1||i==2))*1.4).rgb*.0625;}gl_FragColor=vec4(c*k,1.);}`, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+    this.mLangit = M({ uAtap: U.uAtap, uAtapP: U.uAtapP, uLangit: U.uLangit, uSunDir: U.uSunDir }, LANGIT_FS);
     this.mFin = M({ aa: { value: 0 }, tajam: { value: 0 }, t: t(), tB: t(), tA: t(), tD: t(), tS: t(), sr: { value: 0 }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, nz: U.uNoise, ex: { value: 1 }, aoK: { value: 1 }, ray: { value: new THREE.Vector3() }, sp: { value: 0 }, un: U.uUnder, wet: U.uWet, T: U.uTime, R: v2(), hurt: { value: 0 }, sl: { value: 0 }, night: U.uNight }, /* glsl */`
       varying vec2 vUv;uniform sampler2D t,tB,tA,tD,nz,tS;uniform float sr,sl;uniform vec4 sh[3];uniform float ex,aoK,sp,un,wet,T,hurt,night;uniform vec3 ray;uniform vec2 R;
       uniform float aa,tajam;
@@ -178,14 +189,12 @@ export class Env {
   }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
   render() {
-    const r = this.r, c = this.cam; r.info.reset(); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear;
+    const r = this.r, c = this.cam; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear;
     const s = U.uSunDir.value.clone().multiplyScalar(1e4).add(c.position).project(c), f = c.getWorldDirection(new THREE.Vector3()).dot(U.uSunDir.value), on = this.q.ao && f > .1 && !U.uUnder.value ? sstep(.1, .6, f) * U.uSunVis.value * (1 - U.uNight.value * .7) : 0;
     if (this.q.ao) { const a = this.mAO.uniforms; a.tD.value = D; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.R.value.set(this.W >> 1, this.H >> 1); a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, 0, on); this.pass(this.mAO, this.ao); }
-    // Lewati penelusuran sinar pada aspal kering sampai lampu kota cukup terang.
-    const sr = this.q.ao && !U.uUnder.value && c.position.y < 420
-      ? Math.max(sstep(.05, .23, U.uWet.value), sstep(.43, .67, U.uNight.value)) : 0;
-    F.sr.value = sr;
-    if (sr > .001) { const a = this.mSR.uniforms; a.tD.value = D; a.t.value = this.rt.texture; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.V.value.copy(c.matrixWorldInverse); a.vI.value.copy(c.matrixWorld); this.pass(this.mSR, this.srt); } F.tS.value = this.srt.texture;
+    // aspal kering dilewati di dalam shader; kaca gedung dekat dihitung kapan saja
+    const sr = this.q.ao && !U.uUnder.value && c.position.y < 420 && this.scene === this.kota?.parent ? 1 : 0; F.sr.value = sr;
+    if (sr > .001) { const a = this.mSR.uniforms; a.tD.value = D; a.t.value = this.rt.texture; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.V.value.copy(c.matrixWorldInverse); a.vI.value.copy(c.matrixWorld); a.R.value.set(this.W, this.H); this.pass(this.mSR, this.srt); } F.tS.value = this.srt.texture;
     F.sh.value.forEach((v, i) => { const q = this.shk[i]; if (!q) { v.w = 0; return; } const d = q.p.distanceTo(c.position), n = q.p.clone().project(c), k = q.t / 1.1; if (n.z > 1 || d < 2) { v.w = 0; return; } const R = q.r * (1 - (1 - k) ** 2.2) * 7; v.set(n.x * .5 + .5, n.y * .5 + .5, R / d * c.projectionMatrix.elements[5] * .5, Math.min(.03, .22 * q.r / d) * (1 - k) ** 1.6); });
     let src = this.rt; this.bl.forEach((b, i) => { const u = this.mDn.uniforms; u.t.value = src.texture; u.e.value.set(1 / src.width, 1 / src.height); u.th.value = i ? 0 : 1.06 - U.uNight.value * .23; this.pass(this.mDn, b); src = b; });
     r.autoClear = false; for (let i = this.bl.length - 1; i > 0; i--) { const u = this.mUp.uniforms; u.t.value = this.bl[i].texture; u.e.value.set(1.4 / this.bl[i].width, 1.4 / this.bl[i].height); u.k.value = 1; this.pass(this.mUp, this.bl[i - 1]); } r.autoClear = ac;

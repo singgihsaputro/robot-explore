@@ -53,6 +53,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Daftar lokasi teleport | `TEMPAT` di `src/kawasan.js` |
 | Langit, matahari, kabut, kualitas gambar | `src/env.js`, chunk GLSL di `src/shared.js` |
 | Bayangan | `src/bayang.js` (peta), `bayang`, `tepi`, `kontak` di chunk `FOG` pada `src/shared.js` |
+| Pantulan gedung di kaca dan genangan, gelap terang gang | `src/pantul.js`; pantulan layar `mSR` di `src/env.js` |
 | Tabrakan dengan gedung dan rumah | `src/city.js`, `src/padat.js` |
 | Mobil / warga | `src/traffic.js`, `src/mobil.js` / `src/people.js` |
 | Luar angkasa | `src/angkasa.js` |

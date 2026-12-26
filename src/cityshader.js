@@ -94,7 +94,7 @@ vec3 kamar(vec2 p,vec2 s,float d,vec3 r,float h,float jn,float on){
 // jendela menjorok ke dalam: x kaca, y kusen, z sisi relung, w terang sisi relung
 vec4 jendela(vec2 p,vec2 w,vec3 d,float r,float px,out vec2 g){vec2 o=w-abs(p);float n=smoothstep(-px,px,min(o.x,o.y));g=p+d.xy/d.z*r;vec2 k=w-abs(g);float e=min(k.x,k.y),gl=smoothstep(-px,px,e),fr=1.-smoothstep(.05,.05+px,e);return vec4(n*gl*(1.-fr),n*gl*fr,n*(1.-gl),g.y>w.y?.30:g.y<-w.y?1.06:.6);}
 // kaca di atas ruang: mengisi fC,fE,fR,fM; k = selubung kaca
-void kaca(float k,vec3 rm,vec3 tn,float on,vec3 lm){vec3 day=uHor*.30+uSunCol*max(uSunDir.y,0.)*.035;fC=mix(fC,vec3(.025),k);fM*=1.-k;fR=mix(fR,.045,k);fE=mix(fE,rm*tn*(day*(1.-.6*on*uNight)+lm*on*(.10+uNight*.95)),k);gW=max(gW,k);}
+void kaca(float k,vec3 rm,vec3 tn,float on,vec3 lm){vec3 day=uHor*.15+uSunCol*max(uSunDir.y,0.)*.013;fC=mix(fC,vec3(.025),k);fM*=1.-k;fR=mix(fR,.045,k);fE=mix(fE,rm*tn*(day*(1.-.6*on*uNight)+lm*on*(.10+uNight*.95)),k);gW=max(gW,k);}
 // noda hujan, lumut, dan cat mengelupas
 vec3 tua(vec3 c,vec2 u,float H,float s,float k){float a=texture2D(uNoise,vec2(u.x*.55+s,u.y*.035)).g,b=texture2D(uNoise,u*.31+s).r,d=texture2D(uNoise,u*.07+s*3.).b;float lu=smoothstep(.52,.75,a)*smoothstep(0.,4.,H-u.y+2.)*exp(-max(H-u.y,0.)*.09);float bw=smoothstep(1.7,.0,u.y+b*1.1-.4);c=mix(c,c*vec3(.38,.38,.35),clamp(lu*.85+smoothstep(.56,.75,a)*.32,0.,1.)*k);c=mix(c,vec3(.17,.17,.13),bw*.62*k);float kl=smoothstep(.69,.71,b*.6+d*.4+.08*a);return mix(c,vec3(.50,.47,.43),kl*.75*k);}
 vec3 voro(vec2 x){vec2 n=floor(x),f=fract(x);float a=8.,b=8.;vec2 id=n;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j)),r=g+h22(n+g)-f;float d=dot(r,r);if(d<a){b=a;a=d;id=n+g;}else if(d<b)b=d;}return vec3(sqrt(b)-sqrt(a),h21(id+3.7),h21(id+9.1));}
@@ -170,7 +170,7 @@ void fasad(){gW=0.;gI=vec3(0.);
   }else if(st<4.5){ // ruko
     float a=px/3.,fd=smoothstep(.45,1.4,a);vec3 wc=cat(fract(sd*11.3))*(.78+.32*nz);float un=floor(u.x/4.6),lx=fract(u.x/4.6)*4.6;float hu=h21(vec2(un,sd*99.));vec3 uc=mix(wc,cat(hu),.55);vec3 d=arah();fC=tua(uc,u,H,sd+hu,.55*(1.-fd*.6));fR=.86;
     if(u.y<3.25){vec2 hw=vec2(2.02,1.42),pc=vec2(lx-2.3,u.y-1.48),q;vec4 j=jendela(pc,hw,d,.32*(1.-fd),px,q);fC=mix(fC,uc*j.w,j.z);fC=mix(fC,vec3(.45),j.y);
-      if(hu<.55){vec3 rc=hu<.2?vec3(.44,.46,.48):hu<.38?vec3(.20,.31,.42):vec3(.36,.36,.33);float sl=fract(q.y*9.);fC=mix(fC,rc*(.72+.36*smoothstep(.0,.55,sl)*(1.-smoothstep(.85,1.,sl)))*(.75+.4*texture2D(uNoise,q*.5+hu).r),j.x);fM=.45*j.x;fR=mix(fR,.5,j.x);fN.y+=cos(sl*6.28)*.5*j.x*(1.-smoothstep(.02,.08,px));float gr=smoothstep(.60,.66,texture2D(uNoise,q*.33+hu*7.).g)*smoothstep(.45,.5,texture2D(uNoise,q*1.7).b)*j.x*step(.3,fract(hu*31.));fC=mix(fC,cat(fract(hu*53.)),gr*.7);}
+      if(hu<.55){vec3 rc=hu<.2?vec3(.44,.46,.48):hu<.38?vec3(.20,.31,.42):vec3(.36,.36,.33);float sl=fract(q.y*9.);fC=mix(fC,rc*(.72+.36*smoothstep(.0,.55,sl)*(1.-smoothstep(.85,1.,sl)))*(.75+.4*texture2D(uNoise,q*.5+hu).r),j.x);fM=.45*j.x;fR=mix(fR,.5,j.x);fN.y+=cos(sl*6.28)*.5*j.x*(1.-smoothstep(.02,.08,px));float pt=(1.-smoothstep(.33,.33+px,abs(q.y-.25)))*step(.5,fract(hu*31.)),kr=smoothstep(.5,.82,texture2D(uNoise,vec2(q.x*.45+hu*7.,q.y*.06)).g)*smoothstep(1.3,-1.3,q.y),db=smoothstep(-.7,-1.42,q.y+.5*texture2D(uNoise,q*.4+hu).r);fC=mix(fC,cat(fract(hu*53.))*.72,pt*.62*j.x);fC*=1.-j.x*(kr*vec3(.26,.38,.46)+db*vec3(.30,.36,.40));}
       else{vec3 in3=fd<.99?kamar(q+hw,hw*2.+vec2(0.,.2),5.5,d,hu,2.,1.):vec3(.4);float mu=(1.-smoothstep(.03,.03+px,abs(abs(q.x)-.68)))*j.x;fC=mix(fC,vec3(.2),mu);kaca(j.x*(1.-mu),mix(in3,vec3(.35),fd),vec3(1.),1.,vec3(1.,.93,.8)*.95);}
     }else if(u.y<4.4){float ps=hu<.86?1.:0.;vec3 sc=.5+.5*cos(6.28*(hu*3.+vec3(0.,.33,.67)));sc=mix(vec3(dot(sc,vec3(.33))),sc,.55);sc=mix(sc,vec3(.62,.12,.08),step(.6,hu)*.7);vec2 sp=vec2(lx-.25,u.y-3.38);float bx=step(0.,sp.x)*step(sp.x,4.1)*step(0.,sp.y)*step(sp.y,.92);
       float ly=floor(sp.y/.3),tw=texture2D(uNoise,vec2(floor(sp.x*(ly>1.?3.4:7.))*.137+hu*5.,ly*.31+hu)).b;float hh=ly>.5&&ly<1.5?.0:step(.36,tw)*step(.25,fract(sp.x*(ly>1.?3.4:7.)))*step(.2,fract(sp.y/.3))*step(fract(sp.y/.3),.85);float ga=ly>1.5||ly<.5?hh*step(.3,sp.x)*step(sp.x,.6+2.9*fract(hu*7.+ly*.3)):0.;float bw=smoothstep(.35,.3,length(sp-vec2(3.55,.46)));
@@ -241,14 +241,16 @@ const FE = /* glsl */`
     float sunset=pow(max(dot(r,uSunDir),0.),18.)*uSunVis;
     vec3 pantul=mix(uHor*.32,uZen,horizon)*vec3(.51,.84,1.1);
     pantul+=uFogSun*sunset*.43;
-    totalEmissiveRadiance+=pantul*gW*(.095+.25*fresnel)*(1.-uUnder);
+    totalEmissiveRadiance+=pantul*gW*(.095+.25*fresnel)*(1.-uUnder)*(uAtapP.w>.9?.25:1.);
   }`;
 
+// kaca rangkap memantul dua kali; alfa menyimpan seberapa licin permukaannya untuk pantulan layar
+const RA = 'radiance*=1.+1.2*gW;', AK = '{float nv=clamp(dot(geometryNormal,geometryViewDir),0.,1.);vec3 q=material.specularColor+(1.-material.specularColor)*pow(1.-nv,5.);gl_FragColor.a=1.-min(.95,max(q.r,max(q.g,q.b))*(1.+1.2*gW)*(1.-smoothstep(.1,.36,material.roughness)));}';
 export function panelMats(bt, far) {
-  const df = far ? '#define FARM\n' : '', u = { uBT: { value: bt } }, s = { key: 'panel' + (far ? 'F' : ''), vp: df + PV, vn: 'vec3 pP=position,pN=normal;vU=uv;vS=aSty;vL=position;movePanel(pP,pN);objectNormal=pN;', vt: 'transformed=pP;', fp: FP + SM, fc: FC, fr: FR, fn: FNN, fe: FE };
+  const df = far ? '#define FARM\n' : '', u = { uBT: { value: bt } }, s = { key: 'panel' + (far ? 'F' : ''), vp: df + PV, vn: 'vec3 pP=position,pN=normal;vU=uv;vS=aSty;vL=position;movePanel(pP,pN);objectNormal=pN;', vt: 'transformed=pP;', fp: FP + SM, fc: FC, fr: FR, fn: FNN, fe: FE, ra: RA, ak: far ? '' : AK };
   const m = std({ side: 2 }, s, u), d = depthOf({ key: s.key, vp: df + PV, vt: 'vec3 pN=normal;vU=uv;vS=aSty;movePanel(transformed,pN);' }, u); return [m, d, u.uBT];
 }
 export function houseMats() {
-  const s = { key: 'house', vp: HV, vn: 'vec3 pP,pN;house(pP,pN);objectNormal=pN;', vt: 'transformed=pP;', fp: FP + SM, fc: FC, fr: FR, fn: FNN, fe: FE };
+  const s = { key: 'house', vp: HV, vn: 'vec3 pP,pN;house(pP,pN);objectNormal=pN;', vt: 'transformed=pP;', fp: FP + SM, fc: FC, fr: FR, fn: FNN, fe: FE, ra: RA, ak: AK };
   return [std({ side: 2 }, s), depthOf({ key: 'house', vp: HV, vt: 'vec3 pN;house(transformed,pN);' })];
 }

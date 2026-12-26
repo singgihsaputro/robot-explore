@@ -1,5 +1,6 @@
 // Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise).
 import * as THREE from 'three';
+import { PANTUL } from './pantul.js';
 
 const v3 = (r = 0, g = 0, b = 0) => ({ value: new THREE.Vector3(r, g, b) });
 const f = (v = 0) => ({ value: v });
@@ -8,6 +9,8 @@ export const U = {
   uFogDen: f(2e-4), uFogH: f(.0018), uNight: f(), uWet: f(), uUnder: f(), uSeaCol: v3(.02, .16, .2), uSunVis: f(1),
   // bayangan: peta kedalaman 0 diri, 1 dekat, 2 kota, 3 jauh; uBm dunia ke peta; uBp [texel, peta per meter, dalam meter, hidup]; uKk bola penutup cahaya langit di kaki pemain
   uB0: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uB0r: { value: null }, uB2r: { value: null }, uBm: { value: [0, 1, 2, 3].map(() => new THREE.Matrix4()) }, uBp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(1, 1, 1, 0)) }, uKk: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector4()) }, uKp: { value: new THREE.Vector4() },
+  // peta kota dari atas dan langit yang tampak, dijelaskan di pantul.js
+  uAtap: { value: null }, uLangit: { value: null }, uAtapP: { value: new THREE.Vector4(0, 0, 1, 0) },
   uNearC: v3(), uPudar: { value: new THREE.Vector4(9, 22, 5, 10.5) },
   uGround: { value: null }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
   uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uHot: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, -999, 0, 0)) }, uFlashC: v3(1, .6, .3),
@@ -84,7 +87,12 @@ float kontak(vec3 p,vec3 n){if(uKp.w<=0.)return 1.;vec3 e=p-uKp.xyz;if(dot(e,e)>
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = 'varying vec3 vWPos;';
 C.fog_vertex = 'vWPos=transpose(mat3(viewMatrix))*mvPosition.xyz+cameraPosition;';
-C.fog_pars_fragment = 'varying vec3 vWPos;\n' + UNI + NOISE + FOG;
+C.fog_pars_fragment = 'varying vec3 vWPos;\n' + UNI + NOISE + FOG + PANTUL;
+// cahaya langit siang sedikit dinetralkan supaya tempat teduh tidak kebiruan
+C.lights_fragment_maps = C.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance+=getIBLIrradiance(geometryNormal);iblIrradiance=mix(iblIrradiance,dot(iblIrradiance,vec3(.3,.59,.11))*vec3(1.02,1.,.97),.45*smoothstep(.12,.42,uSunDir.y)*(1.-uNight)*(1.-uUnder));');
+// gedung sekitar terpantul di permukaan licin; berlaku untuk semua bahan standar
+C.lights_fragment_maps = C.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);
+{vec3 rr=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);float lk=min(length(fwidth(rr)),.5),kr=material.roughness;if(kr<.44&&uAtapP.w>.9&&uUnder<.5&&dot(vViewPosition,vViewPosition)<6.4e5){vec4 kp=kotaPantul(vWPos+inverseTransformDirection(geometryNormal,viewMatrix)*.6,rr,kr*.5+lk*.5+.01);radiance=mix(radiance,kp.rgb,kp.a*smoothstep(.44,.3,kr));}}`);
 C.fog_fragment = 'gl_FragColor.rgb=applyFog(gl_FragColor.rgb,vWPos);';
 { // bayangan buatan sendiri (bayang) menggantikan bayangan bawaan Three.js pada lampu matahari
   const k = C.lights_fragment_begin, a = k.indexOf('directionalLight = directionalLights[ i ];'), b = k.indexOf('#endif', a) + 6;
@@ -102,6 +110,9 @@ if(uLumpur.x>.004&&vWPos.y<uTs.y+1.&&uShow<.5){float s=jrk(vWPos.xz);if(s<uLumpu
 const LUB = { terrain: 1, jalan: 1, area: 1, panel: 1.3, panelF: 1.3, house: 1.3, pohon: 1.6, lampu: 1.6, jejak: 1.8, papan: 1.3 }, TETAP = /robot|orang|warga|zirah|kaca|lampion|gunung/, TANAH = /^(jalan|area|terrain|jejak|gunung)$/;
 const SEMESTA = 'if(uSem>.5&&uShow<.5)totalEmissiveRadiance=smc(totalEmissiveRadiance,vWPos);';
 const SUAR = `if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=max(d,.001);float c=dot(l,uSuarD);if(c>uSuarC.w){float sp=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),c);sp*=sp*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));float nl=max(dot(inverseTransformDirection(normal,viewMatrix),-l),0.);totalEmissiveRadiance+=diffuseColor.rgb*uSuarC.rgb*(uSuar.w*sp*(nl*.85+.15)/(1.+d*d/(uSuarR.x*uSuarR.x)));}}`;
+// Langit yang tertutup gedung menggelapkan gang dan kaki gedung; tanah yang tersorot matahari memantulkan cahaya hangat ke dinding, orang, dan perut robot.
+const CAHAYA = `{vec3 nw=inverseTransformDirection(nonPerturbedNormal,viewMatrix);vec2 lg=langit(vWPos,nw);reflectedLight.indirectDiffuse*=mix(vec3(.47,.43,.39),vec3(1.),lg.x);reflectedLight.indirectSpecular*=mix(mix(.42,1.,lg.x),1.,smoothstep(.42,.25,roughnessFactor));
+if(uUnder<.5)reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor*.8)*uSunCol*max(uSunDir.y,0.)*lg.y*(.5-.5*nw.y)*.062*exp(-max(vWPos.y,0.)*.028);}`;
 /** MeshStandardMaterial dengan sisipan GLSL. s: {vp,vn,vt,fp,fc,fr,fe} */
 export function std(p, s = {}, uni = {}) {
   const m = new (s.phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)(p); m.fog = false;
@@ -114,7 +125,9 @@ export function std(p, s = {}, uni = {}) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (s.fr || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (s.fn || ''))
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (TETAP.test(s.key) ? '' : ALAM) + (s.fe || '') + GLOW + (TETAP.test(s.key) ? '' : SEMESTA) + SUAR)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + (TETAP.test(s.key) ? '' : '{float kk=' + (s.kk || '') + 'kontak(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix));reflectedLight.indirectDiffuse*=kk;reflectedLight.indirectSpecular*=mix(.35,1.,kk);}') + (s.fa || ''));
+      .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + (s.ra || ''))
+      .replace('#include <fog_fragment>', '#include <fog_fragment>\n' + (s.ak || ''))
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + CAHAYA + (TETAP.test(s.key) ? '' : '{float kk=' + (s.kk || '') + 'kontak(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix));reflectedLight.indirectDiffuse*=kk;reflectedLight.indirectSpecular*=mix(.35,1.,kk);}') + (s.fa || ''));
   };
   const key = s.key; m.customProgramCacheKey = () => key; return m;
 }
