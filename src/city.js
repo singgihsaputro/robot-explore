@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { U, std, depthOf, clamp, rnd, SEA } from './shared.js';
 import { AIR_JALAN } from './senja.js';
 import { panelMats, houseMats } from './cityshader.js';
-import { S, unpack, muat, buildTower } from './worker.js';
+import { S, unpack, muat, buildTower, Panels, KOTAK } from './worker.js';
 import { airDi } from './tepian.js';
 import { Kali, LUBANG, WARNA_AIR } from './kali.js';
 import { CAT_LANDAS } from './landas.js';
@@ -24,7 +24,7 @@ const HOLY = 7, GLASS = 0, MALL = 5, KOSONG = {};
 const sandi = (b, k) => k > 1 ? b + 1000 * Math.round(k * 100) : b;
 export class City {
   constructor(env, q) {
-    this.env = env; this.q = q; this.root = env.kota = new THREE.Group(); env.scene.add(this.root); this.tiles = new Map(); this.saved = new Map(); this.want = []; this.ready = []; this.busy = 0; this.jobs = new Map(); this.jid = 0; this.on = {};
+    this.env = env; this.q = q; this.root = env.kota = new THREE.Group(); env.scene.add(this.root); this.tiles = new Map(); this.saved = new Map(); this.want = []; this.rakit = []; this.ready = []; this.busy = 0; this.jobs = new Map(); this.jid = 0; this.on = {};
     this.btA = new Float32Array(256 * 256 * 4); this.bt = new THREE.DataTexture(this.btA, 256, 256, THREE.RGBAFormat, THREE.FloatType); this.bt.needsUpdate = true; this.btDirty = false;
     // dunia seberang: status bangunannya disimpan terpisah, bentuk kotanya dipakai bersama
     this.sem = 0; this.savedL = new Map(); this.statL = null; this.blA = new Float32Array(this.btA.length); this.bl = new THREE.DataTexture(this.blA, 256, 256, THREE.RGBAFormat, THREE.FloatType); this.bl.needsUpdate = true;
@@ -242,22 +242,25 @@ export class City {
       }` }, { tL: { value: t } });
     this.dTr = depthOf({ key: 'pohon', vp, vt: 'vec3 pN=normal;tree(transformed,pN);', dp: 'varying vec2 vU;varying float vF;uniform sampler2D tL;', dc: 'if(vF<.5&&texture2D(tL,vU).a<.42)discard;' }, { tL: { value: t } });
     // lampu jalan
-    const lg = new THREE.BufferGeometry(), P = [], N = [], F = [], I = [], bx = (x0, y0, z0, x1, y1, z1, f) => { const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), o = P.length / 3; P.push(...b.attributes.position.array); N.push(...b.attributes.normal.array); for (let k = 0; k < 24; k++) F.push(f); I.push(...[...b.index.array].map((v) => v + o)); };
+    const jala = (dekat) => { const lg = new THREE.BufferGeometry(), P = [], N = [], F = [], I = [], bx = (x0, y0, z0, x1, y1, z1, f) => { const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), o = P.length / 3; P.push(...b.attributes.position.array); N.push(...b.attributes.normal.array); for (let k = 0; k < 24; k++) F.push(f); I.push(...[...b.index.array].map((v) => v + o)); };
     // Tiang meruncing dengan alas, penopang miring, rumah lampu dan panel LED.
     const tiang = (r0, r1, h, y, z = 0, miring = 0) => {
-      const b = new THREE.CylinderGeometry(r1, r0, h, detail ? 9 : 6, 1, true).rotateX(miring).translate(0, y, z);
+      const b = new THREE.CylinderGeometry(r1, r0, h, dekat ? detail ? 9 : 6 : 3, 1, true).rotateX(miring).translate(0, y, z);
       const o = P.length / 3; P.push(...b.attributes.position.array); N.push(...b.attributes.normal.array);
       for (let j = 0; j < b.attributes.position.count; j++) F.push(0);
       for (const i of b.index.array) I.push(o + i);
     };
-    tiang(.19, .136, .85, .425);
-    tiang(.114, .066, 7.45, 4.48);
+    if (dekat) { tiang(.19, .136, .85, .425); tiang(.114, .066, 7.45, 4.48); } else tiang(.15, .072, 8.2, 4.1);
     tiang(.074, .065, 1.31, 8.55, .51, .93);
     tiang(.065, .055, 1.56, 8.94, 1.77, 1.55);
     bx(-.21, 8.87, 1.82, .21, 9.035, 2.94, 0);
     bx(-.173, 8.823, 1.86, .173, 8.874, 2.90, 1);
-    lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); lg.setAttribute('aF', new THREE.Float32BufferAttribute(F, 1)); lg.setIndex(I); this.lampG = lg;
-    this.mL = std({ metalness: .6, roughness: .5 }, { key: 'lampu', vp: 'attribute vec3 iL;attribute vec2 iK;attribute float aF;varying float vF;', vn: 'float la=iL.z>50.?iL.z-100.:iL.z,lc=cos(la),ls=sin(la);objectNormal.xz=vec2(normal.x*lc+normal.z*ls,-normal.x*ls+normal.z*lc);', vt: 'if(iL.z>50.)transformed=vec3(transformed.x*.8,transformed.y*.50,transformed.z*(transformed.y>8.?.42:.8));vF=aF;if(iK.x>0.&&uTime>iK.x){float t=min((uTime-iK.x)/.7,1.);float g=1.5*t*t;transformed=vec3(transformed.x,transformed.y*cos(g),transformed.z+transformed.y*sin(g));vF*=.0;}transformed.xz=vec2(transformed.x*lc+transformed.z*ls,-transformed.x*ls+transformed.z*lc)+iL.xy;', fp: 'varying float vF;', fc: 'diffuseColor.rgb=vec3(.42,.43,.44);{vec2 fo=uNearC.xz-cameraPosition.xz;float fl=length(fo)+.01;vec2 fd=fo/fl,fw=vWPos.xz-cameraPosition.xz;float ft=dot(fw,fd);if(ft>-1.&&ft<fl&&length(fw-fd*ft)<.5+fl*.08)discard;}', fe: 'totalEmissiveRadiance+=vF*mix(vec3(1.,.66,.30),vec3(1.,.86,.64),smoothstep(-.1,.6,sin(vWPos.x*.0031+1.7*sin(vWPos.z*.0019))*cos(vWPos.z*.0027+vWPos.x*.0011)))*uNight*16.*nyala(vWPos);' });
+    lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); lg.setAttribute('aF', new THREE.Float32BufferAttribute(F, 1)); lg.setIndex(I); return lg; }; this.lampG = jala(1); this.lampJ = jala(0);
+    const vpL = 'attribute vec3 iL;attribute vec2 iK;attribute float aF;varying float vF;', vtL = 'if(iL.z>50.)transformed=vec3(transformed.x*.8,transformed.y*.50,transformed.z*(transformed.y>8.?.42:.8));vF=aF;if(iK.x>0.&&uTime>iK.x){float t=min((uTime-iK.x)/.7,1.);float g=1.5*t*t;transformed=vec3(transformed.x,transformed.y*cos(g),transformed.z+transformed.y*sin(g));vF*=.0;}transformed.xz=vec2(transformed.x*lc+transformed.z*ls,-transformed.x*ls+transformed.z*lc)+iL.xy;', putar = 'float la=iL.z>50.?iL.z-100.:iL.z,lc=cos(la),ls=sin(la);', sL = { vn: putar + 'objectNormal.xz=vec2(normal.x*lc+normal.z*ls,-normal.x*ls+normal.z*lc);', fp: 'varying float vF;', fc: 'diffuseColor.rgb=vec3(.42,.43,.44);{vec2 fo=uNearC.xz-cameraPosition.xz;float fl=length(fo)+.01;vec2 fd=fo/fl,fw=vWPos.xz-cameraPosition.xz;float ft=dot(fw,fd);if(ft>-1.&&ft<fl&&length(fw-fd*ft)<.5+fl*.08)discard;}', fe: 'totalEmissiveRadiance+=vF*mix(vec3(1.,.66,.30),vec3(1.,.86,.64),smoothstep(-.1,.6,sin(vWPos.x*.0031+1.7*sin(vWPos.z*.0019))*cos(vWPos.z*.0027+vWPos.x*.0011)))*uNight*16.*nyala(vWPos);' };
+    // tiang di sekitar kamera memakai bentuk rinci dan membayangi jalan; sisanya bentuk sederhana, yang menciut bila sudah digantikan
+    this.uLd = { value: new THREE.Vector3() }; this.mL = std({ metalness: .6, roughness: .5 }, { key: 'lampu', vp: vpL, vt: vtL, ...sL }); this.mLj = std({ metalness: .6, roughness: .5 }, { key: 'lampuJ', vp: vpL + 'uniform vec3 uLd;', vt: vtL + '{vec2 o=(modelMatrix*vec4(iL.x,0.,iL.y,1.)).xz-uLd.xy;if(dot(o,o)<uLd.z)transformed=vec3(0.);}', ...sL }, { uLd: this.uLd });
+    const gL = new THREE.InstancedBufferGeometry(), D = this.lampD = new THREE.Mesh(gL, this.mL); gL.index = this.lampG.index; for (const e of ['position', 'normal', 'aF']) gL.setAttribute(e, this.lampG.attributes[e]); for (const [e, k] of [['iL', 3], ['iK', 2]]) { gL.setAttribute(e, new THREE.InstancedBufferAttribute(new Float32Array(400 * k), k)); gL.attributes[e].setUsage(THREE.DynamicDrawUsage); }
+    gL.instanceCount = 0; D.customDepthMaterial = depthOf({ key: 'lampu', vp: vpL, vt: putar + vtL }); D.frustumCulled = false; D.castShadow = true; D.visible = false; this.root.add(D);
   }
 
   // ---------- petak ----------
@@ -284,21 +287,30 @@ export class City {
     for (let c = 0; c < 16; c++) { const s = H.cs[c], e = H.cs[c + 1]; const cx = (c % 4 + .5) * C, cz = ((c >> 2) + .5) * C; if (e > s) { const q = new THREE.InstancedBufferGeometry(), U2 = this.unitHouse(); q.setAttribute('position', U2.p); q.setAttribute('normal', U2.n); q.setAttribute('aV', U2.v); q.setIndex(U2.i); q.setAttribute('iA', new THREE.InstancedBufferAttribute(H.A.subarray(s * 4, e * 4), 4)); q.setAttribute('iB', new THREE.InstancedBufferAttribute(H.B.subarray(s * 4, e * 4), 4)); const it = new THREE.InstancedBufferAttribute(T.hd.subarray(s * 2, e * 2), 2); it.setUsage(THREE.DynamicDrawUsage); q.setAttribute('iT', it); q.boundingSphere = new THREE.Sphere(new V3(cx, 6, cz), C * .78); q.instanceCount = e - s; const m = new THREE.Mesh(q, this.mH); m.customDepthMaterial = this.dH; m.castShadow = m.receiveShadow = true; g.add(m); T.cells.push({ m, cx: T.x + cx, cz: T.z + cz, n: e - s, s }); } }
     const Q = r.T; T.td = new Float32Array(Q.n * 2); if (sv?.trees) for (const [i, t, d] of sv.trees) { T.td[i * 2] = t; T.td[i * 2 + 1] = d; }
     for (let c = 0; c < 16; c++) { const s = Q.cs[c], e = Q.cs[c + 1]; if (e <= s) continue; let mid = s; while (mid < e && Q.T[mid * 4 + 3] < 1) mid++; const cx = (c % 4 + .5) * C, cz = ((c >> 2) + .5) * C, cell = { cx: T.x + cx, cz: T.z + cz, v: [] }; for (const [lo, hi, k2] of [[s, mid, 0], [mid, e, 1]]) { if (hi <= lo) continue; const iT = new THREE.InstancedBufferAttribute(Q.T.subarray(lo * 4, hi * 4), 4), iK = new THREE.InstancedBufferAttribute(T.td.subarray(lo * 2, hi * 2), 2); for (const far of [0, 1]) { const b0 = this.tg4[k2 + far * 2], q = new THREE.InstancedBufferGeometry(); q.index = b0.index; for (const n of ['position', 'normal', 'uv', 'aF']) q.setAttribute(n, b0.attributes[n]); q.setAttribute('iT', iT); q.setAttribute('iK', iK); q.instanceCount = hi - lo; q.boundingSphere = new THREE.Sphere(new V3(cx, 6, cz), C * .8); const m = new THREE.Mesh(q, this.mTr); m.customDepthMaterial = this.dTr; m.visible = false; m.castShadow = !far; m.receiveShadow = !far; g.add(m); cell.v.push([far, m, hi - lo]); } } T.tree.push(cell); }
-    if (r.L.length) { const n = r.L.length / 3, q = new THREE.InstancedBufferGeometry(); q.index = this.lampG.index; for (const e of ['position', 'normal', 'aF']) q.setAttribute(e, this.lampG.attributes[e]); q.setAttribute('iL', new THREE.InstancedBufferAttribute(r.L, 3)); T.ld = new Float32Array(n * 2); q.setAttribute('iK', new THREE.InstancedBufferAttribute(T.ld, 2)); q.instanceCount = n; q.boundingSphere = new THREE.Sphere(new V3(ts / 2, 5, ts / 2), ts * .75); T.lamp = new THREE.Mesh(q, this.mL); g.add(T.lamp); }
+    if (r.L.length) { const n = r.L.length / 3, q = new THREE.InstancedBufferGeometry(); q.index = this.lampJ.index; for (const e of ['position', 'normal', 'aF']) q.setAttribute(e, this.lampJ.attributes[e]); q.setAttribute('iL', new THREE.InstancedBufferAttribute(r.L, 3)); T.ld = new Float32Array(n * 2); q.setAttribute('iK', new THREE.InstancedBufferAttribute(T.ld, 2)); q.instanceCount = n; q.boundingSphere = new THREE.Sphere(new V3(ts / 2, 5, ts / 2), ts * .75); T.lamp = new THREE.Mesh(q, this.mLj); g.add(T.lamp); }
     g.traverse((m) => { m.updateMatrixWorld(); }); this.root.add(g); g.updateMatrixWorld(true); this.tiles.set(k, T); this.on.tile?.(k, T); this.env.mark();
+  }
+  /** isi daftar tiang lampu rinci di sekitar kamera */
+  lampuDekat(cam) {
+    const g = this.lampD.geometry, L = g.attributes.iL, K = g.attributes.iK, y = Math.max(0, cam.y - 6); let R = Math.sqrt(Math.max(0, 14400 - y * y)), n = 0;
+    for (;;) {
+      n = 0; for (const T of this.tiles.values()) { if (!T?.lamp) continue; const a = T.r.L, X = cam.x - T.x, Z = cam.z - T.z; if (X < -R || Z < -R || X > this.ts + R || Z > this.ts + R) continue;
+        for (let i = 0, j = 0; i < a.length; i += 3, j += 2) { const p = a[i] - X, q = a[i + 1] - Z; if (p * p + q * q >= R * R) continue; if (n < 400) { L.array[n * 3] = T.x + a[i]; L.array[n * 3 + 1] = T.z + a[i + 1]; L.array[n * 3 + 2] = a[i + 2]; K.array[n * 2] = T.ld[j]; K.array[n * 2 + 1] = T.ld[j + 1]; } n++; } }
+      if (n <= 400) break; R *= .75; }
+    this.uLd.value.set(cam.x, cam.z, R * R); g.instanceCount = n; this.lampD.visible = n > 0; if (n) { L.clearUpdateRanges(); L.addUpdateRange(0, n * 3); K.clearUpdateRanges(); K.addUpdateRange(0, n * 2); L.needsUpdate = K.needsUpdate = true; }
   }
   unitHouse() { if (this.uh) return this.uh; const v = [], ix = []; const Q = (a, b, c, d, f) => { const o = v.length / 4; for (const p of [a, b, c, d]) v.push(...p, f); ix.push(o, o + 1, o + 2, o, o + 2, o + 3); }, h = .5; Q([h, 0, -h], [h, 1, -h], [h, 1, h], [h, 0, h], 0); Q([-h, 0, h], [-h, 1, h], [-h, 1, -h], [-h, 0, -h], 1); Q([h, 0, h], [h, 1, h], [-h, 1, h], [-h, 0, h], 2); Q([-h, 0, -h], [-h, 1, -h], [h, 1, -h], [h, 0, -h], 3); Q([h, 1, h], [h, 1, -h], [h, 2, -h], [h, 2, h], 4); Q([-h, 1, -h], [-h, 1, h], [-h, 2, h], [-h, 2, -h], 5); Q([-h, 1, h], [h, 1, h], [h, 2, h], [-h, 2, h], 6); Q([h, 1, -h], [-h, 1, -h], [-h, 2, -h], [h, 2, -h], 7); const n = v.length / 4; return this.uh = { v: new THREE.Float32BufferAttribute(v, 4), p: new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3), n: new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(.577), 3), i: ix }; }
 
   update(dt, cam, P, frame) {
     (this.jatah ||= {}).n = 1;
-    const q = this.q, x = P.x, z = P.z; if (frame % 12 === 0) this.stream(x, z); if (this.ready.length) { this.ready.sort((a, b) => this.dist(a.key, x, z) - this.dist(b.key, x, z)); this.make(this.ready.shift()); }
+    const q = this.q, x = P.x, z = P.z; if (frame % 12 === 0) this.stream(x, z); if (this.ready.length) { this.ready.sort((a, b) => this.dist(a.key, x, z) - this.dist(b.key, x, z)); this.make(this.ready.shift()); } else if (this.rakit.length) this.rakit.shift()(); // satu petak atau satu gedung ikonik per frame, supaya tidak tersentak
     for (const m of this.terr) { m.position.x = Math.round(cam.x / m.snap) * m.snap; m.position.z = Math.round(cam.z / m.snap) * m.snap; }
     if (frame % 6 === 0) {
       const L = this.env.farCasters; L.length = 0; const hi = Math.max(0, cam.y - 60), hr = q.house;
       this.kl.riak(dt, P); for (const T of this.tiles.values()) { if (!T) continue; this.kl.lihat(T, cam); for (const c of T.cells) { const d = Math.hypot(c.cx - cam.x, c.cz - cam.z) - 250; c.m.visible = d < hr; const f = clamp(1.25 - d / hr * 1.05, .22, 1) * (d < 300 ? 1 : q.thin); c.m.geometry.instanceCount = Math.max(1, c.n * f | 0); if (d < 2000) L.push(c.m); }
         for (const c of T.tree) { const d = Math.hypot(c.cx - cam.x, c.cz - cam.z) - 250, near = d < q.tree && hi < 500; for (const [far, m, n] of c.v) { m.visible = far ? !near && d < q.treeFar : near; if (far) m.geometry.instanceCount = Math.max(1, n * clamp(1.4 - d / q.treeFar, .3, 1) | 0); } }
         if (T.pm) { T.pm.visible = this.dist(T.k, cam.x, cam.z) < hr; if (this.dist(T.k, x, z) < 1900) L.push(T.pm); } if (T.lamp) T.lamp.visible = this.dist(T.k, cam.x, cam.z) < (U.uNight.value > .4 ? 1200 : 500); }
-      for (const m of this.far) if (m.position.distanceTo(P) < 4500) L.push(m); this.towers(x, z);
+      for (const m of this.far) if (m.position.distanceTo(P) < 4500) L.push(m); this.lampuDekat(cam); this.towers(x, z);
       for (const t of this.tw) if (t.mesh) L.push(t.mesh);
     }
     for (let i = this.events.length - 1; i >= 0; i--) if (this.events[i][0] <= U.uTime.value) { const e = this.events.splice(i, 1)[0]; e[1](); }
@@ -308,7 +320,7 @@ export class City {
   towers(x, z) {
     const R = this.q.det, c = []; this.near(x, z, R, (t) => { if (t.sem && !this.sem) return; const d = Math.hypot(t.cx - x, t.cz - z) - t.R; if (d < R) c.push([d, t]); }); c.sort((a, b) => a[0] - b[0]); const keep = new Set(c.slice(0, this.q.tower).map((e) => e[1]));
     for (const t of this.det || []) if (!keep.has(t) && t.mesh && !t.touch) { this.root.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh = null; this.hide(t, 0); this.det.delete(t); } this.det ||= new Set(); let n = 0;
-    for (const t of keep) if (!t.mesh && !t.pend && n < 3) { t.pend = 1; n++; this.det.add(t); const fin = (r) => { t.pend = 0; if (!r) return; if (t.mesh || t.sem && !this.sem) { this.det.delete(t); return; } const m = this.pmesh(r, 0, this.mP, this.dP, true, t.rel?.length === r.n * 4 ? t.rel : undefined); t.rel = null; m.kt = t.kt; if (t.kt > 1) { m.geometry.computeBoundingSphere(); m.geometry.boundingSphere.radius *= t.kt * 1.1; } m.position.set(t.fx * 2000, 0, t.fz * 2000); m.updateMatrixWorld(); m.castShadow = true; this.root.add(m); t.mesh = m; this.hide(t, 1); for (const h of t.hits || []) this.hitPan(m, m.position, ...h); t.hits = null; }; if (t.build) import('./worker.js').then(({ Panels }) => { const B = new Panels(4096); t.bdr = null; t.build(B, t, 2); fin(B.out()); }); else this.job({ t: 'tower', a: [t.p.map((q) => [q[0] + t.ox, q[1] + t.oz]), t.b0, t.H0, t.s, t.sd, t.slot] }, fin); }
+    for (const t of keep) if (!t.mesh && !t.pend && n < 3) { t.pend = 1; n++; this.det.add(t); const fin = (r) => { t.pend = 0; if (!r) return; if (t.mesh || t.sem && !this.sem) { this.det.delete(t); return; } const m = this.pmesh(r, 0, this.mP, this.dP, true, t.rel?.length === r.n * 4 ? t.rel : undefined); t.rel = null; m.kt = t.kt; if (t.kt > 1) { m.geometry.computeBoundingSphere(); m.geometry.boundingSphere.radius *= t.kt * 1.1; } m.position.set(t.fx * 2000, 0, t.fz * 2000); m.updateMatrixWorld(); m.castShadow = true; this.root.add(m); t.mesh = m; this.hide(t, 1); for (const h of t.hits || []) this.hitPan(m, m.position, ...h); t.hits = null; }; if (t.build) this.rakit.push(() => { const B = new Panels(4096); t.bdr = null; t.build(B, t, 2); fin(B.out()); }); else this.job({ t: 'tower', a: [t.p.map((q) => [q[0] + t.ox, q[1] + t.oz]), t.b0, t.H0, t.s, t.sd, t.slot] }, fin); }
   }
   hide(t, v) { this.btA[t.slot * 8 + 3] = v; if (!t.sem) this.blA[t.slot * 8 + 3] = v; this.btDirty = true; }
 
@@ -336,10 +348,12 @@ export class City {
   /** Bahan permukaan tanah di sekitar (x, z): kembalikan f(X, Z) = 0 trotoar, 1 aspal, 2 rumput atau tanah, 3 beton. Membaca lapisan jalan dan bidang yang sama dengan yang digambar. */
   bahan(x, z, r) {
     const K = this.kb, ts = this.ts; if (K && K.n === this.tiles.size && Math.max(Math.abs(x - K.x), Math.abs(z - K.z)) + r <= K.r) return K.f; r = Math.max(r * 1.5, 36);
-    const A = []; for (const j of ['A', 'G']) for (const T of this.tiles.values()) {
-      const d = T?.r[j]; if (!d?.p.length || Math.max(Math.abs(T.x + ts / 2 - x), Math.abs(T.z + ts / 2 - z)) > ts * 1.6) continue; const { p, i } = d; if (!d.b) { d.b = [1e9, 1e9, -1e9, -1e9]; for (let k = 0; k < p.length; k += 3) { d.b[0] = Math.min(d.b[0], p[k]); d.b[1] = Math.min(d.b[1], p[k + 2]); d.b[2] = Math.max(d.b[2], p[k]); d.b[3] = Math.max(d.b[3], p[k + 2]); } } // jalan bisa menjulur keluar dari petaknya
-      const X = x - T.x, Z = z - T.z; if (X + r < d.b[0] || Z + r < d.b[1] || X - r > d.b[2] || Z - r > d.b[3]) continue;
-      for (let k = 0; k < i.length; k += 3) { const a = i[k] * 3, b = i[k + 1] * 3, c = i[k + 2] * 3, ax = p[a] - X, bx = p[b] - X, cx = p[c] - X; if (ax > r && bx > r && cx > r || ax < -r && bx < -r && cx < -r) continue; const az = p[a + 2] - Z, bz = p[b + 2] - Z, cz = p[c + 2] - Z; if (az > r && bz > r && cz > r || az < -r && bz < -r && cz < -r) continue; const y = Math.round(p[a + 1]); A.push([ax, az, bx, bz, cx, cz, j === 'A' ? y === 4 || y === 9 || y > 10 ? 3 : 2 : y === 0 ? 0 : y === 5 ? 3 : 1]); }
+    const A = [], N = KOTAK, g = ts / N, c = (v) => v <= 0 ? 0 : v >= ts ? N - 1 : v / g | 0; for (const j of ['A', 'G']) for (const T of this.tiles.values()) {
+      const d = T?.r[j]; if (!d?.l || Math.max(Math.abs(T.x + ts / 2 - x), Math.abs(T.z + ts / 2 - z)) > ts * 1.6) continue; const { p, i, o, l } = d, X = x - T.x, Z = z - T.z, a0 = c(X - r), a1 = c(X + r), b0 = c(Z - r), b1 = c(Z + r), L = []; // jalan bisa menjulur keluar dari petaknya
+      for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) for (let q = o[b * N + a], q1 = o[b * N + a + 1]; q < q1; q++) {
+        const k = l[q], u = i[k * 3] * 3, v = i[k * 3 + 1] * 3, w = i[k * 3 + 2] * 3, x0 = Math.min(p[u], p[v], p[w]), z0 = Math.min(p[u + 2], p[v + 2], p[w + 2]);
+        if (x0 > X + r || z0 > Z + r || Math.max(p[u], p[v], p[w]) < X - r || Math.max(p[u + 2], p[v + 2], p[w + 2]) < Z - r || Math.max(a0, c(x0)) !== a || Math.max(b0, c(z0)) !== b) continue; L.push(k); } // tiap segitiga dihitung sekali, di petak pertamanya
+      L.sort((a, b) => a - b); for (const k of L) { const u = i[k * 3] * 3, v = i[k * 3 + 1] * 3, w = i[k * 3 + 2] * 3, y = Math.round(p[u + 1]); A.push([p[u] - X, p[u + 2] - Z, p[v] - X, p[v + 2] - Z, p[w] - X, p[w + 2] - Z, j === 'A' ? y === 4 || y === 9 || y > 10 ? 3 : 2 : y === 0 ? 0 : y === 5 ? 3 : 1]); }
     }
     const f = (X, Z) => { X -= x; Z -= z; for (let k = A.length; k--;) { const [ax, az, bx, bz, cx, cz, m] = A[k], a = (bx - ax) * (Z - az) - (bz - az) * (X - ax), b = (cx - bx) * (Z - bz) - (cz - bz) * (X - bx), c = (ax - cx) * (Z - cz) - (az - cz) * (X - cx); if (a >= 0 && b >= 0 && c >= 0 || a <= 0 && b <= 0 && c <= 0) return m; } return 3; }; this.kb = { x, z, r, f, n: this.tiles.size }; return f;
   }

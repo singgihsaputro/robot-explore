@@ -13,6 +13,7 @@ Semua yang dipakai gim ada di repo ini. Tidak ada model atau suara dari toko ase
 | `assets/angkasa/` | 1,1 MB | Tekstur Bumi dan Bulan, katalog bintang, gambar menu planet |
 | `assets/wajah/` | 28 berkas, 458 KB | Potret karakter untuk menu |
 | `assets/og.jpg` | 179 KB | Gambar pratinjau saat tautan dibagikan, 1200 × 630 |
+| latar `#muka` di `src/style.css` | 2 KB | Pemandangan layar pembuka tanpa robot, diburamkan, 192 × 108. Tampil selama memuat lalu memudar. Dari adegan gim sendiri |
 | `vendor/three.module.min.js` | 692 KB | Three.js r170 (MIT) |
 
 Isi kotanya: 1.910.798 rumah, 42.070 gedung rendah, 2.619 gedung tinggi (28 m ke atas), 414.516 pohon, 32.248 lampu jalan, dan sekitar 17.000 km ruas jalan.

@@ -211,7 +211,15 @@ export async function buildTile(j, key, ts, q, skip = [], tanam = [], tamu = [],
   { const n0 = D.Tx ? D.Tx.length : 0, C = ts / 4, cells = Array.from({ length: 16 }, () => []); let x = 0, z = 0, n = 0; const X = [], Z = []; for (let i = 0; i < n0; i++) { x += D.Tx[i]; z += D.Tz[i]; X.push(x / q); Z.push(z / q); /* hanya sebagian pohon yang ditanam supaya kota tidak tertutup daun */ if (hash(i * 5.3 + sd * 1.9) > .3 || kena(X[i], Z[i]) || basah(X[i], Z[i]) || glg && LAPAK.some((L) => Math.hypot(X[i] + tx * ts - GELANG.x - L[1], Z[i] + tz * ts - GELANG.z - L[2]) < L[4] / 2 + 3.5)) continue; n++; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); } const Tk = [...(D.Tk || [])]; tanam.forEach(([a, b], j) => { const i = n0 + j; X[i] = a - tx * ts; Z[i] = b - tz * ts; Tk[i] = 1; n++; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); }); const T = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0; cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => Tk[a] - Tk[b]); for (const i of c) { T[o * 4] = X[i]; T[o * 4 + 1] = Z[i]; T[o * 4 + 2] = .75 + hash(i + sd) * .6; T[o * 4 + 3] = Tk[i] + hash(i * 3 + sd) * .9; o++; } }); cs[16] = o; out.T = { n, T, cs }; }
   { const n = D.Px ? D.Px.length : 0, L = []; for (let i = 0; i < n; i++) if (!basah(D.Px[i] / q, D.Pz[i] / q)) L.push(D.Px[i] / q, D.Pz[i] / q, D.Pa[i] / 255 * Math.PI * 2);
     if (bidL.length) lampuTaman(L, bidL, jln, polys.concat(menara), out.H, basah, ts, out.G); out.L = new Float32Array(L); }
-  return out;
+  for (const d of [out.A, out.G]) if (d?.i.length) petakTanah(d, ts); return out;
+}
+/** daftar segitiga jalan dan bidang tanah per petak kecil (40 × 40), supaya jenis tanah di satu titik ditemukan tanpa memeriksa semuanya.
+ *  d.o = awal daftar tiap petak, d.l = nomor segitiganya; yang menjulur keluar petak kota masuk petak tepi */
+export const KOTAK = 40;
+export function petakTanah(d, ts) {
+  const { p, i } = d, N = KOTAK, g = ts / N, m = i.length / 3, R = new Uint8Array(m * 4), o = d.o = new Uint32Array(N * N + 1), c = (v) => v <= 0 ? 0 : v >= ts ? N - 1 : v / g | 0;
+  for (let k = 0; k < m; k++) { const a = i[k * 3] * 3, b = i[k * 3 + 1] * 3, e = i[k * 3 + 2] * 3, x0 = R[k * 4] = c(Math.min(p[a], p[b], p[e])), z0 = R[k * 4 + 1] = c(Math.min(p[a + 2], p[b + 2], p[e + 2])), x1 = R[k * 4 + 2] = c(Math.max(p[a], p[b], p[e])), z1 = R[k * 4 + 3] = c(Math.max(p[a + 2], p[b + 2], p[e + 2])); for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) o[z * N + x + 1]++; }
+  for (let k = 0; k < N * N; k++) o[k + 1] += o[k]; const l = d.l = new (m < 65536 ? Uint16Array : Uint32Array)(o[N * N]), t = o.slice(); for (let k = 0; k < m; k++) for (let z = R[k * 4 + 1]; z <= R[k * 4 + 3]; z++) for (let x = R[k * 4]; x <= R[k * 4 + 2]; x++) l[t[z * N + x]++] = k;
 }
 export function buildTower(p, y0, H, st, seed, bld) { const B = new Panels(2048); building(B, p, y0, H, st, seed, bld, 2); return B.out(); }
 export const buffers = (o, a = []) => { for (const k in o) { const v = o[k]; if (ArrayBuffer.isView(v)) { if (!a.includes(v.buffer)) a.push(v.buffer); } else if (v && typeof v === 'object' && !Array.isArray(v)) buffers(v, a); } return a; };

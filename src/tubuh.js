@@ -258,6 +258,14 @@ function longgar(B, c) {
   } return B;
 }
 // ---------- warga: gerak direkam ke tekstur, satu baris per pose ----------
+/** indeks hemat untuk bayangan: titik yang berdekatan (kisi c meter), sebahan, dan setulang diwakili satu titik. Lariknya sendiri tidak berubah, jadi bahannya tetap sama */
+export function jarang(L, c = .014) {
+  const { p, j, w, m, i } = L, n = p.length / 3, W = new Uint32Array(n), K = new Map(), o = [];
+  for (let v = 0; v < n; v++) { let b = 0; for (let q = 1; q < 4; q++) if (w[v * 4 + q] > w[v * 4 + b]) b = q; const k = (((Math.round(p[v * 3] / c) + 512) * 1024 + Math.round(p[v * 3 + 1] / c) + 128) * 1024 + Math.round(p[v * 3 + 2] / c) + 512) * 4096 + j[v * 4 + b] * 128 + Math.round(m[v * 4]) % 128, t = K.get(k); if (t === undefined) K.set(k, W[v] = v); else W[v] = t; }
+  for (let t = 0; t < i.length; t += 3) { const a = W[i[t]], b = W[i[t + 1]], d = W[i[t + 2]]; if (a !== b && b !== d && a !== d) o.push(a, b, d); } return new i.constructor(o);
+}
+/** larik jala satu orang; badan yang rinci sekalian membawa indeks bayangannya (b) */
+export const jala = (c, D) => { const L = orang(c, D).larik(); if (D > .3) L.b = jarang(L); return L; };
 export const NF = 24; const KLIP = [(t) => ({ ph: t, g: 1 }), (t) => ({ ph: t, g: 1, r: 1 }), (t) => ({ ph: 0, g: 0, t: t * 4.05 }), (t) => ({ ph: 0, g: 0, t: t * 4.05, film: 1 }), (t) => ({ ph: t, g: 1, r: 1, panik: 1 }), (t) => ({ ph: t, g: 0, jatuh: 1 })];
 let rekam = null; export function gerakTekstur() {
   if (rekam) return rekam; const R = new Rangka(), n = KLIP.length * NF, d = new Float32Array(NT * 3 * n * 4), o = new Float32Array(NT * 16); KLIP.forEach((k, c) => { for (let i = 0; i < NF; i++) { const s = k(i / NF); gaya(R, s); const a = i / NF * 2 * PI; if (s.panik) { R.raih(1, X9.set(.24, 1.72 + .05 * sin(a), .10), H9.set(1, -.2, 0), 1); R.raih(0, X9.set(-.24, 1.72 - .05 * sin(a), .10), H9.set(-1, -.2, 0), 1); } if (s.jatuh) { for (const [b, q] of [[5, 1], [9, -1]]) { R.put(b, -.5 + .5 * sin(a + q), 0, q * (.9 + .3 * cos(a))); R.put(b + 1, -.7 - .4 * sin(a * 2 + q)); } R.put(13, -.5 - .3 * sin(a), 0, .25); R.put(14, .8 + .3 * cos(a)); R.put(17, -.1 + .3 * sin(a), 0, -.25); R.put(18, .5 - .3 * cos(a)); R.hitung(); } R.selesai(o); for (let j = 0; j < NT; j++) for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) d[((c * NF + i) * NT * 3 + j * 3 + r) * 4 + q] = o[j * 16 + q * 4 + r]; } });

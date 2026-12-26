@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { PANTUL } from './pantul.js';
 import { angin } from './angin.js';
+/** versi bawaannya membuang memori di tiap panggilan, dan gim ini memanggilnya ribuan kali per frame; paling banyak tiga angka */
+Math.hypot = (a = 0, b = 0, c = 0) => Math.sqrt(a * a + b * b + c * c);
 
 const v3 = (r = 0, g = 0, b = 0) => ({ value: new THREE.Vector3(r, g, b) });
 const f = (v = 0) => ({ value: v });

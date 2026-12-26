@@ -16,11 +16,11 @@ Bentuk senjata warga: senapan, senapan laser, basoka, pedang, roket, dan granat.
 
 ## src/ambil.js
 
-Mengambil alih kendaraan orang lain saat menjadi manusia: mencari yang terdekat, naik, mengemudi mobil dan motor, menabrak, lalu turun. (135 baris, 24 KB)
+Mengambil alih kendaraan orang lain saat menjadi manusia: mencari yang terdekat, naik, mengemudi mobil dan motor, menabrak, lalu turun. (136 baris, 24 KB)
 
-- `kejar()` 130
+- `kejar()` 131
 
-**class Ambil** (19): `nama(k)` 22, `jarak(c, p)` 24, `cari()` 26, `pandu(dt)` 31, `tombol()` 33, `panggil()` 35, `naik(k, langsung)` 39, `turunkan(c, sisi = 1, maju = .2)` 45, `jalanDekat(c, jr = 40)` 47, `minta()` 49, `tepi(c)` 51, `turun(pental, cebur)` 55, `pulih()` 59, `pental(c, x, y, z)` 61, `pindah()` 63, `kunci(k)` 65, `klakson()` 67, `lepas()` 69, `jalan(dt)` 72, `darat(c, dt)` 78, `tubuh(c, r, dt, f, ix)` 107, `benturan(c, i, x, z)` 112, `mobilLain(c, r)` 114, `orangLewat(c, r, dt)` 123
+**class Ambil** (20): `nama(k)` 23, `jarak(c, p)` 25, `cari()` 27, `pandu(dt)` 32, `tombol()` 34, `panggil()` 36, `naik(k, langsung)` 40, `turunkan(c, sisi = 1, maju = .2)` 46, `jalanDekat(c, jr = 40)` 48, `minta()` 50, `tepi(c)` 52, `turun(pental, cebur)` 56, `pulih()` 60, `pental(c, x, y, z)` 62, `pindah()` 64, `kunci(k)` 66, `klakson()` 68, `lepas()` 70, `jalan(dt)` 73, `darat(c, dt)` 79, `tubuh(c, r, dt, f, ix)` 108, `benturan(c, i, x, z)` 113, `mobilLain(c, r)` 115, `orangLewat(c, r, dt)` 124
 
 ## src/angin.js
 
@@ -134,9 +134,9 @@ Perakit geometri kecil. Berkas ini, tubuh.js, dan wajah.js juga dimuat pekerja l
 
 ## src/city.js
 
-Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (416 baris, 73 KB)
+Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (430 baris, 75 KB)
 
-**class City** (25): `noWorker()` 34, `job(m, cb)` 35, `local(j)` 36, `done(d, w)` 37, `init(url)` 39, `wb(slot, off, a, b, c, d)` 58, `alloc(n)` 59, `pmesh(P, base, mat, dep, rel = true, relA)` 60, `bayangKaki(m)` 67, `mGround()` 78, `mTrees()` 169, `dist(k, x, z)` 264, `siap(x, z, r, menara)` 266, `stream(x, z, force)` 270, `drop(k, T)` 277, `make(r)` 278, `unitHouse()` 290, `update(dt, cam, P, frame)` 292, `near(x, z, r, f)` 307, `towers(x, z)` 308, `hide(t, v)` 313, `sample(x, z)` 316, `kali(x, z)` 318, `ground(x, z)` 319, `muka(x, z)` 321, `inP(p, x, z)` 322, `polysNear(x, z, r, f)` 324, `sisi(x, z, r, f)` 326, `batal(p, x0, z0, y0, y1)` 328, `penuh(t)` 329, `roof(x, z, y, st = 3)` 330, `solid(x, y, z)` 331, `push(pos, r, y0, y1, st = 2.5)` 333, `ray(o, d, max)` 334, `houses(x, z, r, f)` 335, `bahan(x, z, r)` 337, `kotak(x, z, r, f)` 347, `houseAt(x, z, y, r = 0)` 348, `benda(o, r, py)` 350, `pijak(x, z, y, st = .8)` 358, `tebang(x, z, r, D, y = 0)` 360, `reset()` 369, `semesta(k)` 376, `save(T)` 384, `blast(p, r, k = 1, dir = null, o = {})` 386, `kaca(q, x, y, z)` 395, `hitPan(m, org, p, r, k, D, polys, only)` 400, `fall(q, T, D, p)` 407
+**class City** (25): `noWorker()` 34, `job(m, cb)` 35, `local(j)` 36, `done(d, w)` 37, `init(url)` 39, `wb(slot, off, a, b, c, d)` 58, `alloc(n)` 59, `pmesh(P, base, mat, dep, rel = true, relA)` 60, `bayangKaki(m)` 67, `mGround()` 78, `mTrees()` 169, `dist(k, x, z)` 267, `siap(x, z, r, menara)` 269, `stream(x, z, force)` 273, `drop(k, T)` 280, `make(r)` 281, `lampuDekat(cam)` 294, `unitHouse()` 302, `update(dt, cam, P, frame)` 304, `near(x, z, r, f)` 319, `towers(x, z)` 320, `hide(t, v)` 325, `sample(x, z)` 328, `kali(x, z)` 330, `ground(x, z)` 331, `muka(x, z)` 333, `inP(p, x, z)` 334, `polysNear(x, z, r, f)` 336, `sisi(x, z, r, f)` 338, `batal(p, x0, z0, y0, y1)` 340, `penuh(t)` 341, `roof(x, z, y, st = 3)` 342, `solid(x, y, z)` 343, `push(pos, r, y0, y1, st = 2.5)` 345, `ray(o, d, max)` 346, `houses(x, z, r, f)` 347, `bahan(x, z, r)` 349, `kotak(x, z, r, f)` 361, `houseAt(x, z, y, r = 0)` 362, `benda(o, r, py)` 364, `pijak(x, z, y, st = .8)` 372, `tebang(x, z, r, D, y = 0)` 374, `reset()` 383, `semesta(k)` 390, `save(T)` 398, `blast(p, r, k = 1, dir = null, o = {})` 400, `kaca(q, x, y, z)` 409, `hitPan(m, org, p, r, k, D, polys, only)` 414, `fall(q, T, D, p)` 421
 
 ## src/cityshader.js
 
@@ -158,11 +158,11 @@ Tambahan per-bagian mengikuti IK, warna hangar dan animasi urai yang sudah ada. 
 
 ## src/env.js
 
-Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (216 baris, 30 KB)
+Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (217 baris, 31 KB)
 
 - `QUAL` 13, `jam()` 39, `WAKTU` 40, `TODS` 41
 
-**class Env** (44): `setQ(q)` 57, `sky()` 58, `setTod(n, now)` 95, `setHour(h, now)` 96, `shock(p, r)` 98, `mark(dur)` 100, `pandang()` 102, `tampak(x, y, z, r)` 104, `update(dt, t, focus, under)` 105, `dirtyEnv(m, w)` 129, `boom(p, k = 1, col)` 130, `post()` 133, `resize()` 190, `pass(m, rt)` 202, `render()` 203
+**class Env** (44): `setQ(q)` 57, `sky()` 58, `setTod(n, now)` 95, `setHour(h, now)` 96, `shock(p, r)` 98, `mark(dur)` 100, `pandang()` 102, `tampak(x, y, z, r)` 104, `update(dt, t, focus, under)` 105, `dirtyEnv(m, w)` 129, `boom(p, k = 1, col)` 130, `post()` 133, `resize()` 190, `pass(m, rt)` 203, `render()` 204
 
 ## src/fx.js
 
@@ -199,6 +199,12 @@ Halaman stadion saat konser: gapura, lapak suvenir dan jajanan, pagar antrean di
 - `lapak` 20, `lapakKota` 51, `lembar()` 56 (dalam)
 
 **class Spanduk** (65): `update(city)` 76
+
+## src/hangat.js
+
+Menyiapkan shader sebelum bendanya tampak, supaya gim tidak tersendat saat puing, hujan, atau jurus muncul pertama kali. (49 baris, 5 KB)
+
+**class Hangat** (7): `catat(o, m, adegan, rt, b, v)` 15, `cari()` 20, `sisa` 28, `siapkan(n)` 30, `bagian()` 38, `tunggu(kota)` 40, `maju(dt, main)` 47
 
 ## src/hiasan.js
 
@@ -300,11 +306,11 @@ Kokpit: tiang jendela, panel, kemudi, tuas gas, dan dua layar instrumen yang hid
 
 ## src/konser.js
 
-Konser "WUNGU: Malam Lembayung" di Gelora Bung Karno: penonton memenuhi tribun, lapangan, dan halaman stadion. Grup, lagu, lambang, tarian, dan tata panggungnya karangan sendiri. (125 baris, 20 KB)
+Konser "WUNGU: Malam Lembayung" di Gelora Bung Karno: penonton memenuhi tribun, lapangan, dan halaman stadion. Grup, lagu, lambang, tarian, dan tata panggungnya karangan sendiri. (126 baris, 20 KB)
 
 - `BPM` 15
 
-**class Konser** (28): `jarak(p)` 32, `b` 34, `lampu()` 49, `pasang()` 53, `rekam(b)` 58, `sorot(b, A, k0, jauh)` 63, `letusan(b0, b1, A, nama, dt)` 80, `bubarkan()` 88, `guncang(p, r = 4, k = 1)` 90, `titip(P)` 92, `jeda()` 94, `pulih()` 95, `update(dt)` 96, `hidup()` 118, `cari()` 119, `usik(P)` 121, `sembunyi()` 123
+**class Konser** (28): `jarak(p)` 32, `b` 34, `lampu()` 49, `rekam(b)` 59, `sorot(b, A, k0, jauh)` 64, `letusan(b0, b1, A, nama, dt)` 81, `bubarkan()` 89, `guncang(p, r = 4, k = 1)` 91, `titip(P)` 93, `jeda()` 95, `pulih()` 96, `update(dt)` 97, `hidup()` 119, `cari()` 120, `usik(P)` 122, `sembunyi()` 124
 
 ## src/lagu.js
 
@@ -358,9 +364,9 @@ LESUS: ninja penunggang angin. Desain asli: jubah pendek tanpa lengan, topeng se
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (128 baris, 31 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (139 baris, 32 KB)
 
-**class Game** (35): `boot()` 36, `simpan` 44, `simpanJam()` 45, `pernah(k)` 46, `once(k, s, f)` 47, `hooks()` 48, `events()` 67, `key(k)` 75, `pulih()` 79, `press(k, v)` 80, `act(a, v)` 81, `go(s)` 89, `lihat(p)` 90, `travel(x, z, n, yaw, o = {})` 91, `save()` 92, `rakit(k, m)` 94, `load()` 95, `slotOk(k, q, v)` 96, `tick(dt)` 98, `petir(dt)` 111, `perf()` 113
+**class Game** (36): `boot()` 37, `simpan` 47, `simpanJam()` 48, `pernah(k)` 49, `once(k, s, f)` 50, `hooks()` 51, `events()` 70, `key(k)` 78, `pulih()` 82, `press(k, v)` 83, `act(a, v)` 84, `go(s)` 92, `lihat(p)` 93, `travel(x, z, n, yaw, o = {})` 94, `save()` 95, `rakit(k, m)` 97, `load()` 98, `slotOk(k, q, v)` 99, `tick(dt)` 101, `memuat()` 116, `petakAda()` 120, `petir(dt)` 122, `perf()` 124
 
 ## src/mata.js
 
@@ -408,9 +414,9 @@ Pekerja latar: memahat badan manusia lalu mengirim lariknya tanpa disalin. (4 ba
 
 ## src/pahat.js
 
-Badan manusia dipahat di pekerja latar supaya permainan tidak tersendat; tanpa Worker, dikerjakan di thread utama. (14 baris, 1 KB)
+Badan manusia dipahat di pekerja latar supaya permainan tidak tersendat; tanpa Worker, dikerjakan di thread utama. (17 baris, 2 KB)
 
-- `pahat()` 7, `pasang()` 13
+- `pahat()` 7, `pasang()` 13, `pembayang()` 15, `jalaBayang()` 16
 
 ## src/pahlawan.js
 
@@ -464,7 +470,7 @@ Pencakar langit Jakarta Pusat dan Selatan: SCBD, Sudirman, Thamrin, Kuningan, Bl
 
 ## src/people.js
 
-Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu bangun lagi. Tidak ada korban. (71 baris, 17 KB)
+Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu bangun lagi. Tidak ada korban. (71 baris, 18 KB)
 
 - `pengendaraMotor()` 70
 
@@ -534,11 +540,11 @@ Sepeda motor: bebek, matic, sport, dan trail. Rancangan umum, bukan merek terten
 
 ## src/rumput.js
 
-Rumput tiga dimensi. Bidang rumput digambar dari atas ke satu peta kecil (tanah, taman, jalan, lantai gedung, jejak), lalu helaian ditanam di shader menurut peta itu. (138 baris, 20 KB)
+Rumput tiga dimensi. Bidang rumput digambar dari atas ke satu peta kecil (tanah, taman, jalan, lantai gedung, jejak), lalu helaian ditanam di shader menurut peta itu. (140 baris, 21 KB)
 
 - `LAHAN` 9, `PETA` 23, `petak()` 30 (dalam)
 
-**class Rumput** (81): `bekasi(x, z, a, l, p, k = 1, rebah = 0)` 105, `jejak(x, z, s, a, ty)` 107, `bersih()` 108, `tulis(A)` 109, `gambar(penuh)` 111, `ada(x, z, s)` 124, `update(dt, P, lihat)` 125
+**class Rumput** (81): `titipan()` 105, `bekasi(x, z, a, l, p, k = 1, rebah = 0)` 107, `jejak(x, z, s, a, ty)` 109, `bersih()` 110, `tulis(A)` 111, `gambar(penuh)` 113, `ada(x, z, s)` 126, `update(dt, P, lihat)` 127
 
 ## src/rupa.js
 
@@ -560,11 +566,11 @@ Jakarta di seberang: kota dari Bumi satunya, menggantung terbalik di atas kota k
 
 ## src/senja.js
 
-Bagian langit yang dipakai bersama oleh kamera dan peta pantulan. (152 baris, 7 KB)
+Bagian langit yang dipakai bersama oleh kamera dan peta pantulan. (164 baris, 9 KB)
 
-- `AWAN` 2, `KOTA_PANTUL` 25, `PELAPIS` 48, `TEPI` 71, `WARNA` 91, `AIR_JALAN` 128
+- `AWAN` 2, `KOTA_PANTUL` 25, `PELAPIS` 48, `TEPI` 71, `WARNA` 91, `AIR_JALAN` 140
 
-**class Kinerja** (106): `reset()` 108, `frame(ms, scale)` 109
+**class Kinerja** (106): `reset()` 109, `frame(ms, scale)` 111
 
 ## src/senjata.js
 
@@ -578,9 +584,9 @@ Senjata warga: senapan, senapan laser, basoka, dan pedang. Cara memegang, membid
 
 ## src/shared.js
 
-Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (192 baris, 22 KB)
+Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (194 baris, 22 KB)
 
-- `U` 8, `SEA` 36, `NOISE` 38, `UNI` 45, `SKYF` 64, `KABUT` 69, `FOG` 81, `std()` 137, `depthOf()` 155, `hb` 165, `clamp` 166, `lerp` 166, `damp` 166, `sstep` 167, `angd` 168, `rnd` 169, `id` 170, `jarakT` 170, `makeNoise()` 173
+- `U` 10, `SEA` 38, `NOISE` 40, `UNI` 47, `SKYF` 66, `KABUT` 71, `FOG` 83, `std()` 139, `depthOf()` 157, `hb` 167, `clamp` 168, `lerp` 168, `damp` 168, `sstep` 169, `angd` 170, `rnd` 171, `id` 172, `jarakT` 172, `makeNoise()` 175
 
 ## src/sorot.js
 
@@ -626,9 +632,11 @@ Tiga kepala GATOT, rancangan asli bergaya satria wayang: alis menukik, mata sipi
 
 ## src/traffic.js
 
-Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (112 baris, 32 KB)
+Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (122 baris, 33 KB)
 
-**class Traffic** (14): `sorot(n)` 44, `bayang(n)` 50, `tile(k, T)` 51, `drop(k)` 52, `at(e, s, o)` 53, `samping(c)` 55, `petak()` 57, `sekitar(x, z, r, f)` 58, `tumpuk(a, b, m = 0, h)` 60, `pilih(c)` 62, `penuh(c)` 64, `jaga(c, go)` 66, `tendang(p, r, v)` 76, `spawn(P, first)` 77, `bersih()` 81, `hit(p, r, k = 1)` 83, `update(dt, P, D)` 84
+- `kendaraan` 14
+
+**class Traffic** (20): `sorot(n)` 50, `bayang(n)` 56, `tile(k, T)` 57, `drop(k)` 58, `at(e, s, o)` 59, `samping(c)` 61, `petak()` 63, `taruh(c)` 65, `sekitar(x, z, r, f)` 66, `kumpul(x, z, r, L)` 68, `tumpuk(a, b, m = 0, h)` 70, `pilih(c)` 72, `penuh(c)` 74, `jaga(c, go)` 76, `tendang(p, r, v)` 86, `spawn(P, first)` 87, `bersih()` 91, `hit(p, r, k = 1)` 93, `update(dt, P, D)` 94
 
 ## src/trio.js
 
@@ -644,9 +652,9 @@ Tiga pahlawan asli: TOKEK si pemanjat dinding, BAJRA berzirah porselen, dan SURY
 
 ## src/tubuh.js
 
-Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang. (300 baris, 61 KB)
+Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang. (308 baris, 62 KB)
 
-- `NT` 13, `SD` 14, `genggam()` 38, `kepalan` 42, `gaya()` 49, `panjangDaur` 79, `baju()` 130 (dalam), `tangan()` 159 (dalam), `ruas()` 171 (dalam), `celana()` 179 (dalam), `sepatu()` 191 (dalam), `rok()` 208 (dalam), `ransel()` 210 (dalam), `leher()` 217 (dalam), `kepalaKecil()` 219 (dalam), `orang()` 226, `selimut()` 231 (dalam), `longgar()` 250 (dalam), `NF` 261, `WARGA2_VP` 266, `TULANG_VP` 289, `pengendara()` 294
+- `NT` 13, `SD` 14, `genggam()` 38, `kepalan` 42, `gaya()` 49, `panjangDaur` 79, `baju()` 130 (dalam), `tangan()` 159 (dalam), `ruas()` 171 (dalam), `celana()` 179 (dalam), `sepatu()` 191 (dalam), `rok()` 208 (dalam), `ransel()` 210 (dalam), `leher()` 217 (dalam), `kepalaKecil()` 219 (dalam), `orang()` 226, `selimut()` 231 (dalam), `longgar()` 250 (dalam), `jarang()` 262, `jala` 268, `NF` 269, `WARGA2_VP` 274, `TULANG_VP` 297, `pengendara()` 302
 
 **class Rangka** (16): `nol()` 18, `put(j, x, y = 0, z = 0)` 20, `hitung(a = 0, b = NT)` 21, `raih(kiri, t, h, k)` 24, `selesai(o = this.larik, at = 0)` 29
 
@@ -700,9 +708,9 @@ WALUKU: kapal antarbintang, dinamai dari rasi bajak (Orion) penanda musim tanam 
 
 ## src/worker.js
 
-Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon). (224 baris, 40 KB)
+Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon). (232 baris, 41 KB)
 
-- `S` 3, `unpack()` 7, `earclip()` 33, `cap()` 39, `GELANG` 41, `LAPAK` 43, `PETAK` 53, `tinggiPola` 56, `baris()` 58 (dalam), `walls()` 64, `boxAt()` 75, `building()` 77, `deck()` 110 (dalam), `lampuTaman()` 123 (dalam), `simpang()` 146 (dalam), `loadTile()` 164, `muat` 168, `buildTile()` 169, `buildTower()` 216, `buffers` 217
+- `S` 3, `unpack()` 7, `earclip()` 33, `cap()` 39, `GELANG` 41, `LAPAK` 43, `PETAK` 53, `tinggiPola` 56, `baris()` 58 (dalam), `walls()` 64, `boxAt()` 75, `building()` 77, `deck()` 110 (dalam), `lampuTaman()` 123 (dalam), `simpang()` 146 (dalam), `loadTile()` 164, `muat` 168, `buildTile()` 169, `KOTAK` 218, `petakTanah()` 219, `buildTower()` 224, `buffers` 225
 
 **class Panels** (15): `al(n)` 17, `grow(k, i)` 18, `add(P, N, UV, tri, st, seed, hh, bld)` 20, `quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld)` 25, `out()` 26, `kisi()` 28
 

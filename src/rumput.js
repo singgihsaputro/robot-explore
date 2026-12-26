@@ -101,6 +101,8 @@ export class Rumput {
       const u = { ...U, uLod: { value: new THREE.Vector4() }, uBh: { value: new THREE.Vector4(l, t, h, x) }, uTerang: { value: new THREE.Vector4() }, uPx: { value: .001 } };
       const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VP, fragmentShader: FP, uniforms: u, side: 2 })); o.frustumCulled = false; o.visible = false; o.renderOrder = -10; env.scene.add(o); return { o, g, u, s, n, a: g.attributes.iP }; });
   }
+  /** untuk hangat.js: [benda, adegan, target] yang digambar ke peta rumput, bukan ke layar */
+  titipan() { const t = [this.ad, this.rt], b = (m) => { const o = this.dasar.clone(false); o.material = m; return [o, ...t]; }; return [[this.dasar, ...t], ...this.bekas.map((o) => [o, ...t]), ...[this.mAr, this.mNol, this.mLt].map(b)]; }
   /** bekas di rumput: a arah, l setengah lebar, p setengah panjang, k kuat, rebah 1 hanya tertekan */
   bekasi(x, z, a, l, p, k = 1, rebah = 0) { const c = [x, z, a, l, p, k, rebah, Math.random() * 9]; this.cap.push(c); if (this.cap.length > 160) this.cap.shift(); if (this.baru.length < 160) this.baru.push(c); }
   /** dipanggil fx saat tanah retak, berlubang, atau terinjak */

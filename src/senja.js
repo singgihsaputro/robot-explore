@@ -104,23 +104,35 @@ export const WARNA = /* glsl */`
 // Jeda singkat saat memuat petak tidak seharusnya menurunkan resolusi permanen.
 // Kenaikan perlu dua jendela stabil, penurunan perlu beban yang berkelanjutan.
 export class Kinerja {
-  constructor() { this.reset(); }
-  reset() { this.n = this.sum = this.slow = this.good = this.bad = 0; }
+  /** atap = resolusi yang barusan terbukti terlalu berat, berlaku sampai detik `sampai`; awal = keadaan sebelum mulai turun */
+  constructor() { this.t = this.sampai = this.diam = this.naik = this.pas = 0; this.atap = 9; this.tahan = 20; this.jeda = 120; this.awal = null; this.reset(); }
+  reset() { this.n = this.sum = this.asli = this.slow = this.good = this.bad = 0; }
+  /** ms = lama satu frame, scale = resolusi sekarang (0,5 sampai 1). Tiap 50 frame mengembalikan { avg, scale, percuma } */
   frame(ms, scale) {
     if (!(ms > 0) || ms >= 200) return;
-    this.sum += Math.min(ms, 65);
+    this.t += ms / 1000; this.sum += Math.min(ms, 65); this.asli += ms;
     if (ms > 24) this.slow++;
     if (++this.n < 50) return;
-    const avg = this.sum / this.n;
-    const berat = avg > 23 && this.slow > 12;
+    const avg = this.sum / this.n, lama = this.asli / this.n, parah = avg > 23, berat = avg > 18.2 && this.slow > 4, A = this.awal, turun = A ? A.scale - scale : 0;
     this.good = (avg < 18.6 && this.slow < 5) ? this.good + 1 : 0;
-    this.bad = berat ? this.bad + 1 : 0;
-    this.n = this.sum = this.slow = 0;
-    let next = scale;
-    if (this.bad >= 2 || avg > 34) next = Math.max(.5, scale - (avg > 34 ? .14 : .08));
-    else if (this.good >= 2) next = Math.min(1, scale + .06);
+    this.bad = berat ? this.bad + (parah ? 1.5 : 1) : 0;
+    this.n = this.sum = this.asli = this.slow = 0;
+    if (lama > this.pas * 1.3) this.diam = 0; // jauh lebih berat daripada saat diputuskan percuma: keadaannya sudah lain
+    let next = scale, percuma = false;
+    if (A && berat && (turun > .29 || scale <= .5 && turun > .1) && lama > A.lama * .88) {
+      // Sudah turun jauh tetapi tidak menolong: yang lambat bukan jumlah pikselnya (prosesor, atau layar yang dibatasi 30 gambar per detik). Ketajamannya dikembalikan.
+      next = A.scale; percuma = true; this.awal = null; this.pas = lama; this.diam = this.t + this.jeda; this.jeda = Math.min(900, this.jeda * 2);
+    } else if ((this.bad >= 3 || avg > 34) && this.t > this.diam && scale > .5) {
+      // Resolusi yang terbukti terlalu berat tidak langsung dicoba lagi, supaya gambarnya tidak bolak-balik berubah.
+      next = Math.max(.5, scale - (avg > 34 ? .14 : parah ? .08 : .06)); this.awal ||= { lama, scale };
+      if (this.naik) this.tahan = Math.min(600, this.tahan * 2); this.naik = 0; this.atap = scale; this.sampai = this.t + this.tahan;
+    } else if (this.good >= 2) {
+      this.awal = null; if (this.naik && ++this.naik > 9) { this.naik = 0; this.tahan = Math.max(20, this.tahan / 2); } // kenaikannya terbukti kuat
+      const n = Math.min(1, scale + .06), lewat = this.t > this.sampai;
+      if (n > scale && (n < this.atap - .001 || lewat)) { next = n; this.naik = 1; if (lewat) this.atap = 9; }
+    }
     if (next !== scale) this.reset();
-    return { avg, scale: Math.round(next * 100) / 100 };
+    return { avg, scale: Math.round(next * 100) / 100, percuma };
   }
 }
 

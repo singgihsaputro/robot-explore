@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { U, SEA, std, depthOf, clamp, damp, sstep, angd, rnd, lerp } from './shared.js';
 import { RAGAM } from './ragam.js';
 import { Mold } from './cetak.js';
-import { pahat, pasang } from './pahat.js';
+import { pahat, pasang, pembayang, jalaBayang } from './pahat.js';
 import { kepala, GARIS_GL } from './wajah.js';
 import { Nyawa, rasa } from './hidup.js';
 import { angin } from './angin.js';
@@ -85,13 +85,13 @@ export class Orang {
   constructor(bots, scene, mat, set = SET_ORANG) {
     this.type = 'orang'; const [cfg, pal] = Object.values(set)[0]; this.cfg = { ...cfg }; this.pal = [...pal]; this.root = new THREE.Group(); scene.add(this.root); this.root.rotation.order = 'YXZ'; this.meshes = []; this.steps = []; this.legs = []; this.arms = []; this.guns = null; this.act = null; this.explode = 0; this.jet = 0; this.ph = 0; this.lfs = 0; this.lj = 0; this.sit = 0; this.film = 0; this.wave = 0; this.prone = 0; this.lud = 0; this.llr = 0; this.ljl = 0; this.ltl = 0; this.ldg = 0; this.lbl = 0; this.lwk = 0; this.lR = new Rangka();
     const u = this.u = { uPot: { value: new THREE.Vector4() }, uW: { value: [0, 1, 2, 3].map(() => new THREE.Color()) }, uBt: { value: 0 }, uB: { value: this.lR.larik }, uPal: { value: [...Array(8)].map(() => new THREE.Color(.4, .9, .8)) }, uKd: { value: new THREE.Vector4() }, uAk: { value: new THREE.Vector4(0, 0, 0, Math.random()) } }; this.mat = { u }; this.nyawa = new Nyawa();
-    const m = this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), std({ roughness: .8 }, { key: 'orang', vp: TULANG_VP, vn: 'vec3 pP=position,pN=normal;vLN=normal;vM=aM;tulang(pP,pN);objectNormal=pN;', vt: 'transformed=pP;vL=position;', ...BAHAN }, u)); m.customDepthMaterial = depthOf({ key: 'orang', vp: TULANG_VP, vt: 'vec3 pN=normal;tulang(transformed,pN);' }, u); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.root.add(m);
+    const m = this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), std({ roughness: .8 }, { key: 'orang', vp: TULANG_VP, vn: 'vec3 pP=position,pN=normal;vLN=normal;vM=aM;tulang(pP,pN);objectNormal=pN;', vt: 'transformed=pP;vL=position;', ...BAHAN }, u)); m.customDepthMaterial = depthOf({ key: 'orang', vp: TULANG_VP, vt: 'vec3 pN=normal;tulang(transformed,pN);' }, u); m.frustumCulled = false; m.receiveShadow = true; this.root.add(m); this.byg = pembayang(m);
     this.mz = new THREE.Object3D(); this.mz.position.set(0, 1.5, .2); this.root.add(this.mz); this.repaint(); this.build();
   }
   repaint() { this.pal.forEach((p, i) => this.u.uW.value[i].set(p)); }
   build() { this.basi = { ...this.cfg }; if (this.jadwal) this.bangun(); }
   /** jala dibuat saat pertama kali tampil */
-  bangun() { const c = this.basi, k = Object.values(c).join(); this.basi = null; this.jadwal = 1; if (k === this.kunci) return; this.kunci = k; pahat(c, .84, (L) => { if (this.kunci !== k) return; const g = pasang(new THREE.BufferGeometry(), L); this.mesh.geometry.dispose(); this.mesh.geometry = g; this.tris = g.index.count / 3; this.u.uBt.value = (c.atasan === 'batik' ? 1 : 0) + (c.sosok === 'wanita' ? 2 : 0); this.mesh.scale.setScalar(c.sosok === 'wanita' ? .955 : 1.015); }); }
+  bangun() { const c = this.basi, k = Object.values(c).join(); this.basi = null; this.jadwal = 1; if (k === this.kunci) return; this.kunci = k; pahat(c, .84, (L) => { if (this.kunci !== k) return; const g = pasang(new THREE.BufferGeometry(), L); this.mesh.geometry.dispose(); this.byg.geometry.dispose(); this.mesh.geometry = g; this.byg.geometry = jalaBayang(g, L.b); this.tris = g.index.count / 3; this.u.uBt.value = (c.atasan === 'batik' ? 1 : 0) + (c.sosok === 'wanita' ? 2 : 0); this.mesh.scale.setScalar(c.sosok === 'wanita' ? .955 : 1.015); }); }
   /** pesan jala lebih awal di latar, supaya tidak tersendat saat dipilih */
   siapkan() { if (this.basi) this.bangun(); }
   set(k, v) { this.cfg[k] = v; this.build(); }

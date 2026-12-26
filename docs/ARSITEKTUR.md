@@ -327,14 +327,23 @@ Tanda hidup semua karakter berasal dari `src/hidup.js`. Kelas `Nyawa` menghitung
 | Mobil / warga | 120 / 130 | 230 / 320 | 340 / 560 |
 | Menara rinci, jaraknya | 14, 420 m | 30, 650 m | 50, 900 m |
 
-Bawaannya Rendah di layar sentuh dan Sedang di komputer. Pengatur resolusi di `perf()` memakai `Kinerja` dari `src/senja.js`. Setiap 50 frame, skala turun setelah dua periode di atas 23 ms dengan lebih dari 12 frame lambat, atau satu periode di atas 34 ms. Skala pulih setelah dua periode stabil di bawah 18,6 ms. Batasnya 50–100% dari resolusi internal tiap tingkat. Jeda panjang dan waktu memuat dilewati. Kualitas Sedang dan Tinggi mempertahankan ukuran keluaran minimal satu piksel per piksel CSS dan menyaring tepi kontras di tahap akhir.
+Bawaannya Rendah di layar sentuh dan Sedang di komputer. Pengatur resolusi di `perf()` memakai `Kinerja` dari `src/senja.js`. Tiap 50 frame dinilai sekali: skala turun setelah tiga periode yang tersendat (di atas 18,2 ms dengan lebih dari 4 frame lambat), dua periode di atas 23 ms, atau satu periode di atas 34 ms, dan pulih setelah dua periode stabil di bawah 18,6 ms. Batasnya 50–100% dari resolusi internal tiap tingkat. Jeda panjang dan waktu memuat dilewati. Dua hal dijaga supaya tidak mengganggu: skala yang barusan terbukti terlalu berat baru dicoba lagi 20 detik kemudian (berlipat dua tiap kali gagal), dan bila sudah turun jauh tanpa hasil (`percuma`: prosesor yang lambat, atau layar yang dibatasi 30 gambar per detik) ketajamannya dikembalikan. Mengganti ukuran kanvas mengosongkan isinya, jadi `perf()` berjalan sebelum menggambar dan `env.kosong` menandai kanvas yang belum digambar ulang, misalnya saat layar diputar di menu jeda. Kualitas Sedang dan Tinggi mempertahankan ukuran keluaran minimal satu piksel per piksel CSS dan menyaring tepi kontras di tahap akhir.
 
 Yang tidak digambar karena tidak akan terlihat:
 
 - **Kendaraan dan warga di luar layar.** `env.pandang()` mencatat bidang layar sesudah kamera ditempatkan, `env.tampak(x, y, z, r)` memeriksanya. Yang di luar layar tetapi dekat hanya digambar bentuk ringannya ke peta bayangan.
 - **Badan yang terlalu rinci untuk jaraknya.** `ringkas()` di `src/bayang.js` menggabungkan titik yang berdekatan, dipakai untuk warga di atas 75 m dan pengendara motor yang jauh.
+- **Bayangan manusia** memakai titik yang sama dengan sepertiga segitiganya: `jarang()` di `src/tubuh.js` membuat indeksnya, `pembayang()` di `src/pahat.js` memasangnya di lapisan 3 yang hanya dilihat kamera bayangan.
+- **Tiang lampu** di dalam 120 m memakai bentuk rinci dan membayangi jalan (`lampuDekat()` di `src/city.js`); sisanya bentuk sederhana.
 - **Jalan di belakang kamera.** `Rib.out` di `src/worker.js` membagi jalan tiap petak jadi empat bagian yang dipotong tepat di garis tengahnya, dan `Rib.tutup` membuang tutup persimpangan yang bertumpuk.
 - **Puing** baru digambar sesudah ada yang pecah.
+
+Yang bisa membuat gerakannya tersentak, dan cara mencegahnya:
+
+- **Shader yang baru disusun saat pertama terlihat.** `Hangat` di `src/hangat.js` mencari semua bahan di adegan, termasuk yang masih tersembunyi, dan menyusun shadernya lebih dulu bersama pasangan bayangannya. Layar pembuka menunggu tanpa membeku sampai yang terlihat siap, di balik latar buram `#muka`; sisanya menyusul sedikit demi sedikit. Bahan yang tidak berada di `env.scene` (partikel di `asap.js`, helaian rumput, bahan satu layar) didaftarkan lewat `lain`, `titipan`, dan `layar` di `src/main.js`.
+- **Bangunan yang dirakit sekaligus.** `city.rakit` adalah antrean: satu petak atau satu gedung ikonik per frame. Bentuk pesawat dan kapal (`Armada`) dirakit selama layar pembuka. Penonton dan panggung konser disusun oleh `susun()` dan `pasang()` di `src/konser.js`, keduanya berhenti di tiap `yield`.
+- **Mencari jenis tanah.** `petakTanah()` di `src/worker.js` membagi segitiga jalan dan lahan ke kotak 40 × 40 per petak, jadi `city.bahan()` hanya memeriksa beberapa segitiga.
+- **Sampah memori.** Kendaraan dibuat lewat `kendaraan()` di `src/traffic.js` supaya semua punya bentuk objek yang sama, dan daftar kerja tiap frame dipakai ulang.
 
 Patokan sebelum menambah beban: satu adegan kota pada kualitas Sedang sekitar 200 sampai 300 panggilan gambar dan 1,5 sampai 3 juta segitiga; saat Jakarta satunya terlihat sekitar 400 dan 4 juta. Hindari membuat objek baru tiap frame dan membaca balik dari GPU.
 
@@ -379,6 +388,10 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 | `zoom.js` | Halaman tidak bisa membesar di HP dan desktop |
 | `kinerja.js` | Waktu CPU per frame |
 | `bingkai.js` | Waktu gambar, panggilan, dan segitiga di beberapa tempat |
+| `hangat.js` | Shader disiapkan sebelum dipakai: berjalan jauh, ganti karakter, dan efek tidak menyusun shader baru |
+| `pembuka.js` | Layar pembuka dengan putaran gim sungguhan: gambar pertama menunggu shader tanpa membeku |
+| `kualitas.mjs` | Kapan resolusi turun, pulih, atau dibiarkan, di perangkat tiruan; tanpa browser |
+| `laju.js` | Saat resolusi berganti atau layar diputar, layar tidak pernah berkedip kosong |
 | `dokumen.js` | Nama berkas dan fungsi di dokumen masih ada di kode |
 | `foto.js`, `potret.js` | Membuat gambar, bukan uji |
 | `jalan.js` | Penjalan satu skrip: server lokal, Chromium, mode manual |

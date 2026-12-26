@@ -17,7 +17,7 @@ Baca berkas ini dulu. Yang lain dibuka hanya bila perlu:
 ```bash
 python3 -m http.server 8000                                   # lalu buka http://localhost:8000
 npm install --no-save playwright && npx playwright install chromium   # sekali saja, untuk uji
-node tools/uji/semua.js                                       # semua uji, 4 sekaligus, sekitar 2 menit
+node tools/uji/semua.js                                       # semua uji, 4 sekaligus, sekitar 9 menit di mesin 4 inti
 node tools/uji/semua.js teleport                              # hanya uji yang namanya cocok
 L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan ke tools/uji/hasil/foto.jpg
 ```
@@ -73,6 +73,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Langit, matahari, kabut, kualitas gambar | `src/env.js`, chunk GLSL di `src/shared.js` |
 | Cahaya kota malam hari: lampu jalan, kaki gedung, toko, teras | `src/lampu.js` (`Lampu`, `SOROT`), warnanya `kotaMalam` di `src/pantul.js`; lampu taman dan dermaga: `lampuTaman` di `src/worker.js`; tiang sorot: `TIANG` di `src/pelabuhan.js`; lampu depan lalu lintas: `sorot` di `src/traffic.js` |
 | Mata menyesuaikan terang: tempat teduh dibuka, silau diredupkan, biru dinetralkan | `src/mata.js`; terang yang dianggap wajar tiap jam: angka terakhir tiap baris `JAM` di `src/env.js` |
+| Gerakan tersentak: shader yang disiapkan lebih dulu, layar pembuka | `src/hangat.js` (`Hangat`), `memuat` di `src/main.js` |
+| Resolusi yang menyesuaikan kecepatan perangkat | `Kinerja` di `src/senja.js`, `perf` di `src/main.js` |
 | Bayangan | `src/bayang.js` (peta), `bayang`, `tepi`, `kontak` di chunk `FOG` pada `src/shared.js` |
 | Pantulan gedung di kaca dan genangan, gelap terang gang | `src/pantul.js`; pantulan layar `mSR` di `src/env.js` |
 | Tabrakan dengan gedung dan rumah | `src/city.js`, `src/padat.js` |
@@ -153,6 +155,9 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Air di darat butuh stensil.** Bahan tanah baru yang mendatar harus memakai `LUBANG` dari `src/kali.js`, kalau tidak kali tertutup lagi.
 - **`traffic.sekitar()` memakai kisi yang disusun sekali tiap frame.** Kendaraan yang baru dimasukkan ke `traffic.cars` baru terlihat olehnya pada frame berikutnya.
 - **Kendaraan yang dikemudikan pemain** (`c.st` 6) tidak punya ruas jalan (`c.e` null). Kode yang mengubah atau menghapus kendaraan harus memeriksanya; untuk melepaskan pemain pakai `RJ.ambil.lepas()` atau `RJ.ambil.pental(...)`.
+- **Kendaraan baru dibuat lewat `kendaraan({...})`** di `src/traffic.js`, bukan objek biasa, supaya semua kolomnya ada dan perhitungannya tetap cepat.
+- **Bahan di luar `env.scene`** (partikel, adegan sendiri, gambar satu layar) harus didaftarkan ke `Hangat` di `src/main.js`, kalau tidak shadernya baru disusun saat pertama terlihat dan gerakannya tersentak.
+- **`env.resize()` mengosongkan kanvas** bila ukurannya berubah. Panggil sebelum menggambar, jangan sesudahnya, karena layar akan berkedip hitam.
 - **Bidang dekat kamera 0,6 m.** Benda yang harus lebih dekat dari itu, seperti panel kokpit, diperbesar dari titik mata (`SK` di `src/kokpit.js`) supaya tidak terpotong.
 - **Bahan bawaan Three.js** (`MeshStandardMaterial` polos) gagal digambar di adegan kota karena bayangannya memakai cara sendiri. Selalu lewat `std(...)`.
 - **Menara raksasa** di `megah.js` tersembunyi di Jakarta asal: `t.sem` benar dan `t.dead` benar. Jangan dihitung sebagai gedung roboh.

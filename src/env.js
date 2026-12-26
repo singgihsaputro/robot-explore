@@ -44,7 +44,7 @@ const FS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,
 export class Env {
   constructor(canvas, q) {
     this.q = q; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-    r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false;
+    r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname); // di situs tidak perlu: pemeriksaannya menahan gambar
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(58, 1, .6, 30000); this.scale = 1;
     U.uNoise.value = makeNoise();
     this.h = 17.5; this.auto = false; this.tgt = jam(this.h); this.cur = structuredClone(this.tgt); this.tod = 'senja'; this.shk = []; this.rain = 0; this.rainT = 0; this.flash = 0;
@@ -190,7 +190,8 @@ export class Env {
   resize() {
     const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio || 1, this.q.pr) * this.scale; // Pertahankan resolusi keluaran pada desktop. Hanya buffer 3D yang turun.
     const output = this.q.ao ? Math.max(p, Math.min(1, devicePixelRatio || 1)) : p;
-    this.r.setDrawingBufferSize(w, h, output);
+    // mengganti ukuran kanvas mengosongkan isinya, jadi hanya bila perlu; kosong = belum ada gambar sesudahnya
+    const kv = this.r.domElement; if (kv.width !== Math.floor(w * output) || kv.height !== Math.floor(h * output)) { this.r.setDrawingBufferSize(w, h, output); this.kosong = 1; }
     this.mFin.uniforms.aa.value = this.q.ao ? .95 : 0;
     this.mFin.uniforms.tajam.value = .065 + .36 * (1 - this.scale);
     const W = Math.max(2, Math.floor(w * p)), H = Math.max(2, Math.floor(h * p));
@@ -201,7 +202,7 @@ export class Env {
   }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
   render() {
-    const r = this.r, c = this.cam; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear; this.asap.gambar(r, c, D, this.q.ao && this.scene === this.kota?.parent); this.mata.ukur(this, this.cur.mt - 1.1 * U.uWet.value - 1.6 * (this.kelam || 0));
+    const r = this.r, c = this.cam; this.kosong = 0; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear; this.asap.gambar(r, c, D, this.q.ao && this.scene === this.kota?.parent); this.mata.ukur(this, this.cur.mt - 1.1 * U.uWet.value - 1.6 * (this.kelam || 0));
     const s = U.uSunDir.value.clone().multiplyScalar(1e4).add(c.position).project(c), f = c.getWorldDirection(new THREE.Vector3()).dot(U.uSunDir.value), on = this.q.ao && f > .1 && !U.uUnder.value ? sstep(.1, .6, f) * U.uSunVis.value * (1 - U.uNight.value * .7) : 0;
     if (this.q.ao) { const a = this.mAO.uniforms; a.tD.value = D; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.R.value.set(this.W >> 1, this.H >> 1); a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, 0, on); this.pass(this.mAO, this.ao); }
     // aspal kering dilewati di dalam shader; kaca gedung dekat dihitung kapan saja

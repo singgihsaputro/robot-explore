@@ -1,0 +1,12 @@
+// Uji layar pembuka dengan putaran gim sungguhan: shader disusun bersamaan di belakang layar dan gambar pertama menunggu sampai siap.
+// Kartu grafis tiruan di sini mengaku butuh 0,9 detik untuk tiap shader; memakai shader sebelum siap berarti halaman membeku.
+module.exports = async ({ p, alamat }) => {
+  let bad = 0; const cek = (n, ok, v = '') => { if (!ok) bad++; console.log(ok ? 'LULUS' : 'GAGAL', n, v); };
+  await p.addInitScript(() => { const P = WebGL2RenderingContext.prototype, ambil = P.getExtension, tanya = P.getProgramParameter, taut = P.linkProgram, L = new Map(), C = window.__c = { n: 0, awal: [], paksa: [], t: performance.now() };
+    P.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91B1 } : ambil.call(this, n); }; P.linkProgram = function (q) { C.n++; L.set(q, performance.now()); return taut.call(this, q); };
+    P.getProgramParameter = function (q, k) { const siap = performance.now() - L.get(q) > 900; if (k === 0x91B1) return siap; if (!siap && !q.dicatat) { q.dicatat = 1; const vs = this.getShaderSource(this.getAttachedShaders(q)[0]), w = vs.indexOf('transformed = vec3'); (window.RJ?.wt ? C.paksa : C.awal).push(vs.slice(w, w + 330).replace(/\s+/g, ' ') + ' || ' + this.getShaderSource(this.getAttachedShaders(q)[1]).slice(-120).replace(/\s+/g, ' ') + ' | ' + (/uniform sampler2D envMap/.test(this.getShaderSource(this.getAttachedShaders(q)[1])) ? 'env' : '-') + ' ' + (new Error().stack.match(/src\/[a-z]+\.js:\d+/g) || []).slice(0, 3).join(' ')); } return tanya.call(this, q, k); }; });
+  await p.goto(alamat + `/index.html?q=${process.env.Q || 'rendah'}&jam=13`); await p.waitForFunction('window.RJ_OK', null, { timeout: 60000 });
+  await p.waitForFunction(() => document.body.dataset.s === 'ready', null, { timeout: 100000, polling: 100 }); const h = await p.evaluate(() => ({ n: __c.n, awal: __c.awal.length, paksa: __c.paksa, buka: RJ.hangat.buka, tunggu: Math.round(RJ.hangat.lama || 0), siap: Math.round(performance.now() - RJ.wt), f: RJ.f }));
+  cek('gim siap dimainkan', h.buka && h.f > 30, `${h.siap} ms sesudah kota dirakit, ${h.n} shader`); cek('hampir tidak ada shader yang dipakai sebelum siap', h.paksa.length < 3, `${h.paksa.length} tertahan, ${h.awal} disusun sebelum putaran gim mulai`); if (h.paksa.length) console.log(h.paksa.slice(0, 6).join('\n'));
+  if (bad) { console.log('GAGAL', bad, 'hal'); process.exitCode = 1; } else console.log('semua lulus');
+};
