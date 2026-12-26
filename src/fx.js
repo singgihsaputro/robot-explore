@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U, UNI, NOISE, FOG, SKYF, std, depthOf, rnd, clamp, lerp } from './shared.js';
 import { MOVE } from './cityshader.js';
+import { polaRetak, jejakBahan, bentukLempeng, lempengBahan } from './retak.js';
 const V3 = THREE.Vector3;
 class Ring { // penyangga melingkar untuk atribut instans
   constructor(n, defs) { this.n = n; this.i = 0; this.a = {}; this.lo = 1e9; this.hi = -1; for (const k in defs) { this.a[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * defs[k]).fill(0), defs[k]); this.a[k].setUsage(THREE.DynamicDrawUsage); } }
@@ -34,15 +35,9 @@ export class FX {
     const g = new THREE.IcosahedronGeometry(1, 0); { const p = g.attributes.position; const h = {}; for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => v.toFixed(2)).join(); h[k] ||= rnd(.55, 1.15); p.setXYZ(i, p.getX(i) * h[k] * 1.25, p.getY(i) * h[k] * .7, p.getZ(i) * h[k]); } g.computeVertexNormals(); }
     this.D = new Ring(Math.round(2600 * q.part), { d0: 4, d1: 4 }); const vp = `attribute vec4 d0,d1;varying float vR;${MOVE}`, mv = `vR=fract(d0.x*3.7+d1.y);{float t=uTime-d0.w;vec3 r=h33(d0.xyz+d1.xyz);if(d0.w<=0.||t<0.)P=vec3(0.,-90.,0.);else{P*=d1.w*vec3(1.,.6+r.y,.7+r.x*.6);ball(P,N,vec3(0.),d0.xyz,d1.xyz,t,GR+d1.w*.35,r);}}`.replace('GR', 'min(0.,d0.y)*step(d0.y,-1.)');
     const dm = new THREE.Mesh(this.D.geo(g), std({ roughness: .95 }, { key: 'puing', vp, vn: 'vec3 P=position,N=normal;' + mv + 'objectNormal=N;', vt: 'transformed=P;', fp: 'varying float vR;', fc: 'diffuseColor.rgb=mix(vec3(.42,.40,.37),vec3(.30,.21,.17),step(.8,vR))*(.6+.6*texture2D(uNoise,vWPos.xy*.2+vWPos.z*.1).g);' })); dm.customDepthMaterial = depthOf({ key: 'puing', vp, vt: 'vec3 P=position,N=vec3(0.,1.,0.);' + mv + 'transformed=P;' }); dm.frustumCulled = false; dm.castShadow = dm.receiveShadow = true; sc.add(dm);
-    // jejak & kawah
-    this.C = new Ring(Math.round(320 * q.part), { c0: 4, c1: 4 }); const cg = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), cm = new THREE.Mesh(this.C.geo(cg), std({ transparent: true, depthWrite: false, roughness: 1 }, { key: 'jejak', vp: 'attribute vec4 c0,c1;varying vec2 vU;varying vec4 vC;', vt: 'vU=position.xz;vC=vec4(c1.y,c1.z,c0.w,uTime);{float c=cos(c1.x),s=sin(c1.x);transformed=vec3(position.x*c+position.z*s,0.,-position.x*s+position.z*c)*c0.w;transformed+=c0.xyz+vec3(0.,.02,0.);}', vn: 'objectNormal=vec3(0.,1.,0.);', fp: 'varying vec2 vU;varying vec4 vC;',
-      fc: `{float r=length(vU),a=0.;float n=texture2D(uNoise,vU*.23+vC.y).r;vec3 c=vec3(.05,.045,.04);
-      if(vC.x<.5){a=smoothstep(1.,.3,r+(n-.5)*.9)*.85;float cr=smoothstep(.05,.0,abs(texture2D(uNoise,vU*.16+vC.y).g-.5))*smoothstep(1.,.2,r);a=max(a*.8,cr*.9);}
-      else if(vC.x<1.5){vec2 p=vU;a=smoothstep(.42,.34,length((p-vec2(0.,.25))*vec2(1.,1.15)));for(int i=0;i<4;i++){float x=float(i)*.27-.405;a=max(a,smoothstep(.16,.1,length((p-vec2(x,-.35+abs(x)*.35))*vec2(1.,.72))));}a*=.6*(.7+.5*n);}
-      else if(vC.x>3.5){float q=vU.x+(texture2D(uNoise,vec2(vU.y*.11,vC.y*.37)).r-.5)*1.1+(texture2D(uNoise,vec2(vU.y*.7,vC.y)).g-.5)*.22,w=.055*(1.-vU.y*vU.y)+.004,b=vU.x+(texture2D(uNoise,vec2(vU.y*.2,vC.y*.9+.4)).b-.5)*1.7;a=smoothstep(w,w*.45,abs(q))*.96;a=max(a,smoothstep(.022,.006,abs(b))*.7*smoothstep(1.,.5,length(vU)));a=max(a,smoothstep(.2,.0,abs(q))*.22*smoothstep(1.,.6,abs(vU.y)));c=vec3(.012,.01,.009);}
-      else if(vC.x>2.5){a=smoothstep(.17,.10,abs(vU.x))*smoothstep(1.,.75,abs(vU.y))*.5*(.55+.75*n);c=vec3(.02);}
-      else{a=smoothstep(.0,.05,.42-abs(vU.x))*smoothstep(.0,.05,.95-abs(vU.y))*.55*(.6+.7*n);}
-      diffuseColor=vec4(c,a);}` })); cm.frustumCulled = false; cm.receiveShadow = true; cm.renderOrder = -12; sc.add(cm);
+    // jejak, retakan, dan lempeng tanah yang terangkat (retak.js)
+    this.C = new Ring(Math.round(320 * q.part), { c0: 4, c1: 4, c2: 4, c3: 2 }); this.kini = new THREE.Vector2(0, this.C.n); const cm = new THREE.Mesh(this.C.geo(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2)), jejakBahan(polaRetak(env, q.part < .5 ? 256 : 512), this.kini)); cm.frustumCulled = false; cm.receiveShadow = true; cm.renderOrder = -12; sc.add(cm);
+    this.L = new Ring(Math.round(300 * q.part), { l0: 4, l1: 4, l2: 2 }); this.kiniL = new THREE.Vector2(0, this.L.n); const [lm, ld] = lempengBahan(this.kiniL), le = this.lem = new THREE.Mesh(this.L.geo(bentukLempeng()), lm); le.customDepthMaterial = ld; le.frustumCulled = false; le.castShadow = le.receiveShadow = true; le.visible = false; sc.add(le);
     // gelombang kejut
     this.waves = [...Array(6)].map(() => { const w = new THREE.Mesh(new THREE.RingGeometry(.02, 1, 64, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { k: { value: 1 }, c: { value: new THREE.Color() } }, transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, vertexShader: 'varying float r;void main(){r=length(position.xz);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float r;uniform float k;uniform vec3 c;void main(){float a=smoothstep(.62,.97,r)*smoothstep(1.,.97,r)*pow(1.-k,1.5);gl_FragColor=vec4(c*a*2.2,1.);}' })); w.visible = false; w.renderOrder = 18; sc.add(w); return w; });
     // laser
@@ -66,7 +61,7 @@ export class FX {
     for (let i = this.n(13 * k); i--;) { const a = rnd(6.28), u = rnd(-.25, 1), q = Math.sqrt(1 - Math.min(1, u * u)), v = r * rnd(1.4, 3.4); this.add(FIRE, x, y, z, Math.cos(a) * q * v, u * v + r * .5, Math.sin(a) * q * v, rnd(.55, 1.35), r * .3, r * rnd(.7, 1.3), 1, 1, 1, 1, rnd(.1)); }
     for (let i = this.n(9 * k); i--;) { const a = rnd(6.28), v = r * rnd(.3, 1.1), g2 = rnd(.09, .16); this.add(SMOKE, x + Math.cos(a) * r * .3, y + rnd(r * .4), z + Math.sin(a) * r * .3, Math.cos(a) * v, rnd(.6, 1.6) * r * .8, Math.sin(a) * v, rnd(4, 9), r * .4, r * rnd(1.6, 3), g2, g2 * .95, g2 * .92, .85, rnd(.12, .6)); }
     for (let i = this.n(4 * k); i--;) this.add(SMOKE, x + rnd(-r, r) * .4, y, z + rnd(-r, r) * .4, rnd(-1, 1), rnd(3, 6), rnd(-1, 1), rnd(6, 11), r * .35, r * rnd(1.4, 2.3), .2, .19, .18, .55, rnd(.8, 3.4));
-    for (let i = this.n(4 * k); i--;) this.lontar(x, y, z, r * rnd(1.9, 3.3), r * .13); this.sparks(x, y, z, 16 * k, r * 3, [1, .62, .26]); this.env.boom(p, Math.min(1.5, r / 9), c); if (r > 4) this.env.shock(p, r * k); if (low) this.cincin(x, Math.max(g, y - r) + .3, z, r * 2.5, k * .8);
+    for (let i = this.n(4 * k); i--;) this.lontar(x, y, z, r * rnd(1.9, 3.3), r * .13); this.sparks(x, y, z, 16 * k, r * 3, [1, .62, .26]); this.env.boom(p, Math.min(1.5, r / 9), c); if (r > 4) this.env.shock(p, r * k); if (low) this.cincin(x, Math.max(g, y - r) + .3, z, r * 2.5, k * .8); if (low && r > 5.5 && k > .55 && g > -.3 && y - g < r * .8 && !(this.tk > U.uTime.value)) { this.tk = U.uTime.value + .22; this.retakan(x, g, z, r * .95, { n: .6, w: [1, .34, .08], k: .5, t: .04 }); }
   }
   /** satu puing melesat; asapnya muncul berurutan di sepanjang lintasan */
   lontar(x, y, z, v, w) { const a = rnd(6.28), e = rnd(.45, 1.25), vx = Math.cos(a) * Math.cos(e) * v, vz = Math.sin(a) * Math.cos(e) * v, vy = Math.sin(e) * v, n = 9; for (let i = 0; i < n; i++) { const t = .05 + i * .13, h = y + vy * t - 7 * t * t; if (h < -.5) break; this.add(SMOKE, x + vx * t, h, z + vz * t, rnd(-.4, .4), rnd(.2, .8), rnd(-.4, .4), rnd(1.6, 3) * (1 - i * .05), w * 1.1 * (1 - i * .06), w * (3.6 - i * .22), .24, .22, .2, .7, t); if (i < 6) this.add(FIRE, x + vx * t, h, z + vz * t, 0, 0, 0, .3, w * 1.2, w * .4, 1, .9, .7, 1, t); } this.D.push({ d0: [x, y, z, U.uTime.value], d1: [vx, vy, vz, w * .8] }); }
@@ -86,14 +81,32 @@ export class FX {
   splash(x, z, r, k = 1, y = -1) { for (let i = this.n(16 * k); i--;) { const a = rnd(6.28), v = rnd(.3, 1) * r; this.add(SPRAY, x + Math.cos(a) * r * .3, y, z + Math.sin(a) * r * .3, Math.cos(a) * v * .8, rnd(.6, 1.6) * r * 1.3, Math.sin(a) * v * .8, rnd(.9, 2), r * .14, r * rnd(.35, .7), .9, .95, 1, .75); } }
   bubbles(x, y, z, n, r) { for (let i = this.n(n); i--;) this.add(BUB, x + rnd(-r, r), y + rnd(-r, r), z + rnd(-r, r), rnd(-1, 1) * 2, rnd(1, 4), rnd(-1, 1) * 2, rnd(1.5, 4), rnd(.1, .3), rnd(.25, .7)); }
   /** bersihkan jejak, puing, dan partikel */
-  bersih() { for (const [R, k] of [[this.C, 'c0'], [this.D, 'd0'], [this.P, 'p1']]) { const a = R.a[k]; a.array.fill(0); a.clearUpdateRanges(); a.needsUpdate = true; } for (const h of U.uHot.value) h.w = -99; }
-  decal(x, y, z, s, a, ty, sd = Math.random()) { this.C.push({ c0: [x, y, z, s], c1: [a, ty, sd * 9, 0] }); }
+  bersih() { for (const [R, k] of [[this.C, 'c0'], [this.D, 'd0'], [this.P, 'p1'], [this.L, 'l0']]) { const a = R.a[k]; a.array.fill(0); a.clearUpdateRanges(); a.needsUpdate = true; } for (const h of U.uHot.value) h.w = -99; }
+  /** jejak di tanah; jenisnya dijelaskan di jejakBahan (retak.js). o: { w warna bara, k kuatnya, D dalam meter, T lama merambat, t tunda } */
+  decal(x, y, z, s, a, ty, sd = Math.random(), o = {}) { const w = o.w || [0, 0, 0]; this.C.push({ c0: [x, y, z, s], c1: [a, ty, sd * 9, U.uTime.value + (o.t || 0)], c2: [w[0], w[1], w[2], o.w ? o.k ?? 1 : 0], c3: [o.D ?? Math.min(2.4, s * (ty > 3 ? .30 : .17)), o.T ?? (ty > 3 ? 1.1 : .10 + s * .018)] }); this.kini.x = this.C.i; }
+  /** satu lempeng tanah terungkit; a arah keluar, engselnya di (x, z) */
+  lempeng(x, y, z, a, s, m, bahan, t = 0) { this.L.push({ l0: [x, y, z, U.uTime.value + t], l1: [a, m, s, .07 + s * rnd(.10, .17)], l2: [rnd(50), bahan] }); this.kiniL.x = this.L.i; this.lem.visible = true; }
+  /** Tanah pecah di titik hantaman: retak bintang merambat keluar, lempeng di bibir lubang terungkit. s jari-jari; o.n banyak lempeng (0 tanpa), sisanya seperti decal */
+  retakan(x, y, z, s, o = {}) {
+    this.decal(x, y, z, s, rnd(6.28), 0, Math.random(), o); const n = Math.round((o.n ?? 1) * clamp(6 + s * .5, 7, 13) * (.6 + .4 * this.k)), B = n ? this.bahan?.(x, z, s) : 0, a0 = rnd(6.28), g = this.gnd ? (X, Z) => this.gnd(X, Z) : () => y;
+    for (let i = 0; i < n; i++) { const a = a0 + (i + rnd(-.3, .3)) / n * 6.283, r = s * (i % 3 === 2 ? rnd(.62, .84) : rnd(.40, .62)), q = s * (i % 3 === 2 ? rnd(.07, .13) : rnd(.15, .27)), X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, G = g(X, Z); if (Math.abs(G - y) > .6) continue; this.lempeng(X, G, Z, Math.atan2(Math.cos(a), Math.sin(a)), q, rnd(.14, .34) + .42 * (1 - r / s), B ? B(X, Z) : 0, (o.t || 0) + r / s * .10); }
+  }
+  /** Tanah terbelah memanjang dari (x, z) ke arah a sejauh L meter: rekahan bersambung yang merambat, tepinya terungkit, debu menyembur dari dalam */
+  belah(x, z, a, L, o = {}) {
+    const s = o.s ?? clamp(L / 5, 4, 11), n = Math.max(1, Math.round(L / (s * 2))), v = o.v ?? 55, B = this.bahan?.(x, z, L + 5); let t = o.t || 0, X = x, Z = z, b = a;
+    for (let i = 0; i < n; i++) {
+      const c = Math.cos(b), d = Math.sin(b), mx = X + d * s, mz = Z + c * s, g = this.gnd ? this.gnd(mx, mz) : 0; if (g < -.5 || o.stop?.(mx, mz)) break; const ty = n === 1 ? 4 : i === 0 || i === n - 1 ? 6 : 5, T = s * 2 / v;
+      this.decal(mx, g, mz, s, ty === 6 && i ? b + Math.PI : b, ty, Math.random(), { ...o, t, T });
+      for (let k = this.n(4); k--;) { const u = rnd(-.8, .8) * s, e = Math.random() < .5 ? -1 : 1, l = s * rnd(.10, .20), w = s * rnd(.17, .26) + l * .4, px = mx + d * u + c * e * w, pz = mz + c * u - d * e * w; this.lempeng(px, g, pz, Math.atan2(c * e, -d * e), l, rnd(.12, .38), B ? B(px, pz) : 0, t + (u / s + 1) * T / 2); }
+      this.dust(mx, g + .2, mz, s * .5, .5, undefined, t + T / 2); X += d * 2 * s; Z += c * 2 * s; b += rnd(-.22, .22); t += T;
+    }
+  }
   shoot(p, d, v, o) { const s = this.shots.find((q) => !q.visible) || this.shots[0]; s.visible = true; s.position.copy(p); s.v.copy(d).multiplyScalar(v); s.o = o; s.t = 0; s.scale.set(o.w || .5, o.w || .5, o.l || 9); s.lookAt(p.x + d.x, p.y + d.y, p.z + d.z); s.material.uniforms.c.value.setRGB(...o.c); }
   update(dt, city) {
     this.hemat = Math.max(0, (this.hemat || 0) - dt); this.db = (this.db || 0) * Math.exp(-dt / 2.2);
     for (const w of this.waves) if (w.visible) { w.t += dt; const k = w.t / w.T; if (k >= 1) { w.visible = false; continue; } const e = 1 - (1 - k) ** 2.4; w.scale.setScalar(w.R * e); w.material.uniforms.k.value = k; }
     for (const q of this.bl || []) if (q.visible) { q.t += dt; q.j += dt; if (q.t > q.T) { q.visible = false; continue; } if (q.j > .045) { q.j = 0; this.jalur(q); } q.material.uniforms.a.value = (1 - q.t / q.T) * rnd(.55, 1.25); }
     const u = new V3(); for (const s of this.shots) if (s.visible) { s.t += dt; const L = s.v.length() * dt, d = u.copy(s.v).normalize(); let hit = null; for (let k = 0; k < L; k += 1.3) { const x = s.position.x + d.x * k, y = s.position.y + d.y * k, z = s.position.z + d.z * k; if (y < city.ground(x, z) || city.solid(x, y, z) || (y < 24 && city.houseAt(x, z, y))) { hit = new V3(x, y, z); break; } } if (hit) { s.visible = false; s.o.hit(hit, d.clone()); } else { s.position.addScaledVector(s.v, dt); if (s.o.suar) { this.add(KILAT, s.position.x, s.position.y, s.position.z, 0, 0, 0, .12, 3.4, 3.4, ...s.o.c, .8); this.env.boom(s.position, .5, s.o.c); s.v.y -= 9 * dt; for (let i = 0; i < 3; i++) this.add(SMOKE, s.position.x - s.v.x * dt * i / 3, s.position.y - s.v.y * dt * i / 3, s.position.z - s.v.z * dt * i / 3, 0, .5, 0, rnd(1.5, 3), .5, rnd(1.6, 2.6), .7, .5, .4, .45); } else if (Math.random() < .4) this.add(SMOKE, s.position.x, s.position.y, s.position.z, 0, .3, 0, rnd(.6, 1.4), .2, rnd(.7, 1.2), .6, .59, .58, .28); if (Math.random() < .7) this.add(SPARK, s.position.x, s.position.y, s.position.z, rnd(-3, 3), rnd(-3, 3), rnd(-3, 3), .4, .22, .05, ...s.o.c); if (s.t > 4) s.visible = false; } }
-    for (const t of this.trails) this.upTrail(t, dt); this.P.flush(); this.D.flush(); this.C.flush();
+    for (const t of this.trails) this.upTrail(t, dt); this.P.flush(); this.D.flush(); this.C.flush(); this.L.flush();
   }
 }

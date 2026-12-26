@@ -42,11 +42,11 @@ Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame)
 
 ## src/bencana.js
 
-Simulasi bencana: gempa, tornado, meteor, nuklir, tsunami, letusan gunung, kiamat, dan incursion, lengkap dengan akibatnya pada kota. (337 baris, 84 KB)
+Simulasi bencana: gempa, tornado, meteor, nuklir, tsunami, letusan gunung, kiamat, dan incursion, lengkap dengan akibatnya pada kota. (338 baris, 84 KB)
 
 - `JENIS` 8
 
-**class Bencana** (22): `aktif` 24, `lapang(D, sudut, ok)` 26, `nanti(t, f)` 30, `mulai(j, i)` 32, `henti()` 37, `tutup()` 38, `tenang()` 40, `pulihkan()` 42, `sapu()` 49, `tile(T)` 50, `catat(t, k, rp)` 51, `petak(T)` 52, `menara()` 59, `retak(m, lv, sv)` 64, `roboh(q, T, t, a)` 65, `batal()` 72, `bakar(x, z, r, lama = 90)` 79, `bakarDekat(n, t = 0)` 80, `busur(R = 420, z0)` 82, `padam(x, z, r, k = 1, d = 0)` 83, `panik(R = 300)` 84, `pantul(k)` 85, `batu(p, v, o = {})` 86, `update(dt)` 88, `jamur(x, z, o)` 112, `kubah(p, v)` 113, `tumbuh(w, dt)` 115, `kolom(w, dt)` 118, `m_nuklir(s, D)` 121, `kilat(s, D)` 128, `sampai(s, D)` 134, `u_nuklir(s, D, dt)` 140, `m_gempa(s, D)` 152, `u_gempa(s, D, dt)` 159, `m_tornado(s, D)` 169, `corong()` 172, `u_tornado(s, D, dt)` 181, `m_meteor(s, D)` 198, `tumbuk(s, D)` 207, `kejut(s, D)` 217, `kawah(s, R)` 225, `u_meteor(s, D, dt)` 230, `pantai(cx, cz)` 239, `jarak(x, z)` 246, `dalam(q)` 247, `muka(x, z)` 249, `m_tsunami(s, D)` 250, `tepi(p)` 259, `laju(s, f)` 260, `airMesh()` 261, `apungan()` 271, `u_tsunami(s, D, dt)` 274, `bawah(c)` 290, `hujanAbu()` 293, `m_gunung(s, D)` 294, `u_gunung(s, D, dt)` 298, `m_fiksi(s, D)` 305, `u_fiksi(s, D, dt)` 311, `laporan()` 324
+**class Bencana** (22): `aktif` 24, `lapang(D, sudut, ok)` 26, `nanti(t, f)` 30, `mulai(j, i)` 32, `henti()` 37, `tutup()` 38, `tenang()` 40, `pulihkan()` 42, `sapu()` 49, `tile(T)` 50, `catat(t, k, rp)` 51, `petak(T)` 52, `menara()` 59, `retak(m, lv, sv)` 64, `roboh(q, T, t, a)` 65, `batal()` 72, `bakar(x, z, r, lama = 90)` 79, `bakarDekat(n, t = 0)` 80, `busur(R = 420, z0)` 82, `padam(x, z, r, k = 1, d = 0)` 83, `panik(R = 300)` 84, `pantul(k)` 85, `batu(p, v, o = {})` 86, `update(dt)` 88, `jamur(x, z, o)` 112, `kubah(p, v)` 113, `tumbuh(w, dt)` 115, `kolom(w, dt)` 118, `m_nuklir(s, D)` 121, `kilat(s, D)` 128, `sampai(s, D)` 134, `u_nuklir(s, D, dt)` 140, `m_gempa(s, D)` 152, `u_gempa(s, D, dt)` 160, `m_tornado(s, D)` 170, `corong()` 173, `u_tornado(s, D, dt)` 182, `m_meteor(s, D)` 199, `tumbuk(s, D)` 208, `kejut(s, D)` 218, `kawah(s, R)` 226, `u_meteor(s, D, dt)` 231, `pantai(cx, cz)` 240, `jarak(x, z)` 247, `dalam(q)` 248, `muka(x, z)` 250, `m_tsunami(s, D)` 251, `tepi(p)` 260, `laju(s, f)` 261, `airMesh()` 262, `apungan()` 272, `u_tsunami(s, D, dt)` 275, `bawah(c)` 291, `hujanAbu()` 294, `m_gunung(s, D)` 295, `u_gunung(s, D, dt)` 299, `m_fiksi(s, D)` 306, `u_fiksi(s, D, dt)` 312, `laporan()` 325
 
 ## src/cakrabayu.js
 
@@ -70,9 +70,9 @@ Perakit geometri kecil. Berkas ini, tubuh.js, dan wajah.js juga dimuat pekerja l
 
 ## src/city.js
 
-Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (377 baris, 65 KB)
+Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (387 baris, 67 KB)
 
-**class City** (18): `noWorker()` 27, `job(m, cb)` 28, `local(j)` 29, `done(d, w)` 30, `init(url)` 32, `wb(slot, off, a, b, c, d)` 51, `alloc(n)` 52, `pmesh(P, base, mat, dep, rel = true, relA)` 53, `bayangKaki(m)` 60, `mGround()` 71, `mTrees()` 160, `dist(k, x, z)` 245, `siap(x, z, r, menara)` 247, `stream(x, z, force)` 251, `drop(k, T)` 258, `make(r)` 259, `unitHouse()` 271, `update(dt, cam, P, frame)` 273, `near(x, z, r, f)` 288, `towers(x, z)` 289, `hide(t, v)` 294, `sample(x, z)` 297, `ground(x, z)` 298, `inP(p, x, z)` 299, `polysNear(x, z, r, f)` 301, `sisi(x, z, r, f)` 303, `batal(p, x0, z0, y0, y1)` 305, `penuh(t)` 306, `roof(x, z, y, st = 3)` 307, `solid(x, y, z)` 308, `push(pos, r, y0, y1, st = 2.5)` 310, `ray(o, d, max)` 311, `houses(x, z, r, f)` 312, `kotak(x, z, r, f)` 314, `houseAt(x, z, y, r = 0)` 315, `benda(o, r, py)` 317, `pijak(x, z, y, st = .8)` 325, `tebang(x, z, r, D, y = 0)` 327, `reset()` 335, `semesta(k)` 342, `save(T)` 350, `blast(p, r, k = 1, dir = null, o = {})` 352, `hitPan(m, org, p, r, k, D, polys, only)` 361, `fall(q, T, D, p)` 368
+**class City** (18): `noWorker()` 27, `job(m, cb)` 28, `local(j)` 29, `done(d, w)` 30, `init(url)` 32, `wb(slot, off, a, b, c, d)` 51, `alloc(n)` 52, `pmesh(P, base, mat, dep, rel = true, relA)` 53, `bayangKaki(m)` 60, `mGround()` 71, `mTrees()` 160, `dist(k, x, z)` 245, `siap(x, z, r, menara)` 247, `stream(x, z, force)` 251, `drop(k, T)` 258, `make(r)` 259, `unitHouse()` 271, `update(dt, cam, P, frame)` 273, `near(x, z, r, f)` 288, `towers(x, z)` 289, `hide(t, v)` 294, `sample(x, z)` 297, `ground(x, z)` 298, `inP(p, x, z)` 299, `polysNear(x, z, r, f)` 301, `sisi(x, z, r, f)` 303, `batal(p, x0, z0, y0, y1)` 305, `penuh(t)` 306, `roof(x, z, y, st = 3)` 307, `solid(x, y, z)` 308, `push(pos, r, y0, y1, st = 2.5)` 310, `ray(o, d, max)` 311, `houses(x, z, r, f)` 312, `bahan(x, z, r)` 314, `kotak(x, z, r, f)` 324, `houseAt(x, z, y, r = 0)` 325, `benda(o, r, py)` 327, `pijak(x, z, y, st = .8)` 335, `tebang(x, z, r, D, y = 0)` 337, `reset()` 345, `semesta(k)` 352, `save(T)` 360, `blast(p, r, k = 1, dir = null, o = {})` 362, `hitPan(m, org, p, r, k, D, polys, only)` 371, `fall(q, T, D, p)` 378
 
 ## src/cityshader.js
 
@@ -96,13 +96,13 @@ Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-pro
 
 ## src/fx.js
 
-Efek: partikel (debu, asap, api, percik, air, gelembung), puing, jejak tanah, gelombang kejut, peluru, laser, jejak bilah. (100 baris, 23 KB)
+Efek: partikel (debu, asap, api, percik, air, gelembung), puing, jejak tanah, gelombang kejut, peluru, laser, jejak bilah. (113 baris, 25 KB)
 
-- `DUST` 12
+- `DUST` 13
 
-**class Ring** (6): `push(o)` 8, `flush()` 9, `geo(b)` 10
+**class Ring** (7): `push(o)` 9, `flush()` 10, `geo(b)` 11
 
-**class FX** (13): `trail(n = 26)` 54, `upTrail(t, dt)` 55, `add(ty, x, y, z, vx, vy, vz, life, s0, s1, r = 1, g = 1, b = 1, a = 1, delay = 0)` 57, `n(k)` 58, `dust(x, y, z, r, k = 1, col = [.62, .56, .48], delay = 0)` 59, `chunks(x, y, z, n, v, s = 1, delay = 0)` 60, `sparks(x, y, z, n, v, c = [1, .6, .25])` 61, `fire(x, y, z, r, k = 1)` 62, `boom(p, r, k = 1, col)` 64, `lontar(x, y, z, v, w)` 72, `cincin(x, y, z, R, k = 1, col = [.60, .54, .46])` 74, `awan(x, y, z, R, n, o = {})` 76, `uap(p, n, v = 4)` 77, `moncong(p, d, w, c)` 79, `petir(a, b, c = [.6, .5, 1], w = 5)` 81, `jalur(q)` 84, `wave(x, y, z, r, col = [1, .8, .5], T = .7)` 85, `splash(x, z, r, k = 1, y = -1)` 86, `bubbles(x, y, z, n, r)` 87, `bersih()` 89, `shoot(p, d, v, o)` 91, `update(dt, city)` 92
+**class FX** (14): `trail(n = 26)` 49, `upTrail(t, dt)` 50, `add(ty, x, y, z, vx, vy, vz, life, s0, s1, r = 1, g = 1, b = 1, a = 1, delay = 0)` 52, `n(k)` 53, `dust(x, y, z, r, k = 1, col = [.62, .56, .48], delay = 0)` 54, `chunks(x, y, z, n, v, s = 1, delay = 0)` 55, `sparks(x, y, z, n, v, c = [1, .6, .25])` 56, `fire(x, y, z, r, k = 1)` 57, `boom(p, r, k = 1, col)` 59, `lontar(x, y, z, v, w)` 67, `cincin(x, y, z, R, k = 1, col = [.60, .54, .46])` 69, `awan(x, y, z, R, n, o = {})` 71, `uap(p, n, v = 4)` 72, `moncong(p, d, w, c)` 74, `petir(a, b, c = [.6, .5, 1], w = 5)` 76, `jalur(q)` 79, `wave(x, y, z, r, col = [1, .8, .5], T = .7)` 80, `splash(x, z, r, k = 1, y = -1)` 81, `bubbles(x, y, z, n, r)` 82, `bersih()` 84, `lempeng(x, y, z, a, s, m, bahan, t = 0)` 88, `retakan(x, y, z, s, o = {})` 90, `belah(x, z, a, L, o = {})` 95, `shoot(p, d, v, o)` 104, `update(dt, city)` 105
 
 ## src/guntur.js
 
@@ -252,7 +252,7 @@ Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu ba
 
 ## src/player.js
 
-Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (235 baris, 49 KB)
+Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (235 baris, 50 KB)
 
 - `SPEC` 17, `TOMBOL` 32, `WARGA` 34, `URUT` 35, `AKSI` 37
 
@@ -267,6 +267,12 @@ Dasar mecha modular dari dokumen spesifikasi: perakit geometri, material berpale
 **class Bag** (8): `add(g, mat, M, ex = 0)` 10, `prof(mat, a, dir, pts, n = 16, sx = 1, ex = 0, roll = 0)` 14, `cyl(mat, a, b, r0, r1 = r0, n = 16, c = .04, sx = 1, ex = 0)` 19, `ball(mat, c, r, n = 18)` 20, `ring(mat, c, dir, R, r, n = 28, k = 8, ex = 0, sq = 1)` 21, `hose(mat, pts, r, n = 26, k = 8)` 22, `bolt(c, dir, r = .07)` 23, `piston(a, b, r = .13, k = .56)` 24, `loft(mat, S, n = 16, e = .72, ex = 0)` 26, `panel(mat, P, d, M, o = {})` 28, `geo()` 34
 
 **class Modular** (52): `mesh(node, part, f, o, s = 1, mat = this.mat)` 58, `node(p, at, from, name)` 59, `tris` 60, `color(i, c)` 61, `set(k, v)` 62, `useSet(n)` 63, `start(name, dur, o = {})` 64, `foot(L, p, duty, amp, lift, s)` 65, `ada(q)` 66, `build()` 67, `swap(dt)` 69, `look1(part)` 75, `lihat(s)` 76
+
+## src/retak.js
+
+Tanah pecah tiga dimensi: lubang retak berdinding (sinar pandang ditelusuri ke bawah permukaan) dan lempeng aspal yang terangkat. (120 baris, 13 KB)
+
+- `polaRetak()` 44, `jejakBahan` 51, `bentukLempeng()` 98, `lempengBahan` 110
 
 ## src/sea.js
 

@@ -44,6 +44,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Kekuatan pahlawan | objek `kuasa...` di `src/trio.js` dan `src/guntur.js` |
 | Jet dan mobil (wujud kendaraan) | `src/kendara.js` |
 | Efek ledakan, debu, api, petir | `src/fx.js`, `src/awan.js` (awan volumetrik) |
+| Retakan tanah, lempeng yang terangkat, jejak kaki | `src/retak.js`; pemicunya `retakan`, `belah`, `decal` di `src/fx.js` |
 | Bentuk robot | `src/mech.js`, `karvanth.js`, `suluhan.js`, `cakrabayu.js`, `kalageni.js`, `waluku.js`; alat bentuknya `rakit.js` dan `ubah.js` |
 | Tubuh, wajah, rambut, baju manusia | bentuk: `src/tubuh.js`, `wajah.js`; bahan kulit dan kain: `BAHAN` dan `KAIN` di `src/human.js`; dipahat di pekerja latar lewat `pahat.js` |
 | Pahlawan super | `src/pahlawan.js` (dasar), `guntur.js`, `trio.js` |

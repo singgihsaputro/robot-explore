@@ -101,6 +101,16 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 - `langit(titik, normal)` memberi bagian langit yang tampak (0 sampai 1) dan bagian tanah sekitar yang tersorot matahari. Dihitung sekali ke peta kecil (`LANGIT_FS`) setiap peta atap atau arah matahari berubah. `std()` memakainya untuk menggelapkan gang dan kaki gedung serta memantulkan cahaya hangat dari tanah ke dinding dan orang. Berlaku di semua kualitas.
 - Pantulan layar (`mSR` di `env.js`) berlaku untuk aspal dan kaca gedung sampai 260 m. Yang tidak ada di layar diisi `kotaPantul`, jadi genangan tidak terpotong di tepi layar. Bahan fasad menyimpan seberapa licin permukaannya di alfa (`ak`).
 
+## Tanah pecah
+
+`src/retak.js` membuat tanah berlubang sungguhan, bukan gambar datar. Pola retak (tiga bintang hantaman dan tiga rekahan panjang) digambar sekali ke satu gambar saat gim dibuka. Bahan `jejakBahan` menelusuri sinar pandang ke bawah permukaan pola itu, jadi dinding lubang, lapisan aspal, kerikil, dan tanah, bayangan matahari di dalamnya, serta air hujan di dasarnya terlihat dari sudut mana pun. Warna permukaan di sekitar lubang tetap warna tanah aslinya.
+
+- `fx.retakan(x, y, z, jari, o)`: hantaman. Retak merambat keluar, lalu lempeng tanah di bibirnya terungkit (`lempeng`, benda 3D berbayang). `o.w` warna bara di dalam retakan, `o.n` banyaknya lempeng, `o.D` dalamnya.
+- `fx.belah(x, z, arah, panjang, o)`: tanah terbelah memanjang, dipakai gempa dan jurus yang mengiris tanah. `o.stop` menghentikannya di dinding atau tepi air.
+- `fx.decal(...)`: satu jejak saja (telapak, ban, retak tanpa lempeng).
+- `city.bahan(x, z, jari)` memberi tahu bahan tanah di suatu titik (trotoar, aspal, rumput, beton) dari segitiga jalan yang sama dengan yang digambar, supaya permukaan lempeng cocok dengan sekitarnya.
+- Jejak dan lempeng tersimpan melingkar; yang tertua memudar saat tempatnya hampir dipakai lagi.
+
 ## Robot dan manusia
 
 - **Macan Wojo dan Gatot Wesi**: mesh dari `assets/robots.json`, dianimasikan `mech.js` dengan IK kaki.
