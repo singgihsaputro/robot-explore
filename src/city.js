@@ -132,6 +132,11 @@ export class City {
 
   // ---------- petak ----------
   dist(k, x, z) { const [a, b] = k.split('_').map(Number), t = this.ts, dx = Math.max(a * t - x, 0, x - (a + 1) * t), dz = Math.max(b * t - z, 0, z - (b + 1) * t); return Math.hypot(dx, dz); }
+  /** petak (dan menara) di sekitar titik ini sudah termuat? */
+  siap(x, z, r, menara) {
+    const t = this.ts; for (let a = Math.floor((x - r) / t); a <= Math.floor((x + r) / t); a++) for (let b = Math.floor((z - r) / t); b <= Math.floor((z + r) / t); b++) { const k = a + '_' + b; if (this.has.has(k) && !this.tiles.get(k)) return false; }
+    if (menara) { let ok = true; this.sisi(x, z, 60, () => {}); this.near(x, z, 60, (q) => { if (q.dead || q.atap || q.sem && !this.sem || Math.hypot(q.cx - x, q.cz - z) > q.R + 90) return; if (!q.mesh || q.build && !q.sel) ok = false; }); return ok; } return true;
+  }
   stream(x, z, force) {
     const R = this.q.house + 250, t = this.ts, a0 = Math.floor((x - R) / t), a1 = Math.floor((x + R) / t), b0 = Math.floor((z - R) / t), b1 = Math.floor((z + R) / t), L = [];
     for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const k = a + '_' + b; if (this.has.has(k) && !this.tiles.has(k)) { const d = this.dist(k, x, z); if (d < R) L.push([d, k]); } }

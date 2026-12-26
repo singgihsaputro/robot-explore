@@ -101,7 +101,8 @@ export class UI {
     const R = this.G.bc.laporan(); if (!R) return; $('#akibat h2').textContent = R.n; $('#af').textContent = R.jalan ? `Sedang berlangsung: ${R.fase}.` : 'Akibatnya di kota yang termuat di sekitarmu:'; const H = $('#ah'); H.innerHTML = ''; const n = (v) => v.toLocaleString('id-ID'); for (const [k, v] of [['Rumah runtuh', n(R.h.rumah)], ['Gedung rendah runtuh', n(R.h.gedung)], ['Gedung tinggi runtuh', n(R.h.menara)], ['Kerugian bangunan', R.h.rp ? rp(R.h.rp) : 'Tidak ada']]) { const w = el('div'); w.append(el('dt', '', k), el('dd', '', v)); H.append(w); }
     const L = $('#al'); L.innerHTML = ''; for (const t of R.L) L.append(el('li', '', t)); $('#as').textContent = R.src || ''; $('#ahenti').hidden = !R.jalan; $('#akibat').scrollTop = 0;
   }
-  fade() { const F = $('#fade'); F.className = 'on'; setTimeout(() => { F.className = ''; }, 420); }
+  /** layar gelap sebentar; tunggu: tetap gelap selama hasilnya benar, paling lama 2,6 detik */
+  fade(tunggu) { const F = $('#fade'), t0 = performance.now(), id = this.fd = (this.fd || 0) + 1; F.className = 'on'; const buka = () => { if (id !== this.fd) return; if (tunggu?.() && performance.now() - t0 < 2600) { setTimeout(buka, 50); return; } F.className = ''; }; setTimeout(buka, 420); }
   // ---------- waktu ----------
   waktu() {
     const E = this.G.env, B = $('#wc'), S = $('#jam'); if (!B.children.length) { for (const [k, [n]] of Object.entries(WAKTU)) { const b = el('button', 'chip', n); b.dataset.do = 'tod'; b.dataset.v = k; B.append(b); } S.oninput = () => { E.setHour(+S.value); this.jamT(); this.G.simpanJam(); }; }
