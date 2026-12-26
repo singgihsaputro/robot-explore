@@ -72,6 +72,8 @@ Tekan **I** atau buka menu **Simulasi bencana**. Setiap kejadian punya tiga ting
 - **Gunung meletus**: hujan abu dari Gunung Salak, atau gunung fiksi yang tumbuh di tengah kota.
 - **Kiamat**: gambaran bebas dari tanda-tanda yang disebut di Al-Qur'an: sangkakala, matahari digulung, bintang jatuh, langit terbelah, gunung terangkat lalu hancur, laut mendidih, dan bumi yang menjadi rata. Malaikat sengaja tidak digambarkan, dan rumah ibadah dibiarkan berdiri.
 - **Incursion**: penghormatan penggemar untuk konsep di komik Marvel. Bumi lain muncul di langit merah dan terus mendekat, gravitasi melemah, lalu keduanya bertabrakan atau salah satunya hancur. Bukan produk resmi Marvel.
+  - Bumi yang mendekat memakai peta Bumi asli yang dicerminkan: Indonesia, lalu Pulau Jawa, lalu lampu-lampu Jakarta makin jelas.
+  - Pilihan **Kota di seberang** menghentikan Jakarta satunya 1,5 km di atas kota kita, terbalik. Tekan `U` atau terbang lurus ke atas untuk menembus titik tengah dan mendarat di sana. Di sana ada 35 menara raksasa yang tidak ada di sini, semua lokasi teleport tetap berlaku, dan kerusakan di tiap dunia dicatat terpisah.
 
 Angka kerusakan berasal dari model sederhana untuk permainan, bukan alat perencanaan darurat. Rujukan yang dipakai:
 [Cipta dkk. 2018](https://www.mdpi.com/2076-3263/8/4/128) (guncangan di cekungan Jakarta),
@@ -108,6 +110,7 @@ Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 | G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |
+| U | Menyeberang ke Jakarta satunya (simulasi Incursion) |
 
 Saat menjadi manusia: F naik atau turun motor, E merekam dengan ponsel, Q melambai.
 
