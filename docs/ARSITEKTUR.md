@@ -70,7 +70,7 @@ Kotanya tidak dimuat dua kali. `seberang.js` menggambar geometri yang sama sekal
 - `std(params, bagian, uniforms)`: `MeshStandardMaterial` dengan sisipan. Bagiannya: `vp` deklarasi vertex, `vn` normal, `vt` posisi, `fp` deklarasi fragment, `fc` warna, `fr` kekasaran dan logam, `fn` normal, `fe` cahaya sendiri, `ra` pantulan lingkungan, `fa` oklusi, `ak` alfa di akhir, `key` nama unik.
 - `depthOf(...)`: pasangan untuk bayangan, harus memakai gerak vertex yang sama.
 
-Fasad gedung (`cityshader.js`) digambar prosedural dari nomor gaya, biji acak, dan posisi di dinding. Jendela, balkon, sirip, isi ruangan, dan lampu malam tidak memakai gambar.
+Fasad gedung (`cityshader.js`) digambar prosedural dari nomor gaya, biji acak, dan posisi di dinding. Jendela, balkon, sirip, isi ruangan, dan lampu malam tidak memakai gambar. Dinding yang rusak juga dihitung di sini: kaca pecah per lembar dengan sisa di bingkai, plester rontok sampai bata (rumah dan ruko) atau beton dan besi tulangan (gedung tinggi).
 
 Modul `src/senja.js` menyatukan pencahayaan awan, pantulan kota, lapisan cat robot dan pemrosesan warna. Kubah langit dan peta pantulan memakai uniform yang sama. Hanya peta pantulan yang menambahkan siluet menara. Jalan dan pantulan layar berbagi pola genangan serta kemiringan riak hujan. Pantulan di aspal memudar saat cuaca kering dan lampu kota redup.
 
@@ -123,6 +123,18 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 - Kain hanya menggembung ke luar supaya tidak menembus badan. Kerudung dirapikan `selimut` di `tubuh.js` saat model dibuat, jadi selalu menutup bahu dan ikut lengan.
 
 Hujan terdiri dari garis tetes dekat, dua tirai jauh, dan riak serta percikan di tanah. Semuanya dihitung di shader dan berhenti di bawah atap memakai peta ketinggian `atap()` dari `pantul.js`.
+
+## Bagian 3D di dinding dan atap
+
+Dinding gedung dan rumah tetap satu bidang datar yang gambarnya prosedural. Di sekitar kamera, `src/rinci.js` menempelkan benda sungguhan di atas gambar itu: bingkai dan topi jendela, balkon, teralis, tenda, papan nama, AC, lis lantai, tiang, tangki air, bubungan, talang, antena, dan jemuran.
+
+- **Pola dinding pas di antara sudut.** `walls()` di `worker.js` (gedung) dan `house()` di `cityshader.js` (rumah) menarik pola supaya jumlah petaknya bulat di tiap dinding. Ukuran petak tiap gaya ada di `PETAK` (`worker.js`); GLSL-nya dibuat dari tabel yang sama. Tanpa ini jendela terpotong di sudut dan bagian 3D tidak jatuh di jendelanya. Sumbu datar selalu bertambah ke kanan orang yang melihat dinding itu.
+- **Keputusan acak yang sama di dua tempat.** Letak pintu, tirai besi, dan warna papan ditentukan `hb(x, y, biji)` dari bilangan bulat. Versi GLSL ada di `cityshader.js`, versi JavaScript di `shared.js`, dan hasilnya harus sama persis.
+- **Tujuh bentuk dasar** (`bentuk()`: kotak, kusen, jeruji, tenda, tangki, pipa, lengkung), masing-masing satu mesh ber-instance, jadi seluruh kota hanya menambah tujuh panggilan gambar. Satu salinan 24 angka; isinya dijelaskan di atas `VPR`. Semua bahan memakai satu shader (`bahan()` di `FPR`), dipilih lewat `kode(bahan, varian, kelas)`.
+- **Ikut runtuh.** Tiap salinan menyimpan pusat panel dan lepasnya panel yang ditempeli, lalu bergerak dengan `gerak` yang sama dengan panelnya. `segarkan()` menyalin ulang nilai itu bila versi atribut `aRel` (gedung) atau `iT` (rumah) berubah. Papan, AC, dan tenda di dinding yang rusak menggantung miring.
+- **Datang dan pergi.** Gedung dibagi kubus 32 m (`kisi` dari `Panels.out()`), rumah memakai kotak 50 m yang sudah ada. Yang terdekat dibuat lebih dulu, sekitar 1,6 ms tiap frame. Jaraknya `rin` di `QUAL`; bagian kecil hanya sampai setengahnya. Bagian mengempis rata ke dinding di dekat batas (`uRin`), dan gambar yang digantikannya disembunyikan oleh `rinci()` di shader dinding.
+- **Tulisan papan toko** digambar sekali ke satu tekstur oleh `lembarPapan()` di `src/rupa.js`: 28 papan mendatar dan 16 tegak, kata umum tanpa merek. `papan()` di shader mewarnainya.
+- Menara dengan resep sendiri (`t.build`) sudah punya bentuk rinci dan dilewati.
 
 ## Rumput dan lantai luar
 

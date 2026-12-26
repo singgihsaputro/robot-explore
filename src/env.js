@@ -8,9 +8,9 @@ import { LANGIT } from './akhir.js';
 import { LANGIT_FS, PANTUL } from './pantul.js';
 
 export const QUAL = {
-  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], at: [384, 400, 160], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14 },
-  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], at: [768, 520, 256], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30 },
-  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], at: [1024, 680, 320], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50 },
+  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], at: [384, 400, 160], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14, rin: 55 },
+  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], at: [768, 520, 256], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30, rin: 115 },
+  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], at: [1024, 680, 320], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50, rin: 165 },
 };
 // kunci waktu per jam: [jam, tinggi, arah, warna matahari/bulan, kuat, zenit, cakrawala, kabut searah matahari, pantulan, kabut, malam, pajanan]
 const JAM = [

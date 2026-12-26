@@ -90,9 +90,9 @@ Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumb
 
 ## src/cityshader.js
 
-GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (257 baris, 40 KB)
+GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (283 baris, 43 KB)
 
-- `MOVE` 4, `panelMats()` 249, `houseMats()` 253
+- `MOVE` 5, `gerak` 14, `FPU` 86, `FNN` 259, `FE` 260, `RA` 274, `panelMats()` 275, `houseMats()` 279
 
 ## src/cuaca.js
 
@@ -210,9 +210,9 @@ Permukaan lantai luar: bata paving bersilang untuk plaza dan jalur taman, pelat 
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (116 baris, 28 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (117 baris, 28 KB)
 
-**class Game** (24): `boot()` 25, `simpan` 33, `simpanJam()` 34, `pernah(k)` 35, `once(k, s, f)` 36, `hooks()` 37, `events()` 57, `key(k)` 65, `motor()` 68, `pulih()` 70, `press(k, v)` 71, `act(a, v)` 72, `go(s)` 80, `lihat(p)` 81, `travel(x, z, n, yaw)` 82, `save()` 83, `load()` 84, `slotOk(k, q, v)` 85, `tick(dt)` 87, `petir(dt)` 99, `perf()` 101
+**class Game** (25): `boot()` 26, `simpan` 34, `simpanJam()` 35, `pernah(k)` 36, `once(k, s, f)` 37, `hooks()` 38, `events()` 58, `key(k)` 66, `motor()` 69, `pulih()` 71, `press(k, v)` 72, `act(a, v)` 73, `go(s)` 81, `lihat(p)` 82, `travel(x, z, n, yaw)` 83, `save()` 84, `load()` 85, `slotOk(k, q, v)` 86, `tick(dt)` 88, `petir(dt)` 100, `perf()` 102
 
 ## src/mech.js
 
@@ -308,6 +308,18 @@ Tanah pecah tiga dimensi: lubang retak berdinding (sinar pandang ditelusuri ke b
 
 - `polaRetak()` 44, `jejakBahan` 51, `bentukLempeng()` 98, `lempengBahan` 110
 
+## src/rinci.js
+
+Bagian 3D di dinding dan atap sekitar kamera: bingkai dan topi jendela, balkon, pagar, tenda, papan nama, AC, lis lantai, tangki air, bubungan. (292 baris, 44 KB)
+
+- `bentuk()` 38 (dalam)
+
+**class Bentuk** (17): `sisi(P, N, g = 0)` 19, `kotak(X0, X1, Y0, Y1, Z0, Z1, s = 'dbrlaw', g = 0)` 21, `batang(A, B, s, r, m = 3, g = 0)` 27, `putar(L, m, tutup)` 32
+
+**class Kolam** (110): `besar(n)` 112, `ambil()` 116, `lepas(i)` 117, `kirim()` 118
+
+**class Rinci** (130): `tulis(b, x, y, z, yaw, w, h, d, kd, warna, hu = 0, q3 = 0, zo = 0, miring = 0)` 136, `pada(b, D, u, v, w, h, d, kd, warna, hu, q3, zo, miring)` 141, `balok(a, b, w, h, kd, warna)` 143, `dinding(D, st, k)` 146, `jendela(D, u, v, hx, hy, topi, wr, w2, alum = 0)` 153, `ac(D, u, v, a)` 154, `ruko(D, k, kb, ada, petak, lantai, batas)` 155, `hunian(D, k, kb, ada, petak, lantai)` 165, `susun(D, k, kb, petak, lantai)` 176, `kantor(D, k, kb, petak, lantai, batas)` 187, `kaca(D, k, kb, ada, lantai, batas)` 192, `dinas(D, k, kb, petak, lantai, batas)` 196, `mal(D, k, kb, ada, batas)` 200, `atap(q, y, s, k)` 207, `toren(x, y, z, yaw, a, kaki, kl)` 221, `antena(x, y, z, yaw, h)` 225, `jemuran(x, y, z, yaw, s)` 226, `buntu(x, z, y)` 229, `panel(s, i, k)` 230, `lis(st, s)` 238, `rumah(T, i, k)` 239, `daftar()` 261, `pindai(c, R)` 265, `buang(q)` 275, `buat([, s, j, k])` 276, `segarkan(s)` 281, `update(dt, P, lihat)` 284
+
 ## src/rumput.js
 
 Rumput tiga dimensi. Bidang rumput digambar dari atas ke satu peta kecil (tanah, taman, jalan, lantai gedung, jejak), lalu helaian ditanam di shader menurut peta itu. (138 baris, 20 KB)
@@ -315,6 +327,12 @@ Rumput tiga dimensi. Bidang rumput digambar dari atas ke satu peta kecil (tanah,
 - `LAHAN` 9, `PETA` 23, `petak()` 30 (dalam)
 
 **class Rumput** (81): `bekasi(x, z, a, l, p, k = 1, rebah = 0)` 105, `jejak(x, z, s, a, ty)` 107, `bersih()` 108, `tulis(A)` 109, `gambar(penuh)` 111, `ada(x, z, s)` 124, `update(dt, P, lihat)` 125
+
+## src/rupa.js
+
+Lembar tulisan papan nama toko: 28 papan mendatar dan 16 papan tegak, nama umum tanpa merek. Merah = tulisan, hijau = hiasan; warnanya dipilih di papan() pada cityshader.js. (48 baris, 8 KB)
+
+- `lambang()` 19 (dalam), `lembarPapan()` 36
 
 ## src/sea.js
 
@@ -338,9 +356,9 @@ Bagian langit yang dipakai bersama oleh kamera dan peta pantulan. (152 baris, 7 
 
 ## src/shared.js
 
-Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (175 baris, 20 KB)
+Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (179 baris, 20 KB)
 
-- `U` 8, `SEA` 32, `NOISE` 34, `UNI` 41, `SKYF` 53, `FOG` 57, `std()` 122, `depthOf()` 140, `clamp` 149, `lerp` 149, `damp` 149, `sstep` 150, `angd` 151, `rnd` 152, `id` 153, `jarakT` 153, `makeNoise()` 156
+- `U` 8, `SEA` 34, `NOISE` 36, `UNI` 43, `SKYF` 55, `FOG` 59, `std()` 124, `depthOf()` 142, `hb` 152, `clamp` 153, `lerp` 153, `damp` 153, `sstep` 154, `angd` 155, `rnd` 156, `id` 157, `jarakT` 157, `makeNoise()` 160
 
 ## src/suluhan.js
 
@@ -418,13 +436,13 @@ WALUKU: kapal antarbintang, dinamai dari rasi bajak (Orion) penanda musim tanam 
 
 ## src/worker.js
 
-Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon). (113 baris, 20 KB)
+Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon). (135 baris, 23 KB)
 
-- `S` 3, `unpack()` 5, `earclip()` 26, `cap()` 32, `walls()` 33, `boxAt()` 39, `building()` 41, `deck()` 62 (dalam), `loadTile()` 74, `buildTile()` 75, `buildTower()` 105, `buffers` 106
+- `S` 3, `unpack()` 5, `earclip()` 31, `cap()` 37, `PETAK` 39, `tinggiPola` 42, `baris()` 44 (dalam), `walls()` 50, `boxAt()` 61, `building()` 63, `deck()` 84 (dalam), `loadTile()` 96, `buildTile()` 97, `buildTower()` 127, `buffers` 128
 
-**class Panels** (13): `al(n)` 15, `grow(k, i)` 16, `add(P, N, UV, tri, st, seed, hh, bld)` 18, `quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld)` 23, `out()` 24
+**class Panels** (13): `al(n)` 15, `grow(k, i)` 16, `add(P, N, UV, tri, st, seed, hh, bld)` 18, `quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld)` 23, `out()` 24, `kisi()` 26
 
-**class Rib** (56): `v(x, z, t, a, b)` 57, `strip(P, w, t, off = 0, u0 = 0, s0 = 0, s1 = 1e9)` 58, `disc(x, z, r, t)` 59
+**class Rib** (78): `v(x, z, t, a, b)` 79, `strip(P, w, t, off = 0, u0 = 0, s0 = 0, s1 = 1e9)` 80, `disc(x, z, r, t)` 81
 
 ## worker/index.js
 

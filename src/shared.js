@@ -14,6 +14,8 @@ export const U = {
   uAtap: { value: null }, uLangit: { value: null }, uAtapP: { value: new THREE.Vector4(0, 0, 1, 0) },
   // peta bidang rumput di sekitar kamera [pusat x, pusat z, peta per meter, hidup], dijelaskan di rumput.js
   uPeta: { value: null }, uPetaP: { value: new THREE.Vector4(0, 0, 0, 0) },
+  // bagian 3D di dinding [letak kamera, jangkauan] dan lembar tulisan papan nama, dijelaskan di rinci.js dan rupa.js
+  uRin: { value: new THREE.Vector4(0, 0, 0, 0) }, uPapan: { value: null },
   uNearC: v3(), uPudar: { value: new THREE.Vector4(9, 22, 5, 10.5) },
   uGround: { value: null }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
   uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uHot: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, -999, 0, 0)) }, uFlashC: v3(1, .6, .3),
@@ -112,7 +114,7 @@ const ALAM = `if(uHangus.w>.004&&uShow<.5){vec3 l=uHangus.xyz-vWPos;float n=text
 if(uAbu>.004&&uShow<.5){float up=inverseTransformDirection(normal,viewMatrix).y,n=texture2D(uNoise,vWPos.xz*.07).r*.5+texture2D(uNoise,vWPos.xz*.7).g*.5;float k=smoothstep(.12,.62,up+uAbu*.3-.2+(n-.5)*.5)*smoothstep(0.,.35,uAbu*1.3-n*.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.275)*(.72+.5*n),k*.94);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.26,.25),uAbu*.25);roughnessFactor=mix(roughnessFactor,1.,k);metalnessFactor*=1.-k;}
 if(uLumpur.x>.004&&vWPos.y<uTs.y+1.&&uShow<.5){float s=jrk(vWPos.xz);if(s<uLumpur.y&&s>-40.){float n=texture2D(uNoise,vWPos.xz*.045+vWPos.y*.02).r,n2=texture2D(uNoise,vWPos.xz*.6+vWPos.y*.13).g,hm=tbl(s)*.92+(n-.5)*.7,k=smoothstep(hm+.1,hm-.25,vWPos.y)*uLumpur.x,up=smoothstep(.4,.9,inverseTransformDirection(normal,viewMatrix).y);vec3 md=mix(vec3(.165,.125,.085),vec3(.095,.072,.05),n)*(.7+.6*n2);diffuseColor.rgb=mix(diffuseColor.rgb,md,k*mix(.55+.3*n2,.92,up));diffuseColor.rgb*=1.-.35*k*smoothstep(.5,0.,abs(vWPos.y-hm+.15));roughnessFactor=mix(roughnessFactor,mix(.75,.18,smoothstep(.45,.6,n)*up),k);metalnessFactor*=1.-k;}}`;
 // lubang kawah: [bahan, kelipatan jari-jari]
-const LUB = { terrain: 1, jalan: 1, area: 1, panel: 1.3, panelF: 1.3, house: 1.3, pohon: 1.6, lampu: 1.6, jejak: 1.8, papan: 1.3 }, TETAP = /robot|orang|warga|zirah|kaca|lampion|gunung/, TANAH = /^(jalan|area|terrain|jejak|gunung)$/;
+const LUB = { terrain: 1, jalan: 1, area: 1, panel: 1.3, panelF: 1.3, house: 1.3, rinci: 1.3, pohon: 1.6, lampu: 1.6, jejak: 1.8, papan: 1.3 }, TETAP = /robot|orang|warga|zirah|kaca|lampion|gunung/, TANAH = /^(jalan|area|terrain|jejak|gunung)$/;
 const SEMESTA = 'if(uSem>.5&&uShow<.5)totalEmissiveRadiance=smc(totalEmissiveRadiance,vWPos);';
 const SUAR = `if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=max(d,.001);float c=dot(l,uSuarD);if(c>uSuarC.w){float sp=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),c);sp*=sp*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));float nl=max(dot(inverseTransformDirection(normal,viewMatrix),-l),0.);totalEmissiveRadiance+=diffuseColor.rgb*uSuarC.rgb*(uSuar.w*sp*(nl*.85+.15)/(1.+d*d/(uSuarR.x*uSuarR.x)));}}`;
 // Langit yang tertutup gedung menggelapkan gang dan kaki gedung; tanah yang tersorot matahari memantulkan cahaya hangat ke dinding, orang, dan perut robot.
@@ -146,6 +148,8 @@ export function depthOf(s, uni = {}, p = {}) {
   };
   const key = s.key + '_d'; m.customProgramCacheKey = () => key; return m;
 }
+/** hash bilangan bulat 0..1, sama persis dengan hb() di cityshader.js */
+export const hb = (x, y, s) => { let n = (Math.imul(x + 65536, 374761393) + Math.imul(y + 256, 668265263) + Math.imul(s, 1274126177)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n & 65535) / 65536; };
 export const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const angd = (a, b) => { let d = (b - a) % 6.283185307; if (d > Math.PI) d -= 6.283185307; if (d < -Math.PI) d += 6.283185307; return d; };

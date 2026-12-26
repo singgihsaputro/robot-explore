@@ -56,7 +56,7 @@ export class City {
   alloc(n) { this.slots.sort((a, b) => a[0] - b[0]); let e = 0; for (let i = 0; i < this.slots.length; i++) { if (i && this.slots[i][0] - e >= n) break; e = this.slots[i][0] + this.slots[i][1]; } if (e + n > NB) return null; const s = [e, n]; this.slots.push(s); this.btA.fill(0, e * 8, (e + n) * 8); this.blA.fill(0, e * 8, (e + n) * 8); return s; }
   pmesh(P, base, mat, dep, rel = true, relA) {
     const g = new THREE.BufferGeometry(), A = (n, a, k, nm) => g.setAttribute(n, new THREE.BufferAttribute(a, k, nm)); A('position', P.pos, 3); A('aCtr', P.ctr, 3); A('normal', P.nrm, 4, true); A('uv', P.uv, 2); A('aSty', P.sty, 4); if (base) for (let i = 0; i < P.n; i++) if (P.bld[i] >= 0) P.bld[i] += base; A('aBld', P.bld, 1);
-    if (rel) { const a = new THREE.BufferAttribute(relA || new Float32Array(P.n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aRel', a); } g.setIndex(new THREE.BufferAttribute(P.ix, 1)); g.computeBoundingSphere(); g.boundingSphere.radius += 60; const m = new THREE.Mesh(g, mat); m.customDepthMaterial = dep; m.receiveShadow = true; m.pan = P.pan; m.matrixAutoUpdate = true; return m;
+    if (rel) { const a = new THREE.BufferAttribute(relA || new Float32Array(P.n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aRel', a); } g.setIndex(new THREE.BufferAttribute(P.ix, 1)); g.computeBoundingSphere(); g.boundingSphere.radius += 60; const m = new THREE.Mesh(g, mat); m.customDepthMaterial = dep; m.receiveShadow = true; m.pan = P.pan; m.kisi = P.kisi; m.matrixAutoUpdate = true; return m;
   }
 
   // ---------- tanah, laut dangkal, jalan ----------

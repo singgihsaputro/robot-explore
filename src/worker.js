@@ -21,7 +21,12 @@ export class Panels {
     for (let i = 0; i < tri.length; i++) this.ix[this.m + i] = o + tri[i]; this.n += k; this.m += tri.length; this.pan.push(cx, cy, cz, o, k, bld);
   }
   quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld) { this.add([...a, ...b, ...c, ...d], N, [u0, v0, u0, v1, u1, v1, u1, v0], [0, 1, 2, 0, 2, 3], st, seed, hh, bld); }
-  out() { return { n: this.n, pos: this.pos.slice(0, this.n * 3), ctr: this.ctr.slice(0, this.n * 3), nrm: this.nrm.slice(0, this.n * 4), uv: this.uv.slice(0, this.n * 2), sty: this.sty.slice(0, this.n * 4), bld: this.bld.slice(0, this.n), ix: this.ix.slice(0, this.m), pan: new Float32Array(this.pan) }; }
+  out() { return { n: this.n, pos: this.pos.slice(0, this.n * 3), ctr: this.ctr.slice(0, this.n * 3), nrm: this.nrm.slice(0, this.n * 4), uv: this.uv.slice(0, this.n * 2), sty: this.sty.slice(0, this.n * 4), bld: this.bld.slice(0, this.n), ix: this.ix.slice(0, this.m), pan: new Float32Array(this.pan), kisi: this.kisi() }; }
+  /** daftar panel dinding, atap, dan pagar atap per kubus 32 m untuk rinci.js: c pusat kubus, o awal daftar, l nomor panel */
+  kisi() {
+    const P = this.pan, K = new Map(); for (let i = 0; i < P.length; i += 6) { const o = P[i + 3], st = this.sty[o * 4], ny = this.nrm[o * 4 + 1]; if (!(st < 8 ? Math.abs(ny) < 12 : st === S.ROOF ? ny > 100 : st === S.EQUIP && P[i + 5] >= 0 && Math.abs(ny) < 12 && P[i + 4] === 4 && this.pos[o * 3 + 4] - this.pos[o * 3 + 1] < 1.05)) continue; const x = Math.floor(P[i] / 32), y = Math.floor(P[i + 1] / 32), z = Math.floor(P[i + 2] / 32), k = (x + 4096) * 1048576 + (z + 4096) * 64 + y; let L = K.get(k); if (!L) K.set(k, L = [x, y, z]); L.push(i / 6); }
+    const c = new Float32Array(K.size * 3), o = new Uint32Array(K.size + 1); let n = 0, j = 0; for (const L of K.values()) n += L.length - 3; const l = new Uint32Array(n); n = 0; for (const L of K.values()) { c[j * 3] = L[0] * 32 + 16; c[j * 3 + 1] = L[1] * 32 + 16; c[j * 3 + 2] = L[2] * 32 + 16; o[j++] = n; for (let q = 3; q < L.length; q++) l[n++] = L[q]; } o[j] = n; return { c, o, l };
+  }
 }
 export function earclip(p) {                      // p: [[x,z]..] CCW
   const n = p.length, I = [...Array(n).keys()], T = []; let g = 0; const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -30,10 +35,27 @@ export function earclip(p) {                      // p: [[x,z]..] CCW
 }
 const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 export function cap(B, p, T, y, st, seed, hh, bld, up = 1) { const P = [], UV = []; for (const q of p) { P.push(q[0], y, q[1]); UV.push(q[0], q[1]); } const t = up > 0 ? T.map((_, i) => T[i - i % 3 + (2 - i % 3)]) : T; B.add(P, [0, up, 0], UV, t, st, seed, hh, bld); }
-export function walls(B, p, y0, y1, st, seed, hh, bld, pw, ph, v0 = 0) {
-  let u = 0; const n = p.length, H = y1 - y0, nv = Math.max(1, Math.round(H / ph));
-  for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < .05) continue; const nu = Math.max(1, Math.round(L / pw)), N = [dz / L, 0, -dx / L];
-    for (let k = 0; k < nu; k++) { const s = k / nu, e = (k + 1) / nu, ax = a[0] + dx * s, az = a[1] + dz * s, bx = a[0] + dx * e, bz = a[1] + dz * e; for (let j = 0; j < nv; j++) { const c = y0 + H * j / nv, d = y0 + H * (j + 1) / nv; B.quad([ax, c, az], [ax, d, az], [bx, d, bz], [bx, c, bz], N, u + L * s, u + L * e, c - v0, d - v0, st, seed, hh, bld); } } u += L; }
+/** ukuran petak pola dinding tiap gaya 0..7: lebar, tinggi lantai, tinggi lantai dasar (0 = sama). Harus sama dengan petak() di cityshader.js */
+export const PETAK = [[4.68, 3.9, 0], [3.2, 3.6, 0], [4.2, 3.3, 0], [2.7, 3.2, 0], [4.6, 3.4, 4.4], [3, 1.5, 0], [3, 3.8, 0], [3.6, 4.6, 0]];
+const POLOS = [0, .5, .55, .62, .26, 0, .75, .9];     // setengah lebar bidang tanpa jendela di batas petak
+/** tinggi pola untuk dinding setinggi h: jumlah lantai dibulatkan supaya jendela teratas utuh */
+export const tinggiPola = (st, h) => { const [, b, d] = PETAK[st]; return d + Math.max(d ? 0 : 1, Math.round((h - d) / b)) * b; };
+/** batas baris panel [tinggi, v]; pas = jatuh tepat di batas lantai */
+function baris(st, y0, y1, ph, v0, pas) {
+  const H = y1 - y0, n = Math.max(1, Math.round(H / ph)), K = PETAK[st], L = []; if (!pas || !K) { for (let j = 0; j <= n; j++) L.push([y0 + H * j / n, y0 + H * j / n - v0]); return L; }
+  const [, b, d] = K, alas = y0 < 2.6, g = alas ? d : 0, V0 = alas ? 0 : Math.ceil((y0 - d) / b) * b + d, V = alas ? tinggiPola(st, H) : Math.max(1, Math.round(H / b)) * b, F = Math.round((V - g) / b) + (g ? 1 : 0), m = Math.min(n, F);
+  for (let j = 0; j <= m; j++) { const f = Math.round(j * F / m), v = g ? (f ? g + (f - 1) * b : 0) : f * b; L.push([y0 + H * v / V, V0 + v]); } return L;
+}
+/** dinding poligon. Pola gaya 0..7 direntangkan sedikit supaya pas di antara dua sudut; u membesar ke kanan dilihat dari luar */
+export function walls(B, p, y0, y1, st, seed, hh, bld, pw, ph, v0 = 0, pas = 0) {
+  const n = p.length, K = PETAK[st], Y = baris(st, y0, y1, ph, v0, pas), E = []; if (pas && K) hh = Math.max(0, hh + (Y[Y.length - 1][1] - y1) / 2);
+  for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L >= .05) E.push([a, dx, dz, L]); }
+  const sisi = (e, F, us) => { const [a, dx, dz, L] = e, N = [dz / L, 0, -dx / L]; for (let k = 0; k + 1 < F.length; k++) { const s = F[k], t = F[k + 1], ax = a[0] + dx * s, az = a[1] + dz * s, bx = a[0] + dx * t, bz = a[1] + dz * t; for (let j = 0; j + 1 < Y.length; j++) { const [c, vc] = Y[j], [d, vd] = Y[j + 1]; B.quad([ax, c, az], [ax, d, az], [bx, d, bz], [bx, c, bz], N, us(L * s), us(L * t), vc, vd, st, seed, hh, bld); } } };
+  const bagi = (L, m) => { const nu = Math.max(1, Math.round(L / pw)), F = []; for (let k = 0; k <= nu; k++) F.push(m >= nu ? Math.round(k * m / nu) / m : k / nu); return F; };
+  if (!K) { let u = 0; for (const e of E) { sisi(e, bagi(e[3], 0), (s) => u + s); u += e[3]; } return; }
+  // rangkaian sisi yang hampir lurus (dinding lengkung) dihitung sebagai satu bidang
+  const m = E.length, tajam = (i) => { const a = E[(i + m - 1) % m], b = E[i]; return (a[1] * b[1] + a[2] * b[2]) / (a[3] * b[3]) < .91; }; let s0 = 0; while (s0 < m && !tajam(s0)) s0++; if (s0 === m) s0 = 0; let U = 0;
+  for (let i = 0; i < m;) { const R = [E[(s0 + i++) % m]]; while (i < m && !tajam((s0 + i) % m)) R.push(E[(s0 + i++) % m]); let L = 0, q = 0; for (const e of R) L += e[3]; const c = Math.round(L / K[0]), w = POLOS[st], span = c ? c * K[0] : w ? Math.min(L, w * 2) : L, u1 = c || !w ? U + span : U + span / 2; for (const e of R) { const q0 = q; sisi(e, bagi(e[3], R.length === 1 ? c : 0), (s) => u1 - span * (q0 + s) / L); q += e[3]; } U += Math.max(1, c) * K[0]; }
 }
 const scaleP = (p, k, c) => p.map((q) => [c[0] + (q[0] - c[0]) * k, c[1] + (q[1] - c[1]) * k]);
 export function boxAt(B, x, y, z, w, h, d, a, st, seed, bld) { const c = Math.cos(a), s = Math.sin(a), p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x + i * w / 2 * c - j * d / 2 * s, z + i * w / 2 * s + j * d / 2 * c]); walls(B, p, y, y + h, st, seed, 1, bld, 1e9, 1e9, y); cap(B, p, [0, 1, 2, 0, 2, 3], y + h, st, seed, 1, bld); }
@@ -42,11 +64,11 @@ export function building(B, p, y0, H, st, seed, bld, det) {
   const T = earclip(p), hh = H / 2; let c = [0, 0]; for (const q of p) { c[0] += q[0] / p.length; c[1] += q[1] / p.length; }
   if (st === S.CANOPY) { y0 = Math.max(y0, H - .5); walls(B, p, y0, H, S.EQUIP, seed, 1, bld, 1e9, 1e9); cap(B, p, T, H, S.CANOPY, seed, 1, bld); cap(B, p, T, y0, S.CANOPY, seed, 1, bld, -1); return c; }
   const fl = st === S.GLASS ? 3.9 : 3.6, big = H - y0 > 40, pw = det === 0 ? 1e9 : big ? 7.8 : 9, ph = det === 0 ? 1e9 : big ? fl * 2 : Math.max(3.6, Math.min(7.2, (H - y0) / 2 + .1));
-  walls(B, p, y0, H, st, seed, hh, bld, pw, ph); cap(B, p, T, H, S.ROOF, seed, hh, bld); if (y0 > 2) cap(B, p, T, y0, S.SLAB, seed, hh, bld, -1);
+  walls(B, p, y0, H, st, seed, hh, bld, pw, ph, 0, 1); cap(B, p, T, H, S.ROOF, seed, hh, bld); if (y0 > 2) cap(B, p, T, y0, S.SLAB, seed, hh, bld, -1);
   const ok = inside(p, c[0], c[1]); let R = 1e9; for (const q of p) R = Math.min(R, Math.hypot(q[0] - c[0], q[1] - c[1]));
-  if (det === 2 || (det === 1 && H > 14)) { const nv = Math.max(1, Math.round((H - y0) / ph)); for (let j = 1; j < nv; j++) cap(B, p, T, y0 + (H - y0) * j / nv - .2, S.SLAB, seed, hh, bld); if (ok && big) walls(B, scaleP(p, .36, c), y0, H + 3, S.CORE, seed, hh, bld, 9, ph * 2); }
+  if (det === 2 || (det === 1 && H > 14)) { const Y = baris(st, y0, H, ph, 0, 1); for (let j = 1; j < Y.length - 1; j++) cap(B, p, T, Y[j][0] - .2, S.SLAB, seed, hh, bld); if (ok && big) walls(B, scaleP(p, .36, c), y0, H + 3, S.CORE, seed, hh, bld, 9, ph * 2); }
   if (det === 2 || (det === 0 && H > 60)) {         // mahkota menara, ruang mesin, tiang
-    const k = hash(seed + p.length); if (ok && R > 7) { if (H > 90 && k < .55) { const q = scaleP(p, .62, c), h2 = H + 5 + k * 16; walls(B, q, H, h2, k < .3 ? st : S.EQUIP, seed, hh, bld, det ? 9 : 1e9, 9); cap(B, q, T, h2, S.ROOF, seed, hh, bld); } else boxAt(B, c[0], H, c[1], R * .8, 4.2, R * .7, k * 3, S.EQUIP, seed, bld); if (H > 150 && k > .35) boxAt(B, c[0], H + 4, c[1], .9, 18 + k * 24, .9, 0, S.EQUIP, seed, bld); }
+    const k = hash(seed + p.length); if (ok && R > 7) { if (H > 90 && k < .55) { const q = scaleP(p, .62, c), h2 = H + 5 + k * 16; walls(B, q, H, h2, k < .3 ? st : S.EQUIP, seed, hh, bld, det ? 9 : 1e9, 9, 0, 1); cap(B, q, T, h2, S.ROOF, seed, hh, bld); } else boxAt(B, c[0], H, c[1], R * .8, 4.2, R * .7, k * 3, S.EQUIP, seed, bld); if (H > 150 && k > .35) boxAt(B, c[0], H + 4, c[1], .9, 18 + k * 24, .9, 0, S.EQUIP, seed, bld); }
   } else if (det === 1 && ok && R > 5 && H > 8) { for (let i = 0; i < 2; i++) { const a = hash(seed * 3 + i) * 6.28, r = R * .45; boxAt(B, c[0] + Math.cos(a) * r, H, c[1] + Math.sin(a) * r, 1.6 + hash(seed + i) * 2.4, 1.2 + hash(seed * 7 + i) * 1.4, 1.8, a, S.EQUIP, seed, bld); } }
   if (det >= 1 && !big && H > 6 && st !== S.HOLY) walls(B, p, H, H + .9, S.EQUIP, seed, hh, bld, 1e9, 9, H);
   return c;

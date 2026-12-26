@@ -56,7 +56,9 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Bendera merah putih | `src/bendera.js` (`TIANG`, `LINGKAR`) |
 | Simulasi bencana | `src/bencana.js`, `src/akhir.js` (kiamat, incursion), `src/seberang.js` (Jakarta satunya) |
 | Gedung ikonik | `src/kawasan.js`, `src/landmarks.js`; menara lain `src/pencakar.js`; menara raksasa dunia sana `src/megah.js` |
-| Tampilan dinding, kaca, lampu malam | `src/cityshader.js` |
+| Tampilan dinding, kaca, lampu malam, dinding rusak | `src/cityshader.js` |
+| Bagian 3D di dinding dan atap: bingkai jendela, balkon, tenda, AC, tangki, bubungan | `src/rinci.js` (satu metode per gaya: `ruko`, `hunian`, `susun`, `kantor`, `kaca`, `dinas`, `mal`, `atap`) |
+| Tulisan papan nama toko | `src/rupa.js` (jangan memakai merek, nama orang, atau nomor telepon) |
 | Daftar lokasi teleport | `TEMPAT` di `src/kawasan.js` |
 | Langit, matahari, kabut, kualitas gambar | `src/env.js`, chunk GLSL di `src/shared.js` |
 | Bayangan | `src/bayang.js` (peta), `bayang`, `tepi`, `kontak` di chunk `FOG` pada `src/shared.js` |
@@ -106,6 +108,7 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 ## Jebakan yang sudah pernah terjadi
 
 - **Worker tidak mengenal importmap.** `tubuh.js`, `wajah.js`, dan `cetak.js` ikut dimuat di sana, jadi mengimpor Three.js dengan `'../vendor/three.module.min.js'`, bukan `'three'`. `worker.js` sama sekali tidak memakai Three.js.
+- **Ukuran petak dinding (`PETAK`) dan acakan `hb` dipakai di JavaScript dan GLSL sekaligus.** Mengubah salah satunya saja membuat bingkai 3D tidak jatuh di jendelanya.
 - **Bobot tulang harus berjumlah tepat 255** (`larik` di `tubuh.js`). Selisih 1 saja menggeser titik hampir 1 cm, dan rahang atau lipatan baju jadi bergerigi.
 - **Arah segitiga menentukan tampak atau tidak.** Bidang tanah hanya tampak dari atas (`side: 0`). Taman, plaza, dan sungai pernah lama tidak terlihat karena urutan titiknya terbalik, tanpa pesan salah apa pun.
 - **Teleport sebelum petak kota dimuat** membuat kamera menempel ke gedung. Selalu lewat `RJ.travel()` atau `P.warp(x, z, yaw, 1)`, yang memilih ulang tempat berdiri setelah kota siap.
@@ -128,5 +131,5 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 
 - Awan badai masih tampak tertarik di dekat cakrawala (`env.js`, `sky`).
 - Shader Mars paling berat di antara planet (`angkasa.js`).
-- Rumah adalah balok ber-instance dengan atap sederhana (`Hx`... di `worker.js`, bahan `houseMats` di `cityshader.js`); variasi bentuk per kawasan akan terasa saat berjalan sebagai manusia.
+- Badan rumah masih balok ber-instance (bahan `houseMats` di `cityshader.js`); yang 3D hanya bagian yang menempel (`rinci.js`). Bentuk L, teras, dan rumah panggung akan terasa saat berjalan sebagai manusia.
 - Dinding gedung tanpa resep di `pencakar.js` hanya mendapat bentuk otomatis dari fungsi `ragam`; tiap resep baru langsung memperkaya pemandangan.
