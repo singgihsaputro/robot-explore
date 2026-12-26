@@ -12,6 +12,8 @@ export const U = {
   uB0: { value: null }, uB1: { value: null }, uB2: { value: null }, uB3: { value: null }, uB0r: { value: null }, uB2r: { value: null }, uBm: { value: [0, 1, 2, 3].map(() => new THREE.Matrix4()) }, uBp: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(1, 1, 1, 0)) }, uKk: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector4()) }, uKp: { value: new THREE.Vector4() },
   // peta kota dari atas dan langit yang tampak, dijelaskan di pantul.js
   uAtap: { value: null }, uLangit: { value: null }, uAtapP: { value: new THREE.Vector4(0, 0, 1, 0) },
+  // peta bidang rumput di sekitar kamera [pusat x, pusat z, peta per meter, hidup], dijelaskan di rumput.js
+  uPeta: { value: null }, uPetaP: { value: new THREE.Vector4(0, 0, 0, 0) },
   uNearC: v3(), uPudar: { value: new THREE.Vector4(9, 22, 5, 10.5) },
   uGround: { value: null }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
   uMap: { value: null }, uMapR: v3(), uNoise: { value: null }, uFlash: { value: new THREE.Vector4() }, uShow: f(), uHot: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, -999, 0, 0)) }, uFlashC: v3(1, .6, .3),

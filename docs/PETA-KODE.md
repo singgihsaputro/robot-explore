@@ -84,9 +84,9 @@ Perakit geometri kecil. Berkas ini, tubuh.js, dan wajah.js juga dimuat pekerja l
 
 ## src/city.js
 
-Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (396 baris, 68 KB)
+Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (398 baris, 68 KB)
 
-**class City** (20): `noWorker()` 29, `job(m, cb)` 30, `local(j)` 31, `done(d, w)` 32, `init(url)` 34, `wb(slot, off, a, b, c, d)` 53, `alloc(n)` 54, `pmesh(P, base, mat, dep, rel = true, relA)` 55, `bayangKaki(m)` 62, `mGround()` 73, `mTrees()` 162, `dist(k, x, z)` 253, `siap(x, z, r, menara)` 255, `stream(x, z, force)` 259, `drop(k, T)` 266, `make(r)` 267, `unitHouse()` 279, `update(dt, cam, P, frame)` 281, `near(x, z, r, f)` 296, `towers(x, z)` 297, `hide(t, v)` 302, `sample(x, z)` 305, `ground(x, z)` 306, `inP(p, x, z)` 307, `polysNear(x, z, r, f)` 309, `sisi(x, z, r, f)` 311, `batal(p, x0, z0, y0, y1)` 313, `penuh(t)` 314, `roof(x, z, y, st = 3)` 315, `solid(x, y, z)` 316, `push(pos, r, y0, y1, st = 2.5)` 318, `ray(o, d, max)` 319, `houses(x, z, r, f)` 320, `bahan(x, z, r)` 322, `kotak(x, z, r, f)` 332, `houseAt(x, z, y, r = 0)` 333, `benda(o, r, py)` 335, `pijak(x, z, y, st = .8)` 343, `tebang(x, z, r, D, y = 0)` 345, `reset()` 354, `semesta(k)` 361, `save(T)` 369, `blast(p, r, k = 1, dir = null, o = {})` 371, `hitPan(m, org, p, r, k, D, polys, only)` 380, `fall(q, T, D, p)` 387
+**class City** (22): `noWorker()` 31, `job(m, cb)` 32, `local(j)` 33, `done(d, w)` 34, `init(url)` 36, `wb(slot, off, a, b, c, d)` 55, `alloc(n)` 56, `pmesh(P, base, mat, dep, rel = true, relA)` 57, `bayangKaki(m)` 64, `mGround()` 75, `mTrees()` 164, `dist(k, x, z)` 255, `siap(x, z, r, menara)` 257, `stream(x, z, force)` 261, `drop(k, T)` 268, `make(r)` 269, `unitHouse()` 281, `update(dt, cam, P, frame)` 283, `near(x, z, r, f)` 298, `towers(x, z)` 299, `hide(t, v)` 304, `sample(x, z)` 307, `ground(x, z)` 308, `inP(p, x, z)` 309, `polysNear(x, z, r, f)` 311, `sisi(x, z, r, f)` 313, `batal(p, x0, z0, y0, y1)` 315, `penuh(t)` 316, `roof(x, z, y, st = 3)` 317, `solid(x, y, z)` 318, `push(pos, r, y0, y1, st = 2.5)` 320, `ray(o, d, max)` 321, `houses(x, z, r, f)` 322, `bahan(x, z, r)` 324, `kotak(x, z, r, f)` 334, `houseAt(x, z, y, r = 0)` 335, `benda(o, r, py)` 337, `pijak(x, z, y, st = .8)` 345, `tebang(x, z, r, D, y = 0)` 347, `reset()` 356, `semesta(k)` 363, `save(T)` 371, `blast(p, r, k = 1, dir = null, o = {})` 373, `hitPan(m, org, p, r, k, D, polys, only)` 382, `fall(q, T, D, p)` 389
 
 ## src/cityshader.js
 
@@ -96,9 +96,9 @@ GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis b
 
 ## src/cuaca.js
 
-Cuaca di sekitar kamera: garis hujan yang miring tertiup angin, percikannya di tanah, dan daun yang beterbangan. (70 baris, 10 KB)
+Cuaca di sekitar kamera: garis hujan yang miring tertiup angin, percikannya di tanah, dan daun yang beterbangan. (71 baris, 10 KB)
 
-**class Cuaca** (51): `pohon(x, z, r = 46)` 58, `update(dt, P, bawah)` 62
+**class Cuaca** (52): `pohon(x, z, r = 46)` 59, `update(dt, P, bawah)` 63
 
 ## src/detail-macan.js
 
@@ -202,11 +202,17 @@ Bangunan ikonik bentuk khusus: Monas, Tugu Selamat Datang, Stadion Utama GBK, ku
 
 - `loft()` 6 (dalam), `specials()` 27
 
+## src/lantai.js
+
+Permukaan lantai luar: bata paving bersilang untuk plaza dan jalur taman, pelat beton untuk apron dan dermaga. (18 baris, 2 KB)
+
+- `PAVING` 2
+
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (115 baris, 28 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (116 baris, 28 KB)
 
-**class Game** (23): `boot()` 24, `simpan` 32, `simpanJam()` 33, `pernah(k)` 34, `once(k, s, f)` 35, `hooks()` 36, `events()` 56, `key(k)` 64, `motor()` 67, `pulih()` 69, `press(k, v)` 70, `act(a, v)` 71, `go(s)` 79, `lihat(p)` 80, `travel(x, z, n, yaw)` 81, `save()` 82, `load()` 83, `slotOk(k, q, v)` 84, `tick(dt)` 86, `petir(dt)` 98, `perf()` 100
+**class Game** (24): `boot()` 25, `simpan` 33, `simpanJam()` 34, `pernah(k)` 35, `once(k, s, f)` 36, `hooks()` 37, `events()` 57, `key(k)` 65, `motor()` 68, `pulih()` 70, `press(k, v)` 71, `act(a, v)` 72, `go(s)` 80, `lihat(p)` 81, `travel(x, z, n, yaw)` 82, `save()` 83, `load()` 84, `slotOk(k, q, v)` 85, `tick(dt)` 87, `petir(dt)` 99, `perf()` 101
 
 ## src/mech.js
 
@@ -302,6 +308,14 @@ Tanah pecah tiga dimensi: lubang retak berdinding (sinar pandang ditelusuri ke b
 
 - `polaRetak()` 44, `jejakBahan` 51, `bentukLempeng()` 98, `lempengBahan` 110
 
+## src/rumput.js
+
+Rumput tiga dimensi. Bidang rumput digambar dari atas ke satu peta kecil (tanah, taman, jalan, lantai gedung, jejak), lalu helaian ditanam di shader menurut peta itu. (138 baris, 20 KB)
+
+- `LAHAN` 9, `PETA` 23, `petak()` 30 (dalam)
+
+**class Rumput** (81): `bekasi(x, z, a, l, p, k = 1, rebah = 0)` 105, `jejak(x, z, s, a, ty)` 107, `bersih()` 108, `tulis(A)` 109, `gambar(penuh)` 111, `ada(x, z, s)` 124, `update(dt, P, lihat)` 125
+
 ## src/sea.js
 
 Laut: permukaan berombak, buih pantai, terumbu, ikan, dan kapal. (57 baris, 13 KB)
@@ -324,9 +338,9 @@ Bagian langit yang dipakai bersama oleh kamera dan peta pantulan. (152 baris, 7 
 
 ## src/shared.js
 
-Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (173 baris, 19 KB)
+Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise). (175 baris, 20 KB)
 
-- `U` 8, `SEA` 30, `NOISE` 32, `UNI` 39, `SKYF` 51, `FOG` 55, `std()` 120, `depthOf()` 138, `clamp` 147, `lerp` 147, `damp` 147, `sstep` 148, `angd` 149, `rnd` 150, `id` 151, `jarakT` 151, `makeNoise()` 154
+- `U` 8, `SEA` 32, `NOISE` 34, `UNI` 41, `SKYF` 53, `FOG` 57, `std()` 122, `depthOf()` 140, `clamp` 149, `lerp` 149, `damp` 149, `sstep` 150, `angd` 151, `rnd` 152, `id` 153, `jarakT` 153, `makeNoise()` 156
 
 ## src/suluhan.js
 

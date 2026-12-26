@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { U, UNI, NOISE, FOG, SEA, clamp, damp } from './shared.js';
 import { ANGIN, KEJAR } from './angin.js';
 import { ATAP } from './pantul.js';
+import { PETA } from './rumput.js';
 const V3 = THREE.Vector3;
 const tabung = (J) => { const P = [], R = [], I = [], g = new THREE.BufferGeometry(); for (const r of J) { const o = P.length / 3; for (let i = 0; i <= 28; i++) for (const y of [-1, 1]) { const a = i / 28 * Math.PI * 2; P.push(Math.cos(a), y, Math.sin(a)); R.push(r); } for (let i = 0; i < 28; i++) { const a = o + i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(R, 1)); g.setIndex(I); return g; };
 const lembar = (n) => { const g = new THREE.InstancedBufferGeometry(), b = new THREE.PlaneGeometry(2, 2); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('iR', new THREE.InstancedBufferAttribute(new Float32Array(n * 4).map(() => Math.random()), 4)); g.instanceCount = n; return g; };
@@ -28,8 +29,8 @@ const TIRAI_F = WARNA_AIR + `varying vec3 vA,vWPos;varying float vR;uniform floa
   float x=(fract(s/w)-.5-(fract(h2*91.7)-.5)*.6)*w,a=smoothstep(px*1.1,0.,abs(x))*smoothstep(0.,.04,k)*smoothstep(.10+.12*h,.03,k);
   gl_FragColor=vec4(applyFog(mix(warnaAir(vWPos),vec3(.006),uHi),vWPos),a*(vR>20.?.20:.26)*smoothstep(0.,.35,uK)*smoothstep(.93,.6,abs(vWPos.y-uC.y)/(vR*.95)));}`;
 // Percik: separuhnya riak lingkaran di tanah basah, separuhnya cipratan kecil
-const PERCIK = KEPALA + `flat varying float vJ;void main(){gl_Position=vec4(2.,2.,2.,1.);if(fract(iR.w*61.3)>uK)return;bool rk=iR.y>.5,jh=iR.z>.4;float T=(rk?.42:.16)+.14*iR.x,u=uTime/T+iR.y*7.,n=floor(u),k=u-n,R=jh?uR:uR*.33;
-  vec2 q=sebar(n,R,iR);if(atap(q)>uTy+1.4)return;vec3 G=vec3(q.x,uTy+.02,q.y),e=uC-G,P;float z=length(e),b=(1.+uH*.05)*(jh?1.4:1.);
+const PERCIK = KEPALA + PETA + `flat varying float vJ;void main(){gl_Position=vec4(2.,2.,2.,1.);if(fract(iR.w*61.3)>uK)return;bool rk=iR.y>.5,jh=iR.z>.4;float T=(rk?.42:.16)+.14*iR.x,u=uTime/T+iR.y*7.,n=floor(u),k=u-n,R=jh?uR:uR*.33;
+  vec2 q=sebar(n,R,iR);if(atap(q)>uTy+1.4||rk&&petaRumput(q).r>.3)return;vec3 G=vec3(q.x,uTy+.02,q.y),e=uC-G,P;float z=length(e),b=(1.+uH*.05)*(jh?1.4:1.);
   if(rk)P=G+vec3(position.x,0.,position.y)*max(.075+.06*iR.x,z*uPx*1.5)*b*(.25+.75*sqrt(k));
   else{float sw=max((.024+.020*iR.x)*b,z*uPx*1.2);P=G+normalize(vec3(e.z,0.,-e.x))*position.x*sw+vec3(0.,(position.y*.5+.5)*sw*1.25,0.);}
   vJ=rk?1.:-iR.x;vA=vec3(position.x,rk?position.y:position.y*.5+.5,k);vWPos=P;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`;

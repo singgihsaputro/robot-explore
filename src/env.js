@@ -145,8 +145,8 @@ export class Env {
         vec2 px=1./R;vec3 x1=vp(vUv+vec2(px.x,0.)),x0=vp(vUv-vec2(px.x,0.)),y1=vp(vUv+vec2(0.,px.y)),y0=vp(vUv-vec2(0.,px.y));
         vec3 w=(vI*vec4(p,1.)).xyz,G=(vI*vec4(normalize(cross(abs(x1.z-p.z)<abs(x0.z-p.z)?x1-p:p-x0,abs(y1.z-p.z)<abs(y0.z-p.z)?y1-p:p-y0)),0.)).xyz,E=normalize(p),N;
         bool tanah=abs(w.y)<min(.05-p.z*.003,.45)&&abs(G.y)>.93;float pu=0.,F,K,lb;
-        if(tanah){K=max(smoothstep(.05,.23,uWet),smoothstep(.43,.67,uNight))*texture2D(t,vUv).a;if(K<.004)return;pu=genangan(uNoise,w.xz);vec2 q=teksturAspal(uNoise,w.xz,uWet,pu,uTime,1.-smoothstep(8.,29.,-p.z));N=normalize(vec3(q.x,1.,q.y));lb=mix(.034,.004,pu);}
-        else{F=1.-texture2D(t,vUv).a;if(F<.03||-p.z>260.)return;if(abs(G.y)<.08)G=normalize(vec3(G.x,0.,G.z));N=normalize(G+vec3(texture2D(uNoise,vec2(w.x+w.z,w.y)*.09).rg-.5,0.).xzy*.014);K=smoothstep(260.,150.,-p.z);lb=.006;}
+        float al=texture2D(t,vUv).a;if(tanah){K=max(smoothstep(.05,.23,uWet),smoothstep(.43,.67,uNight))*min(al,max(0.,(1.6-al)/.6));/* alfa di atas 1 = rumput, tidak memantul */if(K<.004)return;pu=genangan(uNoise,w.xz);vec2 q=teksturAspal(uNoise,w.xz,uWet,pu,uTime,1.-smoothstep(8.,29.,-p.z));N=normalize(vec3(q.x,1.,q.y));lb=mix(.034,.004,pu);}
+        else{F=1.-al;if(F<.03||-p.z>260.)return;if(abs(G.y)<.08)G=normalize(vec3(G.x,0.,G.z));N=normalize(G+vec3(texture2D(uNoise,vec2(w.x+w.z,w.y)*.09).rg-.5,0.).xzy*.014);K=smoothstep(260.,150.,-p.z);lb=.006;}
         vec3 n=(V*vec4(N,0.)).xyz,d=reflect(E,n);if(tanah)F=.03+.97*pow(1.-max(dot(-E,n),0.),mix(4.6,2.7,uWet));
         float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=.35*(1.+jt),h=0.;vec2 u=vUv;vec3 a=p,b=p;
         for(int i=0;i<26;i++){a=b;b=p+d*s;s*=1.29;vec4 c=P*vec4(b,1.);if(c.w<.1)break;u=c.xy/c.w*.5+.5;if(min(u.x,u.y)<0.||max(u.x,u.y)>1.)break;float zs=vp(u).z,df=zs-b.z;if(df>(tanah?0.:.03-b.z*.0015)&&df<s*.75+.6){for(int k=0;k<5;k++){vec3 m=(a+b)*.5;vec4 f=P*vec4(m,1.);vec2 v=f.xy/f.w*.5+.5;if(vp(v).z>m.z){b=m;u=v;}else a=m;}h=1.;break;}}

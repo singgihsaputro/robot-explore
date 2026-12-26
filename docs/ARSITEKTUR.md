@@ -124,6 +124,19 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 
 Hujan terdiri dari garis tetes dekat, dua tirai jauh, dan riak serta percikan di tanah. Semuanya dihitung di shader dan berhenti di bawah atap memakai peta ketinggian `atap()` dari `pantul.js`.
 
+## Rumput dan lantai luar
+
+`src/rumput.js` menanam helaian rumput 3D di sekitar kamera.
+
+- **Peta bidang rumput.** Lapisan tanah, bidang taman (`mA`), jalan (`mG`), dan lantai menara digambar ulang dari atas ke satu peta kecil: kerapatan, tinggi, dan bagian yang rebah. Peta mengikuti kamera dan digambar lagi hanya saat kamera cukup jauh bergeser, petak kota baru dimuat, atau tanah retak. Jadi rumput tidak tumbuh di jalan, plaza, atau di dalam gedung.
+- **Tiga lapis helaian**: rapat di dekat kamera, lebih jarang di tengah, lebar dan jarang di kejauhan. Tiap petak yang tidak berisi rumput dilewati memakai salinan kecil peta itu (`ada`).
+- **Shader helaian** menghitung cahaya per titik: matahari, cahaya yang menembus daun, bayangan, langit, lampu kota, senter, abu, dan lumpur. Helaian condong mengikuti `angin(titik)`, menyibak di dekat kaki (`uKk`), dan rebah di bekas injakan.
+- `fx.decal` memanggil `rumput.jejak(...)`: retakan membuat tanah gundul, jejak kaki hanya merebahkan. `fx.bersih()` mengembalikannya.
+- Warna dan pembagian lahan (`LAHAN`: `lahan`, `warnaRumput`, `tanahRumput`) dipakai juga oleh tanah di `city.js`, supaya batas antara helaian dan tanah di kejauhan tidak tampak.
+- Tanah berumput menulis alfa di atas 1 ke layar. Pantulan (`mSR`) membacanya sebagai permukaan yang tidak memantul.
+
+`src/lantai.js` berisi pola bata paving (`paving`) untuk plaza dan jalan setapak, serta pelat beton (`pelat`) untuk apron dan dermaga.
+
 ## Robot dan manusia
 
 - **Macan Wojo dan Gatot Wesi**: mesh dari `assets/robots.json`, dianimasikan `mech.js` dengan IK kaki.

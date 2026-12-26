@@ -51,6 +51,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Kedipan, lirikan, napas, badan yang memantul | `src/hidup.js` (`Nyawa`, `WATAK` tiap robot) |
 | Kuat dan arah angin, hembusan, kain dan rambut yang berkibar | `src/angin.js` (`angin`, GLSL `ANGIN` dan `KIBAR`); kelonggaran tiap bagian baju: `longgar` di `src/tubuh.js` |
 | Hujan, percikan di tanah, daun beterbangan | `src/cuaca.js`; tetes di lensa: `mFin` di `src/env.js` |
+| Rumput 3D, warna taman, bekas injakan di rumput | `src/rumput.js` (`LAHAN` untuk warna dan letak, `Rumput` untuk helaian) |
+| Paving plaza dan jalan setapak, pelat beton | `src/lantai.js`; jenis bidang tanah: `mGround` di `src/city.js` |
 | Bendera merah putih | `src/bendera.js` (`TIANG`, `LINGKAR`) |
 | Simulasi bencana | `src/bencana.js`, `src/akhir.js` (kiamat, incursion), `src/seberang.js` (Jakarta satunya) |
 | Gedung ikonik | `src/kawasan.js`, `src/landmarks.js`; menara lain `src/pencakar.js`; menara raksasa dunia sana `src/megah.js` |
@@ -105,6 +107,7 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 
 - **Worker tidak mengenal importmap.** `tubuh.js`, `wajah.js`, dan `cetak.js` ikut dimuat di sana, jadi mengimpor Three.js dengan `'../vendor/three.module.min.js'`, bukan `'three'`. `worker.js` sama sekali tidak memakai Three.js.
 - **Bobot tulang harus berjumlah tepat 255** (`larik` di `tubuh.js`). Selisih 1 saja menggeser titik hampir 1 cm, dan rahang atau lipatan baju jadi bergerigi.
+- **Arah segitiga menentukan tampak atau tidak.** Bidang tanah hanya tampak dari atas (`side: 0`). Taman, plaza, dan sungai pernah lama tidak terlihat karena urutan titiknya terbalik, tanpa pesan salah apa pun.
 - **Teleport sebelum petak kota dimuat** membuat kamera menempel ke gedung. Selalu lewat `RJ.travel()` atau `P.warp(x, z, yaw, 1)`, yang memilih ulang tempat berdiri setelah kota siap.
 - **Jangan menjadwalkan kejadian dengan waktu mutlak** kalau pemain bisa berpindah dunia di tengahnya. Pakai jam simulasi `s.t`.
 - **Dunia satunya punya status bangunan terpisah** (`blA`, bukan `btA`). Kode yang membaca kerusakan harus lewat metode `city`, bukan teksturnya langsung.

@@ -81,9 +81,9 @@ export class FX {
   splash(x, z, r, k = 1, y = -1) { for (let i = this.n(16 * k); i--;) { const a = rnd(6.28), v = rnd(.3, 1) * r; this.add(SPRAY, x + Math.cos(a) * r * .3, y, z + Math.sin(a) * r * .3, Math.cos(a) * v * .8, rnd(.6, 1.6) * r * 1.3, Math.sin(a) * v * .8, rnd(.9, 2), r * .14, r * rnd(.35, .7), .9, .95, 1, .75); } }
   bubbles(x, y, z, n, r) { for (let i = this.n(n); i--;) this.add(BUB, x + rnd(-r, r), y + rnd(-r, r), z + rnd(-r, r), rnd(-1, 1) * 2, rnd(1, 4), rnd(-1, 1) * 2, rnd(1.5, 4), rnd(.1, .3), rnd(.25, .7)); }
   /** bersihkan jejak, puing, dan partikel */
-  bersih() { for (const [R, k] of [[this.C, 'c0'], [this.D, 'd0'], [this.P, 'p1'], [this.L, 'l0']]) { const a = R.a[k]; a.array.fill(0); a.clearUpdateRanges(); a.needsUpdate = true; } for (const h of U.uHot.value) h.w = -99; }
+  bersih() { for (const [R, k] of [[this.C, 'c0'], [this.D, 'd0'], [this.P, 'p1'], [this.L, 'l0']]) { const a = R.a[k]; a.array.fill(0); a.clearUpdateRanges(); a.needsUpdate = true; } for (const h of U.uHot.value) h.w = -99; this.rumput?.bersih(); }
   /** jejak di tanah; jenisnya dijelaskan di jejakBahan (retak.js). o: { w warna bara, k kuatnya, D dalam meter, T lama merambat, t tunda } */
-  decal(x, y, z, s, a, ty, sd = Math.random(), o = {}) { const w = o.w || [0, 0, 0]; this.C.push({ c0: [x, y, z, s], c1: [a, ty, sd * 9, U.uTime.value + (o.t || 0)], c2: [w[0], w[1], w[2], o.w ? o.k ?? 1 : 0], c3: [o.D ?? Math.min(2.4, s * (ty > 3 ? .30 : .17)), o.T ?? (ty > 3 ? 1.1 : .10 + s * .018)] }); this.kini.x = this.C.i; }
+  decal(x, y, z, s, a, ty, sd = Math.random(), o = {}) { if (y < 1.2) this.rumput?.jejak(x, z, s, a, ty); const w = o.w || [0, 0, 0]; this.C.push({ c0: [x, y, z, s], c1: [a, ty, sd * 9, U.uTime.value + (o.t || 0)], c2: [w[0], w[1], w[2], o.w ? o.k ?? 1 : 0], c3: [o.D ?? Math.min(2.4, s * (ty > 3 ? .30 : .17)), o.T ?? (ty > 3 ? 1.1 : .10 + s * .018)] }); this.kini.x = this.C.i; }
   /** satu lempeng tanah terungkit; a arah keluar, engselnya di (x, z) */
   lempeng(x, y, z, a, s, m, bahan, t = 0) { this.L.push({ l0: [x, y, z, U.uTime.value + t], l1: [a, m, s, .07 + s * rnd(.10, .17)], l2: [rnd(50), bahan] }); this.kiniL.x = this.L.i; this.lem.visible = true; }
   /** Tanah pecah di titik hantaman: retak bintang merambat keluar, lempeng di bibir lubang terungkit. s jari-jari; o.n banyak lempeng (0 tanpa), sisanya seperti decal */
