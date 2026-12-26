@@ -1,6 +1,7 @@
 // Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses.
 import * as THREE from 'three';
 import { Bayang } from './bayang.js';
+import { angin } from './angin.js';
 import { U, UNI, NOISE, SKYF, SEA, clamp, lerp, damp, makeNoise, sstep } from './shared.js';
 import { AIR_JALAN, AWAN, KOTA_PANTUL, TEPI, WARNA } from './senja.js';
 import { LANGIT } from './akhir.js';
@@ -91,14 +92,14 @@ export class Env {
   setTod(n, now) { if (!WAKTU[n]) n = 'senja'; this.setHour(WAKTU[n][1], now); }
   setHour(h, now) { this.h = ((h % 24) + 24) % 24; this.tgt = jam(this.h); let b = 'malam', d = 99; for (const k of TODS) { const e = Math.abs(((WAKTU[k][1] - this.h + 36) % 24) - 12); if (e < d) { d = e; b = k; } } this.tod = b; if (now) { this.cur = structuredClone(this.tgt); this.envT = -1; } this.envLeft = 3; }
   /** gelombang tekanan yang membiaskan gambar */
-  shock(p, r) { this.shk.unshift({ p: p.clone ? p.clone() : new THREE.Vector3(...p), r, t: 0 }); this.shk.length = Math.min(3, this.shk.length); }
+  shock(p, r) { this.shk.unshift({ p: p.clone ? p.clone() : new THREE.Vector3(...p), r, t: 0 }); this.shk.length = Math.min(3, this.shk.length); angin.hembus(p.x, p.z, 30 + r * 5, 5 + r * .7, .5 + Math.min(1.2, r * .02)); }
   /** bentuk kota berubah, bayangannya harus digambar ulang; dur = berapa detik lagi puingnya bergerak */
   mark(dur) { this.bay.tandai(dur); }
   update(dt, t, focus, under) {
     if (this.auto) this.setHour(this.h + dt / 60 * this.auto); const c = this.cur, g = this.tgt, k = 1 - Math.exp(-1.6 * dt); let moved = 0;
     for (const n of ['el', 'az', 'si', 'env', 'den', 'night', 'ex']) { const o = c[n]; c[n] += (g[n] - c[n]) * k; if (n === 'el' || n === 'az') moved += Math.abs(c[n] - o); }
     for (const n of ['sun', 'zen', 'hor', 'fs']) for (let i = 0; i < 3; i++) c[n][i] += (g[n][i] - c[n][i]) * k;
-    this.rain = damp(this.rain, this.rainT, .7, dt); const w = this.rain, e = c.el * Math.PI / 180, a = c.az * Math.PI / 180, d = U.uSunDir.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e) * (.45 + .55 * sstep(24, 44, c.el))).normalize();
+    this.rain = damp(this.rain, this.rainT, .7, dt); angin.update(dt, { hujan: this.rain, badai: U.uGoy.value.z }); const w = this.rain, e = c.el * Math.PI / 180, a = c.az * Math.PI / 180, d = U.uSunDir.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e) * (.45 + .55 * sstep(24, 44, c.el))).normalize();
     // bola api yang lebih terang dari matahari mengambil alih arah cahaya dan bayangan
     const kl = this.bola && this.bola.k > c.si ? this.bola : null; if (kl) d.copy(kl.v); if (!!kl !== !!this.klA) { this.klA = !!kl; this.bay.jedaJ = -1; this.mark(); moved = 1; }
     const grey = (v, m) => { const l = v[0] * .3 + v[1] * .5 + v[2] * .2; return v.map((x) => lerp(x, l * .8, m)); }, hv = grey(c.hor, w * .75), zv = grey(c.zen, w * .8).map((x, i) => lerp(x, hv[i] * .7, w * .7)), fv = grey(c.fs, w * .85).map((x, i) => lerp(x, hv[i], w * .8));
@@ -164,12 +165,15 @@ export class Env {
       uniform float aa,tajam;
       ${TEPI}
       vec3 aces(vec3 v){v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.432951)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
+      float acakL(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.);}
       void main(){vec2 u=vUv;vec2 c=u-.5;
         if(un>.5)u+=vec2(sin(u.y*22.+T*1.7),cos(u.x*19.+T*1.3))*.0022;
-        if(wet>.2&&un<.5){vec2 g=vec2(u.x*R.x/R.y,u.y)*9.;g.y+=T*.35;vec2 id=floor(g);float h=fract(sin(dot(id,vec2(12.9,78.2)))*43758.);vec2 f=fract(g)-.5-vec2(h-.5,fract(h*7.)-.5)*.6;float d=smoothstep(.10,.0,length(f*vec2(1.,.8)))*step(.72,h)*wet;u+=f*d*.6;}
+        float tt=0.;if(wet>.2&&un<.5){vec2 k=vec2(R.x/R.y,1.),u0=u;for(int i=0;i<2;i++){float S=i==0?6.:12.;vec2 g=u0*k*S+float(i)*3.7,id=floor(g);float h=acakL(id),q=T*(.07+.06*h)+h*9.,n=floor(q);q-=n;float a=acakL(id+n*1.7+.3),b=acakL(id+n*3.1+5.);if(a>.11*wet)continue;
+          vec2 f=fract(g)-.5-vec2(b-.5,acakL(id+n+9.)-.5)*.62;f.y+=q*q*.10*step(.6,b);float an=atan(f.y,f.x),r=(.045+.085*b)*(1.-.6*q*q)*smoothstep(0.,.015,q)*(1.+.13*sin(an*2.+h*40.)+.07*sin(an*3.+a*90.)),l=length(f*vec2(1.,.84))/max(r,1e-3);if(l<1.){float e=(1.-l*l)*(1.-l*l);u-=f/(k*S)*2.1*e;tt+=(.08-f.y/max(r,1e-3)*.14)*e;}}}
         for(int i=0;i<3;i++)if(sh[i].w>.0005){vec2 d=(u-sh[i].xy)*vec2(R.x/R.y,1.);float l=length(d)+1e-4,b=exp(-pow((l-sh[i].z)/(.012+sh[i].z*.16),2.));u-=d/l*b*sh[i].w;}
         vec3 col=sampel(u);if(sr>.001){vec4 q=vec4(0.);for(int i=-2;i<=2;i++)q+=texture2D(tS,u+vec2(0.,float(i)*2.6/R.y))*(i==0?.32:.17);col=mix(col,q.rgb/max(q.a,1e-3)*step(1e-3,q.a),sr*clamp(q.a,0.,1.));}
         if(sp>.01){float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 a=col;for(int i=1;i<6;i++)a+=texture2D(t,u-c*sp*.027*(float(i)-n)*smoothstep(.045,.42,dot(c,c))).rgb;col=a/6.;col.r=mix(col.r,texture2D(t,u-c*sp*.005).r,.5);}
+        col*=1.+tt;
         vec2 A=vec2(1.,0.);if(aoK>0.){vec2 e=1.6/R;A=(texture2D(tA,u+e).xy+texture2D(tA,u-e).xy+texture2D(tA,u+vec2(e.x,-e.y)).xy+texture2D(tA,u+vec2(-e.x,e.y)).xy)*.25;}
         col*=mix(vec3(1.),pow(vec3(A.x),vec3(1.,1.06,1.12)*1.25),aoK);col+=ray*A.y;col+=texture2D(tB,u).rgb*mix(.074,.166,night);
         ${WARNA}

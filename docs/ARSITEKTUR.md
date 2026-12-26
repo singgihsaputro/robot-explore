@@ -111,6 +111,19 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 - `city.bahan(x, z, jari)` memberi tahu bahan tanah di suatu titik (trotoar, aspal, rumput, beton) dari segitiga jalan yang sama dengan yang digambar, supaya permukaan lempeng cocok dengan sekitarnya.
 - Jejak dan lempeng tersimpan melingkar; yang tertua memudar saat tempatnya hampir dipakai lagi.
 
+## Angin dan cuaca
+
+`src/angin.js` menyimpan satu medan angin untuk seluruh dunia. Nilainya dikirim sebagai uniform `uAngin` (arah kali laju, lalu jumlah pergeseran pola) dan `uHembus` (empat hembusan setempat). Shader membacanya lewat `angin(p)`, JavaScript lewat `angin.di(x, y, z)`, dan keduanya memakai rumus yang sama.
+
+- Laju dasar sekitar 2 m/detik, naik saat hujan dan badai (`update` dipanggil dari `env.js`).
+- Hembusan setempat: `angin.hembus()` dipanggil gelombang kejut dan pendaratan robot, `angin.dorong()` diisi `tiup` di `player.js` selama pemain melaju di dekat tanah.
+- Pergeseran untuk tetes hujan, daun, dan debu memakai jumlah pergeseran `uAngin.zw`, bukan laju dikali waktu. Kalau tidak, semuanya melompat saat angin berubah.
+- Yang membaca medan ini: pohon (`city.js`), baju dan rambut (`kibar` di `tubuh.js`), jubah (`pahlawan.js`), debu (`fx.js`), air mancur (`hiasan.js`), bendera (`bendera.js`), hujan dan daun (`cuaca.js`), serta suara.
+- Kelonggaran kain disimpan `longgar` di `tubuh.js` sebagai pecahan nomor bahan di atribut `aM` (0 sampai 0,45). Untuk bahan 0 dan 14 pecahan yang sama berarti sudut kelopak mata.
+- Kain hanya menggembung ke luar supaya tidak menembus badan. Kerudung dirapikan `selimut` di `tubuh.js` saat model dibuat, jadi selalu menutup bahu dan ikut lengan.
+
+Hujan terdiri dari garis tetes dekat, dua tirai jauh, dan riak serta percikan di tanah. Semuanya dihitung di shader dan berhenti di bawah atap memakai peta ketinggian `atap()` dari `pantul.js`.
+
 ## Robot dan manusia
 
 - **Macan Wojo dan Gatot Wesi**: mesh dari `assets/robots.json`, dianimasikan `mech.js` dengan IK kaki.

@@ -15,8 +15,8 @@ export class FX {
   constructor(env, q) {
     this.env = env; this.k = q.part; const sc = env.scene;
     this.P = new Ring(Math.round(9000 * q.part), { p0: 4, p1: 4, p2: 4, p3: 4 }); const pm = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: `attribute vec4 p0,p1,p2,p3;uniform float uTime;varying vec2 vU;varying vec4 vC;varying vec4 vK;varying vec3 vWPos;
-      void main(){float t=uTime-p0.w,L=p1.w,k=t/L;gl_Position=vec4(2.,2.,2.,1.);if(t<0.||k>1.||L<=0.)return;float ty=p2.z;vec3 v=p1.xyz;float dr=ty==2.?.35:ty==3.?.5:ty==4.?1.6:ty==1.?2.4:ty==7.?.9:1.15;vec3 w=p0.xyz+v*(1.-exp(-dr*t))/dr;w.y+=ty==2.?-7.*t*t:ty==3.?-5.5*t*t:ty==4.?1.8*t:ty==5.?2.6*t:ty==0.?.35*t:ty==6.?0.:ty==7.?2.2*t:1.5*t;if(ty==0.||ty==5.||ty==7.)w.xz+=vec2(1.6,.6)*t*(ty==0.?.35:1.);if(ty!=4.&&ty!=3.)w.y=max(w.y,ty==2.?.1:-60.);
+      vertexShader: `attribute vec4 p0,p1,p2,p3;uniform vec4 uAngin;uniform float uTime;varying vec2 vU;varying vec4 vC;varying vec4 vK;varying vec3 vWPos;
+      void main(){float t=uTime-p0.w,L=p1.w,k=t/L;gl_Position=vec4(2.,2.,2.,1.);if(t<0.||k>1.||L<=0.)return;float ty=p2.z;vec3 v=p1.xyz;float dr=ty==2.?.35:ty==3.?.5:ty==4.?1.6:ty==1.?2.4:ty==7.?.9:1.15;vec3 w=p0.xyz+v*(1.-exp(-dr*t))/dr;w.y+=ty==2.?-7.*t*t:ty==3.?-5.5*t*t:ty==4.?1.8*t:ty==5.?2.6*t:ty==0.?.35*t:ty==6.?0.:ty==7.?2.2*t:1.5*t;if(ty==0.||ty==5.||ty==7.||ty==3.)w.xz+=uAngin.xy*(t-(1.-exp(-1.1*t))/1.1)*(ty==0.?.55:.85);if(ty!=4.&&ty!=3.)w.y=max(w.y,ty==2.?.1:-60.);
         float s=mix(p2.x,p2.y,1.-pow(1.-k,ty==0.||ty==5.||ty==7.?2.6:1.6));vec4 m=viewMatrix*vec4(w,1.);float a=p2.w*6.28+t*(p2.w-.5)*(ty==0.?.35:.9);vec2 q=position.xy;
         if(ty==2.){vec3 vv=v*exp(-dr*t);vv.y-=14.*t;vec2 d=normalize((viewMatrix*vec4(vv,0.)).xy+1e-4);q=vec2(q.x*d.y+q.y*d.x*(1.+length(vv)*.12),-q.x*d.x+q.y*d.y*(1.+length(vv)*.12));}else q=mat2(cos(a),sin(a),-sin(a),cos(a))*q;
         m.xy+=q*s;m.z+=ty==6.?min(s*.5,9.):min(s*.25,6.);vU=position.xy;vC=p3;vK=vec4(k,ty,p2.w,s);vWPos=w+vec3(0.,q.y*s,0.);gl_Position=projectionMatrix*m;}`,

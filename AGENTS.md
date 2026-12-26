@@ -49,6 +49,9 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Tubuh, wajah, rambut, baju manusia | bentuk: `src/tubuh.js`, `wajah.js`; bahan kulit dan kain: `BAHAN` dan `KAIN` di `src/human.js`; dipahat di pekerja latar lewat `pahat.js` |
 | Pahlawan super | `src/pahlawan.js` (dasar), `guntur.js`, `trio.js` |
 | Kedipan, lirikan, napas, badan yang memantul | `src/hidup.js` (`Nyawa`, `WATAK` tiap robot) |
+| Kuat dan arah angin, hembusan, kain dan rambut yang berkibar | `src/angin.js` (`angin`, GLSL `ANGIN` dan `KIBAR`); kelonggaran tiap bagian baju: `longgar` di `src/tubuh.js` |
+| Hujan, percikan di tanah, daun beterbangan | `src/cuaca.js`; tetes di lensa: `mFin` di `src/env.js` |
+| Bendera merah putih | `src/bendera.js` (`TIANG`, `LINGKAR`) |
 | Simulasi bencana | `src/bencana.js`, `src/akhir.js` (kiamat, incursion), `src/seberang.js` (Jakarta satunya) |
 | Gedung ikonik | `src/kawasan.js`, `src/landmarks.js`; menara lain `src/pencakar.js`; menara raksasa dunia sana `src/megah.js` |
 | Tampilan dinding, kaca, lampu malam | `src/cityshader.js` |

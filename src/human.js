@@ -6,6 +6,7 @@ import { Mold } from './cetak.js';
 import { pahat, pasang } from './pahat.js';
 import { kepala, GARIS_GL } from './wajah.js';
 import { Nyawa, rasa } from './hidup.js';
+import { angin } from './angin.js';
 import { selRobot } from './padat.js';
 import { Rangka, gaya, panjangDaur, TULANG_VP } from './tubuh.js';
 const V3 = THREE.Vector3, PI = Math.PI;
@@ -83,7 +84,7 @@ float garisJ(float d,float w){return smoothstep(w,w*.35,abs(d));}
 export class Orang {
   constructor(bots, scene, mat, set = SET_ORANG) {
     this.type = 'orang'; const [cfg, pal] = Object.values(set)[0]; this.cfg = { ...cfg }; this.pal = [...pal]; this.root = new THREE.Group(); scene.add(this.root); this.root.rotation.order = 'YXZ'; this.meshes = []; this.steps = []; this.legs = []; this.arms = []; this.guns = null; this.act = null; this.explode = 0; this.jet = 0; this.ph = 0; this.lfs = 0; this.lj = 0; this.sit = 0; this.film = 0; this.wave = 0; this.prone = 0; this.lud = 0; this.llr = 0; this.ljl = 0; this.ltl = 0; this.ldg = 0; this.lbl = 0; this.lwk = 0; this.lR = new Rangka();
-    const u = this.u = { uPot: { value: new THREE.Vector4() }, uW: { value: [0, 1, 2, 3].map(() => new THREE.Color()) }, uBt: { value: 0 }, uB: { value: this.lR.larik }, uPal: { value: [...Array(8)].map(() => new THREE.Color(.4, .9, .8)) }, uKd: { value: new THREE.Vector4() } }; this.mat = { u }; this.nyawa = new Nyawa();
+    const u = this.u = { uPot: { value: new THREE.Vector4() }, uW: { value: [0, 1, 2, 3].map(() => new THREE.Color()) }, uBt: { value: 0 }, uB: { value: this.lR.larik }, uPal: { value: [...Array(8)].map(() => new THREE.Color(.4, .9, .8)) }, uKd: { value: new THREE.Vector4() }, uAk: { value: new THREE.Vector4(0, 0, 0, Math.random()) } }; this.mat = { u }; this.nyawa = new Nyawa();
     const m = this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), std({ roughness: .8 }, { key: 'orang', vp: TULANG_VP, vn: 'vec3 pP=position,pN=normal;vLN=normal;vM=aM;tulang(pP,pN);objectNormal=pN;', vt: 'transformed=pP;vL=position;', ...BAHAN }, u)); m.customDepthMaterial = depthOf({ key: 'orang', vp: TULANG_VP, vt: 'vec3 pN=normal;tulang(transformed,pN);' }, u); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; this.root.add(m);
     const [bg] = motor(1), n = bg.attributes.position.count; bg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); this.bm = mat.clone(); this.bm.onBeforeCompile = mat.onBeforeCompile; this.bm.customProgramCacheKey = mat.customProgramCacheKey; const b = this.bike = new THREE.Mesh(bg, this.bm); b.castShadow = b.receiveShadow = true; b.visible = false; this.root.add(b); this.mz = new THREE.Object3D(); this.mz.position.set(0, 1.5, .2); this.root.add(this.mz); this.repaint(); this.build();
   }
@@ -99,7 +100,10 @@ export class Orang {
   color(i, c) { this.pal[i] = c; this.repaint(); }
   start() { }
   /** kedip, lirikan, napas, dan pegas badan. s: { v, vs, giat, silau, lihat, tdr: kecepatan mendarat } */
-  hidupi(dt, s) { const n = this.nyawa; if (s.tdr > 2) n.entak(Math.min(5.2, s.tdr * .40)); n.update(dt, { v: s.maju ?? s.v, vs: s.sisi || 0, giat: s.giat || 0, silau: s.silau, lihat: s.lihat, diam: s.mode === 'ground' && s.v < .3 ? 1 : .25 }); this.u.uKd.value.set(n.tutup, n.lx * .0046, n.ly * .0024, (n.napas - .35) * (.006 + .017 * (n.dalam - .38))); }
+  hidupi(dt, s) { const n = this.nyawa; if (s.tdr > 2) n.entak(Math.min(5.2, s.tdr * .40)); n.update(dt, { v: s.maju ?? s.v, vs: s.sisi || 0, giat: s.giat || 0, silau: s.silau, lihat: s.lihat, diam: s.mode === 'ground' && s.v < .3 ? 1 : .25 }); this.u.uKd.value.set(n.tutup, n.lx * .0046, n.ly * .0024, (n.napas - .35) * (.006 + .017 * (n.dalam - .38)));
+    // angin yang dirasakan badan: angin dunia dikurangi gerak sendiri; langkah ikut mengayun rambut dan ujung kain
+    const a = this.u.uAk.value, p = this.root.position, w = angin.badan(p.x, p.y + 1.2, p.z, this.root.rotation.y, (s.maju ?? s.v) * (s.mode === 'swim' ? .7 : 1), s.sisi || 0, this.wk ||= [0, 0, 0]), g = Math.min(1, s.v / 4) * (s.mode === 'ground' && !s.ride ? 1 : 0), f = this.ph;
+    a.x = damp(a.x, w[0] + Math.sin(f) * 2.2 * g, 7, dt); a.z = damp(a.z, w[2] + Math.cos(f * 2) * .8 * g, 7, dt); a.y = damp(a.y, clamp(-(s.vy || 0), -9, 9) + Math.sin(f * 2) * 1.5 * g, 7, dt); }
   /** s: { v, mode, ride, turn, film, wave, toleh, dongak, maju, sisi, giat, silau, lihat, tdr } */
   update(dt, s) {
     if (this.basi) this.bangun(); this.hidupi(dt, s); const nw = this.nyawa, iseng = s.lihat || Math.abs(s.toleh || 0) > 1.9 ? 1 : 1 - clamp(Math.abs(s.toleh || 0) * 1.6 - .2, 0, 1);
@@ -137,7 +141,7 @@ export function langkah(P, dt) {
   halangan(P, p, r, bump); }
   const g2 = C.ground(p.x, p.z); let rf = p.y > -1.3 ? Math.max(C.roof(p.x, p.z, p.y, .7), C.dek(p.x, p.z, p.y + .7)) : -1e9; if (p.y < rf - .7) rf = -1e9; const fl = Math.max(g2, rf); P.floor = fl; P.roofed = rf > g2;
   if (P.mode === 'ground') { if (p.y > fl + .6) { P.mode = 'air'; v.y = Math.min(0, v.y); } else { p.y = damp(p.y, fl, 20, dt); v.y = 0; } } else if (p.y <= fl) { const im = -v.y; p.y = fl; if (P.mode === 'air') { P.mode = 'ground'; P.tdr = im; if (im > 3) P.sfx.play('langkah', 0, 2); if (im > 14) { P.fx.dust(p.x, p.y, p.z, 1.3, .4); P.shake = .25; } } v.y = Math.max(0, v.y); }
-  sp = Math.hypot(v.x, v.z); m.root.position.copy(p); m.root.rotation.y = P.yaw; P.filmT = Math.max(0, (P.filmT || 0) - dt); P.waveT = Math.max(0, (P.waveT || 0) - dt); m.update(dt, { ...rasa(P, 1.6), giat: P.ride ? 0 : P.mode === 'swim' ? .6 : sstep(2.6, S.boost, sp), v: P.pajang || (P.mode === 'swim' ? v.length() : sp), mode: P.mode, ride: P.ride, turn, film: P.filmT > 0, wave: P.waveT > 0, toleh: P.pajang ? 0 : angd(P.yaw, c.yaw), dongak: P.pajang ? 0 : c.pitch }); for (const _ of m.steps) P.sfx.play('langkah', 0, .5 + sp * .09); m.steps.length = 0;
+  sp = Math.hypot(v.x, v.z); m.root.position.copy(p); m.root.rotation.y = P.yaw; P.filmT = Math.max(0, (P.filmT || 0) - dt); P.waveT = Math.max(0, (P.waveT || 0) - dt); m.update(dt, { ...rasa(P, 1.6), vy: P.mode === 'air' ? v.y : 0, giat: P.ride ? 0 : P.mode === 'swim' ? .6 : sstep(2.6, S.boost, sp), v: P.pajang || (P.mode === 'swim' ? v.length() : sp), mode: P.mode, ride: P.ride, turn, film: P.filmT > 0, wave: P.waveT > 0, toleh: P.pajang ? 0 : angd(P.yaw, c.yaw), dongak: P.pajang ? 0 : c.pitch }); for (const _ of m.steps) P.sfx.play('langkah', 0, .5 + sp * .09); m.steps.length = 0;
   for (const t of P.tr) t.on = 0; P.fx.beam.visible = false; P.beamOn = 0; P.wet = false; P.jetV = 0; P.spd = P.mode === 'swim' ? v.length() : sp; P.shake = Math.max(0, P.shake - dt * 2.6); kamera(P, dt); P.under = P.env.cam.position.y < SEA - .1;
 }
 function kamera(P, dt) {

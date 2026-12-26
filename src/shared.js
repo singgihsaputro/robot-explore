@@ -1,6 +1,7 @@
 // Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jauh, noise).
 import * as THREE from 'three';
 import { PANTUL } from './pantul.js';
+import { angin } from './angin.js';
 
 const v3 = (r = 0, g = 0, b = 0) => ({ value: new THREE.Vector3(r, g, b) });
 const f = (v = 0) => ({ value: v });
@@ -21,6 +22,8 @@ export const U = {
   uKia: { value: new THREE.Vector4(0, 0, 0, 0) }, uKib: { value: new THREE.Vector4(0, 0, 0, 0) }, uBum: { value: new THREE.Vector4(0, 1, 0, 0) }, uBumB: { value: new THREE.Vector4(0, 0, 0, 0) }, uBumC: { value: new THREE.Vector4(0, 0, 0, 0) }, uBmA: { value: null }, uBmB: { value: null },
   // semesta: 0 dunia kita, 1 dunia seberang; uLw: sedang menggambar dunia yang bukan tempat pemain
   uSem: f(), uLw: f(),
+  // angin [laju x, laju z, geser pola x, z] dan empat hembusan [x, z, jangkauan, laju], dijelaskan di angin.js
+  uAngin: { value: angin.u }, uHembus: { value: angin.h },
   // satu lampu sorot yang menerangi permukaan: posisi+kuat, arah, warna+cos tepi, [jarak redup, jarak halangan]
   uSuar: { value: new THREE.Vector4() }, uSuarD: v3(0, 0, 1), uSuarC: { value: new THREE.Vector4(1, .8, .5, .99) }, uSuarR: { value: new THREE.Vector2(90, 300) },
 };

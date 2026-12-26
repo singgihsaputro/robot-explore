@@ -1,6 +1,7 @@
 // Hiasan kota yang bukan panel gedung: air mancur bundaran, papan nama, dan lampu sorot langit malam.
 import * as THREE from 'three';
 import { U, UNI, NOISE, FOG, std } from './shared.js';
+import { ANGIN } from './angin.js';
 
 const TAU = Math.PI * 2, FONT = '700 74px "Barlow Condensed","Arial Narrow",Arial,sans-serif';
 
@@ -9,7 +10,7 @@ function airMancur() {
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, c = Math.cos(a), s = Math.sin(a); jet(c * 40, s * 40, -c, -s, 9.5, 5.4, .16, i * .37); } for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, c = Math.cos(a), s = Math.sin(a); jet(c * 25, s * 25, -c, -s, 8.5, 8.6, .18, i * .53); } for (let i = 0; i < 20; i++) { const a = (i + .5) / 20 * TAU, c = Math.cos(a), s = Math.sin(a); jet(c * 31.5, s * 31.5, c, s, 0, 7.5 + 4 * (i % 2), .30, i * .71); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aJ', new THREE.Float32BufferAttribute(A, 3)); g.setIndex(I);
   const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: 2,
-    vertexShader: 'attribute vec3 aJ;varying vec3 vJ,vWPos;uniform float uTime;void main(){vJ=aJ;vec3 p=position;p.y*=.86+.14*sin(uTime*.8+aJ.z*.4);vec4 w=modelMatrix*vec4(p,1.);vWPos=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    vertexShader: ANGIN + 'attribute vec3 aJ;varying vec3 vJ,vWPos;uniform float uTime;void main(){vJ=aJ;vec3 p=position;p.y*=.86+.14*sin(uTime*.8+aJ.z*.4);vec4 w=modelMatrix*vec4(p,1.);vec3 A=angin(w.xyz);w.xz+=A.xz*aJ.x*aJ.x*.24;w.y-=A.y*aJ.x*aJ.x*.03;vWPos=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader: UNI + NOISE + FOG + `varying vec3 vJ,vWPos;void main(){if(nyala(vWPos)<.5)discard;float f=vJ.x,n=texture2D(uNoise,vec2(vJ.y*.10+vJ.z,f*.55-uTime*.85)).r,n2=texture2D(uNoise,vec2(vJ.y*.31+vJ.z*3.,f*1.7-uTime*1.9)).g;float a=(1.-smoothstep(.25,1.,abs(vJ.y)))*smoothstep(.30,.72,n*.55+n2*.6)*(1.-smoothstep(.72,1.,f)*.75)*.8;
       vec3 li=uHor*.75+uSunCol*(.10+.30*pow(max(dot(normalize(vWPos-cameraPosition),uSunDir),0.),6.));vec3 h=.5+.5*cos(6.283*(uTime*.03+length(vWPos.xz)*.012+vec3(0.,.33,.67)));li+=mix(vec3(1.,.8,.5),h,.65)*uNight*1.5*exp(-vWPos.y*.09);gl_FragColor=vec4(applyFog(li,vWPos),a);}` });
   const q = new THREE.Mesh(g, m); q.renderOrder = 8; q.frustumCulled = false; return q;

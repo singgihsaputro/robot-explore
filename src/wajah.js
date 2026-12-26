@@ -42,7 +42,7 @@ const KP = new V3(0, 1.607, -.002); function kulit(th, ph, o = 0) { const n = ne
 export const garis = (a, f) => { const d = mix(f ? 1.639 : 1.6395, f ? 1.627 : 1.6345, ss(0, .75, a)); let y = mix(d, 1.590, ss(.72, 1.12, a)); y = mix(y, 1.548, ss(1.12, 1.30, a)); y = mix(y, 1.586, ss(1.46, 1.60, a)); return mix(mix(y, 1.505, ss(1.80, 2.25, a)), 1.482, ss(2.25, 3.0, a)); };
 /** tutup kelopak, lirikan (meter), dan napas untuk vertex. vKd: tutup 0..1, lirik x y */
 export const HIDUP_VP = `flat varying vec3 vKd;
-void kelopak(inout vec3 P,float m,float k){float d=(fract(m+.5)-.5)*2.;if(abs(d)<.003||k<.002)return;vec3 c=vec3(sign(P.x)*${MX},${MY},${MZ}),e=P-c;float r=length(e),z=atan(e.x,e.z),l=asin(clamp(e.y/r,-1.,1.))-d*k;r+=.0007*k*step(0.,d);P=c+r*vec3(sin(z)*cos(l),sin(l),cos(z)*cos(l));}
+void kelopak(inout vec3 P,float m,float k){float d=(fract(m+.5)-.5)*2.;if(abs(d)<.003||k<.002||m>.5&&m<13.5||m>14.5)return;vec3 c=vec3(sign(P.x)*${MX},${MY},${MZ}),e=P-c;float r=length(e),z=atan(e.x,e.z),l=asin(clamp(e.y/r,-1.,1.))-d*k;r+=.0007*k*step(0.,d);P=c+r*vec3(sin(z)*cos(l),sin(l),cos(z)*cos(l));}
 void dada(inout vec3 P,vec3 N,float n){float k=exp(-pow((P.y-1.27)/.105,2.))*smoothstep(.205,.150,abs(P.x));P+=N*n*k*(P.z>0.?1.:.45);P.y+=n*.32*smoothstep(1.16,1.40,P.y);}
 `;
 export const GARIS_GL = `flat varying vec3 vKd;float garisR(float a,float f){float y=mix(mix(mix(1.6395,1.639,f),mix(1.6345,1.627,f),smoothstep(0.,.75,a)),1.590,smoothstep(.72,1.12,a));y=mix(y,1.548,smoothstep(1.12,1.30,a));y=mix(y,1.586,smoothstep(1.46,1.60,a));return mix(mix(y,1.505,smoothstep(1.80,2.25,a)),1.482,smoothstep(2.25,3.,a));}

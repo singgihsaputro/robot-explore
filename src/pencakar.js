@@ -28,7 +28,7 @@ function atap(k, p, H, o) {
 /** pintu masuk: kanopi, pintu putar, pot, tiang bendera */
 function pintu(k, p, o) {
   if (!k.d) return; const [e, L] = terpanjang(k, p), a = arahSisi(p, e), m = k.tepi(p, e, .5, 0), q = k.sub(m[0], m[1], a), w = Math.min(18, L * .5); kanopi(q, 0, -4.4, w, 8, 5, 0, o.kan ?? C.putih); q.kotak(0, 0, -.5, 5.2, 4.2, 1.2, G.CAT, C.arang); q.kotak(0, .1, -1.15, 4.6, 3.8, .12, G.NEON, C.krem); for (const s of [-1, 1]) { pohonPot(q, s * (w * .5 + 1.4), -5, 2); pohonPot(q, s * (w * .5 + 1.4), -9, 2); }
-  for (let i = 0; i < 3; i++) { const x = w * .5 + 4 + i * 1.6; if (x > L * .5 + 3) break; q.pipa([x, 0, -7], [x, 9, -7], .09, .05, G.CAT, C.putih, 5); q.kotak(x + .75, 7.6 + .55, -7, 1.4, .5, .05, G.CAT, C.merah); q.kotak(x + .75, 7.6, -7, 1.4, .5, .05, G.CAT, C.putih); }
+  for (let i = 0; i < 3; i++) { const x = w * .5 + 4 + i * 1.6; if (x > L * .5 + 3) break; q.pipa([x, 0, -7], [x, 9, -7], .09, .05, G.CAT, C.putih, 5); const b = q.W(x, -7), t = k.t; (t.bdr ||= []).push({ x: b[0] + t.fx * 2000, z: b[1] + t.fz * 2000, T: 9, H: 1.15, gd: 1 }); }
 }
 /** lobi tinggi: dinding kaca mundur di balik deretan kolom */
 function lobi(k, p, y0, y1, o) {
