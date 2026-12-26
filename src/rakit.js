@@ -1,6 +1,7 @@
 // Dasar mecha modular dari dokumen spesifikasi: perakit geometri, material berpalet, dan sistem lepas-pasang set (0–0,8 lepas, 0,8–2,1 pasang, 2,1–2,5 kunci).
 import * as THREE from 'three';
 import { PELAPIS } from './senja.js';
+import { garisMata } from './hidup.js';
 import { U, std, clamp, lerp, damp, sstep, rnd, angd } from './shared.js';
 const V3 = THREE.Vector3, V2 = THREE.Vector2, M4 = THREE.Matrix4, PI = Math.PI;
 // ---------- pembantu: panel ber-bevel, piston, baut, selang, cincin ----------
@@ -39,12 +40,13 @@ export const poly = (w, h, c = .22) => [[-w, -h + h * c * 2], [-w + w * c * 2, -
 
 
 /** material berpalet: P = [nama, hex, metalness, roughness, emissive?]; cat = indeks yang cat-nya bisa aus; gl = GLSL penentu kilau g dari k dan x */
-export function matPalet(key, P, fade, { cat, dasar = 0, gl, fp = '', fn = '', aus = .4 }) {
-  const N = P.length, u = { uK: { value: P.map((p) => new THREE.Color(p[1])) }, uKP: { value: P.map((p) => new V2(p[2], p[3])) }, uE: { value: P.map((p) => new THREE.Color(p[4] || '#000')) }, uGlow: { value: 1 }, uSeq: { value: 0 }, uPulse: { value: 0 }, uLamp: { value: 0 }, uFade: fade };
-  const m = std({}, { key, vp: 'attribute vec2 aM;flat varying vec2 vM;varying vec3 vL;varying vec3 vN0;', vt: 'vM=aM;vL=position;vN0=normal;', fp: `flat varying vec2 vM;varying vec3 vL;varying vec3 vN0;uniform vec3 uK[${N}];uniform vec2 uKP[${N}];uniform vec3 uE[${N}];uniform float uGlow,uSeq,uPulse,uLamp,uFade;float kR,kM;vec3 kE;${fp}`, fn, fc: `if(uFade>0.&&uFade>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
-    {int k=int(vM.x+.5);float x=vM.y;vec3 c=uK[k];kM=uKP[k].x;kR=uKP[k].y;vec3 an=abs(vN0);vec2 q=an.x>an.y&&an.x>an.z?vL.zy:an.y>an.z?vL.xz:vL.xy;float a=texture2D(uNoise,q*.11).r,b=texture2D(uNoise,q*.47+.3).g,s=texture2D(uNoise,q*vec2(.9,.12)+.6).b;
+/** mata: [kode cahaya asal, warna pelat kelopak]; bagian mata diberi kode 40, anak matanya 41 */
+export function matPalet(key, P, fade, { cat, dasar = 0, gl, fp = '', fn = '', aus = .4, mata }) {
+  const N = P.length, u = { uK: { value: P.map((p) => new THREE.Color(p[1])) }, uKP: { value: P.map((p) => new V2(p[2], p[3])) }, uE: { value: P.map((p) => new THREE.Color(p[4] || '#000')) }, uGlow: { value: 1 }, uSeq: { value: 0 }, uPulse: { value: 0 }, uLamp: { value: 0 }, uKd: { value: 0 }, uMt: { value: new THREE.Vector4(0, 0, 0, 0) }, uFade: fade };
+  const m = std({}, { key, vp: 'attribute vec2 aM;flat varying vec2 vM;varying vec3 vL;varying vec3 vN0;', vt: 'vM=aM;vL=position;vN0=normal;', fp: `flat varying vec2 vM;varying vec3 vL;varying vec3 vN0;uniform vec3 uK[${N}];uniform vec2 uKP[${N}];uniform vec3 uE[${N}];uniform float uGlow,uSeq,uPulse,uLamp,uKd,uFade;uniform vec4 uMt;float kR,kM;vec3 kE;${fp}`, fn, fc: `if(uFade>0.&&uFade>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
+    {int k=int(vM.x+.5);float x=vM.y;${mata ? `bool mt=x>39.5&&x<41.5;if(mt)x=x<40.5?${mata[0].toFixed(1)}:0.;` : ''}vec3 c=uK[k];kM=uKP[k].x;kR=uKP[k].y;vec3 an=abs(vN0);vec2 q=an.x>an.y&&an.x>an.z?vL.zy:an.y>an.z?vL.xz:vL.xy;float a=texture2D(uNoise,q*.11).r,b=texture2D(uNoise,q*.47+.3).g,s=texture2D(uNoise,q*vec2(.9,.12)+.6).b;
     c*=.93+.14*a;if(${cat.map((i) => 'k==' + i).join('||') || 'false'}){float w=smoothstep(.66,.74,b*.65+s*.35);c=mix(c,uK[${dasar}]*1.5,w*${aus.toFixed(2)});kR=mix(kR,.4,w);kR+=.1*(b-.5);}else{kR=clamp(kR+.16*(s-.5),.05,1.);}c*=mix(.86,1.,smoothstep(-.9,.2,vN0.y));kR*=1.-.45*uWet;
-    kE=vec3(0.);float g=0.;${gl}if(g>0.){kE=uE[k]*g*(1.15+.5*uNight);c*=mix(1.,.55,uNight);}
+    kE=vec3(0.);float g=0.;${gl}${mata ? `if(mt&&uKd>.002){float e=abs(vL.y-uMt.x-uMt.y*(uMt.w>.5?abs(vL.z):vL.x))*uMt.z,b=1.1-uKd*1.18,l=smoothstep(b-.05,b+.03,e);g*=1.-l;c=mix(c,uK[${mata[1]}]*(1.-.55*exp(-pow((e-b)*9.,2.))),l);kM=mix(kM,uKP[${mata[1]}].x,l);kR=mix(kR,max(.3,uKP[${mata[1]}].y),l);}` : ''}if(g>0.){kE=uE[k]*g*(1.15+.5*uNight);c*=mix(1.,.55,uNight);}
     diffuseColor.rgb=c;}`, fr: 'metalnessFactor=kM;roughnessFactor=clamp(kR,.09,1.);', fe: 'totalEmissiveRadiance+=kE;', fa: PELAPIS }, u); m.u = u; u.uPal = { value: [...Array(8)].map(() => new THREE.Color('#ffb545')) }; return m;
 }
 
@@ -55,7 +57,9 @@ export class Modular {
     this.type = o.type; this.o = o; this.cfg = { set: 'dasar' }; this.pal = [...Object.values(o.sets)[0][1]]; this.root = new THREE.Group(); scene.add(this.root); this.rig = new THREE.Group(); this.rig.rotation.y = -PI / 2; this.rig.scale.setScalar(o.skala || 1); this.rig.name = o.type; this.root.add(this.rig); this.f0 = { value: 0 }; this.mat = matPalet(o.type, o.P, this.f0, o.mat); this.fk = { value: 0 }; this.matK = matPalet(o.type, o.P, this.fk, o.mat); const c0 = this.matK.onBeforeCompile; this.matK.onBeforeCompile = (h, r) => { c0(h, r); for (const k in this.mat.u) if (k !== 'uFade') h.uniforms[k] = this.mat.u[k]; };
     this.meshes = []; this.steps = []; this.act = null; this.guns = null; this.arms = []; this.explode = 0; this.exT = 0; this.jet = 0; this.t = 0; this.ph = 0; this.w = { fly: 0, air: 0, mv: 0, gal: 0 }; this.look = new V2(); this.kits = {}; this.on = 'dasar'; this.sw = null; this.view = null; this.pulse = 0; this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   }
-  mesh(node, part, f, o, s = 1, mat = this.mat) { const B = new Bag(o, 1); if (s < 0) { const q = new Bag([0, 0, 0], 1); f(q); for (let i = 0; i < q.p.length; i += 9) for (const k of [0, 2, 1]) { B.p.push(q.p[i + k * 3] - o[0], q.p[i + k * 3 + 1] - o[1], -q.p[i + k * 3 + 2] - o[2]); B.n.push(q.n[i + k * 3], q.n[i + k * 3 + 1], -q.n[i + k * 3 + 2]); const t = i / 3 * 2; B.m.push(q.m[t + k * 2], q.m[t + k * 2 + 1]); } } else f(B); const m = new THREE.Mesh(B.geo(), mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.part = part; m.tri = B.p.length / 9; m.pop = 1; node.add(m); this.meshes.push(m); return m; }
+  mesh(node, part, f, o, s = 1, mat = this.mat) { const B = new Bag(o, 1); if (s < 0) { const q = new Bag([0, 0, 0], 1); f(q); for (let i = 0; i < q.p.length; i += 9) for (const k of [0, 2, 1]) { B.p.push(q.p[i + k * 3] - o[0], q.p[i + k * 3 + 1] - o[1], -q.p[i + k * 3 + 2] - o[2]); B.n.push(q.n[i + k * 3], q.n[i + k * 3 + 1], -q.n[i + k * 3 + 2]); const t = i / 3 * 2; B.m.push(q.m[t + k * 2], q.m[t + k * 2 + 1]); } } else f(B); const m = new THREE.Mesh(B.geo(), mat); if (part === 'kepala') this.cariMata(m.geometry); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.part = part; m.tri = B.p.length / 9; m.pop = 1; node.add(m); this.meshes.push(m); return m; }
+  /** letak mata di jala kepala, untuk pelat kelopak di shader */
+  cariMata(g) { const M = g.attributes.aM, P = g.attributes.position, T = []; for (let i = 0; i < M.count; i++) if (Math.abs(M.getY(i) - 40) < .3) T.push([P.getX(i), P.getY(i), Math.abs(P.getZ(i))]); const r = garisMata(T); if (r) this.mat.u.uMt.value.set(r.a, r.b, r.k, r.ax ? 1 : 0); }
   node(p, at, from, name) { const g = new THREE.Group(); g.name = name; g.position.set(at[0] - from[0], at[1] - from[1], at[2] - from[2]); g.home = g.position.clone(); p.add(g); return g; }
   get tris() { let n = 0; this.root.traverse((o) => { if (o.tri && o.visible && o.parent.visible) n += o.tri; }); return n; }
   color(i, c) { this.pal[i] = c; this.repaint(); }

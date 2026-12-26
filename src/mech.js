@@ -5,6 +5,7 @@ import { unpack } from './worker.js';
 import { PELAPIS } from './senja.js';
 import { detailMacan } from './detail-macan.js';
 import { kepalaGatot } from './topeng.js';
+import { garisMata, hidupi } from './hidup.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, PI = Math.PI;
 
 /** katalog part per slot; angka = efek ke kemampuan */
@@ -29,6 +30,11 @@ export const SETS = {
   gatot: { Pringgandani: [{ kepala: 'makuta', badan: 'satria', kiri: 'kepalan', kanan: 'keris', kaki: 'satria', punggung: 'sayap' }, ['#0f4a50', '#cfc3a6', '#c59a4c', '#ffb545']], Brajamusti: [{ kepala: 'topeng', badan: 'benteng', kiri: 'bor', kanan: 'bor', kaki: 'gajah', punggung: 'roket' }, ['#5b1c2c', '#2a2a2e', '#c98f3d', '#ff7a3a']], Samudra: [{ kepala: 'radar', badan: 'satria', kiri: 'perisai', kanan: 'keris', kaki: 'jet', punggung: 'baling' }, ['#3c5a2c', '#d6caa8', '#b8743e', '#8dffcf']], Baluwarti: [{ kepala: 'radar', badan: 'benteng', kiri: 'perisai', kanan: 'meriam', kaki: 'gajah', punggung: 'meriam' }, ['#4a4438', '#8a5a26', '#d1b06a', '#5fe0ff']] },
 };
 
+/** tandai titik mata kepala robot dengan bahan 9 dan simpan jarak ke garis tengah mata, supaya pelat kelopak bisa menutup */
+function tandaiMata(g, gatot) {
+  const D = g.attributes.aD, P = g.attributes.position, L = []; for (let i = 0; i < D.count; i++) if (D.getX(i) === 7 && (!gatot || P.getY(i) < 1.29 && P.getZ(i) > .46 && Math.abs(P.getX(i)) > .1)) L.push(i);
+  const T = L.map((i) => [Math.abs(P.getX(i)), P.getY(i), P.getZ(i)]), r = garisMata(T); if (!r) return; L.forEach((i, n) => { const q = T[n]; D.setX(i, 9); D.setZ(i, Math.round(clamp((q[1] - r.a - r.b * q[r.ax]) * r.k, -1, 1) * 127.5 + 127.5)); });
+}
 export class Bots {
   async load(url) {
     const j = await (await fetch(url)).json(), D = await unpack({ head: { all: ['u1', 0, 0] }, data: j.data }); const buf = D.all.buffer; this.J = j.joints; this.geo = {};
@@ -36,11 +42,12 @@ export class Bots {
       g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(d, 4)); g.setIndex(new THREE.BufferAttribute(nv < 65536 ? new Uint16Array(buf, o2, ni).slice() : new Uint32Array(buf, o2, ni).slice(), 1)); g.computeBoundingSphere(); this.geo[n] = g; }
     detailMacan(this.geo);
     for (const k of ['makuta', 'radar', 'topeng']) this.geo['g_head_' + k] = kepalaGatot(k);
+    for (const n in this.geo) if (/_head_/.test(n)) tandaiMata(this.geo[n], n[0] === 'g');
   }
   mat(pal, stripe) {
-    const u = { uPal: { value: ['#888', '#888', '#17191c', '#c79a4a', '#a9adb2', '#0ff', '#0c0c0d', '#0ff'].map((c) => new THREE.Color(c)) }, uGlow: { value: 1 }, uStr: { value: stripe ? 1 : 0 }, uInst: { value: 0 } };
-    const m = std({ clearcoat: .58, clearcoatRoughness: .22 }, { phys: true, key: 'robot', vp: 'attribute vec4 aD;varying vec4 vD;varying vec3 vL;', vt: 'vD=aD;vL=position;', fp: `varying vec4 vD;varying vec3 vL;uniform vec3 uPal[8];uniform float uGlow,uStr;float rM,rR,rE;vec3 rC,rG;
-      void robot(){int k=int(vD.x+.5);float ao=vD.y/255.,ed=vD.z,rn=vD.w/255.;vec3 p=vL;vec3 n3=vec3(texture2D(uNoise,p.zy*.11+rn).r,texture2D(uNoise,p.xz*.19+rn).g,texture2D(uNoise,p.xy*.53+rn*3.).b);float g=n3.x*.5+n3.y*.3+n3.z*.2;rC=uPal[k];rG=vec3(0.);rE=0.;
+    const u = { uPal: { value: ['#888', '#888', '#17191c', '#c79a4a', '#a9adb2', '#0ff', '#0c0c0d', '#0ff'].map((c) => new THREE.Color(c)) }, uGlow: { value: 1 }, uStr: { value: stripe ? 1 : 0 }, uInst: { value: 0 }, uKd: { value: 0 } };
+    const m = std({ clearcoat: .58, clearcoatRoughness: .22 }, { phys: true, key: 'robot', vp: 'attribute vec4 aD;varying vec4 vD;varying vec3 vL;', vt: 'vD=aD;vL=position;', fp: `varying vec4 vD;varying vec3 vL;uniform vec3 uPal[8];uniform float uGlow,uStr,uKd;float rM,rR,rE;vec3 rC,rG;
+      void robot(){int k=int(vD.x+.5);bool mt=k==9;if(mt)k=7;float ao=vD.y/255.,ed=vD.z,rn=vD.w/255.;vec3 p=vL;vec3 n3=vec3(texture2D(uNoise,p.zy*.11+rn).r,texture2D(uNoise,p.xz*.19+rn).g,texture2D(uNoise,p.xy*.53+rn*3.).b);float g=n3.x*.5+n3.y*.3+n3.z*.2;rC=uPal[k];rG=vec3(0.);rE=0.;
         if(k<2){rM=.34;rR=.23+.18*n3.y;rC*=.86+.22*rn+.12*(g-.5);
           if(uStr>.5&&k==0){float q=p.z*.62+.42*sin(p.y*1.5+rn*9.)+n3.x*1.5+rn*3.;float b=abs(fract(q)-.5)*2.;float lebar=max(.025,min(.28,fwidth(q)*1.15));
           float t=1.-smoothstep(.31-lebar,.31+lebar,b*(.75+.7*n3.y));rC=mix(rC,vec3(.022,.02,.02),t);rR=mix(rR,.22,t);float gl=smoothstep(.055,.02,b)*t;rG=uPal[5]*gl*max(uGlow-1.15,0.)*3.2;}
@@ -50,7 +57,8 @@ export class Bots {
         else if(k==3){rM=.92;rR=.17+.2*n3.y;rC*=.8+.35*n3.x;}
         else if(k==4){rM=1.;rR=.16+.24*n3.y;rC*=.8+.3*n3.x;}
         else if(k==6){rM=0.;rR=.75;}
-        else{rM=0.;rR=.3;rG=uPal[k]*uGlow*(k==7?4.2:2.6)*(.9+.1*sin(uTime*4.+p.y*2.));rC*=.2;}
+        else{rM=0.;rR=.3;rG=uPal[k]*uGlow*(k==7?4.2:2.6)*(.9+.1*sin(uTime*4.+p.y*2.));rC*=.2;
+          if(mt&&uKd>.002){float e=abs(vD.z/127.5-1.),b=1.1-uKd*1.18,l=smoothstep(b-.05,b+.03,e);rG*=1.-l;rC=mix(rC,uPal[0]*(.80-.5*exp(-pow((e-b)*9.,2.))),l);rM=mix(rM,.4,l);rR=mix(rR,.3,l);}}
         float dirt=smoothstep(.75,.25,ao)*.5+smoothstep(.55,.8,n3.x)*.22;if(k<5)rC=mix(rC,vec3(.16,.13,.10),dirt*.55*(1.-.6*uWet));rR=mix(rR,.8,dirt*.4);if(k<5){
           // Baret halus mengikuti koordinat lokal, tidak bergeser ketika sendi berputar.
           vec2 st=vec2(p.z+p.x*.63,p.y+p.x*.22);
@@ -104,7 +112,7 @@ export class Mech {
   update(dt, s) {
     this.t += dt; const t = this.t, W = this.w, run = sstep(this.tiger ? 16 : 11, this.tiger ? 38 : 24, s.v), fly = s.mode === 'fly' || s.mode === 'swim' ? 1 : 0; W.fly = damp(W.fly, fly, 5, dt); W.run = damp(W.run, run, 6, dt); W.air = damp(W.air, s.mode === 'air' ? 1 : 0, 9, dt); W.mv = damp(W.mv || 0, sstep(.4, 5, s.v), 8, dt);
     const a = this.act; let k = 0; if (a) { a.t += dt; k = a.t / a.dur; if (a.hit && !a.done && k >= (a.at || .45)) { a.done = 1; a.hit(); } if (k >= 1) { this.act = null; } }
-    this.look.x = damp(this.look.x, clamp(s.look.yaw, -1.1, 1.1), 7, dt); this.look.y = damp(this.look.y, clamp(s.look.pitch, -.7, .6), 7, dt); this.turn = damp(this.turn || 0, clamp(s.turn, -2.4, 2.4), 6, dt); this.jet = damp(this.jet, s.jet || 0, 8, dt); this.fm.uniforms.k.value = this.jet; this.fm.uniforms.c.value.copy(this.mat.u.uPal.value[5]); for (const m of this.fl) { m.scale.z = Math.max(.01, m.r * (2 + 9 * this.jet) * (.88 + .24 * Math.random())); m.visible = this.jet > .03; }
+    hidupi(this, dt, s); this.turn = damp(this.turn || 0, clamp(s.turn, -2.4, 2.4), 6, dt); this.jet = damp(this.jet, s.jet || 0, 8, dt); this.fm.uniforms.k.value = this.jet; this.fm.uniforms.c.value.copy(this.mat.u.uPal.value[5]); for (const m of this.fl) { m.scale.z = Math.max(.01, m.r * (2 + 9 * this.jet) * (.88 + .24 * Math.random())); m.visible = this.jet > .03; }
     this.mat.u.uGlow.value = damp(this.mat.u.uGlow.value, 1 + (s.boost ? 1.3 : 0) + (a ? .9 : 0) + U.uNight.value * .3, 6, dt);
     this.exT = damp(this.exT, this.explode, 5, dt); for (const m of this.meshes) { m.pop = Math.min(1, m.pop + dt * 1.7); const e = this.exT + (1 - m.pop) ** 3 * 3.2; m.position.copy(m.home); if (e > .001) { const f = m.scale.x; m.position.addScaledVector(m.ex, e); } }
     if (this.tiger) this.aTiger(dt, s, k, a); else this.aGatot(dt, s, k, a);
@@ -116,7 +124,7 @@ export class Mech {
   }
   aTiger(dt, s, k, a) {
     const W = this.w, J = this.J, N = this.n, t = this.t, mv = W.mv, R = W.run, gal = sstep(24, 42, s.v); W.gal = damp(W.gal, gal, 4, dt); const G = W.gal, O = s.v > 27 ? [.45, .57, 0, .11] : s.v > 14 ? [0, .5, .5, 0] : [.25, .75, 0, .5], D = lerp(9, 31, sstep(5, 70, s.v)), duty = lerp(.64, .36, sstep(8, 45, s.v)); this.ph += s.v / D * dt; const amp = Math.min(D * duty, lerp(5.2, 9.4, G)) / 2 * mv, lift = lerp(1.5, 3.3, R) * mv, c = this.ph * 2 * PI, F = W.fly, air = Math.max(F, W.air), grd = 1 - air;
-    let bob = (Math.sin(c * 2) * .16 * (1 - G) + Math.sin(c + .8) * .75 * G) * mv, pit = Math.sin(c - .5) * .1 * G * mv, flex = Math.sin(c + .5) * .2 * G * mv, roll = Math.sin(c) * .03 * mv * (1 - G) - this.turn * .1 * R, low = -.7 * G - .25 * R, br = Math.sin(t * 1.6) * .07 * (1 - mv); let by = (bob + low) * grd + br, neckP = 0, headP = 0, headY = 0, jaw = .06 + .05 * Math.sin(t * 1.3) + .14 * G, bodyP = pit * grd, bodyY = 0, bodyZ = 0; const fo = [0, 0, 0, 0].map(() => new V3()); let ow = [0, 0, 0, 0];
+    let bob = (Math.sin(c * 2) * .16 * (1 - G) + Math.sin(c + .8) * .75 * G) * mv, pit = Math.sin(c - .5) * .1 * G * mv, flex = Math.sin(c + .5) * .2 * G * mv, roll = Math.sin(c) * .03 * mv * (1 - G) - this.turn * .1 * R - this.nyawa.miring, low = -.7 * G - .25 * R, nw = this.nyawa, br = (nw.napas * 2 - 1) * (.03 + .13 * nw.dalam) * (1 - mv * .7); let by = (bob + low + nw.turun) * grd + br, neckP = 0, headP = 0, headY = 0, jaw = .05 + (.04 + .22 * nw.lelah) * nw.napas + .14 * G, bodyP = (pit + nw.angguk) * grd, bodyY = 0, bodyZ = 0; const fo = [0, 0, 0, 0].map(() => new V3()); let ow = [0, 0, 0, 0];
     if (F > .01) { bodyP += -clamp(Math.atan2(s.vy, Math.max(s.v, 12)), -1.1, 1.1) * F * .95; roll += -this.turn * .42 * F; by += Math.sin(t * 1.9) * .35 * F; } if (W.air > .01) bodyP += clamp(-s.vy * .012, -.5, .45) * W.air;
     const e = (x) => sstep(0, 1, x); if (a) { const p = Math.sin(PI * clamp(k, 0, 1));
       if (a.name === 'cakar') { const i = a.side > 0 ? 0 : 1, w = e(k / .35), h = e((k - .35) / .25), b = e((k - .72) / .28); fo[i].set((1.8 * w - 4.6 * h) * (i ? -1 : 1), 8.2 * w - 6.4 * h, 1 + 5.5 * w + 1.6 * h).multiplyScalar(1 - b); ow[i] = clamp(k * 6, 0, 1) * (1 - b); bodyP += (-.2 * w + .34 * h) * (1 - b); bodyY = (i ? -1 : 1) * (.24 * w - .5 * h) * (1 - b); roll += (i ? 1 : -1) * .14 * p; bodyZ = 1.6 * h * (1 - b); jaw += .5 * p; headP += -.15 * p; }
@@ -128,11 +136,11 @@ export class Mech {
       const A = t2.set(L.rest.x * .9, L.F ? 5.2 + Math.sin(t * 2 + i) * .25 : 4.7, L.F ? 7.4 + (i % 2) * .8 : -11.2 - (i % 2) * .7); if (F < .5 && W.air > .3) A.set(L.rest.x, L.F ? 3.4 - clamp(s.vy * .06, -1.4, 1.4) : 2.7, L.F ? 7 : -8.6); if (air > .01) { A.applyAxisAngle(t3.set(1, 0, 0), bodyP).add(t3.set(0, by, 0)); g.lerp(A, air); } if (ow[i] > 0) g.lerp(t3.set(L.rest.x + fo[i].x, L.rest.y + fo[i].y, L.rest.z + fo[i].z), ow[i]);
       if (s.ground && air < .5) g.y += s.ground(L, g) || 0; const T = new V3().copy(g); this.root.localToWorld(T); L.P.worldToLocal(T); const PQ = L.P.getWorldQuaternion(new Q4()), RQ = this.root.getWorldQuaternion(new Q4()), toP = PQ.clone().invert().multiply(RQ), toe = lerp(0, L.F ? .9 : 1.05, Math.sin(PI * sw)) * mv + air * (L.F ? .5 : 1.15) - (ow[i] ? .8 * ow[i] : 0), des = toP.clone().multiply(q2.setFromAxisAngle(t3.set(1, 0, 0), toe));
       if (L.F) { const lq = ik2(L.u, L.l, L.ab, L.bc, L.hip, T, t4.set(0, .1, -1).clone()); L.p.quaternion.copy(lq).invert().multiply(des); } else { const lean = lerp(-.1, .55, clamp(-x / 4.5 * .5 + .5, 0, 1)) * mv * (.4 + .6 * R) + air * .9 + .35 * Math.sin(PI * sw) * mv, mq = toP.clone().multiply(new Q4().setFromAxisAngle(new V3(1, 0, 0), lean)), H = T.clone().sub(L.cd.clone().applyQuaternion(mq)), lq = ik2(L.u, L.l, L.ab, L.bc, L.hip, H, new V3(0, .1, 1)); L.m.quaternion.copy(lq).invert().multiply(mq); L.p.quaternion.copy(mq).invert().multiply(des); } });
-    this.tail.forEach((g, i) => { const w = Math.sin(t * 1.5 - i * .55), sx = i === 0 ? -.35 * (1 - R) + .16 : -.07 + .13 * Math.min(1, i / 4) * (1 - R); g.rotation.set(sx + Math.sin(c - i * .5) * .055 * G + .05 * F, w * (.12 - .06 * R) - this.turn * .07 + (a?.name === 'cakar' ? Math.sin(k * 6) * .1 : 0), 0); });
+    this.tail.forEach((g, i) => { const w = Math.sin(t * 1.5 - i * .55), sx = i === 0 ? -.35 * (1 - R) + .16 : -.07 + .13 * Math.min(1, i / 4) * (1 - R); g.rotation.set(sx + Math.sin(c - i * .5) * .055 * G + .05 * F, w * (.12 - .06 * R) - this.turn * .07 + (a?.name === 'cakar' ? Math.sin(k * 6) * .1 : 0) + nw.kibas * .09 * Math.max(0, i - 1), 0); });
   }
   aGatot(dt, s, k, a) {
     const W = this.w, J = this.J, N = this.n, t = this.t, mv = W.mv, R = W.run, D = lerp(9.5, 25, sstep(6, 45, s.v)), duty = lerp(.6, .4, R); this.ph += s.v / D * dt; const amp = Math.min(D * duty, lerp(6.2, 8.6, R)) / 2 * mv, lift = lerp(1.2, 2.7, R) * mv, c = this.ph * 2 * PI, F = W.fly, air = Math.max(F, W.air), grd = 1 - air, sl = s.mode === 'fly' ? sstep(14, 62, s.v) : sstep(5, 24, s.v), sp = F * sl, e = (x) => sstep(0, 1, x);
-    let y = ((Math.cos(c * 2) * lerp(.16, .5, R) - lerp(.3, .95, R)) * mv - .18) * grd + Math.sin(t * 1.5) * .06 * (1 - mv), px = lerp(.05, .27, R) * mv * grd, tw = Math.sin(c) * lerp(.1, .22, R) * mv * grd, roll = -this.turn * .09 * R, hx = 0, z = 0; const AR = [[lerp(.05, .1, R) + Math.sin(c + PI) * lerp(.35, .95, R) * mv, 0, .1, -(.2 + .95 * R * mv)], [lerp(.05, .1, R) + Math.sin(c) * lerp(.35, .95, R) * mv, 0, .1, -(.2 + .95 * R * mv)]].map((q) => q.map((x, i) => x * (i === 2 ? 1 : grd))); AR.forEach((q, i) => { q[2] += .1 + .12 * F * (1 - sp) + .03 * Math.sin(t * 1.4 + i); q[0] += sp * .55 + (1 - sp) * F * .15; q[3] += -.25 * F * (1 - sp); });
+    let y = ((Math.cos(c * 2) * lerp(.16, .5, R) - lerp(.3, .95, R)) * mv - .18 + this.nyawa.turun) * grd + (this.nyawa.napas - .5) * (.06 + .10 * this.nyawa.dalam) * (1 - mv), px = (lerp(.05, .27, R) * mv + this.nyawa.angguk) * grd, tw = Math.sin(c) * lerp(.1, .22, R) * mv * grd, roll = -this.turn * .09 * R - this.nyawa.miring * grd, hx = -this.nyawa.angguk * .8 * grd, z = 0; const AR = [[lerp(.05, .1, R) + Math.sin(c + PI) * lerp(.35, .95, R) * mv, 0, .1, -(.2 + .95 * R * mv)], [lerp(.05, .1, R) + Math.sin(c) * lerp(.35, .95, R) * mv, 0, .1, -(.2 + .95 * R * mv)]].map((q) => q.map((x, i) => x * (i === 2 ? 1 : grd))); AR.forEach((q, i) => { q[2] += .1 + .12 * F * (1 - sp) + .03 * Math.sin(t * 1.4 + i); q[0] += sp * .55 + (1 - sp) * F * .15; q[3] += -.25 * F * (1 - sp); });
     const climb = clamp(Math.atan2(s.vy, Math.max(s.v, 8)), -1.35, 1.35); px += sp * (1.32 - climb) + (1 - sp) * F * clamp(-s.vy * .01, -.25, .25); roll += -this.turn * .4 * sp; hx -= sp * (1.05 - climb * .7); if (W.air > .01) px += clamp(-s.vy * .006, -.2, .3) * W.air * (1 - F); let cx = 0, cy = 0; const aim = [0, 0]; let kick = 0;
     if (a) { const p = Math.sin(PI * clamp(k, 0, 1)), i = a.side > 0 ? 0 : 1, g = i ? -1 : 1, b = e((k - .72) / .28), wu = e(k / .32) * (1 - b), hi = e((k - .34) / .2) * (1 - b), mix = (d, w) => { for (let j = 0; j < 4; j++) AR[i][j] = lerp(AR[i][j], d[j], w); };
       if (a.name === 'tebas') { if (a.v === 1) { mix([-1.5, g * .4, 1.35, -.5], wu); mix([-1.45, -g * 1.1, .05, -.25], hi); cy = g * (.65 * wu - 1.5 * hi); } else { mix([-2.75, 0, .35, -.7], wu); mix([-.35, -g * .5, -.15, -.2], hi); cy = g * (.4 * wu - .95 * hi); cx = -.14 * wu + .42 * hi; } z = 1.5 * hi; }

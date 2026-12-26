@@ -1,7 +1,7 @@
 // Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang.
 import * as THREE from '../vendor/three.module.min.js';
 import { Mold } from './cetak.js';
-import { kepala, cangkang, muka, garis } from './wajah.js';
+import { kepala, cangkang, muka, garis, HIDUP_VP } from './wajah.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, PI = Math.PI, abs = Math.abs, sin = Math.sin, cos = Math.cos, ex = Math.exp;
 const sat = (x) => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = sat((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const acak = (i, s = 1) => { const x = sin(i * 127.1 * s + s * 311.7) * 43758.5453; return x - Math.floor(x); }, lipatSudut = (a) => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
@@ -33,19 +33,19 @@ const putar = (T) => { const n = T.length, F = [[T[n - 2][0] - 1, ...T[n - 2].sl
 const JALAN = putar([[0, 27, 4, 1, 0], [.08, 25, 14, -7, 0], [.18, 17, 17, 1, 0], [.32, 3, 7, 7, 0], [.46, -9, 5, 11, 5], [.56, -11, 20, 2, 26], [.64, -2, 44, -17, 12], [.74, 15, 61, -6, 0], [.86, 28, 34, 2, 0], [.95, 29, 7, 3, 0], [1, 27, 4, 1, 0]]);
 const LARI = putar([[0, 36, 18, 5, 0], [.10, 27, 40, 17, 0], [.20, 9, 36, 20, 4], [.30, -10, 20, 2, 22], [.37, -17, 15, -20, 18], [.48, -9, 52, -18, 4], [.60, 18, 98, -8, 0], [.72, 44, 108, 0, 0], [.84, 54, 76, 3, 0], [.94, 44, 30, 5, 0], [1, 36, 18, 5, 0]]);
 const RAD = PI / 180;
-/** s: { ph: fase langkah 0..1, g: 0 diam 1 jalan, r: 0 jalan 1 lari, t: waktu, sit, film, wave, udara, renang, toleh, dongak, belok, bibit } */
+/** s: { ph: fase langkah 0..1, g: 0 diam 1 jalan, r: 0 jalan 1 lari, t: waktu, sit, film, wave, udara, renang, toleh, dongak, belok, bibit, napas 0..1, dalam, lelah, jongkok 0..1, condong, miring } */
 export function gaya(R, s) {
   const g = s.g || 0, r = s.r || 0, t = s.t || 0, bb = s.bibit || 0, sit = s.sit || 0, ud = s.udara || 0, rn = s.renang || 0, ka = (1 - sit) * (1 - rn), G = g * ka * (1 - ud), diam = (1 - g) * (1 - sit) * (1 - rn) * (1 - ud), f1 = s.ph * 2 * PI; R.nol();
-  const kaki = [JALAN(s.ph), JALAN(s.ph + .5)], lr = r > 0 ? [LARI(s.ph), LARI(s.ph + .5)] : kaki, K = kaki.map((a, i) => a.map((v, j) => mix(v, lr[i][j], r) * G)), nf = sin(t * 1.55 + bb * 6), gs = sin(t * .43 + bb * 9) * diam; // kaki[0] kiri, [1] kanan
+  const kaki = [JALAN(s.ph), JALAN(s.ph + .5)], lr = r > 0 ? [LARI(s.ph), LARI(s.ph + .5)] : kaki, K = kaki.map((a, i) => a.map((v, j) => mix(v, lr[i][j], r) * G)), nf = s.napas === undefined ? sin(t * 1.55 + bb * 6) : (s.napas * 2 - 1) * (.5 + 2 * s.dalam), lh = (s.lelah || 0) * diam, jk = (s.jongkok || 0) * ka, cd = (s.condong || 0) * ka, mr = (s.miring || 0) * ka, gs = sin(t * .43 + bb * 9) * diam; // kaki[0] kiri, [1] kanan
   const ayun = cos(f1), goyang = -sin(f1 + .5); // ayun > 0: kaki kiri di depan
-  R.put(0, (.03 * g + r * .13) * ka + rn * 1.42, -ayun * (.075 + .06 * r) * G, goyang * .045 * (1 - .4 * r) * G + gs * .045); R.put(1, (.012 + r * .10) * ka - sit * .02 + nf * .006, ayun * .07 * G, -goyang * .035 * G - gs * .055); R.put(2, (-.02 + r * .06) * ka + sit * .16 + nf * .012, ayun * (.085 + .12 * r) * G + (s.belok || 0) * .1, -goyang * .018 * G - gs * .03);
-  const to = Math.max(-1.15, Math.min(1.15, s.toleh || 0)) * (1 - rn), dg = Math.max(-.6, Math.min(.5, s.dongak || 0)); R.put(3, (.05 - r * .10) * ka - sit * .10 + dg * .4 - rn * .5, to * .42 - ayun * .04 * G, gs * .03); R.put(4, (.0 - r * .09) * ka - sit * .06 + dg * .6 - rn * .45 + sin(f1 * 2) * .012 * G, to * .58, gs * .02 + sin(t * .31 + bb * 4) * .015 * diam);
+  R.put(0, (.03 * g + r * .13) * ka + rn * 1.42 + cd * .55 + jk * .16, -ayun * (.075 + .06 * r) * G, goyang * .045 * (1 - .4 * r) * G + gs * .045 + mr * .5); R.put(1, (.012 + r * .10) * ka - sit * .02 + nf * .006 + lh * .09 + jk * .15 + cd * .25, ayun * .07 * G, -goyang * .035 * G - gs * .055 + mr * .3); R.put(2, (-.02 + r * .06) * ka + sit * .16 - nf * .010 + lh * .10 + jk * .14 + cd * .2, ayun * (.085 + .12 * r) * G + (s.belok || 0) * .1, -goyang * .018 * G - gs * .03);
+  const to = Math.max(-1.15, Math.min(1.15, s.toleh || 0)) * (1 - rn), dg = Math.max(-.6, Math.min(.5, s.dongak || 0)); R.put(3, (.05 - r * .10) * ka - sit * .10 + dg * .4 - rn * .5 - lh * .09 - jk * .17 - cd * .35 + nf * .006, to * .42 - ayun * .04 * G, gs * .03); R.put(4, (.0 - r * .09) * ka - sit * .06 + dg * .6 - rn * .45 + sin(f1 * 2) * .012 * G - lh * .06 - jk * .10 - cd * .3, to * .58, gs * .02 + sin(t * .31 + bb * 4) * .015 * diam);
   for (const [i, sd] of [[0, 1], [1, -1]]) {
     const h = 13 + i * 4, b = 5 + i * 4, [p, l, e, j] = K[i], tu = sd * gs; // tumpuan berganti saat diam
-    const fl = sin(t * 7 + (i ? PI : 0)) * rn; R.put(h, -(p * RAD + sit * 1.30 + ud * (i ? .75 : .15) + Math.max(0, -tu) * .16) + fl * .22, sd * (.10 * diam + sit * .16 + .05 * G), sd * (.028 * diam + sit * .20 - .022 * G) - gs * .045); R.put(h + 1, l * RAD + sit * 1.46 + ud * (i ? 1.15 : .45) + Math.max(0, -tu) * .30 + (fl * .5 + .12 * rn)); R.put(h + 2, -e * RAD - sit * .10 + ud * .35 + rn * .9 - Math.max(0, -tu) * .13, sd * .06 * diam, 0); R.put(h + 3, -j * RAD);
+    const fl = sin(t * 7 + (i ? PI : 0)) * rn; R.put(h, -(p * RAD + sit * 1.30 + ud * (i ? .75 : .15) + Math.max(0, -tu) * .16 + jk * .95) + fl * .22 - cd * .4, sd * (.10 * diam + sit * .16 + .05 * G), sd * (.028 * diam + sit * .20 - .022 * G) - gs * .045); R.put(h + 1, l * RAD + sit * 1.46 + ud * (i ? 1.15 : .45) + Math.max(0, -tu) * .30 + (fl * .5 + .12 * rn) + jk * 1.52); R.put(h + 2, -e * RAD - sit * .10 + ud * .35 + rn * .9 - Math.max(0, -tu) * .13 - jk * .62, sd * .06 * diam, 0); R.put(h + 3, -j * RAD);
     // lengan: ayun berlawanan dengan kaki, siku menekuk saat ke depan
     const w = i ? -ayun : ayun, wl = i ? -cos(f1 - .35) : cos(f1 - .35), aw = -w * (.36 + .30 * r) * G + (.05 * G - r * .22 * G), ek = mix(.20 + .14 * sat(-wl), 1.52 - .30 * wl, r) * G + (.17 + .03 * nf + .05 * acak(i + 3)) * (diam + sit) + ud * .7; // w > 0: kaki searah di depan, lengan ke belakang
-    const bk = Math.max(0, 1 - rn); R.put(b, (-aw * -1) * bk - ud * .5 + (.03 - nf * .004) * diam, sd * (.12 * r * G - .10 * diam), sd * (.045 + .03 * G + .05 * r + ud * .55) * bk); R.put(b + 1, -ek * bk, sd * -.22 * bk, r * -sd * .10); R.put(b + 2, .05 * bk - .10 * r, sd * .05, -sd * .06 * bk); R.put(b + 3, 0, 0, sd * -(.10 + r * .95 + sit * 1.1));
+    const bk = Math.max(0, 1 - rn); R.put(b, (-aw * -1) * bk - ud * .5 + (.03 - nf * .004) * diam - jk * .30 - lh * .10, sd * (.12 * r * G - .10 * diam), sd * (.045 + .03 * G + .05 * r + ud * .55 + jk * .22 + nf * .005) * bk); R.put(b + 1, -(ek + jk * .35) * bk, sd * -.22 * bk, r * -sd * .10); R.put(b + 2, .05 * bk - .10 * r, sd * .05, -sd * .06 * bk); R.put(b + 3, 0, 0, sd * -(.10 + r * .95 + sit * 1.1));
     if (rn > .01) { const a = f1 * .5 + (i ? PI : 0); R.put(b, -(a % (2 * PI)) * rn, 0, sd * .12 * rn); R.put(b + 1, -(.25 + .7 * sat(sin(a))) * rn); }
   }
   R.hitung();
@@ -91,7 +91,8 @@ export class Badan {
     return this;
   }
   /** larik siap kirim, juga lintas pekerja */
-  larik() { return { p: new Float32Array(this.p), n: new Float32Array(this.n), j: new Uint8Array(this.j), w: new Uint8Array(this.w.map((v) => Math.round(v * 255))), m: new Float32Array(this.m), i: this.nv > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) }; }
+  larik() { const w = new Uint8Array(this.w.map((v) => Math.round(v * 255))); for (let i = 0; i < w.length; i += 4) w[i] = 255 - w[i + 1] - w[i + 2] - w[i + 3]; // jumlah bobot harus tepat 1, kalau tidak titiknya meleset sampai 1 cm
+    return { p: new Float32Array(this.p), n: new Float32Array(this.n), j: new Uint8Array(this.j), w, m: new Float32Array(this.m), i: this.nv > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) }; }
 }
 /** titik pada cincin lonjong; a 0 depan, PI/2 ke luar */
 const cincin = (a, wx, zf, zb, e = 2.2) => { const s = sin(a), c = cos(a), p = 2 / e; return [Math.sign(s) * abs(s) ** p * wx, Math.sign(c) * abs(c) ** p * (c > 0 ? zf : zb)]; };
@@ -207,7 +208,7 @@ function kepalaKecil(B, f, R) {
 }
 /** susun satu orang lengkap; D = kerapatan jala, di bawah .25 memakai kepala ringkas */
 export function orang(c, D = .84) {
-  const B = new Badan(D), f = c.sosok === 'wanita'; baju(B, c, f); if (c.bawahan === 'rok') rok(B); else celana(B, c, f); const k0 = B.nv; leher(B, f); if (D < .25) kepalaKecil(B, f, c.rambut); else { const m = new Mold(); kepala(m, f, c.rambut, D); B.tempel(m, (x, y, z) => { const k = ss(1.435, 1.475, y + z * .15); return [[4, k], [3, (1 - k) * .55], [2, (1 - k) * .45]]; }); } const k1 = B.nv; if (D >= .25 && (c.rambut === 'pendek' || c.rambut === 'ikal')) cangkang(B, f, c.rambut === 'ikal', D);
+  const B = new Badan(D), f = c.sosok === 'wanita'; baju(B, c, f); if (c.bawahan === 'rok') rok(B); else celana(B, c, f); const k0 = B.nv; leher(B, f); if (D < .25) kepalaKecil(B, f, c.rambut); else { const m = new Mold(); kepala(m, f, c.rambut, D); B.tempel(m, (x, y, z) => { const k = ss(1.435, 1.475, y + Math.max(0, z) * .42); return [[4, k], [3, (1 - k) * .55], [2, (1 - k) * .45]]; }); } const k1 = B.nv; if (D >= .25 && (c.rambut === 'pendek' || c.rambut === 'ikal')) cangkang(B, f, c.rambut === 'ikal', D);
   if (c.bawaan === 'ransel') ransel(B, f, c.atasan === 'jaket' ? .0135 : .007); const pk = new Mold(); pk.box([0, 6], -.222, .80, .022, .009, .150, .073); B.tempel(pk, () => [[21, 1]]); return B.teduh(k0, k1);
 }
 // ---------- warga: gerak direkam ke tekstur, satu baris per pose ----------
@@ -216,12 +217,18 @@ let rekam = null; export function gerakTekstur() {
   if (rekam) return rekam; const R = new Rangka(), n = KLIP.length * NF, d = new Float32Array(NT * 3 * n * 4), o = new Float32Array(NT * 16); KLIP.forEach((k, c) => { for (let i = 0; i < NF; i++) { const s = k(i / NF); gaya(R, s); const a = i / NF * 2 * PI; if (s.panik) { R.raih(1, X9.set(.24, 1.72 + .05 * sin(a), .10), H9.set(1, -.2, 0), 1); R.raih(0, X9.set(-.24, 1.72 - .05 * sin(a), .10), H9.set(-1, -.2, 0), 1); } if (s.jatuh) { for (const [b, q] of [[5, 1], [9, -1]]) { R.put(b, -.5 + .5 * sin(a + q), 0, q * (.9 + .3 * cos(a))); R.put(b + 1, -.7 - .4 * sin(a * 2 + q)); } R.put(13, -.5 - .3 * sin(a), 0, .25); R.put(14, .8 + .3 * cos(a)); R.put(17, -.1 + .3 * sin(a), 0, -.25); R.put(18, .5 - .3 * cos(a)); R.hitung(); } R.selesai(o); for (let j = 0; j < NT; j++) for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) d[((c * NF + i) * NT * 3 + j * 3 + r) * 4 + q] = o[j * 16 + q * 4 + r]; } });
   rekam = new THREE.DataTexture(d, NT * 3, n, THREE.RGBAFormat, THREE.FloatType); rekam.needsUpdate = true; return rekam;
 }
-export const WARGA2_VP = `attribute vec4 aJ,aW,aM,iA,iB;attribute vec2 iC;varying vec4 vM;varying vec3 vL,vLN;flat varying float vSd;uniform highp sampler2D uGk;
+export const WARGA2_VP = HIDUP_VP + `attribute vec4 aJ,aW,aM,iA,iB;attribute vec2 iC;varying vec4 vM;varying vec3 vL,vLN;flat varying float vSd;uniform highp sampler2D uGk;
 mat3x4 bar(int j,int y){return mat3x4(texelFetch(uGk,ivec2(j,y),0),texelFetch(uGk,ivec2(j+1,y),0),texelFetch(uGk,ivec2(j+2,y),0));}
 void putX(inout vec3 P,inout vec3 N,float y,float a){float c=cos(a),s=sin(a);P.y-=y;P=vec3(P.x,P.y*c+P.z*s,P.z*c-P.y*s);P.y+=y;N=vec3(N.x,N.y*c+N.z*s,N.z*c-N.y*s);}
-void warga(inout vec3 P,inout vec3 N){float sd=iB.w,g=iB.y,f=fract(iB.x/6.2831853)*${NF}.,fi=floor(f),fr=f-fi,w,rb;int a=int(fi),a1=(a+1)%${NF},b;vSd=sd;bool pk=fract(sd*41.)>.62,th=iC.y!=0.;
+float acakW(float a){return fract(sin(a*12.9898+iB.w*78.233)*43758.5453);}
+void hidupW(inout vec3 P,inout vec3 N){float sd=iB.w,T=3.1+2.2*fract(sd*17.3),u=uTime/T+sd*61.,i=floor(u),x=(u-i-.1-.6*acakW(i))*T,k=smoothstep(0.,.07,x)*(1.-smoothstep(.11,.27,x));if(acakW(i+7.)<.2){x-=.34;k=max(k,smoothstep(0.,.07,x)*(1.-smoothstep(.11,.27,x)));}
+  float j=floor(uTime*.8+sd*31.);vKd=vec3(k,(acakW(j)-.5)*.0052,(acakW(j+3.)-.5)*.0022);vec3 d=cameraPosition-iA.xyz;float q=length(d.xz),a=atan(d.x,d.z)-iA.w;a-=6.2831853*floor(a/6.2831853+.5);
+  float l=smoothstep(8.5,5.,q)*smoothstep(2.1,1.5,abs(a))*(1.-smoothstep(1.,1.6,iB.y))*step(.35,fract(sd*23.7))*step(abs(iB.z)+abs(iC.y),.01),b=clamp(a,-1.05,1.05)*l;vKd.y=mix(vKd.y,clamp(a-b,-.3,.3)*.012,l);
+  float h=0.;for(int e=0;e<INFL;e++){int o=int(aJ[e]+.5);h+=aW[e]*(o==4?1.:o==3?.45:0.);}float t=b*h,c=cos(t),s=sin(t);kelopak(P,aM.x,k);P.xz=vec2(P.x*c+P.z*s,P.z*c-P.x*s);N.xz=vec2(N.x*c+N.z*s,N.z*c-N.x*s);
+  float w=sin(uTime*(1.5+.9*min(1.,max(0.,iB.y-1.)))+sd*40.);dada(P,N,.0035*w*(1.+1.5*max(0.,iB.y-1.)));}
+void warga(inout vec3 P,inout vec3 N){hidupW(P,N);float sd=iB.w,g=iB.y,f=fract(iB.x/6.2831853)*${NF}.,fi=floor(f),fr=f-fi,w,rb;int a=int(fi),a1=(a+1)%${NF},b;vSd=sd;bool pk=fract(sd*41.)>.62,th=iC.y!=0.;
   int idle=int(mod(floor(uTime*5.+sd*97.),${NF}.));if(g<1.){w=1.-g;b=${NF * 2}+idle;}else{w=min(g-1.,1.);b=(pk?${NF * 4}:${NF})+a;}if(iC.x>.02){w=max(w,iC.x);b=${NF * 3}+idle;}if(th||iB.z!=0.){w=th?1.:min(1.,abs(iB.z));b=${NF * 5}+(th?int(mod(uTime*18.,${NF}.)):int(sd*23.));}
-  mat3x4 m=mat3x4(0.);for(int i=0;i<INFL;i++){float k=aW[i];if(k<.004)continue;int j=int(aJ[i]+.5)*3;mat3x4 A=bar(j,a)*(1.-fr)+bar(j,a1)*fr;m+=(A*(1.-w)+bar(j,b)*w)*k;}
+  mat3x4 m=mat3x4(0.);for(int i=0;i<INFL;i++){float k=aW[i];if(k<.002)continue;int j=int(aJ[i]+.5)*3;mat3x4 A=bar(j,a)*(1.-fr)+bar(j,a1)*fr;m+=(A*(1.-w)+bar(j,b)*w)*k;}
   #if INFL<4
   m*=1./max(.2,aW.x+aW.y);
   #endif
@@ -229,8 +236,8 @@ void warga(inout vec3 P,inout vec3 N){float sd=iB.w,g=iB.y,f=fract(iB.x/6.283185
   if(iB.z!=0.){putX(P,N,0.,-1.5*iB.z);P.y+=.13*abs(iB.z);}if(iC.y!=0.)putX(P,N,.85,iC.y);float c=cos(iA.w),s=sin(iA.w);P.xz=vec2(P.x*c+P.z*s,-P.x*s+P.z*c);N.xz=vec2(N.x*c+N.z*s,-N.x*s+N.z*c);P+=iA.xyz;}
 `;
 /** GLSL: kulit mengikuti tulang */
-export const TULANG_VP = `attribute vec4 aJ,aW,aM;varying vec4 vM;varying vec3 vL,vLN;uniform mat4 uB[${NT}];
-void tulang(inout vec3 P,inout vec3 N){mat4 m=uB[int(aJ.x+.5)]*aW.x+uB[int(aJ.y+.5)]*aW.y+uB[int(aJ.z+.5)]*aW.z+uB[int(aJ.w+.5)]*aW.w;P=(m*vec4(P,1.)).xyz;N=normalize(mat3(m)*N);}
+export const TULANG_VP = HIDUP_VP + `attribute vec4 aJ,aW,aM;varying vec4 vM;varying vec3 vL,vLN;uniform mat4 uB[${NT}];uniform vec4 uKd;
+void tulang(inout vec3 P,inout vec3 N){vKd=uKd.xyz;kelopak(P,aM.x,uKd.x);dada(P,N,uKd.w);mat4 m=uB[int(aJ.x+.5)]*aW.x+uB[int(aJ.y+.5)]*aW.y+uB[int(aJ.z+.5)]*aW.z+uB[int(aJ.w+.5)]*aW.w;P=(m*vec4(P,1.)).xyz;N=normalize(mat3(m)*N);}
 `;
 
 /** pengendara motor diam untuk lalu lintas: pose duduk dipanggang ke jala biasa; tanda(bahan) -> data bahan kendaraan */

@@ -18,9 +18,9 @@ Luar angkasa: Tata Surya dengan jarak, arah, dan ukuran sebenarnya pada tanggal 
 
 ## src/audio.js
 
-Semua suara disintesis langsung (WebAudio): langkah, auman, ledakan, mesin, laut, dan ambien berlaras pelog acak. (90 baris, 21 KB)
+Semua suara disintesis langsung (WebAudio): langkah, auman, ledakan, mesin, laut, dan ambien berlaras pelog acak. (91 baris, 21 KB)
 
-**class Sfx** (3): `start()` 5, `mute(v)` 13, `volume(v)` 14, `lim(k, s)` 15, `noise(dur, type, f0, f1, vol, o = {})` 16, `tone(dur, type, f0, f1, vol, o = {})` 17, `att(d)` 18, `play(n, d = 0, k = 1)` 19, `bunyi(n, a)` 22, `sangka(a, T, f0)` 73, `diam()` 82, `roar(a)` 83, `gong(f, v, d, at)` 84, `update(s)` 85
+**class Sfx** (3): `start()` 5, `mute(v)` 13, `volume(v)` 14, `lim(k, s)` 15, `noise(dur, type, f0, f1, vol, o = {})` 16, `tone(dur, type, f0, f1, vol, o = {})` 17, `att(d)` 18, `play(n, d = 0, k = 1)` 19, `bunyi(n, a)` 22, `sangka(a, T, f0)` 74, `diam()` 83, `roar(a)` 84, `gong(f, v, d, at)` 85, `update(s)` 86
 
 ## src/awan.js
 
@@ -120,13 +120,21 @@ Hiasan kota yang bukan panel gedung: air mancur bundaran, papan nama, dan lampu 
 
 **class Hiasan** (70): `papan()` 74, `sorot()` 84, `update(cam)` 89
 
+## src/hidup.js
+
+Tanda hidup semua karakter: kedip, lirikan, menoleh sendiri, napas yang makin berat saat lelah, dan badan yang lentur. (67 baris, 8 KB)
+
+- `rasa()` 42, `garisMata()` 48, `WATAK` 53, `hidupi()` 60
+
+**class Nyawa** (4): `kedip(n = 1)` 16, `entak(v)` 18, `update(dt, s)` 20
+
 ## src/human.js
 
-Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat. (144 baris, 31 KB)
+Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat. (147 baris, 33 KB)
 
-- `SLOT_ORANG` 11, `SET_ORANG` 18, `badan()` 25, `KAIN` 43, `BAHAN` 53, `halangan()` 113, `langkah()` 120, `kamera()` 140 (dalam)
+- `SLOT_ORANG` 12, `SET_ORANG` 19, `badan()` 26, `KAIN` 44, `BAHAN` 54, `halangan()` 116, `langkah()` 123, `kamera()` 143 (dalam)
 
-**class Orang** (82): `repaint()` 89, `build()` 90, `bangun()` 92, `siapkan()` 94, `set(k, v)` 95, `useSet(n)` 96, `name` 97, `color(i, c)` 98, `start()` 99, `update(dt, s)` 101
+**class Orang** (83): `repaint()` 90, `build()` 91, `bangun()` 93, `siapkan()` 95, `set(k, v)` 96, `useSet(n)` 97, `name` 98, `color(i, c)` 99, `start()` 100, `hidupi(dt, s)` 102, `update(dt, s)` 104
 
 ## src/ikon.js
 
@@ -150,11 +158,11 @@ KALAGENI: panglima raksasa bertanduk, terilhami Batara Kala, yang berubah menjad
 
 ## src/karvanth.js
 
-KARVANTH: mecha harimau Sumatra, dibuat prosedural. Set zirah, inti heksagon, dan sistem lepas-pasang mengikuti dokumen spesifikasi pemilik proyek. (177 baris, 45 KB)
+KARVANTH: mecha harimau Sumatra, dibuat prosedural. Set zirah, inti heksagon, dan sistem lepas-pasang mengikuti dokumen spesifikasi pemilik proyek. (178 baris, 46 KB)
 
-- `PALET` 9, `SOCKETS` 15, `SET_KARVANTH` 19, `PART_KARVANTH` 20, `torso()` 42, `leher()` 57, `kepala()` 61, `rahang()` 78, `surai()` 83, `ekor()` 91, `Fleg()` 96, `Fknee()` 97, `Fankle()` 98, `Bleg()` 100, `Bknee()` 101, `Bankle()` 102, `telapak()` 103, `jari()` 104, `lutut()` 108, `jangkar()` 109, `cakar()` 110, `kuku()` 111, `tiang()` 112, `kumparan()` 116, `lambung()` 117, `tangki()` 118, `baling()` 119, `bilahBaling()` 120, `lampu()` 121
+- `PALET` 10, `SOCKETS` 16, `SET_KARVANTH` 20, `PART_KARVANTH` 21, `torso()` 43, `leher()` 58, `kepala()` 62, `telinga()` 78, `rahang()` 79, `surai()` 84, `ekor()` 92, `Fleg()` 97, `Fknee()` 98, `Fankle()` 99, `Bleg()` 101, `Bknee()` 102, `Bankle()` 103, `telapak()` 104, `jari()` 105, `lutut()` 109, `jangkar()` 110, `cakar()` 111, `kuku()` 112, `tiang()` 113, `kumparan()` 117, `lambung()` 118, `tangki()` 119, `baling()` 120, `bilahBaling()` 121, `lampu()` 122
 
-**class Karvanth extends Modular** (139): `mesh(...a)` 141, `make()` 142, `kit(set)` 148, `repaint()` 153, `update(dt, s)` 154, `zap()` 174
+**class Karvanth extends Modular** (140): `mesh(...a)` 142, `make()` 143, `kit(set)` 149, `repaint()` 154, `update(dt, s)` 155, `zap()` 175
 
 ## src/kawasan.js
 
@@ -182,13 +190,13 @@ Raksasa Jakarta: perakitan semua modul dan putaran utama. (112 baris, 29 KB)
 
 ## src/mech.js
 
-Robot: merakit part, bongkar pasang, dan animasi prosedural dengan IK. (150 baris, 29 KB)
+Robot: merakit part, bongkar pasang, dan animasi prosedural dengan IK. (158 baris, 30 KB)
 
-- `SLOTS` 11, `SETS` 27, `ik2()` 72 (dalam)
+- `SLOTS` 12, `SETS` 28, `tandaiMata()` 34 (dalam), `ik2()` 80 (dalam)
 
-**class Bots** (32): `load(url)` 33, `mat(pal, stripe)` 40, `paint(m, p)` 66, `vmat(a, b)` 67
+**class Bots** (38): `load(url)` 39, `mat(pal, stripe)` 47, `paint(m, p)` 74, `vmat(a, b)` 75
 
-**class Mech** (78): `tiger` 80, `node(p, j, from, sx = 1)` 81, `put(node, name, flip = 1, at, slot = '')` 82, `build(changed)` 83, `jets()` 97, `set(slot, val)` 98, `useSet(n)` 99, `color(i, c)` 100, `start(name, dur, o = {})` 101, `update(dt, s)` 104, `foot(L, p, duty, amp, lift, s)` 114, `aTiger(dt, s, k, a)` 117, `aGatot(dt, s, k, a)` 133
+**class Mech** (86): `tiger` 88, `node(p, j, from, sx = 1)` 89, `put(node, name, flip = 1, at, slot = '')` 90, `build(changed)` 91, `jets()` 105, `set(slot, val)` 106, `useSet(n)` 107, `color(i, c)` 108, `start(name, dur, o = {})` 109, `update(dt, s)` 112, `foot(L, p, duty, amp, lift, s)` 122, `aTiger(dt, s, k, a)` 125, `aGatot(dt, s, k, a)` 141
 
 ## src/megah.js
 
@@ -224,11 +232,11 @@ Badan manusia dipahat di pekerja latar supaya permainan tidak tersendat; tanpa W
 
 ## src/pahlawan.js
 
-Dasar pahlawan super seukuran manusia: rangka berpose bebas, bahan zirah dan kain, jubah yang disimulasikan, pergantian wujud, terbang, dan kamera. (156 baris, 41 KB)
+Dasar pahlawan super seukuran manusia: rangka berpose bebas, bahan zirah dan kain, jubah yang disimulasikan, pergantian wujud, terbang, dan kamera. (159 baris, 42 KB)
 
-- `hadap` 117, `kelap` 117, `ganti()` 119, `ksatria()` 124, `lepasLandas()` 150, `kamera()` 151
+- `hadap` 120, `kelap` 120, `ganti()` 122, `ksatria()` 127, `lepasLandas()` 153, `kamera()` 154
 
-**class Pahlawan extends Orang** (40): `repaint()` 47, `build()` 48, `useSet(n)` 49, `color(i, c)` 50, `start(name, dur, o = {})` 51, `jadi(v)` 53, `berubah(v)` 55, `kain(k)` 57, `kibar(dt, v)` 63, `gaya(dt, s)` 78, `sendi(p, d, tangan = 1)` 99, `genggam()` 100, `telapak(s = 1, y = .76)` 102, `ujung(y = .44)` 104, `lepas(p, d, a)` 106, `update(dt, s)` 107
+**class Pahlawan extends Orang** (42): `repaint()` 49, `build()` 50, `useSet(n)` 51, `color(i, c)` 52, `start(name, dur, o = {})` 53, `jadi(v)` 55, `berubah(v)` 57, `kain(k)` 59, `kibar(dt, v)` 65, `gaya(dt, s)` 80, `sendi(p, d, tangan = 1)` 102, `genggam()` 103, `telapak(s = 1, y = .76)` 105, `ujung(y = .44)` 107, `lepas(p, d, a)` 109, `update(dt, s)` 110
 
 ## src/pantul.js
 
@@ -252,21 +260,21 @@ Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu ba
 
 ## src/player.js
 
-Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (235 baris, 50 KB)
+Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (239 baris, 51 KB)
 
-- `SPEC` 17, `TOMBOL` 32, `WARGA` 34, `URUT` 35, `AKSI` 37
+- `SPEC` 19, `TOMBOL` 34, `WARGA` 36, `URUT` 37, `AKSI` 39
 
-**class Player** (52): `m` 57, `sp` 58, `back` 59, `manusia` 60, `sakti` 62, `bebas(x, z)` 64, `lensa()` 66, `ruang(x, z, yaw, pit, atas = 0)` 68, `pijak(x, z, yaw)` 74, `menata(dt)` 82, `warp(x, z, yaw, kam)` 86, `lepas()` 88, `dekat()` 89, `ubah()` 91, `naik()` 93, `swap(t)` 95, `tint()` 107, `aimRay()` 108, `target(max = 900)` 109, `kuasa(k)` 111, `hit(p, r, k, dir, o)` 113, `can(n, cd, en = 0)` 116, `melee()` 117, `retak(q, r)` 128, `strike(p, r, k, f)` 129, `later(t, f)` 130, `cannon(i)` 131, `fire(p, v, o)` 132, `shoot()` 133, `special()` 138, `beam()` 142, `update(dt, look)` 145, `tabrak(S, spd)` 181, `dobrak(h, v, spd)` 196, `sayap(S, dt)` 201, `injak(S, dt, spd, g2)` 206, `fly()` 211, `suar(dt)` 213, `toggleFly()` 220, `step(L, spd)` 221, `trails(m)` 222, `doBeam(dt, m)` 223, `camera(dt, spd)` 224
+**class Player** (54): `m` 59, `sp` 60, `back` 61, `manusia` 62, `sakti` 64, `bebas(x, z)` 66, `lensa()` 68, `ruang(x, z, yaw, pit, atas = 0)` 70, `pijak(x, z, yaw)` 76, `menata(dt)` 84, `warp(x, z, yaw, kam)` 88, `lepas()` 90, `dekat()` 91, `ubah()` 93, `naik()` 95, `swap(t)` 97, `tint()` 109, `aimRay()` 110, `target(max = 900)` 111, `kuasa(k)` 113, `hit(p, r, k, dir, o)` 115, `can(n, cd, en = 0)` 118, `melee()` 119, `retak(q, r)` 130, `strike(p, r, k, f)` 131, `later(t, f)` 132, `cannon(i)` 133, `fire(p, v, o)` 134, `shoot()` 135, `special()` 140, `beam()` 144, `update(dt, look)` 147, `tabrak(S, spd)` 183, `dobrak(h, v, spd)` 198, `sayap(S, dt)` 203, `injak(S, dt, spd, g2)` 208, `fly()` 213, `suar(dt)` 215, `toggleFly()` 222, `embus(m)` 224, `step(L, spd)` 225, `trails(m)` 226, `doBeam(dt, m)` 227, `camera(dt, spd)` 228
 
 ## src/rakit.js
 
-Dasar mecha modular dari dokumen spesifikasi: perakit geometri, material berpalet, dan sistem lepas-pasang set (0–0,8 lepas, 0,8–2,1 pasang, 2,1–2,5 kunci). (81 baris, 16 KB)
+Dasar mecha modular dari dokumen spesifikasi: perakit geometri, material berpalet, dan sistem lepas-pasang set (0–0,8 lepas, 0,8–2,1 pasang, 2,1–2,5 kunci). (85 baris, 17 KB)
 
-- `A` 7, `face` 37, `poly` 38, `matPalet()` 42, `easeOutBack` 51
+- `A` 8, `face` 38, `poly` 39, `matPalet()` 44, `easeOutBack` 53
 
-**class Bag** (8): `add(g, mat, M, ex = 0)` 10, `prof(mat, a, dir, pts, n = 16, sx = 1, ex = 0, roll = 0)` 14, `cyl(mat, a, b, r0, r1 = r0, n = 16, c = .04, sx = 1, ex = 0)` 19, `ball(mat, c, r, n = 18)` 20, `ring(mat, c, dir, R, r, n = 28, k = 8, ex = 0, sq = 1)` 21, `hose(mat, pts, r, n = 26, k = 8)` 22, `bolt(c, dir, r = .07)` 23, `piston(a, b, r = .13, k = .56)` 24, `loft(mat, S, n = 16, e = .72, ex = 0)` 26, `panel(mat, P, d, M, o = {})` 28, `geo()` 34
+**class Bag** (9): `add(g, mat, M, ex = 0)` 11, `prof(mat, a, dir, pts, n = 16, sx = 1, ex = 0, roll = 0)` 15, `cyl(mat, a, b, r0, r1 = r0, n = 16, c = .04, sx = 1, ex = 0)` 20, `ball(mat, c, r, n = 18)` 21, `ring(mat, c, dir, R, r, n = 28, k = 8, ex = 0, sq = 1)` 22, `hose(mat, pts, r, n = 26, k = 8)` 23, `bolt(c, dir, r = .07)` 24, `piston(a, b, r = .13, k = .56)` 25, `loft(mat, S, n = 16, e = .72, ex = 0)` 27, `panel(mat, P, d, M, o = {})` 29, `geo()` 35
 
-**class Modular** (52): `mesh(node, part, f, o, s = 1, mat = this.mat)` 58, `node(p, at, from, name)` 59, `tris` 60, `color(i, c)` 61, `set(k, v)` 62, `useSet(n)` 63, `start(name, dur, o = {})` 64, `foot(L, p, duty, amp, lift, s)` 65, `ada(q)` 66, `build()` 67, `swap(dt)` 69, `look1(part)` 75, `lihat(s)` 76
+**class Modular** (54): `mesh(node, part, f, o, s = 1, mat = this.mat)` 60, `cariMata(g)` 62, `node(p, at, from, name)` 63, `tris` 64, `color(i, c)` 65, `set(k, v)` 66, `useSet(n)` 67, `start(name, dur, o = {})` 68, `foot(L, p, duty, amp, lift, s)` 69, `ada(q)` 70, `build()` 71, `swap(dt)` 73, `look1(part)` 79, `lihat(s)` 80
 
 ## src/retak.js
 
@@ -334,9 +342,9 @@ Tiga pahlawan asli: TOKEK si pemanjat dinding, BAJRA berzirah porselen, dan SURY
 
 ## src/tubuh.js
 
-Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang. (243 baris, 51 KB)
+Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang. (250 baris, 53 KB)
 
-- `NT` 12, `SD` 13, `gaya()` 37, `panjangDaur` 63, `baju()` 113 (dalam), `tangan()` 142 (dalam), `ruas()` 154 (dalam), `celana()` 162 (dalam), `sepatu()` 174 (dalam), `rok()` 191 (dalam), `ransel()` 193 (dalam), `leher()` 200 (dalam), `kepalaKecil()` 202 (dalam), `orang()` 209, `NF` 214, `WARGA2_VP` 219, `TULANG_VP` 232, `pengendara()` 237
+- `NT` 12, `SD` 13, `gaya()` 37, `panjangDaur` 63, `baju()` 114 (dalam), `tangan()` 143 (dalam), `ruas()` 155 (dalam), `celana()` 163 (dalam), `sepatu()` 175 (dalam), `rok()` 192 (dalam), `ransel()` 194 (dalam), `leher()` 201 (dalam), `kepalaKecil()` 203 (dalam), `orang()` 210, `NF` 215, `WARGA2_VP` 220, `TULANG_VP` 239, `pengendara()` 244
 
 **class Rangka** (15): `nol()` 17, `put(j, x, y = 0, z = 0)` 19, `hitung(a = 0, b = NT)` 20, `raih(kiri, t, h, k)` 23, `selesai(o = this.larik, at = 0)` 28
 
@@ -346,11 +354,11 @@ Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan 
 
 ## src/ubah.js
 
-Dasar robot yang bisa berubah bentuk: rangka humanoid, pose, dan "keping" (pelat bodi kendaraan) yang menjadi zirah saat berwujud robot. (138 baris, 34 KB)
+Dasar robot yang bisa berubah bentuk: rangka humanoid, pose, dan "keping" (pelat bodi kendaraan) yang menjadi zirah saat berwujud robot. (139 baris, 34 KB)
 
-- `sp` 12, `deret` 13, `lembar()` 15, `kurva` 24, `g` 24, `kubah` 26, `pelat()` 29, `cangkang()` 34, `bilah()` 39, `tanduk()` 45, `kotak` 46, `bas` 48, `RELIEF` 50, `anggota()` 55, `semburan()` 137
+- `sp` 13, `deret` 14, `lembar()` 16, `kurva` 25, `g` 25, `kubah` 27, `pelat()` 30, `cangkang()` 35, `bilah()` 40, `tanduk()` 46, `kotak` 47, `bas` 49, `RELIEF` 51, `anggota()` 56, `semburan()` 138
 
-**class Ubah extends Modular** (73): `mesh(...a)` 76, `node(p, at, from, n)` 77, `rangkaBadan(D)` 79, `keping(n, part, f, c, b, p, q, o = {})` 85, `pasang(n, part, f, c, b, p, q, o = {})` 90, `ik(o, P, x, y)` 91, `beres` 92, `update(dt, s)` 93, `pose(dt, s)` 98, `lipat(k)` 120, `sikap(a)` 125, `tata(dt, s)` 126, `kit(set)` 134
+**class Ubah extends Modular** (74): `mesh(...a)` 77, `node(p, at, from, n)` 78, `rangkaBadan(D)` 80, `keping(n, part, f, c, b, p, q, o = {})` 86, `pasang(n, part, f, c, b, p, q, o = {})` 91, `ik(o, P, x, y)` 92, `beres` 93, `update(dt, s)` 94, `pose(dt, s)` 99, `lipat(k)` 121, `sikap(a)` 126, `tata(dt, s)` 127, `kit(set)` 135
 
 ## src/ui.js
 
@@ -362,9 +370,9 @@ Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (172 baris, 
 
 ## src/wajah.js
 
-Kepala manusia jarak dekat: tulang wajah, kelopak, bibir, telinga, dan rambut per helai. (111 baris, 22 KB)
+Kepala manusia jarak dekat: tulang wajah, kelopak, bibir, telinga, dan rambut per helai. (116 baris, 24 KB)
 
-- `muka()` 14, `kisi()` 29, `helai()` 35 (dalam), `garis` 42, `GARIS_GL` 43, `kepala()` 58, `rambut()` 72 (dalam), `cangkang()` 102
+- `muka()` 14, `kisi()` 29, `helai()` 35 (dalam), `garis` 42, `HIDUP_VP` 44, `GARIS_GL` 48, `kepala()` 63, `rambut()` 77 (dalam), `cangkang()` 107
 
 ## src/waluku.js
 

@@ -34,6 +34,7 @@ export class Sfx {
     else if (n === 'pasang') { this.noise(.12, 'bandpass', 2600, 1500, .4, { q: 6 }); this.tone(.35, 'sawtooth', 160, 320, .06); this.tone(.3, 'sine', 95, 40, .5, { at: .34 }); this.noise(.2, 'bandpass', 3600, 1800, .35, { q: 9, at: .34, rv: 1 }); }
     else if (n === 'auman') this.roar(a);
     else if (n === 'horn') { for (const f of [98, 147, 196.7]) this.tone(1.7, 'sawtooth', f * .97, f, .1 * a, { a: .12, rv: 1 }); this.noise(1.2, 'lowpass', 700, 90, .7 * a, { a: .1, rv: 1 }); }
+    else if (n === 'napas') { if (this.lim(n, .3)) return; this.noise(.85, 'bandpass', 520, 170, .30 * a, { a: .10, q: .7 }); this.noise(.6, 'highpass', 2400, 1200, .035 * a, { a: .06 }); this.tone(.6, 'sine', 62, 38, .16 * a, { a: .08 }); }
     else if (n === 'langkah') { this.noise(.07, 'bandpass', rnd(1500, 2300), 500, .16 * a, { q: 1.1 }); this.tone(.06, 'sine', 130, 60, .14 * a); }
     else if (n === 'petir') { if (this.lim(n, .06)) return; this.noise(.09, 'highpass', 5200, 1500, .7 * a); this.noise(.5, 'bandpass', 2600, 190, .6 * a, { q: .6, at: .02, rv: 1 }); this.tone(.7, 'sine', 74, 24, .7 * a, { at: .03 }); }
     else if (n === 'kabut') { for (const [f, v] of [[73.4, .2], [110, .12], [146.8, .06]]) this.tone(2.5, 'sawtooth', f * .985, f, v * a, { a: .22, rv: 1 }); this.noise(2, 'lowpass', 420, 120, .5 * a, { a: .2, rv: 1 }); this.noise(1.4, 'highpass', 2600, 5200, .05 * a, { a: .1 }); }

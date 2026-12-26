@@ -10,7 +10,7 @@ export const PALET = [
 ];
 const [GR, PT, BR, EM, BJ, CY, HT, MR, LN, NZ, AP, TP] = PALET.map((_, i) => i);
 // kilau: 1 garis cahaya, 2 celah zirah, 3 mata, 4 lensa dada, 5 lensa cincin
-const MAT = { cat: [PT, BR, MR], dasar: GR, aus: .10, ...RELIEF, gl: RELIEF.gl + 'if(k==5){g=uGlow*(x>2.5?2.2+3.*uPulse:x>1.5?1.15:.9);}if(k==8){g=x>4.5?.30+.9*uPulse+uLamp*1.6+.10*sin(uTime*2.1+vL.y*3.):1.5+2.6*uPulse+uLamp*7.;}if(k==10){g=.10+uLamp*2.2;}' };
+const MAT = { cat: [PT, BR, MR], dasar: GR, aus: .10, mata: [3, PT], ...RELIEF, gl: RELIEF.gl + 'if(k==5){g=uGlow*(x>2.5?2.2+3.*uPulse:x>1.5?1.15:.9);}if(k==8){g=x>4.5?.30+.9*uPulse+uLamp*1.6+.10*sin(uTime*2.1+vL.y*3.):1.5+2.6*uPulse+uLamp*7.;}if(k==10){g=.10+uLamp*2.2;}' };
 export const SET_SULUHAN = Object.fromEntries([['Dasar', 'dasar'], ['Mercu', 'mercu'], ['Perisai', 'perisai']].map(([n, s]) => [n, [{ set: s }, ['#EDEFEE', '#1C2F5C', '#D8AE55', '#FFA733']]]));
 export const PART_SULUHAN = { kepala: 'Mahkota api', badan: 'Badan', bahu: 'Bahu', lengan: 'Lengan', kaki: 'Kaki', rok: 'Rok zirah', cincin: 'Cincin lensa', sayap: 'Sayap cahaya', pedang: 'Pedang cahaya', meriam: 'Meriam mercu', perisai: 'Perisai api' };
 const KIT = { meriam: 'mercu', perisai: 'perisai' };
@@ -58,7 +58,7 @@ const P0 = {
     for (const s of [1, -1]) {
       for (let i = 0; i < 3; i++) kotak(B, HT, [.545 - i * .013, 9.345 - i * .058, s * .078], [.05, .017, .085], [-s * .55, -s * .55, 0]);
       // mata sipit tajam menyala, bergaris bata sampai rahang seperti rias wayang
-      const m = (P, d = 0) => P.map(([x, y, z]) => [x + d, y, z * s]); prisma(B, CY, m([[.468, 9.668, .072], [.405, 9.752, .205], [.292, 9.845, .352], [.300, 9.765, .362], [.402, 9.665, .222]], .004), [1, .02, s * .62], .05, 3); prisma(B, MR, m([[.434, 9.592, .165], [.338, 9.626, .300], [.250, 9.330, .322], [.268, 9.285, .292]], .012), [1, -.05, s * .85], .03);
+      const m = (P, d = 0) => P.map(([x, y, z]) => [x + d, y, z * s]); prisma(B, CY, m([[.468, 9.668, .072], [.405, 9.752, .205], [.292, 9.845, .352], [.300, 9.765, .362], [.402, 9.665, .222]], .004), [1, .02, s * .62], .05, 40); prisma(B, MR, m([[.434, 9.592, .165], [.338, 9.626, .300], [.250, 9.330, .322], [.268, 9.285, .292]], .012), [1, -.05, s * .85], .03);
       // alis zirah: menukik ke tengah, menaungi mata
       prisma(B, PT, m([[.615, 9.715, 0], [.500, 9.800, .215], [.320, 9.930, .425], [.255, 10.06, .420], [.455, 9.985, .215], [.570, 9.950, 0]]), [1, .10, s * .52], .085); prisma(B, EM, m([[.630, 9.690, 0], [.512, 9.777, .220], [.318, 9.912, .440], [.318, 9.945, .440], [.512, 9.815, .220], [.630, 9.735, 0]]), [1, .06, s * .52], .10);
       // pelindung pipi lancip mengapit rahang

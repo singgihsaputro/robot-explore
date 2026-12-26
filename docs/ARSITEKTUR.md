@@ -117,6 +117,12 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 - **Robot lain**: geometri disusun kode lewat `rakit.js` (`prof`, `panel`, `cyl`, `bolt`, `hose`). `ubah.js` menambah pelat bodi yang menjadi zirah saat berubah wujud.
 - **Manusia**: `tubuh.js` dan `wajah.js` memahat badan di Worker (`pahat.js`), sekitar 170 ribu segitiga untuk pemain. Pahlawan adalah turunannya dengan zirah, kain, dan jubah yang disimulasikan.
 
+Tanda hidup semua karakter berasal dari `src/hidup.js`. Kelas `Nyawa` menghitung kedipan, lirikan, napas, rasa lelah, dan badan yang bekerja seperti pegas: mengangguk saat mengerem, menekuk saat mendarat, miring saat didorong. Fungsi `rasa` membaca keadaan pemain (laju menurut arah badan, silau, kerasnya pendaratan, kamera yang ditatap).
+
+- Kelopak manusia digeser di shader (`HIDUP_VP` di `wajah.js`). Sudut gesernya tersimpan sebagai pecahan nomor bahan di atribut `aM`.
+- Kelopak robot adalah pelat baja yang digambar di atas mata: bahan 40 (mata) dan 41 (anak mata) di `rakit.js`, bahan 9 di `mech.js`. Watak tiap robot ada di `WATAK`.
+- Warga berkedip dan bernapas menurut benihnya di kartu grafis (`hidupW` di `tubuh.js`). Yang berdiri dekat menoleh ke kamera.
+
 | Karakter | Segitiga |
 | --- | --- |
 | Macan Wojo / Gatot Wesi | 81 ribu / 53 ribu |
