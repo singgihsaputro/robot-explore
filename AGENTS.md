@@ -70,6 +70,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Tulisan papan nama toko | `src/rupa.js` (jangan memakai merek, nama orang, atau nomor telepon) |
 | Daftar lokasi teleport | `TEMPAT` di `src/kawasan.js` |
 | Langit, matahari, kabut, kualitas gambar | `src/env.js`, chunk GLSL di `src/shared.js` |
+| Cahaya kota malam hari: lampu jalan, kaki gedung, toko, teras | `src/lampu.js` (`Lampu`, `SOROT`), warnanya `kotaMalam` di `src/pantul.js`; lampu taman dan dermaga: `lampuTaman` di `src/worker.js`; tiang sorot: `TIANG` di `src/pelabuhan.js`; lampu depan lalu lintas: `sorot` di `src/traffic.js` |
 | Bayangan | `src/bayang.js` (peta), `bayang`, `tepi`, `kontak` di chunk `FOG` pada `src/shared.js` |
 | Pantulan gedung di kaca dan genangan, gelap terang gang | `src/pantul.js`; pantulan layar `mSR` di `src/env.js` |
 | Tabrakan dengan gedung dan rumah | `src/city.js`, `src/padat.js` |
@@ -158,6 +159,7 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Nilai `varying` bisa keluar dari 0..1 di tepi segitiga** karena MSAA. Shader cahaya yang memakai `exp` atau `pow` harus membatasinya dulu dengan `clamp`, kalau tidak satu piksel tak hingga menyebar jadi bercak kuning.
 - **Lalu lintas dan warga di luar layar tidak digambar**, hanya bayangannya. Layarnya diambil dari `env.pandang()` sesudah kamera ditempatkan, jadi kode yang memindahkan kamera harus berjalan sebelum `traffic.update`.
 - **`position` di shader sendiri selalu dianggap `vec3`** oleh Three.js. Atribut berisi empat angka harus memakai nama lain.
+- **Kanal keempat peta langit bergantian isinya:** tanah yang tersorot matahari saat siang, lampu kota saat malam. Kode yang membacanya harus lewat `langit()` atau `kotaMalam()`, bukan teksturnya langsung.
 - **Mode `?manual`** menghentikan putaran gim. `RJ.manual = 2` lalu `RJ.tick(dt)` memajukan waktu tanpa menggambar, `RJ.manual = 1` ikut menggambar. Uji memakai ini supaya cepat dan hasilnya tetap.
 
 ## Sebelum menyelesaikan pekerjaan

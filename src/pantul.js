@@ -6,7 +6,7 @@
 export const TINGGI = 1000, DASAR = 60;
 
 export const ATAP = /* glsl */`
-uniform sampler2D uAtap,uLangit;uniform vec4 uAtapP;
+uniform sampler2D uAtap,uLangit;uniform vec4 uAtapP;uniform float uLmp;
 float atap(vec2 p){vec2 u=(p-uAtapP.xy)*uAtapP.z;if(max(abs(u.x),abs(u.y))>.497)return -9.;float z=dot(textureLod(uAtap,vec2(u.x,-u.y)+.5,0.),vec4(.99609375,.0038909912,1.5199184e-5,5.9604645e-8));return z>.955?-9.:${(TINGGI - 1).toFixed(1)}-z*${(TINGGI + DASAR - 1).toFixed(1)};}
 `;
 
@@ -17,7 +17,13 @@ vec2 langit(vec3 P,vec3 n){
   vec2 u=(P.xz+n.xz*4.5-uAtapP.xy)*uAtapP.z;float e=smoothstep(.5,.43,max(abs(u.x),abs(u.y)));if(e<=0.)return vec2(1.,.7);
   vec4 v=textureLod(uLangit,u+.5,0.);float y=P.y,a=y<14.?mix(v.x,v.y,clamp((y-1.5)/12.5,0.,1.)):y<45.?mix(v.y,v.z,(y-14.)/31.):mix(v.z,1.,clamp((y-45.)/70.,0.,1.));
   if(n.y>.6&&y>2.5&&y>atap(P.xz)-1.6)a=y<12.?v.y:y<43.?v.z:mix(v.z,1.,.6);
-  return mix(vec2(1.,.7),vec2(a,v.a),e);}
+  return mix(vec2(1.,.7),vec2(a,v.a),e)*vec2(1.,uLmp>0.?0.:1.+uLmp);}
+// cahaya kota malam hari di titik P: rona hangat di dekat tanah, lalu bercak lampu jalan, lobi, dan toko yang dilukis lampu.js
+vec3 kotaMalam(vec3 P,vec3 n){
+  vec3 c=vec3(1.,.56,.27)*.085*exp(-max(P.y,0.)*.045);
+  if(uLmp>0.&&uAtapP.w>.1&&P.y<13.){vec2 u=(P.xz+n.xz*3.2-uAtapP.xy)*uAtapP.z;float e=smoothstep(.5,.42,max(abs(u.x),abs(u.y)));
+    if(e>0.)c+=mix(vec3(1.,.67,.36),vec3(1.,.85,.64),smoothstep(-.1,.6,sin(P.x*.0031+1.7*sin(P.z*.0019))*cos(P.z*.0027+P.x*.0011)))*textureLod(uLangit,u+.5,0.).a*3.5*uLmp*e*smoothstep(12.5,7.,P.y)*(n.y>0.?mix(.46,mix(1.,.3,smoothstep(2.8,4.6,P.y)),n.y):mix(.46,.16,-n.y));}
+  return c*nyala(P);}
 // Gedung yang terpantul. Sinar ditelusuri di atas peta atap; tinggi atapnya dipakai sebagai nomor gedung supaya warnanya tetap.
 // ks = sebaran sinar per meter (kasar permukaan + lengkungnya). Hasil: warna, selubung.
 vec4 kotaPantul(vec3 P,vec3 r,float ks){
@@ -45,4 +51,4 @@ void main(){
   // tanah yang tersorot: sinar ke arah matahari ditelusuri dari titik-titik di sekitar
   float m=0.;vec2 sd=uSunDir.xz/max(length(uSunDir.xz),.02);float tg=uSunDir.y/max(length(uSunDir.xz),.02);
   for(int k=0;k<12;k++){float a=(float(k)+j)*2.399963,R=sqrt((float(k)+.5)/12.)*13.;vec2 q=p+vec2(cos(a),sin(a))*R;float h=atap(q),b=h>1.?0.:1.,d=4.;for(int i=0;i<8;i++){if(atap(q+sd*d)>d*tg+1.)b=0.;d*=1.62;}m+=b;}
-  gl_FragColor=vec4(V,uSunDir.y>0.?m/12.:0.);}`;
+  gl_FragColor=vec4(V,uSunDir.y>0.&&uLmp<=0.?m/12.:0.);}`;

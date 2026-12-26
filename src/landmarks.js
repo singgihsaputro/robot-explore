@@ -14,7 +14,7 @@ const el = (a, b, y, n = 48, tw = 0) => ({ y, p: Array.from({ length: n }, (_, i
 const disc = (B, t, p, y, st) => { const T = earclip(p), P = [], U = []; for (const q of p) { P.push(t.ox + q[0], y, t.oz + q[1]); U.push(...q); } B.add(P, [0, 1, 0], U, T.map((_, i) => T[i - i % 3 + 2 - i % 3]), st, t.sd, 20, t.slot); };
 const lerpR = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const k = i / n; return { y: a.y + (b.y - a.y) * k, p: a.p.map((q, j) => [q[0] + (b.p[j][0] - q[0]) * k, q[1] + (b.p[j][1] - q[1]) * k]) }; });
 
-const monas = (B, t, d) => {
+const monas = (B, t, d) => { t = { ...t, sd: 253 }; // 253 = marmer yang disorot lampu warna pada malam hari
   const s = d ? 3 : 1; loft(B, [sq(40, 0), sq(40, 3.2)], S.MARBLE, t, d ? 8 : 1); disc(B, t, sq(40, 0).p, 3.2, S.MARBLE); loft(B, [sq(10, 3.2), sq(8.4, 6.5), sq(9.4, 10), sq(14, 14), sq(22.5, 16.6), sq(22.5, 18.2)], S.MARBLE, t, s * 2); disc(B, t, sq(22.5, 0).p, 18.2, S.MARBLE);
   const sh = [sq(7.6, 18.2, 1.2), sq(5.4, 24, .8), sq(4.4, 40, .6)]; loft(B, sh, S.MARBLE, t, 1); loft(B, lerpR(sq(4.4, 40, .6), sq(2.7, 113, .4), d ? 10 : 2), S.MARBLE, t, 1); loft(B, [sq(2.7, 113), sq(5.5, 115.4), sq(5.5, 117.2)], S.MARBLE, t, s); disc(B, t, sq(5.5, 0).p, 117.2, S.MARBLE);
   const fl = []; for (let i = 0; i <= 9; i++) { const k = i / 9; fl.push({ y: 117.2 + k * 14.8, p: el(1, 1, 0, 14).p.map((q, j) => { const r = (2 + 1.7 * Math.sin(Math.min(1, k * 1.6) * 2.2)) * (1 - k ** 2.6) * (1 + .16 * Math.sin(j / 14 * 25.13 + k * 5)) + .05, a = Math.atan2(q[1], q[0]) + k * 1.1; return [Math.cos(a) * r, Math.sin(a) * r]; }) }); } loft(B, fl, S.GOLD, t);

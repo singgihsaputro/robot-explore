@@ -73,8 +73,8 @@ void main(){
   float nl=dot(N,uSunDir),df=max(nl,0.)*.80,tb=(max(-nl,0.)*.62+pow(max(dot(-V,uSunDir),0.),4.)*.7)*(.25+.75*t);vec2 lg=langit(vec3(w.x,.3,w.y),vec3(0.,1.,0.));
   vec3 sk=mix(uHor,uZen,.45+.25*N.y);sk=mix(sk,vec3(dot(sk,vec3(.3,.59,.11))),.4*smoothstep(.12,.42,uSunDir.y)*(1.-uNight))*uTerang.x+uTerang.y*.318;
   vec3 c=al*(uSunCol*.318*sh*(df+tb*vec3(1.25,1.12,.55))*mix(ao,1.,.35)+sk*mix(.45,1.,lg.x)*ao);c+=uSunCol*sh*.0105*pow(max(dot(normalize(uSunDir+V),N),0.),18.)*t*(1.+1.4*uWet);
-  if(uNight>.01)c+=al*vec3(1.,.56,.27)*uNight*.13*nyala(P)*ao;if(uSem>.5)c=smc(c,P);
-  if(uSuar.w>.001){vec3 l=P-uSuar.xyz;float d=length(l);l/=max(d,.001);float k=dot(l,uSuarD);if(k>uSuarC.w){float e=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),k);e*=e*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));c+=al*uSuarC.rgb*uSuar.w*e*(max(dot(N,-l),0.)*.7+.3)*ao/(1.+d*d/(uSuarR.x*uSuarR.x));}}
+  if(uNight>.01)c+=al*uNight*kotaMalam(P,vec3(0.,1.,0.))*ao;if(uSem>.5)c=smc(c,P);
+  if(uSuar.w>.001){vec3 l=P-uSuar.xyz;float d=length(l);l/=max(d,.001);float k=dot(l,uSuarD);if(k>uSuarC.w){float e=clamp((k-uSuarC.w)/(1.-uSuarC.w),0.,1.);e*=e*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));c+=al*uSuarC.rgb*uSuar.w*e*(max(dot(N,-l),0.)*.7+.3)*ao/(1.+d*d/(uSuarR.x*uSuarR.x));}}
   vC=c;vWPos=P;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`;
 const FP = UNI + NOISE + FOG + 'varying vec3 vC,vWPos;void main(){gl_FragColor=vec4(applyFog(vC,vWPos),1.6);}';
 

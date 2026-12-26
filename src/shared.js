@@ -25,7 +25,7 @@ export const U = {
   // akhir zaman dan incursion, dijelaskan di akhir.js
   uKia: { value: new THREE.Vector4(0, 0, 0, 0) }, uKib: { value: new THREE.Vector4(0, 0, 0, 0) }, uBum: { value: new THREE.Vector4(0, 1, 0, 0) }, uBumB: { value: new THREE.Vector4(0, 0, 0, 0) }, uBumC: { value: new THREE.Vector4(0, 0, 0, 0) }, uBmA: { value: null }, uBmB: { value: null },
   // semesta: 0 dunia kita, 1 dunia seberang; uLw: sedang menggambar dunia yang bukan tempat pemain
-  uSem: f(), uLw: f(),
+  uSem: f(), uLw: f(), uLmp: f(), // uLmp: di atas 0 = kanal keempat uLangit berisi lampu kota seterang itu; 0 sampai -1 = masih berisi tanah yang tersorot matahari, makin redup menjelang senja
   // angin [laju x, laju z, geser pola x, z] dan empat hembusan [x, z, jangkauan, laju], dijelaskan di angin.js
   uAngin: { value: angin.u }, uHembus: { value: angin.h },
   // satu lampu sorot yang menerangi permukaan: posisi+kuat, arah, warna+cos tepi, [jarak redup, jarak halangan]
@@ -119,7 +119,7 @@ C.fog_fragment = 'gl_FragColor.rgb=min(applyFog(gl_FragColor.rgb,vWPos),vec3(900
 }
 
 // cahaya jalanan yang hangat menerpa apa pun di dekat tanah pada malam hari
-const GLOW = 'if(uNight>.01&&uUnder<.5&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.56,.27)*uNight*.117*nyala(vWPos)*exp(-max(vWPos.y,0.)*.045);';
+const GLOW = 'if(uNight>.01&&uUnder<.5&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*uNight*kotaMalam(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix));';
 // abu gunung menumpuk di bidang yang menghadap atas; lumpur tsunami tertinggal sampai garis air
 // hangus oleh kilat panas: hanya sisi yang menghadap ledakan, yang terlindung tetap bersih
 const ALAM = `if(uHangus.w>.004&&uShow<.5){vec3 l=uHangus.xyz-vWPos;float n=texture2D(uNoise,vWPos.xz*.05+vWPos.y*.03).r*.5+texture2D(uNoise,vWPos.xz*.6+vWPos.y*.2).g*.5,f=smoothstep(-.02,.28,dot(inverseTransformDirection(normal,viewMatrix),normalize(l)));float k=clamp(uHangus.w*smoothstep(uHangusR*1.35,uHangusR*.4,length(l.xz))*mix(.12,1.,f)*(.5+.75*n),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.10+vec3(.013,.011,.010),k);roughnessFactor=mix(roughnessFactor,.95,k);metalnessFactor*=1.-k;}
@@ -129,7 +129,7 @@ if(uLumpur.x>.004&&vWPos.y<uTs.y+1.&&uShow<.5){float s=jrk(vWPos.xz);if(s<uLumpu
 const LUB = { terrain: 1, jalan: 1, area: 1, panel: 1.3, panelF: 1.3, house: 1.3, rinci: 1.3, pohon: 1.6, lampu: 1.6, jejak: 1.8, papan: 1.3, tepian: 1.15 }, TETAP = /robot|orang|warga|zirah|kaca|lampion|gunung/, TANAH = /^(jalan|area|terrain|jejak|gunung)$/;
 const KONSER = 'if(uKsr.z>.001&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*(1.-metalnessFactor*.6)*konser(vWPos,inverseTransformDirection(normal,viewMatrix));';
 const SEMESTA = 'if(uSem>.5&&uShow<.5)totalEmissiveRadiance=smc(totalEmissiveRadiance,vWPos);';
-const SUAR = `if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=max(d,.001);float c=dot(l,uSuarD);if(c>uSuarC.w){float sp=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),c);sp*=sp*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));float nl=max(dot(inverseTransformDirection(normal,viewMatrix),-l),0.);totalEmissiveRadiance+=diffuseColor.rgb*uSuarC.rgb*(uSuar.w*sp*(nl*.85+.15)/(1.+d*d/(uSuarR.x*uSuarR.x)));}}`;
+const SUAR = `if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=max(d,.001);float c=dot(l,uSuarD);if(c>uSuarC.w){float sp=clamp((c-uSuarC.w)/(1.-uSuarC.w),0.,1.);sp*=sp*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));float nl=max(dot(inverseTransformDirection(normal,viewMatrix),-l),0.);totalEmissiveRadiance+=diffuseColor.rgb*uSuarC.rgb*(uSuar.w*sp*(.12+.88*sqrt(nl))*mix(.36,1.,smoothstep(0.,8.,d))/(1.+d*d/(uSuarR.x*uSuarR.x)));}}`;
 // Langit yang tertutup gedung menggelapkan gang dan kaki gedung; tanah yang tersorot matahari memantulkan cahaya hangat ke dinding, orang, dan perut robot.
 const CAHAYA = `{vec3 nw=inverseTransformDirection(nonPerturbedNormal,viewMatrix);vec2 lg=langit(vWPos,nw);reflectedLight.indirectDiffuse*=mix(vec3(.47,.43,.39),vec3(1.),lg.x);reflectedLight.indirectSpecular*=mix(mix(.42,1.,lg.x),1.,smoothstep(.42,.25,roughnessFactor));
 if(uUnder<.5)reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor*.8)*uSunCol*max(uSunDir.y,0.)*lg.y*(.5-.5*nw.y)*.062*exp(-max(vWPos.y,0.)*.028);}`;

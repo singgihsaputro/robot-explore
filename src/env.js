@@ -30,8 +30,8 @@ const JAM = [
   [18, 2, -82, [1, .34, .13], 1.7, [.063, .132, .38], [.66, .264, .26], [2.32, .65, .19], 1, 2.2e-4, .7, 1.12],
   [18.35, 1, -84, [.95, .4, .3], .14, [.032, .074, .228], [.35, .167, .231], [1.0, .36, .24], 1.05, 2.1e-4, .92, 1.24],
   [18.9, 26, -62, [.6, .68, 1], .22, [.01, .033, .107], [.14, .108, .196], [.29, .126, .21], .74, 2e-4, 1, 1.12],
-  [20.5, 42, -40, [.55, .68, 1], .95, [.006, .015, .055], [.064, .071, .142], [.112, .082, .157], .55, 1.9e-4, 1, 1.08],
-  [24, 50, -30, [.55, .68, 1], .95, [.004, .009, .032], [.066, .059, .11], [.12, .078, .125], .5, 1.9e-4, 1, 1.05],
+  [20.5, 42, -40, [.55, .68, 1], .72, [.006, .015, .055], [.064, .071, .142], [.112, .082, .157], .55, 1.9e-4, 1, 1.08],
+  [24, 50, -30, [.55, .68, 1], .72, [.004, .009, .032], [.066, .059, .11], [.12, .078, .125], .5, 1.9e-4, 1, 1.05],
 ];
 const mixv = (a, b, t) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : a + (b - a) * t;
 export function jam(h) { h = ((h % 24) + 24) % 24; let i = 1; while (i < JAM.length - 1 && JAM[i][0] < h) i++; const a = JAM[i - 1], b = JAM[i], t = clamp((h - a[0]) / (b[0] - a[0]), 0, 1), q = a.map((v, n) => mixv(v, b[n], t)); return { el: q[1], az: q[2], sun: q[3], si: q[4], zen: q[5], hor: q[6], fs: q[7], env: q[8], den: q[9], night: q[10], ex: q[11] }; }
@@ -165,7 +165,7 @@ export class Env {
     this.mDn = M({ t: t(), e: v2(), th: { value: 0 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float th;vec3 s(vec2 o){vec3 c=min(texture2D(t,vUv+o*e).rgb,vec3(24.));if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.2,l);}return c;}
       void main(){vec3 c=s(vec2(0.))*.25+(s(vec2(1,1))+s(vec2(-1,1))+s(vec2(1,-1))+s(vec2(-1,-1)))*.125+(s(vec2(2,0))+s(vec2(-2,0))+s(vec2(0,2))+s(vec2(0,-2)))*.0625;gl_FragColor=vec4(c,1.);}`);
     this.mUp = M({ t: t(), e: v2(), k: { value: 1 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb*.25;for(int i=0;i<4;i++){float x=float(i&1)*2.-1.,y=float(i>>1)*2.-1.;c+=texture2D(t,vUv+e*vec2(x,y)).rgb*.125+texture2D(t,vUv+e*vec2(x,y)*vec2(float(i==0||i==3),float(i==1||i==2))*1.4).rgb*.0625;}gl_FragColor=vec4(c*k,1.);}`, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
-    this.mLangit = M({ uAtap: U.uAtap, uAtapP: U.uAtapP, uLangit: U.uLangit, uSunDir: U.uSunDir }, LANGIT_FS);
+    this.mLangit = M({ uAtap: U.uAtap, uAtapP: U.uAtapP, uLangit: U.uLangit, uSunDir: U.uSunDir, uLmp: U.uLmp }, LANGIT_FS);
     this.mFin = M({ aa: { value: 0 }, tajam: { value: 0 }, t: t(), tB: t(), tA: t(), tD: t(), tS: t(), sr: { value: 0 }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, nz: U.uNoise, ex: { value: 1 }, aoK: { value: 1 }, ray: { value: new THREE.Vector3() }, sp: { value: 0 }, un: U.uUnder, wet: U.uWet, T: U.uTime, R: v2(), hurt: { value: 0 }, sl: { value: 0 }, night: U.uNight }, /* glsl */`
       varying vec2 vUv;uniform sampler2D t,tB,tA,tD,nz,tS;uniform float sr,sl;uniform vec4 sh[3];uniform float ex,aoK,sp,un,wet,T,hurt,night;uniform vec3 ray;uniform vec2 R;
       uniform float aa,tajam;

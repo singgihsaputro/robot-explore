@@ -66,11 +66,11 @@ Awan volumetrik: awan jamur, kolom letusan, dan corong tornado, dihitung dengan 
 
 ## src/bayang.js
 
-Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame), kota sekitar, dan kota jauh (keduanya disimpan lalu dipakai ulang). (85 baris, 16 KB)
+Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame), kota sekitar, dan kota jauh (keduanya disimpan lalu dipakai ulang). (86 baris, 16 KB)
 
-- `siluet()` 66, `ringkas()` 74, `orangBalok()` 81
+- `siluet()` 67, `ringkas()` 75, `orangBalok()` 82
 
-**class Bayang** (11): `pasang(q)` 21, `jangkau(man)` 27, `tandai(dur = 0)` 29, `letak(L, c, d, R)` 31, `badan(T)` 36, `atur(dt, f, d)` 42, `langit(env)` 52, `gambar()` 54
+**class Bayang** (12): `pasang(q)` 22, `jangkau(man)` 28, `tandai(dur = 0)` 30, `letak(L, c, d, R)` 32, `badan(T)` 37, `atur(dt, f, d)` 43, `langit(env)` 53, `gambar()` 55
 
 ## src/bekas.js
 
@@ -300,6 +300,14 @@ Pemutar lagu konser: memesan potongan lagu ke pekerja latar (gubah.js), menyambu
 
 **class Lagu** (10): `simpul()` 13, `pesan(n)` 18, `waktu()` 24, `bunyi(b, t, tuju, v = 1)` 26, `henti(k = .12)` 28, `jauh()` 30, `buang()` 31, `update(dt, K, C, k = 1)` 33, `sorak(k = 1)` 48
 
+## src/lampu.js
+
+Cahaya lampu jalan, lobi, toko, dan teras yang jatuh di sekitarnya pada malam hari. Tiap sumber dilukis sebagai bercak lembut ke kanal keempat peta langit (U.uLangit), (36 baris, 5 KB)
+
+- `SOROT` 8, `PETANG` 12
+
+**class Lampu** (14): `kumpul(p)` 22, `lukis(r, rt, p)` 34
+
 ## src/landas.js
 
 Landasan pesawat dan helikopter: letak, taxiway, dan tempat parkir di Halim dan Pulau Panjang, cat di aspalnya, serta daerah yang harus bersih dari pohon. Tidak memakai Three.js. (59 baris, 9 KB)
@@ -336,9 +344,9 @@ LESUS: ninja penunggang angin. Desain asli: jubah pendek tanpa lengan, topeng se
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (127 baris, 31 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (128 baris, 31 KB)
 
-**class Game** (33): `boot()` 34, `simpan` 42, `simpanJam()` 43, `pernah(k)` 44, `once(k, s, f)` 45, `hooks()` 46, `events()` 66, `key(k)` 74, `pulih()` 78, `press(k, v)` 79, `act(a, v)` 80, `go(s)` 88, `lihat(p)` 89, `travel(x, z, n, yaw, o = {})` 90, `save()` 91, `rakit(k, m)` 93, `load()` 94, `slotOk(k, q, v)` 95, `tick(dt)` 97, `petir(dt)` 110, `perf()` 112
+**class Game** (34): `boot()` 35, `simpan` 43, `simpanJam()` 44, `pernah(k)` 45, `once(k, s, f)` 46, `hooks()` 47, `events()` 67, `key(k)` 75, `pulih()` 79, `press(k, v)` 80, `act(a, v)` 81, `go(s)` 89, `lihat(p)` 90, `travel(x, z, n, yaw, o = {})` 91, `save()` 92, `rakit(k, m)` 94, `load()` 95, `slotOk(k, q, v)` 96, `tick(dt)` 98, `petir(dt)` 111, `perf()` 113
 
 ## src/mech.js
 
@@ -392,9 +400,9 @@ Dasar pahlawan super seukuran manusia: rangka berpose bebas, bahan zirah dan kai
 
 ## src/pantul.js
 
-Kota dilihat lurus dari atas (peta atap). Dipakai dua hal: pantulan gedung sekitar di kaca, cat mobil, dan genangan, serta cahaya langit yang tertutup gedung. (49 baris, 4 KB)
+Kota dilihat lurus dari atas (peta atap). Dipakai dua hal: pantulan gedung sekitar di kaca, cat mobil, dan genangan, serta cahaya langit yang tertutup gedung. (55 baris, 5 KB)
 
-- `TINGGI` 6, `ATAP` 8, `PANTUL` 13, `LANGIT_FS` 39
+- `TINGGI` 6, `ATAP` 8, `PANTUL` 13, `LANGIT_FS` 45
 
 ## src/parasut.js
 
@@ -406,9 +414,9 @@ Parasut merah putih: kain bersekat yang mengembang, tali, dan penerjun yang buka
 
 ## src/pelabuhan.js
 
-Tanjung Priok: derek dermaga, derek gantri lapangan, dan tumpukan peti kemas. Tanpa merek dan tanpa nama perusahaan. (42 baris, 6 KB)
+Tanjung Priok: derek dermaga, derek gantri lapangan, dan tumpukan peti kemas, serta tiang sorot tinggi (juga di apron Halim). Tanpa merek dan tanpa nama perusahaan. (55 baris, 7 KB)
 
-- `derek` 6, `gantri` 25, `tumpuk` 30, `pelabuhan()` 35
+- `derek` 7, `gantri` 26, `tumpuk` 31, `pelabuhan()` 47
 
 ## src/pelayaran.js
 
@@ -596,9 +604,9 @@ Tiga kepala GATOT, rancangan asli bergaya satria wayang: alis menukik, mata sipi
 
 ## src/traffic.js
 
-Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (100 baris, 28 KB)
+Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat robot mendekat; kendaraannya bisa terpental lalu jadi rongsokan. (108 baris, 30 KB)
 
-**class Traffic** (12): `bayang(n)` 40, `tile(k, T)` 41, `drop(k)` 42, `at(e, s, o)` 43, `samping(c)` 45, `petak()` 47, `sekitar(x, z, r, f)` 48, `tumpuk(a, b, m = 0, h)` 50, `pilih(c)` 52, `penuh(c)` 54, `jaga(c, go)` 56, `tendang(p, r, v)` 66, `spawn(P, first)` 67, `bersih()` 71, `hit(p, r, k = 1)` 73, `update(dt, P, D)` 74
+**class Traffic** (12): `sorot(n)` 41, `bayang(n)` 47, `tile(k, T)` 48, `drop(k)` 49, `at(e, s, o)` 50, `samping(c)` 52, `petak()` 54, `sekitar(x, z, r, f)` 55, `tumpuk(a, b, m = 0, h)` 57, `pilih(c)` 59, `penuh(c)` 61, `jaga(c, go)` 63, `tendang(p, r, v)` 73, `spawn(P, first)` 74, `bersih()` 78, `hit(p, r, k = 1)` 80, `update(dt, P, D)` 81
 
 ## src/trio.js
 
@@ -670,9 +678,9 @@ WALUKU: kapal antarbintang, dinamai dari rasi bajak (Orion) penanda musim tanam 
 
 ## src/worker.js
 
-Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon). (197 baris, 34 KB)
+Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon). (224 baris, 40 KB)
 
-- `S` 3, `unpack()` 7, `earclip()` 33, `cap()` 39, `GELANG` 41, `LAPAK` 43, `PETAK` 53, `tinggiPola` 56, `baris()` 58 (dalam), `walls()` 64, `boxAt()` 75, `building()` 77, `deck()` 110 (dalam), `simpang()` 121 (dalam), `loadTile()` 139, `muat` 143, `buildTile()` 144, `buildTower()` 189, `buffers` 190
+- `S` 3, `unpack()` 7, `earclip()` 33, `cap()` 39, `GELANG` 41, `LAPAK` 43, `PETAK` 53, `tinggiPola` 56, `baris()` 58 (dalam), `walls()` 64, `boxAt()` 75, `building()` 77, `deck()` 110 (dalam), `lampuTaman()` 123 (dalam), `simpang()` 146 (dalam), `loadTile()` 164, `muat` 168, `buildTile()` 169, `buildTower()` 216, `buffers` 217
 
 **class Panels** (15): `al(n)` 17, `grow(k, i)` 18, `add(P, N, UV, tri, st, seed, hh, bld)` 20, `quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld)` 25, `out()` 26, `kisi()` 28
 

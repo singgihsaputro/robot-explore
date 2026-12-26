@@ -72,8 +72,8 @@ void main(){
   vec2 lg=langit(P,vec3(0.,1.,0.));vec3 sk=mix(uHor,uZen,.45+.25*N.y);sk=mix(sk,vec3(dot(sk,vec3(.3,.59,.11))),.4*smoothstep(.12,.42,uSunDir.y)*(1.-uNight))*uTerang.x+uTerang.y*.318;
   // badan bagian bawah terhalang orang di sekitarnya
   float ao=mix(.40,1.,smoothstep(.10,.62,position.y));vec3 c=uSunCol*.318*sh*max(dot(N,uSunDir),0.)*mix(.5,1.,ao)+sk*mix(.45,1.,lg.x)*.85*ao;
-  if(uNight>.01)c+=vec3(1.,.56,.27)*uNight*.117*nyala(P)*exp(-max(P.y,0.)*.045)*ao;c+=konser(P,N)*ao;if(uSem>.5)c=smc(c,P);
-  if(uSuar.w>.001){vec3 l=P-uSuar.xyz;float d=length(l);l/=max(d,.001);float k=dot(l,uSuarD);if(k>uSuarC.w){float e=smoothstep(uSuarC.w,mix(uSuarC.w,1.,.72),k);e*=e*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));c+=uSuarC.rgb*uSuar.w*e*(max(dot(N,-l),0.)*.7+.3)/(1.+d*d/(uSuarR.x*uSuarR.x));}}
+  if(uNight>.01)c+=uNight*kotaMalam(P,vec3(0.,1.,0.))*ao;c+=konser(P,N)*ao;if(uSem>.5)c=smc(c,P);
+  if(uSuar.w>.001){vec3 l=P-uSuar.xyz;float d=length(l);l/=max(d,.001);float k=dot(l,uSuarD);if(k>uSuarC.w){float e=clamp((k-uSuarC.w)/(1.-uSuarC.w),0.,1.);e*=e*smoothstep(.4,1.6,d)*(1.-smoothstep(uSuarR.y*1.04+1.5,uSuarR.y*1.18+6.,d));c+=uSuarC.rgb*uSuar.w*e*(max(dot(N,-l),0.)*.7+.3)/(1.+d*d/(uSuarR.x*uSuarR.x));}}
   vS=applyFog(vec3(0.),P);vT=(applyFog(vec3(1.),P)-vS)*c;vC0=wrK(0,sd);vC1=wrK(1,sd);vK=wrK(3,sd);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`;
 const JAUH_FP = `uniform sampler2D uAtl;varying vec2 vU;varying vec3 vC0,vC1,vK,vT,vS;
 void main(){vec4 t=texture2D(uAtl,vU,-.4);if(t.a<.42)discard;t.rgb/=t.a;gl_FragColor=vec4((vC0*t.r+vC1*t.g+vK*t.b+vec3(.012,.009,.008))*vT+vS,1.);}`;

@@ -1,6 +1,7 @@
-// Tanjung Priok: derek dermaga, derek gantri lapangan, dan tumpukan peti kemas. Tanpa merek dan tanpa nama perusahaan.
+// Tanjung Priok: derek dermaga, derek gantri lapangan, dan tumpukan peti kemas, serta tiang sorot tinggi (juga di apron Halim). Tanpa merek dan tanpa nama perusahaan.
 import { S } from './worker.js';
 import { G, C, kit, kotak } from './kawasan.js';
+import { LANDAS, dariLandas } from './landas.js';
 
 /** derek dermaga. Sumbu z setempat ke laut = -z; kaki di z = -12 dan 12, lengan setinggi 41 m menjulur ke atas kapal */
 export const derek = (B, t, d) => {
@@ -31,6 +32,17 @@ export const tumpuk = (B, t, d) => {
   const k = kit(B, t, d, t.rot || 0), h1 = (i) => { const x = Math.sin(i * 78.233 + t.bh * 12.9) * 43758.5453; return x - Math.floor(x); };
   for (let i = 0; i < t.n; i++) for (let j = 0; j < t.m; j++) { const q = h1(i * 17 + j * 3 + 1), n = Math.max(q < .1 ? 0 : 1, Math.min(4, Math.round(1.1 + 3.1 * h1(i * 5 + (j >> 1) + 40) + (q - .5) * 1.4))); if (n) k.kotak((i - (t.n - 1) / 2) * 12.75, 0, (j - (t.m - 1) / 2) * 2.62, 12.19, n * 2.6, 2.44, G.PETI, 1 + ((i * 31 + j * 13 + t.bh * 7) % 240)); }
 };
+/** letak tiang sorot tinggi [x, z, putar]; sinarnya jatuh ke arah sumbu z setempat: apron utara dan selatan Halim, lalu lapangan peti kemas */
+const TIANG = [
+  ...[[943, -296], [1067, -296], [1290, -296], [1440, -296], [1650, 292], [1766, 292], [1833, 292], [1910, 292], [1992, 292]].map(([s, l]) => [...dariLandas(LANDAS[0], s, l), Math.atan2(LANDAS[0].uz, LANDAS[0].ux) + (l > 0 ? Math.PI : 0)]),
+  [8246, -10663, -Math.PI / 2], [8426, -10681, Math.PI / 2], [8336, -10600, Math.PI], [8381, -10726, 0],
+];
+/** tiang sorot setinggi 24 m dengan empat lampu yang menunduk */
+const tiangSorot = (B, t, d) => {
+  const k = kit(B, t, d, t.rot || 0), H = 24; k.kotak(0, 0, 0, 1.1, .5, 1.1, S.DECK, 40); k.pipa([0, .4, 0], [0, H + .3, 0], .28, .16, G.CAT, C.abu, d ? 8 : 5); k.kotak(0, H - .1, 0, 5, .2, .34, S.EQUIP, 40);
+  for (let i = 0; i < 4; i++) { const x = -1.95 + i * 1.3; k.kotak(x, H - .72, .12, .92, .6, .36, S.EQUIP, 40); k.bidang([x - .4, H - .72, .32], [x + .4, H - .72, .32], [x + .4, H - .2, .66], [x - .4, H - .2, .66], G.NEON, C.putih); }
+  if (d) for (let y = 2.4; y < H - 1; y += .8) k.kotak(0, y, -.3, .42, .05, .05, S.EQUIP, 40);
+};
 /** pasang semuanya; buat dan rot dari kawasan(). Garis dermaga miring sedikit: 9 m tiap 250 m */
 export function pelabuhan(buat, rot) {
   const a = .036, tepi = (x) => x < 8200 ? -10778 - (8200 - x) * .031 : -10778 + (x - 8200) * .036, D = (x, w, tr, yt, i0) => buat(x, tepi(x) + 15, rot(kotak(21, 76, 0, -12), a), 65, 'Derek dermaga', derek, { rot: a, w, tr, yt, i0, hp: 420 });
@@ -38,4 +50,5 @@ export function pelabuhan(buat, rot) {
   let bh = 0; const T = (x, z, n, m) => buat(x, z, rot(kotak(n * 12.75, m * 2.62), a), 10.4, 'Tumpukan peti kemas', tumpuk, { rot: a, n, m, bh: ++bh, hp: 260 }), R = (x, z) => buat(x, z, rot(kotak(11.2, 20.6), a), 23, 'Derek gantri', gantri, { rot: a, hp: 160 });
   for (const [x0, z0, m] of [[8296, -10708, 6], [8296, -10681, 5], [8296, -10653.5, 6], [8296, -10622, 6]]) for (let i = 0; i < 3; i++) T(x0 + i * 47, z0 + i * 47 * a, 3, m - (i === 1 && m > 5 ? 1 : 0));
   R(8322, -10707); R(8371, -10651); R(8309, -10621.4);
+  for (const [x, z, r] of TIANG) buat(x, z, rot(kotak(1.1, 1.1), r), 24.4, 'Tiang sorot', tiangSorot, { rot: r, hp: 60, lp: [14, 48].map((v, i) => [-Math.sin(r) * v, Math.cos(r) * v, 48 + i * 24, .5 - i * .12]) });
 }

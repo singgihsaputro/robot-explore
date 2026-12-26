@@ -155,6 +155,16 @@ Setelah pembaruan sendi, `bayangKaki()` mengirim posisi pergelangan Macan Wojo d
 - `langit(titik, normal)` memberi bagian langit yang tampak (0 sampai 1) dan bagian tanah sekitar yang tersorot matahari. Dihitung sekali ke peta kecil (`LANGIT_FS`) setiap peta atap atau arah matahari berubah. `std()` memakainya untuk menggelapkan gang dan kaki gedung serta memantulkan cahaya hangat dari tanah ke dinding dan orang. Berlaku di semua kualitas.
 - Pantulan layar (`mSR` di `env.js`) berlaku untuk aspal dan kaca gedung sampai 260 m. Yang tidak ada di layar diisi `kotaPantul`, jadi genangan tidak terpotong di tepi layar. Bahan fasad menyimpan seberapa licin permukaannya di alfa (`ak`).
 
+### Cahaya kota pada malam hari
+
+Peta langit yang sama punya kanal keempat. Siang hari isinya bagian tanah yang tersorot matahari; malam hari `src/lampu.js` melukis cahaya lampu kota ke sana, satu bercak lembut per sumber: lampu jalan, lampu taman dan dermaga, tiang sorot, kaki gedung, toko, dan teras rumah. Jadi satu malam di pusat kota bisa berisi ribuan lampu tanpa menambah pekerjaan tiap frame, karena petanya hanya dilukis ulang bersama peta atap.
+
+- **Dibaca lewat `kotaMalam(titik, normal)`** di `pantul.js`. Aspal, dinding, orang, kendaraan, rumput, dan penonton konser memakainya. Cahayanya melemah di atas 7 m, lebih redup di dinding tegak, dan hilang di daerah yang padam (`uPadam`) atau saat tiang lampunya roboh.
+- **Senja.** `uLmp` naik perlahan dari 0 ke 1 mulai `PETANG` (nilai `uNight` 0,42). Sebelum itu nilainya 0 sampai -1 dan meredupkan pantulan matahari dari tanah, supaya pergantian isi kanalnya tidak terlihat.
+- **Lampu taman dan dermaga** dibuat `lampuTaman` di `worker.js` saat petak disusun, karena data peta hanya punya lampu di jalan besar. Letaknya di tepi jalan setapak, pelataran, dan dermaga, minimal 14 m satu sama lain, dan tidak di jalan, air, atau bangunan. Di larik `L` sudutnya ditambah 100 sebagai tanda lampu pendek.
+- **Tiang sorot** apron Halim dan lapangan peti kemas ada di `TIANG` pada `src/pelabuhan.js`. Bangunan apa pun bisa menyumbang cahaya dengan mengisi `lp`: daftar `[x, z, jari-jari, kuat]` relatif ke pusatnya.
+- **Lampu kendaraan** (`sorot` di `traffic.js`) berupa bidang bercahaya di aspal, putih di depan dan merah di belakang. Kendaraan pemain dan senter memakai lampu sorot `uSuar` yang juga menerangi dinding.
+
 ## Tanah pecah
 
 `src/retak.js` membuat tanah berlubang sungguhan, bukan gambar datar. Pola retak (tiga bintang hantaman dan tiga rekahan panjang) digambar sekali ke satu gambar saat gim dibuka. Bahan `jejakBahan` menelusuri sinar pandang ke bawah permukaan pola itu, jadi dinding lubang, lapisan aspal, kerikil, dan tanah, bayangan matahari di dalamnya, serta air hujan di dasarnya terlihat dari sudut mana pun. Warna permukaan di sekitar lubang tetap warna tanah aslinya.
@@ -337,6 +347,7 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 | `senjata.js` | Senjata warga: genggaman, bidikan, peluru, kapan disimpan |
 | `wujud.js` | CANDRASA dan LESUS: berubah wujud, semua jurus, bayangan, langit pulih, tampilan tersimpan |
 | `konser.js` | Konser GBK: penonton, penampil, senjata dititipkan, naik ke tribun, bubar saat diserang; `K=gatot` untuk robot |
+| `lampu.js` | Cahaya malam: lampu jalan menerangi aspal, padam saat roboh dan saat siang, senja berangsur, lampu taman dan tiang sorot tidak di jalan, air, atau gedung |
 | `iklan.js` | Videotron: jumlah, letak yang aman, ajakan pasang iklan, rusak, padam, pulih; `LIHAT=1` mencetak tiap letak |
 | `dukung.js` | Lembar Dukung pengembang; `ASLI=1` memeriksa gambar yang benar-benar terpasang |
 | `zoom.js` | Halaman tidak bisa membesar di HP dan desktop |

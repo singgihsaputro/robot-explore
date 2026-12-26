@@ -1,7 +1,8 @@
 // Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame), kota sekitar, dan kota jauh (keduanya disimpan lalu dipakai ulang).
 import * as THREE from 'three';
-import { U, clamp } from './shared.js';
+import { U, clamp, sstep } from './shared.js';
 import { TINGGI, DASAR } from './pantul.js';
+import { PETANG } from './lampu.js';
 
 const V3 = THREE.Vector3, M4 = THREE.Matrix4, NOL = new V3(), ATAS = new V3(0, 1, 0), _m = new M4(), _i = new M4(), _p = new V3(), _q = new V3(), _c = new V3();
 const peta = (n, baca) => { const t = new THREE.WebGLRenderTarget(n, n, { format: baca ? THREE.RGBAFormat : THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthTexture: new THREE.DepthTexture(n, n, THREE.UnsignedIntType) }), d = t.depthTexture; d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return t; };
@@ -49,7 +50,7 @@ export class Bayang {
     if (D.n) { this.jedaJ -= dt; if ((!D.hidup || this.kotorJ || 1 - D.d.dot(d) > 6e-6 || Math.hypot(f.x - D.x, f.z - D.z) > 260) && this.jedaJ < 0 && !(C.perlu && D.hidup)) { D.perlu = 1; this.jedaJ = 1.4; this.kotorJ = 0; D.x = f.x; D.z = f.z; this.pj ||= new V3(); this.pj.set(f.x, 0, f.z); this.dj ||= new V3(); this.dj.copy(d); } }
   }
   /** sebelum render utama: pakai lembar atap terbaru dan hitung ulang cahaya langit bila perlu */
-  langit(env) { const E = this.E; if (E.siap) { E.siap = 0; E.hidup = 1; E.hitung = 1; E.p.set(E.px, E.pz, .5 / E.Rn, this.wA); U.uAtap.value = E.rt[E.b].texture; } if (!E.hidup || !E.hitung) return; E.hitung = 0; U.uAtapP.value.copy(E.p); U.uLangit.value = null; env.pass(env.mLangit, this.lt); U.uLangit.value = this.lt.texture; }
+  langit(env) { const E = this.E, nt = U.uNight.value, lm = this.lampu && nt > PETANG ? 1 : 0; if (lm !== this.lmp) { this.lmp = lm; E.hitung = 1; } U.uLmp.value = lm ? Math.max(.02, sstep(PETANG, .74, nt)) : -sstep(PETANG - .16, PETANG, nt); if (E.siap) { E.siap = 0; E.hidup = 1; E.hitung = 1; E.p.set(E.px, E.pz, .5 / E.Rn, this.wA); U.uAtap.value = E.rt[E.b].texture; } if (!E.hidup || !E.hitung) return; E.hitung = 0; U.uAtapP.value.copy(E.p); U.uLangit.value = null; env.pass(env.mLangit, this.lt); if (lm) this.lampu.lukis(env.r, this.lt, E.p); U.uLangit.value = this.lt.texture; }
   /** gambar peta yang perlu; daftar gambar utama sudah tersusun, jadi benda boleh disembunyikan sebentar di sini */
   gambar() {
     const { env } = this, [A, B, C, D] = this.L, K = env.kota, T = env.tokoh, tr = T?.root, M = U.uBm.value;

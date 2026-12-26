@@ -1,0 +1,25 @@
+// Uji cahaya malam: lampu jalan, taman, dermaga, dan tiang sorot menerangi sekitarnya, redup saat tiangnya roboh, padam siang hari, menyala perlahan waktu senja, dan tidak berdiri di jalan, air, atau gedung.
+module.exports = async ({ p, step, settle, open }) => {
+  let bad = 0; const cek = (n, ok, v = '') => { if (!ok) bad++; console.log(ok ? 'LULUS' : 'GAGAL', n, v); }, nilai = (f, a) => p.evaluate(f, a);
+  await open('q=rendah&jam=20.5&at=18,-215,0'); await nilai(async () => { RJ.nolock = 1; RJ.act('play'); RJ.P.swap('orang'); window.UU = (await import('./src/shared.js')).U; }); await settle(); await step(30, .05, 0);
+  // baca kanal keempat peta langit di beberapa titik dunia
+  const peta = async (malam = 1) => { for (let i = 0; i < 30; i++) { await step(3, .05, 1); if (await nilai((m) => RJ.env.bay.E.hidup && !RJ.env.bay.E.hitung && (!m || RJ.env.bay.lampu.n > 0), malam)) break; } return nilai(() => { const b = RJ.env.bay, n = b.lt.width, A = new Uint8Array(n * n * 4), u = b.lampu.m.material.uniforms.uP.value; RJ.env.r.readRenderTargetPixels(b.lt, 0, 0, n, n, A); const E = b.E.p; window.baca = (x, z) => { const i = Math.round(((x - E.x) * E.z + .5) * n - .5), j = Math.round(((z - E.y) * E.z + .5) * n - .5); return i < 0 || j < 0 || i >= n || j >= n ? -1 : A[(j * n + i) * 4 + 3]; }; return { n: b.lampu.n, u: u.x, lmp: UU.uLmp.value }; }); };
+  let m = await peta(); cek('peta lampu terisi', m.n > 100 && m.lmp === 1, `${m.n} sumber`);
+  const dekat = await nilai(() => { const o = []; for (const T of RJ.city.tiles.values()) if (T?.r?.L) for (let L = T.r.L, i = 0; i < L.length / 3; i++) { const a = L[i * 3 + 2], x = L[i * 3] + T.x, z = L[i * 3 + 1] + T.z, d = Math.hypot(x - 18, z + 215); if (d < 110 && a < 50) o.push([x + Math.sin(a) * 2.4, z + Math.cos(a) * 2.4, d, x, z]); } o.sort((a, b) => a[2] - b[2]); return o.map((e) => [...e, baca(e[0], e[1])]); });
+  cek('di bawah lampu jalan terang', dekat.length > 3 && dekat.every((e) => e[5] > 80), dekat.map((e) => e[5]).join());
+  // robohkan satu tiang
+  const L0 = dekat[0]; await nilai(([x, z]) => { const p = RJ.P.pos.clone(); p.set(x, 0, z); RJ.city.tebang(x, z, 2, 1); }, [L0[3], L0[4]]); await step(6, .05, 0); await nilai(() => RJ.env.mark()); for (let i = 0; i < 8; i++) { await step(6, .05, 0); await step(2, .05, 1); } await peta(); const sesudah = await nilai(([x, z]) => baca(x, z), L0); cek('tiang roboh kehilangan cahayanya', sesudah < L0[5] * .75, `${L0[5]} -> ${sesudah}`);
+  const sr = await nilai(() => { const S = RJ.traffic.sr; return [S.count, S.visible, RJ.traffic.cars.filter((c) => !c.st).length]; }); cek('kendaraan menyorot jalan', sr[0] > 4 && sr[1], sr.join());
+  // senja: lampu menyala perlahan, siang padam
+  const U = []; for (const h of [17.2, 17.5, 17.65, 17.8, 18, 18.35]) { await nilai((h) => RJ.env.setHour(h, 1), h); await step(3, .05, 0); await step(1, .05, 1); U.push(await nilai(() => UU.uLmp.value)); } cek('senja berangsur', U[0] <= 0 && U[0] > -.5 && U.at(-1) === 1 && U.filter((v) => v > .05 && v < .95).length >= 1, U.map((v) => v.toFixed(2)).join());
+  await nilai(() => RJ.env.setHour(12, 1)); await step(4, .05, 0); await peta(0); const siang = await nilai(() => [UU.uLmp.value, RJ.traffic.sr.count]); cek('siang padam', siang[0] === 0 && siang[1] === 0, siang.join());
+  // letak lampu pendek dan tiang sorot
+  for (const [n, x, z, min] of [['Monas', 457, -2100, 60], ['Sunda Kelapa', -1462, -8263, 25], ['Marina Ancol', 1775, -8190, 0], ['Tanjung Priok', 8330, -10700, 10], ['Halim', 7896, 7955, 0], ['Gelora', -2250, 2300, 20]]) {
+    await nilai(([x, z]) => RJ.P.warp(x, z, 0, 1), [x, z]); for (let i = 0; i < 60; i++) { await step(3, .05, 0); if (await nilai(([x, z]) => RJ.city.siap(x, z, 300, 1) && !RJ.P.tata, [x, z])) break; await p.waitForTimeout(40); }
+    const e = await nilai(([x, z]) => { const C = RJ.city, f = C.bahan(x, z, 360), S = {}, o = { n: 0 }, cek = (X, Z, r) => { if ([[0, 0], [.7, 0], [-.7, 0], [0, .7], [0, -.7]].every(([a, b]) => f(X + a, Z + b) === 1)) S['di aspal'] = [X | 0, Z | 0]; /* tepat di pinggir masih boleh */ if (C.kali(X, Z)?.j) S['di air'] = [X | 0, Z | 0]; for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r]]) if (C.solid(X + a, 2, Z + b)) S['menempel gedung'] = [X | 0, Z | 0]; };
+      for (const T of C.tiles.values()) if (T?.r?.L) for (let L = T.r.L, i = 0; i < L.length; i += 3) { const X = L[i] + T.x, Z = L[i + 1] + T.z; if (L[i + 2] < 50 || Math.hypot(X - x, Z - z) > 340) continue; o.n++; cek(X, Z, .25); }
+      for (const t of C.tw) if (t.name === 'Tiang sorot' && Math.hypot(t.cx - x, t.cz - z) < 340) { o.tiang = (o.tiang || 0) + 1; const d = t.dead, m = t.mesh; t.dead = true; t.mesh = null; cek(t.cx, t.cz, 1.2); t.dead = d; t.mesh = m; } o.lp = C.tw.filter((t) => t.lp && Math.hypot(t.cx - x, t.cz - z) < 340).length; return { ...o, S }; }, [x, z]);
+    cek(`letak lampu di ${n}`, e.n >= min && !Object.keys(e.S).length && (e.n + e.lp > 0), JSON.stringify(e));
+  }
+  console.log(bad ? `${bad} GAGAL` : 'semua lulus'); if (bad) process.exitCode = 1;
+};

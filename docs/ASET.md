@@ -9,7 +9,7 @@ Semua yang dipakai gim ada di repo ini. Tidak ada model atau suara dari toko ase
 | `assets/world.json` | 840 KB | Garis pantai, kedalaman laut, menara tinggi, nama jalan dan gedung |
 | `assets/map.jpg` | 945 KB | Peta 2048 × 2048 untuk peta besar dan tanah yang jauh |
 | `assets/roads.json` | 78 KB | 1.898 nama jalan dengan posisi dan arahnya |
-| `assets/lintas.json` | 54 KB | 1.708 potong jalan yang menjulur ke petak sebelahnya, untuk jembatan di perbatasan petak |
+| `assets/lintas.json` | 58 KB | 1.847 potong jalan yang menjulur ke petak sebelahnya, untuk jembatan dan lampu di perbatasan petak |
 | `assets/angkasa/` | 1,1 MB | Tekstur Bumi dan Bulan, katalog bintang, gambar menu planet |
 | `assets/wajah/` | 28 berkas, 458 KB | Potret karakter untuk menu |
 | `assets/og.jpg` | 179 KB | Gambar pratinjau saat tautan dibagikan, 1200 × 630 |
