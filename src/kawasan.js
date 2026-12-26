@@ -1,6 +1,7 @@
 // Detail kawasan ikonik: Bundaran HI, Dukuh Atas, Blok M, One Belpark, PIK, Kota Tua, dan Kepulauan Seribu.
 // Semua bentuk adalah tafsir sendiri dari denah peta dan ciri umum bangunan; tanpa logo merek.
 import { S, earclip, walls, cap, building } from './worker.js';
+import { LANDAS, dariLandas } from './landas.js';
 
 /** gaya fasad tambahan (lihat fasad() di cityshader.js) */
 export const G = { LED: 24, CAT: 25, AIR: 26, KAYU: 27, RUMBIA: 28, KISI: 29, BATA: 30, PLAT: 32, SOROT: 33, DAUN: 34, NEON: 35, GENTENG: 36, TERALI: 37 };
@@ -264,6 +265,7 @@ export function selat(city) {
 }
 
 // ---------- tempat teleport ----------
+const H0 = dariLandas(LANDAS[0], 1762, 200), H1 = dariLandas(LANDAS[0], 1764, 240), H2 = dariLandas(LANDAS[0], 1062, -188), H3 = dariLandas(LANDAS[0], 1030, -245), P0 = dariLandas(LANDAS[1], 82, -44), P1 = dariLandas(LANDAS[1], 70, -27);
 const p = (n, x, z, tx, tz, k, d, a) => ({ n, x, z, tx, tz, k, d, a });
 export const TEMPAT = [
   p('Bundaran HI', 6, 92, 6, -2, 'ikon', 'Tugu, kolam air mancur, dan menara Thamrin', 'bunderan hotel indonesia tugu selamat datang thamrin'),
@@ -287,6 +289,9 @@ export const TEMPAT = [
   p('PIK, pantai pasir putih', -9511, -12416, -9600, -12500, 'ikon', 'Kafe, papan jalan, dan payung rumbia', 'golf island pasir putih'),
   p('Pantai Indah Kapuk', -9238, -9424, -9211, -9353, 'ikon', 'Menara dan pertokoan PIK', 'pik'),
   p('Stadion JIS', 4117, -7540, 4117, -7729, 'ikon', 'Jakarta International Stadium', 'jakarta international stadium papanggo'),
+  p('Bandara Halim', H0[0], H0[1], H1[0], H1[1], 'ikon', 'Pesawat siap terbang, bisa kamu kemudikan', 'halim perdanakusuma landasan pesawat terbang airport kemudikan pilot'),
+  p('Bandara Halim, apron utara', H2[0], H2[1], H3[0], H3[1], 'ikon', 'Melihat pesawat didorong mundur dan lepas landas', 'halim perdanakusuma pesawat jet airport'),
+  p('Helikopter di Monas', 484, -1949, 492, -1930, 'ikon', 'Helikopter siap terbang di atas pusat kota', 'heli helipad monumen nasional medan merdeka pilot'),
   p('SCBD', -1874, 3690, -1848, 3641, 'ikon', 'Kawasan menara Sudirman', 'sudirman pacific place'),
   p('Pulau Tidung, Jembatan Cinta', -35275, -43590, -35164, -43539, 'pulau', 'Jembatan kayu dengan busur untuk melompat', 'tidung kecil'),
   p('Pulau Pramuka', -22985, -49650, -22880, -49648, 'pulau', 'Dermaga utama dan kapal penyeberangan', 'dermaga'),
@@ -295,6 +300,7 @@ export const TEMPAT = [
   p('Pulau Pari', -22577, -37196, -22577, -37150, 'pulau', 'Pondok apung di laguna'),
   p('Pulau Bidadari, Martello', -8455, -17600, -8425, -17640, 'pulau', 'Reruntuhan benteng bata', 'benteng'),
   p('Pulau Harapan', -27125, -59990, -27155, -60080, 'pulau', 'Pondok apung dan dermaga'),
+  p('Pulau Panjang, landasan', P0[0], P0[1], P1[0], P1[1], 'pulau', 'Landasan kecil dengan pesawat siap terbang', 'pesawat airport bandara pilot'),
   p('Pulau Sepa', -26330, -68965, -26200, -68965, 'pulau', 'Pondok apung dan terumbu', 'resor'),
   p('Pulau Sebira, mercusuar', -40105, -109345, -40150, -109380, 'pulau', 'Mercusuar besi di ujung utara', 'noordwachter jaga utara'),
 ];

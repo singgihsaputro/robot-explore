@@ -62,10 +62,18 @@ function heli(r) {
   for (const s of [1, -1]) { const X = s * 1.24; J.batang(ABU, [X, .07, -1.75], [X, .07, 2.35], .055, .055, 9); J.batang(ABU, [X, .07, 2.35], [X, .30, 2.85], .055, .035, 9); for (const z of [1.45, -.95]) { J.batang(ABU, [X, .09, z], [s * .98, .50, z], .045, .045, 8); J.batang(ABU, [s * .98, .50, z], [s * .35, .72, z], .045, .05, 8); } if (!r) J.kotak(HTM, X - .12, X + .12, .33, .36, -.2, 1.0); }
   J.kotak(SRT, -.12, .12, .62, .74, 2.72, 2.80); J.kotak(HJU, -1.52, -1.42, 2.32, 2.40, -6.70, -6.58); J.kotak(MRH, 1.42, 1.52, 2.32, 2.40, -6.70, -6.58); return J.geo();
 }
+/** truk kuning rendah yang mendorong pesawat mundur dari tempat parkirnya; z = ke arah roda hidung pesawat */
+function penarik(r) {
+  const J = new Rangka(4, r); J.badan(CAT, 2, [[1.74, .62, .90, .18, 7], [1.62, .66, 1.04, .30, 7], [.55, .72, 1.10, .37, 7], [-1.95, .74, 1.10, .39, 7], [-2.34, .74, 1.02, .34, 7], [-2.44, .72, .88, .24, 7]], 28); J.badan(HTM, 2, [[1.86, .42, .94, .11, 8], [-2.54, .42, .94, .11, 8]], 16);
+  J.badan(KCA, 2, [[.52, 1.28, .70, .28, 7], [.36, 1.34, .76, .32, 7], [-.62, 1.34, .76, .32, 7], [-.76, 1.28, .72, .28, 7]], 20); J.kotak(PTH, -.84, .84, 1.63, 1.72, -.92, .66); for (const x of [.74, -.74]) for (const z of [.44, -.72]) J.batang(CAT, [x, 1.02, z], [x, 1.66, z], .05, .05, 6);
+  J.kaki([.90, .74, 1.02], .90, 1.02, .37, 1, 0, true, .30); J.kaki([.90, .74, -1.56], .90, -1.56, .37, 1, 0, true, .30); J.batang(ABU, [0, .42, 1.8], [0, .37, 2.82], .05, .05, 8); J.kotak(ABU, -.34, .34, .31, .43, 2.80, 2.94);
+  for (const s of [1, -1]) { J.kotak(SRT, s * .80 - .13, s * .80 + .13, .62, .76, 1.70, 1.77); J.kotak(MRH, s * .84 - .10, s * .84 + .10, .70, .80, -2.44, -2.40); } J.badan(GLP, 6, [[.10, 1.79, .07, .07, 3], [-.10, 1.79, .07, .07, 3]], 8); return J.geo();
+}
 /** semua bentuk; cakram = letak bidang putar baling-baling [x, y, z, jari-jari, sumbu], lampu = letak lampu kelip */
 export const PESAWAT = {
-  jet: { nama: 'Pesawat jet', buat: jet, r: 19, cakram: [], sayap: [16.4, 3.96, -3.05], ekor: [0, 5.4, -19.4], suar: [[0, 5.98, -1], [0, 1.55, 0]], depan: [[2.3, 2.66, 4.6], [-2.3, 2.66, 4.6]], hidung: 18.7, l: 19.3, w: 17.2, h: 11.6, pintu: [1.95, 13.9] },
-  baling: { nama: 'Pesawat baling-baling', buat: baling, r: 14, cakram: [[4.08, 3.62, 4.90, 1.98, 'z', 6], [-4.08, 3.62, 4.90, 1.98, 'z', 6]], sayap: [13.4, 4.2, 1.16], ekor: [0, 7.66, -14.2], suar: [[0, 7.86, -12], [0, .92, 0]], depan: [[.88, 1.37, 2.75], [-.88, 1.37, 2.75]], hidung: 13.3, l: 13.9, w: 13.5, h: 7.8, pintu: [1.42, -7.3] },
+  jet: { nama: 'Pesawat jet', buat: jet, r: 19, cakram: [], sayap: [16.4, 3.96, -3.05], ekor: [0, 5.4, -19.4], suar: [[0, 5.98, -1], [0, 1.55, 0]], depan: [[2.3, 2.66, 4.6], [-2.3, 2.66, 4.6]], hidung: 18.7, l: 19.3, w: 17.2, h: 11.6, pintu: [1.95, 13.9], tarik: 15.86 },
+  baling: { nama: 'Pesawat baling-baling', buat: baling, r: 14, cakram: [[4.08, 3.62, 4.90, 1.98, 'z', 6], [-4.08, 3.62, 4.90, 1.98, 'z', 6]], sayap: [13.4, 4.2, 1.16], ekor: [0, 7.66, -14.2], suar: [[0, 7.86, -12], [0, .92, 0]], depan: [[.88, 1.37, 2.75], [-.88, 1.37, 2.75]], hidung: 13.3, l: 13.9, w: 13.5, h: 7.8, pintu: [1.42, -7.3], tarik: 13.36 },
   kecil: { nama: 'Pesawat kecil', buat: kecil, r: 5.6, cakram: [[0, 1.32, 3.24, .96, 'z', 2]], sayap: [5.6, 2.38, .27], ekor: [0, 1.6, -5.1], suar: [[0, 2.88, -4.8]], depan: [[0, .88, 3.0]], hidung: 3.5, l: 4.3, w: 5.6, h: 2.8, pintu: [.60, -.1] },
   heli: { nama: 'Helikopter', buat: heli, r: 8.8, cakram: [[0, 3.94, .1, 5.76, 'y', 5], [.34, 3.30, -8.72, 1.06, 'x', 4]], sayap: [1.5, 2.36, -6.64], ekor: [0, 3.2, -9.5], suar: [[0, 4.12, -9.0], [0, .55, .4]], depan: [[0, .68, 2.84]], hidung: 4.2, l: 6.5, w: 1.4, h: 4, pintu: [1.15, 1.0] },
+  penarik: { nama: 'Truk pendorong', buat: penarik },
 };

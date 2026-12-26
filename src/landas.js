@@ -33,7 +33,11 @@ export const CAT_LANDAS = /* glsl */`
   float gAngka(vec2 p,int b,float px){float k=0.,h=.105;vec2 q=p-.5;
     if((b&1)>0)k=max(k,gB(q.y-.44,.06,px*.11)*gB(q.x,.5,px*.3));if((b&8)>0)k=max(k,gB(q.y+.44,.06,px*.11)*gB(q.x,.5,px*.3));if((b&64)>0)k=max(k,gB(q.y,.06,px*.11)*gB(q.x,.5,px*.3));
     if((b&2)>0)k=max(k,gB(q.x-.40,h,px*.3)*gB(q.y-.25,.25,px*.11));if((b&4)>0)k=max(k,gB(q.x-.40,h,px*.3)*gB(q.y+.25,.25,px*.11));if((b&32)>0)k=max(k,gB(q.x+.40,h,px*.3)*gB(q.y-.25,.25,px*.11));if((b&16)>0)k=max(k,gB(q.x+.40,h,px*.3)*gB(q.y+.25,.25,px*.11));return k;}
-  vec3 catLandas(vec3 c,vec2 w,float px,float n,float n2,out float ks){ks=0.;vec2 o=vec2(${V(LANDAS[0].a)}),u=vec2(${V([LANDAS[0].ux, LANDAS[0].uz])});float P=${V([LANDAS[0].p])},W=${V([LANDAS[0].w])};bool besar=true;
+  // cat landasan helikopter: lingkar putih, huruf H, garis tepi kuning
+  float gPad(vec2 q,float px){float r=length(q),k=gB(r-7.4,.22,px),h=max(gB(abs(q.x)-1.45,.32,px)*gB(q.y,2.35,px),gB(q.x,1.45,px)*gB(q.y,.32,px));return max(k,h);}
+  vec3 catLandas(vec3 c,vec2 w,float px,float n,float n2,out float ks){ks=0.;
+    {vec2 q=vec2(1e5);${PAD.map((p) => `{vec2 e=w-vec2(${V([p.x, p.z])});if(dot(e,e)<dot(q,q))q=e;}`).join('')}float r=length(q);if(r<11.6){float sb=1.-smoothstep(0.,.03+px,min(abs(abs(q.x)-3.7),abs(abs(q.y)-3.7)));c*=(1.-.30*sb*(1.-smoothstep(.05,.3,px)))*(.92+.16*n2);float p=gPad(q,px)*(.68+.32*smoothstep(.30,.55,n+n2*.4));c=mix(c,vec3(.66),p);c=mix(c,vec3(.58,.40,.04),gB(r-10.3,.13,px)*.85);return c;}}
+    vec2 o=vec2(${V(LANDAS[0].a)}),u=vec2(${V([LANDAS[0].ux, LANDAS[0].uz])});float P=${V([LANDAS[0].p])},W=${V([LANDAS[0].w])};bool besar=true;
     if(w.y<-40000.){o=vec2(${V(LANDAS[1].a)});u=vec2(${V([LANDAS[1].ux, LANDAS[1].uz])});P=${V([LANDAS[1].p])};W=${V([LANDAS[1].w])};besar=false;}
     vec2 d=w-o;float s=dot(d,u),l=dot(d,vec2(-u.y,u.x)),a=abs(l),e=min(s,P-s),nr=1.-smoothstep(.03,.25,px);
     if(s>-2.&&s<P+2.&&a<W+3.){ks=gB(a,W,px)*gB(s-P*.5,P*.5,px);float n3=texture2D(uNoise,w*1.7).b,n4=texture2D(uNoise,vec2(s*.0035,l*.09)).r;

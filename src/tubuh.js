@@ -34,9 +34,9 @@ const putar = (T) => { const n = T.length, F = [[T[n - 2][0] - 1, ...T[n - 2].sl
 const JALAN = putar([[0, 27, 4, 1, 0], [.08, 25, 14, -7, 0], [.18, 17, 17, 1, 0], [.32, 3, 7, 7, 0], [.46, -9, 5, 11, 5], [.56, -11, 20, 2, 26], [.64, -2, 44, -17, 12], [.74, 15, 61, -6, 0], [.86, 28, 34, 2, 0], [.95, 29, 7, 3, 0], [1, 27, 4, 1, 0]]);
 const LARI = putar([[0, 36, 18, 5, 0], [.10, 27, 40, 17, 0], [.20, 9, 36, 20, 4], [.30, -10, 20, 2, 22], [.37, -17, 15, -20, 18], [.48, -9, 52, -18, 4], [.60, 18, 98, -8, 0], [.72, 44, 108, 0, 0], [.84, 54, 76, 3, 0], [.94, 44, 30, 5, 0], [1, 36, 18, 5, 0]]);
 const RAD = PI / 180;
-/** s: { ph: fase langkah 0..1, g: 0 diam 1 jalan, r: 0 jalan 1 lari, t: waktu, sit, film, wave, udara, renang, toleh, dongak, belok, bibit, napas 0..1, dalam, lelah, jongkok 0..1, condong, miring } */
+/** s: { ph: fase langkah 0..1, g: 0 diam 1 jalan, r: 0 jalan 1 lari, t: waktu, sit, film, wave, udara, renang, toleh, dongak, belok, bibit, napas 0..1, dalam, lelah, jongkok 0..1, condong, miring, terjun 0..1 jatuh bebas menelungkup, payung 0..1 bergantung di parasut, tarik -1..1 } */
 export function gaya(R, s) {
-  const g = s.g || 0, r = s.r || 0, t = s.t || 0, bb = s.bibit || 0, sit = s.sit || 0, ud = s.udara || 0, rn = s.renang || 0, ka = (1 - sit) * (1 - rn), G = g * ka * (1 - ud), diam = (1 - g) * (1 - sit) * (1 - rn) * (1 - ud), f1 = s.ph * 2 * PI; R.nol();
+  const g = s.g || 0, r = s.r || 0, t = s.t || 0, bb = s.bibit || 0, sit = s.sit || 0, tj = s.terjun || 0, py = s.payung || 0, bs = 1 - Math.max(tj, py), ud = (s.udara || 0) * bs, rn = s.renang || 0, ka = (1 - sit) * (1 - rn) * bs, G = g * ka * (1 - ud), diam = (1 - g) * (1 - sit) * (1 - rn) * (1 - ud) * bs, f1 = s.ph * 2 * PI; R.nol();
   const kaki = [JALAN(s.ph), JALAN(s.ph + .5)], lr = r > 0 ? [LARI(s.ph), LARI(s.ph + .5)] : kaki, K = kaki.map((a, i) => a.map((v, j) => mix(v, lr[i][j], r) * G)), nf = s.napas === undefined ? sin(t * 1.55 + bb * 6) : (s.napas * 2 - 1) * (.5 + 2 * s.dalam), lh = (s.lelah || 0) * diam, jk = (s.jongkok || 0) * ka, cd = (s.condong || 0) * ka, mr = (s.miring || 0) * ka, gs = sin(t * .43 + bb * 9) * diam; // kaki[0] kiri, [1] kanan
   const ayun = cos(f1), goyang = -sin(f1 + .5); // ayun > 0: kaki kiri di depan
   R.put(0, (.03 * g + r * .13) * ka + rn * 1.42 + cd * .55 + jk * .16, -ayun * (.075 + .06 * r) * G, goyang * .045 * (1 - .4 * r) * G + gs * .045 + mr * .5); R.put(1, (.012 + r * .10) * ka - sit * .02 + nf * .006 + lh * .09 + jk * .15 + cd * .25, ayun * .07 * G, -goyang * .035 * G - gs * .055 + mr * .3); R.put(2, (-.02 + r * .06) * ka + sit * .16 - nf * .010 + lh * .10 + jk * .14 + cd * .2, ayun * (.085 + .12 * r) * G + (s.belok || 0) * .1, -goyang * .018 * G - gs * .03);
@@ -49,11 +49,15 @@ export function gaya(R, s) {
     const bk = Math.max(0, 1 - rn); R.put(b, (-aw * -1) * bk - ud * .5 + (.03 - nf * .004) * diam - jk * .30 - lh * .10, sd * (.12 * r * G - .10 * diam), sd * (.045 + .03 * G + .05 * r + ud * .55 + jk * .22 + nf * .005) * bk); R.put(b + 1, -(ek + jk * .35) * bk, sd * -.22 * bk, r * -sd * .10); R.put(b + 2, .05 * bk - .10 * r, sd * .05, -sd * .06 * bk); R.put(b + 3, 0, 0, sd * -(.10 + r * .95 + sit * 1.1));
     if (rn > .01) { const a = f1 * .5 + (i ? PI : 0); R.put(b, -(a % (2 * PI)) * rn, 0, sd * .12 * rn); R.put(b + 1, -(.25 + .7 * sat(sin(a))) * rn); }
   }
+  if (tj > .01) { const e = sin(t * 5.3) * .05; R.put(0, 1.34 * tj, e * tj, e * .6 * tj); R.put(1, -.16 * tj); R.put(2, -.20 * tj); R.put(3, -.38 * tj); R.put(4, -.42 * tj); for (const [h, sd] of [[13, 1], [17, -1]]) { R.put(h, (.18 + e * sd) * tj, 0, sd * .30 * tj); R.put(h + 1, (.72 + e) * tj); R.put(h + 2, .5 * tj); } }
+  if (py > .01) { const e = sin(t * 1.7) * .06; R.put(0, -.10 * py); R.put(3, .10 * py); for (const [h, sd] of [[13, 1], [17, -1]]) { R.put(h, (-.34 + e * sd) * py, 0, sd * .07 * py); R.put(h + 1, (.46 - e * sd) * py); R.put(h + 2, .42 * py); } }
   R.hitung();
   // telapak tidak menembus atau melayang: titik terendah kaki menapak tanah
-  if (rn < .99) { let y = 9; for (const h of [15, 19]) { const x = R.r[h].x; y = Math.min(y, R.titik(h, x, .0, -.070, T1).y, R.titik(h, x, .0, .080, T1).y, R.titik(h + 1, x, .0, .165, T1).y); } const lomp = r * G * .055 * Math.max(0, cos(f1 * 2 - 5.0)) , dy = (-y + lomp) * (1 - sit) * (1 - ud) * (1 - rn); R.akar.y += dy; } R.akar.x += -goyang * .014 * G + gs * .035; R.akar.z += sit * -.255; R.akar.y += sit * -.045 + ud * .02 + rn * .33; R.akar.z -= rn * .55;
+  if (rn < .99) { let y = 9; for (const h of [15, 19]) { const x = R.r[h].x; y = Math.min(y, R.titik(h, x, .0, -.070, T1).y, R.titik(h, x, .0, .080, T1).y, R.titik(h + 1, x, .0, .165, T1).y); } const lomp = r * G * .055 * Math.max(0, cos(f1 * 2 - 5.0)) , dy = (-y + lomp) * (1 - sit) * (1 - ud) * (1 - rn) * bs; R.akar.y += dy; } R.akar.x += -goyang * .014 * G + gs * .035; R.akar.z += sit * -.255; R.akar.y += sit * -.045 + ud * .02 + rn * .33; R.akar.z -= rn * .55;
   R.hitung();
   if (sit > .01) for (const i of [1, 0]) R.raih(i, X9.set(i ? .315 : -.315, 1.035, .235), H9.set(i ? .55 : -.55, -.7, -.35), sit);
+  if (tj > .01) for (const i of [1, 0]) { const d = i ? 1 : -1, w = sin(t * 6.1 + i * 2) * .025; R.raih(i, X9.set(d * .60, 1.02 + w, .66), H9.set(d, .1, -.35), tj); }
+  if (py > .01) for (const i of [1, 0]) { const d = i ? 1 : -1; R.raih(i, X9.set(d * .205, 1.84 - .30 * Math.max(0, d * (s.tarik || 0)), .03), H9.set(d, -.5, .35), py); }
   if (s.film > .01) { R.raih(0, X9.set(-.115, 1.40, .30), H9.set(-.35, -1, -.1), s.film); R.sk = s.film > .35 ? 1 : 0; R.put(4, -.02, -.1 * s.film); R.put(12, 0, 0, .5); R.hitung(9); }
   if (s.wave > .01) { R.raih(0, X9.set(-.30 + .10 * sin(t * 8.5), 1.79, .05), H9.set(-1, -.25, .05), s.wave); }
   return R;

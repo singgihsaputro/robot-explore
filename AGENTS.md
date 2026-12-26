@@ -68,6 +68,9 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Ragam mobil dan motor: ukuran, warna, peluang muncul, laju, setir | tabel `RAGAM` di `src/ragam.js`; bentuk mobil `src/mobil.js`, bentuk motor `src/roda2.js` |
 | Lalu lintas (menyetir sendiri, antre, terpental) / warga | `src/traffic.js` / `src/people.js` |
 | Mengambil alih kendaraan: ajakan naik, kemudi, benturan, klakson, turun, kamera | `src/ambil.js` (`P.stir` = yang sedang dikemudikan) |
+| Pesawat dan helikopter: jalur terbang, laju, cara mengemudi, parasut | `src/udara.js` (`WATAK` untuk sifat terbang); bentuk `src/pesawat.js`, kain `src/parasut.js`, gerak penerjun `payung` di `src/human.js` |
+| Kokpit dan layar instrumennya | `src/kokpit.js` (`UKUR` untuk tiap jenis, `lukis` untuk layarnya) |
+| Landasan, helipad, cat taxiway | `src/landas.js` |
 | Luar angkasa | `src/angkasa.js` |
 | Suara | `src/audio.js` (semua disintesis, tidak ada berkas suara) |
 | Tombol dan lembar Dukung pengembang | gambar: `QRIS` di `src/ui.js` (kosong = tombol tersembunyi), isi: `#dukung` di `index.html`. Jangan memasang QRIS yang belum disetujui pemilik repo |
@@ -87,6 +90,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 `player.js` (`SPEC`, `URUT`, `AKSI`, `mechs`, dan `WARGA` bila manusia) → `ui.js` (`SETK`, `SLOTK`, `PARTK`, `WARNA`, `KET`, `KISAH`, `BANTU`, `SENTUH`) → jurus di `jurus.js` (robot) atau objek `kuasa...` (pahlawan) → potret dengan `K=<nama> node tools/uji/jalan.js potret` disalin ke `assets/wajah/` → `KARAKTER` di `worker/index.js` → README dan `docs/GIM.md`.
 
 **Menambah ragam kendaraan.** Buat bentuknya sebagai satu fungsi di `mobil.js` atau `roda2.js` (roda lewat alat rodanya, supaya ikut berputar dan berbelok), daftarkan namanya, lalu tambah satu baris `R(...)` di `src/ragam.js`. Jumlah semua peluang `f` harus tetap 1. Kendaraan baru otomatis ikut lalu lintas dan bisa dikemudikan. Uji: `node tools/uji/semua.js ambil`.
+
+**Menambah pesawat.** Buat bentuknya di `src/pesawat.js` dengan `Rangka`, daftarkan di `PESAWAT` (letak lampu, pintu, cakram baling-baling), beri sifat terbang di `WATAK` dan letak mata di `UKUR` (`src/kokpit.js`), lalu taruh satu dengan `buat(...)` di `susun()` pada `src/udara.js`. Pesawat tidak boleh merusak gedung dan selalu terbang tanpa penumpang. Uji: `node tools/uji/semua.js udara`.
 
 **Mengubah shader.** Pakai `std(params, { key, vp, vn, vt, fp, fc, fr, fn, fe, fa }, uniforms)` dari `shared.js`. Setiap varian wajib punya `key` unik; kalau sama, Three.js memakai ulang program lama dan perubahan tidak terlihat. Kalau vertex berubah, ubah juga pasangan `depthOf(...)` supaya bayangannya ikut.
 
@@ -123,6 +128,8 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Air di darat butuh stensil.** Bahan tanah baru yang mendatar harus memakai `LUBANG` dari `src/kali.js`, kalau tidak kali tertutup lagi.
 - **`traffic.sekitar()` memakai kisi yang disusun sekali tiap frame.** Kendaraan yang baru dimasukkan ke `traffic.cars` baru terlihat olehnya pada frame berikutnya.
 - **Kendaraan yang dikemudikan pemain** (`c.st` 6) tidak punya ruas jalan (`c.e` null). Kode yang mengubah atau menghapus kendaraan harus memeriksanya; untuk melepaskan pemain pakai `RJ.ambil.lepas()` atau `RJ.ambil.pental(...)`.
+- **Bidang dekat kamera 0,6 m.** Benda yang harus lebih dekat dari itu, seperti panel kokpit, diperbesar dari titik mata (`SK` di `src/kokpit.js`) supaya tidak terpotong.
+- **Bahan bawaan Three.js** (`MeshStandardMaterial` polos) gagal digambar di adegan kota karena bayangannya memakai cara sendiri. Selalu lewat `std(...)`.
 - **Menara raksasa** di `megah.js` tersembunyi di Jakarta asal: `t.sem` benar dan `t.dead` benar. Jangan dihitung sebagai gedung roboh.
 - **Nilai NaN pada posisi atau yaw** menjalar ke suara dan kamera. Sebagian entri daftar teleport (`RJ.ui.tp`) tidak punya titik tuju, jadi periksa `tx` sebelum menghitung arah.
 - **Tombol huruf yang masih kosong** hanya O, Y, dan Z.

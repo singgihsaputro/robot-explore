@@ -68,6 +68,24 @@ Sebagai manusia, dekati mobil atau motor mana pun lalu tekan `F`. Pengemudinya t
 
 Sambil menyetir: `W` `S` gas, rem, mundur; `A` `D` belok; `Shift` ngebut; `Spasi` rem tangan; `Q` atau klik kiri klakson (orang di depan minggir); `E` jarak kamera; `F` turun. Kendaraan bisa penyok dan berasap, mendorong kendaraan lain, dan tercebur ke kali. Benturan keras saat naik motor membuat pemain terpental, lalu bangun lagi.
 
+## Pesawat dan helikopter
+
+Bandara Halim punya lalu lintas sendiri: jet didorong mundur truk kecil, taksi, menunggu landasan kosong, lepas landas, melintas di atas kota, lalu mendarat lagi. Pesawat baling-baling, pesawat latih, dan helikopter yang berpindah antar-helipad (Monas, GBK, Ancol, Halim, Blok M, PIK) ikut meramaikan. Semua pesawat terbang tanpa penumpang.
+
+Pesawat yang parkir bisa dipakai: tekan `F` di dekatnya. Yang selalu siap ada di apron selatan Halim, helipad Monas, dan landasan Pulau Panjang.
+
+| Pesawat | Laju penuh | Lepas landas |
+| --- | --- | --- |
+| Pesawat jet | 864 km/jam | 259 km/jam |
+| Pesawat baling-baling | 594 km/jam | 187 km/jam |
+| Pesawat kecil | 295 km/jam | 97 km/jam |
+| Helikopter | 281 km/jam | tegak lurus |
+
+- `W` `S` gas dan rem, `A` `D` belok, mouse mengarahkan hidung, `Shift` gas penuh, `Spasi` dan `X` naik turun. Pesawat bersayap naik sendiri begitu cukup kencang dan jatuh hidungnya kalau terlalu pelan.
+- `E` berganti kamera: dekat, jauh, lalu kokpit dengan layar sikap terbang dan peta yang hidup.
+- `F` di udara melompat keluar. `Spasi` membuka parasut merah putih, dan terbuka sendiri dekat tanah. Pesawatnya pulang sendiri.
+- Menabrak gedung membuat pesawat pecah menjadi asap dan pemain keluar dengan parasut. Gedungnya tidak rusak. Mendarat di laut membuat pesawat mengapung sebentar lalu tenggelam.
+
 ## Tombol
 
 | Tombol | Fungsi |
@@ -111,11 +129,12 @@ Pada Incursion, Bumi lain turun dan di sana ada Jakarta yang lain, lengkap denga
 
 ## Tempat
 
-Menu teleport (`B`) memuat 33 tempat ikonik dan 12 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
+Menu teleport (`B`) memuat 36 tempat ikonik dan 13 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
 
 - **Pusat**: Bundaran HI, Hotel Indonesia, Grand Indonesia, Plaza Indonesia, Dukuh Atas, Monas, Istiqlal, Katedral
 - **Selatan**: SCBD, Blok M (Plaza, Pasaraya, Square, Taman Literasi), GBK, DPR/MPR, Pancoran, One Belpark
 - **Utara**: Kota Tua, PIK (gerbang pecinan dan pantai), JIS
+- **Timur**: Bandara Halim dengan landasan, taxiway, dan dua apron
 - **Kepulauan Seribu**: Tidung, Pramuka, Untung Jawa, Pari, Bidadari, Harapan, Sepa, Sebira
 
 ![Kota Tua](gambar/kota-tua.jpg)

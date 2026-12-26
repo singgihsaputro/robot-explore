@@ -28,7 +28,7 @@ export class Ambil {
   /** dipanggil tiap frame saat pemain berjalan kaki sebagai warga */
   pandu(dt) { if ((this.t -= dt) > 0) return; this.t = .12; this.dekat = this.P.sakti || this.P.m.ub ? null : this.cari(); }
   /** tombol F: naik, turun, atau memanggil motor sendiri */
-  tombol() { const P = this.P; if (P.stir) return this.minta(); this.dekat = this.cari(); if (this.dekat) return this.naik(this.dekat); if (P.mode === 'swim') return; this.panggil(); }
+  tombol() { const P = this.P; if (P.stir) return this.minta(); this.dekat = this.cari(); if (this.dekat) return this.naik(this.dekat); if (P.mode === 'swim' || P.pay || P.mode === 'air' && P.pos.y - (P.floor ?? 0) > 3) return; this.panggil(); }
   /** motor milik sendiri muncul di tempat pemain berdiri */
   panggil() {
     const P = this.P, T = P.traffic, g = RAGAM.findIndex((r) => r.n === 'v_matic'), k = new THREE.Color(P.m.pal[0]).multiplyScalar(.9); T.cars = T.cars.filter((c) => !c.milik || c.st === 6); const c = { e: null, s: 0, dir: 1, k: 5, g, L: 0, ln: 1, of: 0, col: [k.r, k.g, k.b], jk: [.5, .5, .5], x: P.pos.x, y: P.pos.y, z: P.pos.z, a: P.yaw, v: 0, top: 10, st: 4, t: 0, px: 0, pz: 0, pt: 0, sr: 0, rm: 0, rs: 0, seed: Math.random(), nk: 0, mc: 0, milik: 1 }; T.cars.push(c); this.naik(c, 1);
@@ -42,7 +42,7 @@ export class Ambil {
   /** pengemudi atau penumpang keluar dan berjalan ke pinggir; sisi 1 = pintu kanan */
   turunkan(c, sisi = 1, maju = .2) { const L = this.G.ppl, e = c.e || this.jalanDekat(c); if (!e) return; const r = RAGAM[c.g], [fx, fz] = arah(c), s = (r.w + .55) * sisi, x = c.x - fz * s + fx * maju, z = c.z + fx * s + fz * maju, o = {}; let S = c.s ?? 0; if (!c.e) S = e.S; const q = L.add({ e: c.e || e.e, s: clamp(S, 0, (c.e || e.e).len), side: 1, x, y: c.y, z, a: c.a, st: 0, pn: 0 }); if (!q) return; this.P.traffic.at(q.e, q.s, o); q.side = (x - o.x) * o.dz - (z - o.z) * o.dx > 0 ? 1 : -1; L.rejoin(q); }
   /** ruas jalan terdekat dari sebuah titik: { e, S } */
-  jalanDekat(c) { const T = this.P.traffic; let b = null, bd = 1600; for (const L of T.E.values()) for (const e of L) for (let i = 0; i < e.n; i++) { const d = (e.p[i * 3] - c.x) ** 2 + (e.p[i * 3 + 2] - c.z) ** 2; if (d < bd) { bd = d; b = { e, S: e.c[i] }; } } return b; }
+  jalanDekat(c, jr = 40) { const T = this.P.traffic; let b = null, bd = jr * jr; for (const L of T.E.values()) for (const e of L) for (let i = 0; i < e.n; i++) { const d = (e.p[i * 3] - c.x) ** 2 + (e.p[i * 3 + 2] - c.z) ** 2; if (d < bd) { bd = d; b = { e, S: e.c[i] }; } } return b; }
   /** pemain minta turun: kendaraan mengerem dulu kalau masih melaju */
   minta() { const P = this.P, k = P.stir; if (k.sumber) return k.sumber.minta(P, k); if (this.masuk > 0) return; if (Math.abs(k.f) < 4 || k.udara) this.turun(); else this.akhiri = 1; }
   /** titik kosong di samping kendaraan untuk berdiri */
@@ -60,7 +60,7 @@ export class Ambil {
   /** teleport sambil mengemudi: kendaraannya ikut */
   pindah() { const P = this.P, c = P.stir; if (c.sumber) { c.sumber.pindah(P, c); return; } Object.assign(c, { x: P.pos.x, y: Math.max(0, P.city.ground(P.pos.x, P.pos.z)), z: P.pos.z, a: P.yaw, vx: 0, vz: 0, vy: 0, f: 0, v: 0, wy: 0, kd: 0, udara: 0, yl: undefined, px: 0, pz: 0, pj: 0 }); P.ride = c.k === 5 || c.k === 4; P.mode = 'ground'; this.masuk = 0; if (!P.traffic.cars.includes(c)) P.traffic.cars.push(c); }
   /** tombol saat mengemudi; benar bila sudah ditangani */
-  kunci(k) { const P = this.P; if (k === 'f') { this.minta(); return true; } if (k === 'q' || k === 'lmb') { this.klakson(); return true; } if (k === 'e') { P.km = ((P.km || 0) + 1) % 2; this.G.sfx.play('klik'); return true; } return k === 'j' || k === 'k'; }
+  kunci(k) { const P = this.P; if (k === 'f') { this.minta(); return true; } if (k === 'q' || k === 'lmb') { this.klakson(); return true; } if (k === 'e') { P.km = ((P.km || 0) + 1) % (P.stir.sumber?.kokpit ? 3 : 2); this.G.sfx.play('klik'); return true; } return k === 'j' || k === 'k'; }
   /** klakson: orang di depan minggir, kendaraan di depan bergerak kalau bisa */
   klakson() { const P = this.P, c = P.stir, G = this.G; if (c.sumber) { c.sumber.klakson?.(P, c); return; } G.sfx.klakson(this.nada, RAGAM[c.g].k); const [Fx, Fz] = arah(c); for (const q of G.ppl.L) { const dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz); if (d < 22 && q.st < 2 && dx * Fx + dz * Fz > 0 && Math.abs(dx * Fz - dz * Fx) < 4 + d * .12) { q.pn = 3 + rnd(2); q.re = rnd(.3); } } P.traffic.sekitar(c.x + Fx * 14, c.z + Fz * 14, 16, (b) => { if (!b.st && b.v < 1.5) { b.nk = Math.max(b.nk, 1.6); b.mc += 1.6; } }); }
   /** pindah dunia, ganti karakter, atau berubah wujud: lepaskan kendaraan tanpa gerakan */

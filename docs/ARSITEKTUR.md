@@ -11,6 +11,8 @@ index.html → main.js (Game = window.RJ)
               │            └─ 2 Web Worker (worker.js) menyusun geometri petak dan menara rinci
               ├─ P        pemain, serangan, kamera  (jurus.js, kendara.js, pahlawan.js, human.js)
               ├─ ambil    mengemudi kendaraan orang (ambil.js, kejar() untuk kameranya)
+              ├─ udara    pesawat, helikopter, parasut (udara.js, kokpit.js)
+              ├─ armada   gambar pesawat dan kapal, lampu kelip (armada.js)
               ├─ bc       simulasi bencana          (bencana.js, akhir.js)
               ├─ sb       Jakarta satunya           (seberang.js)
               ├─ ang      luar angkasa              (angkasa.js)
@@ -26,7 +28,7 @@ Layar yang sedang tampil ada di `RJ.state`: `load play pause kar tele sim akibat
 2. Bila di luar angkasa, `ang` menggambar sendiri dan frame selesai di sini
 3. `bc.update` simulasi, `sb.update` Jakarta satunya
 4. `city.update` memuat dan membuang petak, menjalankan kejadian runtuh
-5. `traffic`, `ppl`, `sea`, `fx`
+5. `traffic`, `ppl`, `sea`, `fx`, `udara`
 6. `env.update` lalu `env.render`
 7. `ui.update`, `sfx.update`
 
@@ -48,6 +50,21 @@ Keadaan kendaraan ada di `c.st`:
 | 7 | Tergeser karena ditabrak, melambat, lalu menjadi 3 atau 4 |
 
 `src/ambil.js` memegang nomor 6: gas, rem, cengkeram ban, suspensi, lompatan di tanjakan, benturan dengan dinding (`city.push`), rumah, pohon, dan kendaraan lain (`traffic.tumpuk` memberi dalam dan arah dorongnya). Satu langkah dibagi menjadi beberapa bagian saat melaju kencang supaya tidak menembus dinding.
+
+## Pesawat
+
+| Berkas | Isi |
+| --- | --- |
+| `src/landas.js` | Letak landasan (`LANDAS`), helipad (`PAD`), dan cat jalurnya. `dariLandas(L, s, l)` mengubah meter di sepanjang dan samping landasan menjadi x, z; `keLandas` sebaliknya. Tanpa Three.js karena dipakai pekerja latar |
+| `src/pesawat.js` | Bentuk pesawat dan truk pendorong, disusun dengan `Rangka` dari `armada.js` |
+| `src/armada.js` | Kumpulan gambar ber-instance. `daftar` mendaftarkan bentuk, `taruh` menaruh satu tiap frame, `selesai` mengirim ke layar. Bentuk baru dibuat saat pertama dibutuhkan. Baling-baling, roda, sirip, dan kemudi digerakkan di vertex shader lewat `GERAK`. `Kelip` menggambar semua lampu kecil dalam satu panggilan |
+| `src/udara.js` | Lalu lintas dan cara terbang. Tiap pesawat punya `st`, dan metode `s_<st>` menjalankannya |
+| `src/kokpit.js` | Panel, tiang jendela, kemudi, dan dua layar instrumen untuk kamera kokpit |
+| `src/parasut.js` | Kain dan tali parasut |
+
+Urutan `st` pesawat bersayap: `parkir`, `dorong`, `taksi`, `lepas`, `naik`, `jelajah`, `final`, `gulir`, `taksi`, `parkir`. Yang jauh dari pemain menjadi `lewat` dan muncul lagi dari jalur `DATANG`. Helikopter bergantian `diam` dan `lintas`. Selain itu ada `pemain`, `tinggal`, `jatuh`, `rongsok`, dan `tenggelam`. `sibuk()` menjaga landasan hanya dipakai satu pesawat; yang akan mendarat berputar lagi kalau landasannya belum kosong.
+
+**Membuat jenis kendaraan lain bisa diambil alih**: masukkan objek ke `ambil.sumber` dengan `cari(P)` (mengembalikan `{ k, jr }`), `naik(P, k)`, `minta(P, k)`, `jalan(P, k, dt)`, `lepas(P, k)`, dan `pindah(P, k)`. `k` perlu `x`, `y`, `z`, `nama`, `sumber`, dan `aksi` (kunci di `AKSI`). Supaya ikut padat dan kena ledakan, masukkan juga ke `sea.lain` dengan `dorong` dan `kena`.
 
 ## Kota
 
@@ -248,6 +265,8 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 | `bencana.js` | `J=gempa,...` mulai, hentikan, laporan, pulihkan |
 | `seberang.js` | `B=1..4` menyeberang, kerusakan terpisah, tabrakan |
 | `teleport.js` | Kamera tidak menempel setelah teleport |
+| `ambil.js` | Mengambil alih mobil dan motor, menabrak, tercebur |
+| `udara.js` | Lalu lintas udara, terbang, mendarat, parasut, jatuh ke laut |
 | `kinerja.js` | Waktu CPU per frame |
 | `dokumen.js` | Nama berkas dan fungsi di dokumen masih ada di kode |
 | `foto.js`, `potret.js` | Membuat gambar, bukan uji |

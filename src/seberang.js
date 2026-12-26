@@ -36,13 +36,13 @@ export class Seberang {
 
   /** menembus selaput: atas jadi bawah */
   lewat() {
-    const { P, env, city: C, fx, sfx, ui, traffic, ppl, bc } = this.G, c = P.cam, H = this.H; bc.batal(); this.sem ^= 1; C.semesta(this.sem); this.mat.uniforms.uR.value.set(P.pos.x, P.pos.z, U.uTime.value, 0); P.pos.y = Math.min(H - P.pos.y, H / 2 - 1.5); P.vel.y = -Math.abs(P.vel.y); if (c.t) c.t.y = H - c.t.y; c.pitch = clamp(-c.pitch, .1, .9); if (P.pit) P.pit = -Math.abs(P.pit); P.py = undefined; P.lepas(); P.q = null;
+    const { P, env, city: C, fx, sfx, ui, traffic, ppl, bc } = this.G, c = P.cam, H = this.H; bc.batal(); this.sem ^= 1; C.semesta(this.sem); this.mat.uniforms.uR.value.set(P.pos.x, P.pos.z, U.uTime.value, 0); P.pos.y = Math.min(H - P.pos.y, H / 2 - 1.5); P.vel.y = -Math.abs(P.vel.y); if (c.t) c.t.y = H - c.t.y; c.pitch = clamp(-c.pitch, .1, .9); if (P.pit) P.pit = -Math.abs(P.pit); P.py = undefined; P.lepas(); P.q = null; if (P.stir?.sumber) { const o = P.stir; o.y = P.pos.y; o.vy = -Math.abs(o.vy || 0); o.pt = -Math.abs(o.pt || 0); }
     this.rol = PI * (Math.random() < .5 ? -1 : 1); this.jeda = 2.6; this.tahan = 1; env.silau = 1.1; env.silauL = 1.9; P.shake = Math.max(P.shake, 1); sfx.play('sonik', 0, .8); sfx.play('erang', 0, .7); fx.bersih(); traffic.cars = traffic.cars.filter((c) => c.st === 6); ppl.tenang(); document.body.classList.toggle('sem', !!this.sem); env.envT = -1; env.mark(); ui.simbar(); ui.toast(this.sem ? 'Jakarta di seberang' : 'Kembali ke Jakarta kita', this.sem ? 'Kota yang sama dari Bumi satunya. Kota kita sekarang ada di atasmu' : 'Kota di seberang masih ada di atasmu', 1); this.G.once?.('sem', 9999, () => {});
   }
   /** tombol U: diangkat menembus selaput lalu diturunkan di kota satunya */
   naik() {
     const { P, ui, sfx } = this.G; if (this.lf) return; if (!this.on) { ui.toast('Belum ada kota di seberang', 'Jalankan simulasi Incursion: Kota di seberang'); return; } if (!this.dekat) { ui.toast('Kotanya masih terlalu jauh', 'Tunggu sampai lebih dekat'); return; }
-    P.ride = false; this.lf = { f: 0, t: 0, y0: P.pos.y, T: 4.4, cp: P.cam.pitch, x: P.pos.x, z: P.pos.z }; sfx.play('erang', 0, .5); ui.toast(this.sem ? 'Pulang ke Jakarta kita' : 'Naik ke kota di seberang', '', 1);
+    this.G.ambil.lepas(); P.ride = false; this.lf = { f: 0, t: 0, y0: P.pos.y, T: 4.4, cp: P.cam.pitch, x: P.pos.x, z: P.pos.z }; sfx.play('erang', 0, .5); ui.toast(this.sem ? 'Pulang ke Jakarta kita' : 'Naik ke kota di seberang', '', 1);
   }
   angkat(dt) {
     const L = this.lf, { P, fx, city: C, env } = this.G, c = P.cam, M = this.H / 2; L.t += dt; const u = Math.min(1, L.t / L.T); P.vel.set(0, 0, 0); if (P.mode === 'ground' || P.mode === 'swim') P.mode = 'air'; P.airT = 0; P.aman = 1; if (P.laju) P.laju = Math.min(P.laju, 60); P.beamT = 0;
