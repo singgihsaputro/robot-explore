@@ -19,7 +19,7 @@ import { PAVING } from './lantai.js';
 import { selMenara, siapkanDek, Dek } from './padat.js';
 
 const V3 = THREE.Vector3, NB = 32768;             // slot status bangunan
-const HOLY = 7, KOSONG = {};
+const HOLY = 7, GLASS = 0, MALL = 5, KOSONG = {};
 /** alas gedung dan faktor tinggi dunia seberang dalam satu angka (dibaca lagi di cityshader.js) */
 const sandi = (b, k) => k > 1 ? b + 1000 * Math.round(k * 100) : b;
 export class City {
@@ -390,6 +390,11 @@ export class City {
     this.polysNear(p.x, p.z, r, (q, X, Z, T) => { const H = q.H ?? q.h; if (p.y > H + r || p.y < q.b - r) return; if (!City.inP(q.p, X, Z)) { let bd = 1e9; const P = q.p; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], s = clamp(((X - a[0]) * dx + (Z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); bd = Math.min(bd, Math.hypot(X - a[0] - dx * s, Z - a[1] - dz * s)); } if (bd > r) return; }
       if (q.s === HOLY) { res.holy = true; return; } if (!T) { q.touch = 1; if (q.mesh) { const n = this.hitPan(q.mesh, q.mesh.position, p, r, k, D); res.pan += n; if (n) q.selB = 1; } else (q.hits ||= []).push([p.clone(), r, k, D.clone()]); } q.hp -= 100 * k * (o.dmg || 1); res.hit = q; if (T) this.save(T).hp[T.polys.indexOf(q)] = q.hp; if (q.hp <= 0) { this.fall(q, T, D, p); res.fall.push(q); } });
     if (res.h || res.pan || res.tb) this.env.mark(res.h || res.pan ? 3.2 : 1.8); this.on.blast?.(res, r, k); return res;
+  }
+  /** apakah dinding bangunan q di titik (x, y, z) berupa kaca: gaya panel terdekat, karena lantai dasar sering berbeda dari badan gedungnya */
+  kaca(q, x, y, z) {
+    if (!q || q.s === undefined) return false; let s = q.s; const m = q.mesh, S = m?.geometry.attributes.aSty; if (S && m.pan) { const P = m.pan, X = x - m.position.x, Z = z - m.position.z; let bd = 60; for (let i = 0; i < P.length; i += 6) { const d = ((P[i] - X) ** 2 + (P[i + 2] - Z) ** 2) * .4 + (P[i + 1] - y) ** 2 * 1.5; if (d < bd) { const g = S.array[P[i + 3] * 4]; if (g < 24 || g > 24 && g < 33) { bd = d; s = g; } } } }
+    return s === GLASS || s === MALL && y < 4.3;
   }
   /** lepas panel dalam radius r; panel di cincin luar retak dan hangus (aRel.x negatif = tingkat rusak) */
   hitPan(m, org, p, r, k, D, polys, only) {

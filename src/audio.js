@@ -67,6 +67,7 @@ export class Sfx {
     else if (n === 'isi') { this.tone(1.5, 'sawtooth', 55, 440, .16 * a, { a: 1.2 }); this.tone(1.5, 'sine', 110, 1320, .10 * a, { a: 1.2 }); this.noise(1.45, 'bandpass', 300, 5200, .24 * a, { q: 3, a: 1.2 }); }
     else if (n === 'meriam') { this.tone(1.6, 'sine', 135, 18, 1.3 * a); this.noise(.16, 'highpass', 3600, 1200, 1 * a); this.noise(2.4, 'lowpass', 2600, 50, 1.2 * a, { rv: 1 }); this.tone(.5, 'sawtooth', 700, 60, .3 * a); }
     else if (n === 'bilah') { this.noise(.3, 'bandpass', 900, 5200, .34 * a, { q: 2.4, a: .08 }); this.tone(.4, 'sine', 1900, 2600, .03 * a, { at: .1 }); }
+    else if (n === 'seret') { if (this.lim(n, .09)) return; this.noise(.24, 'bandpass', 1500 + Math.random() * 600, 760, .24 * a, { q: 2.6 }); this.noise(.28, 'lowpass', 430, 150, .34 * a); }
     else if (n === 'gerinda') { this.tone(.75, 'sawtooth', 150, 620, .09 * a, { a: .1 }); this.noise(.75, 'bandpass', 2400, 5200, .3 * a, { q: 3, a: .12 }); }
     else if (n === 'gigi') { if (this.lim(n, .25)) return; this.noise(.12, 'bandpass', 900, 260, .26 * a, { q: 1.2 }); this.tone(.1, 'square', 96, 52, .07 * a); }
     else if (n === 'decit') { if (this.lim(n, .13)) return; this.noise(.24, 'bandpass', rnd(900, 1250), 780, .16 * a, { q: 9, a: .04 }); }

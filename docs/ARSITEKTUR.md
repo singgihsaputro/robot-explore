@@ -31,7 +31,7 @@ Layar yang sedang tampil ada di `RJ.state`: `load play pause kar tele sim akibat
 3. `bc.update` simulasi, `sb.update` Jakarta satunya
 4. `city.update` memuat dan membuang petak, menjalankan kejadian runtuh
 5. `traffic`, `ppl`, `sea`, `fx`, `udara`, `laut`
-6. `env.update` lalu `env.render`
+6. `env.update` lalu `env.render` (adegan utama, bayangan sudut, lapisan debu, pantulan layar, pendar, mata, lalu gabungan akhir)
 7. `ui.update`, `sfx.update`
 
 ## Kendaraan
@@ -183,6 +183,21 @@ Peta langit yang sama punya kanal keempat. Siang hari isinya bagian tanah yang t
 - `fx.decal(...)`: satu jejak saja (telapak, ban, retak tanpa lempeng).
 - `city.bahan(x, z, jari)` memberi tahu bahan tanah di suatu titik (trotoar, aspal, rumput, beton) dari segitiga jalan yang sama dengan yang digambar, supaya permukaan lempeng cocok dengan sekitarnya.
 - Jejak dan lempeng tersimpan melingkar; yang tertua memudar saat tempatnya hampir dipakai lagi.
+
+## Debu, asap, dan bekas benturan
+
+Semua partikel (debu, asap, api, percikan, buih, uap, kilat) tinggal di satu penyangga melingkar yang ditambah lewat `fx.add(...)` dan digerakkan sepenuhnya di GPU. `src/asap.js` menggambarnya dengan dua cara:
+
+- **Kualitas sedang dan tinggi**: partikel lembut digambar ke lapisan sendiri setengah resolusi (`LapisAsap`, `env.asap`) yang membaca kedalaman adegan. Tepinya memudar di tanah, dinding, dan badan robot, dan ledakan besar tidak lagi mengisi layar berulang kali dalam resolusi penuh. `mFin` memperbesarnya mengikuti tepi benda (`naikAsap`), dan pantulan layar, pendar, serta penyesuaian mata ikut melihatnya. Percikan, buih, dan kilat yang kecil tetap digambar tajam di adegan utama. Lapisan ini tidak digambar sama sekali saat tidak ada partikel hidup (`asap.sampai`).
+- **Kualitas rendah**: semuanya langsung di adegan utama, tanpa kedalaman.
+
+Terangnya mengikuti tempatnya: matahari lewat peta bayangan (`teduh`), langit yang terlihat dan pantulan tanah (`langit`), lampu kota (`kotaMalam`), kilat, dan senter pemain. Warna debu dari `fx.dust` dan `fx.cincin` diambil dari permukaan yang terinjak (`fx.tanah`, tabel `DEBU`); di tanah basah yang muncul cipratan air.
+
+Benturan memakai tiga alat di `src/fx.js`:
+
+- `fx.beling(x, y, z, n, v, s, R, d)`: pecahan kaca yang melayang, memantul sekali, lalu tergeletak dan berkilau selama `UMUR_KACA` detik.
+- `fx.chunks(x, y, z, n, v, s)`: bongkahan beton dan bata (`bongkah`) dengan muka patah dan sisa plester.
+- `fx.bentur(p, n, k, s, h)`: gabungannya untuk satu titik di dinding, ditambah bekas yang menempel (`KACA` atau `GOMPAL` di `src/bekas.js`). `h` hasil `city.push`: `city.kaca` memakainya untuk mencari panel terdekat dan memutuskan kaca atau tembok, dan bekasnya digeser supaya tidak melewati ujung dinding. Dipakai robot yang membentur pelan atau menyerempet (`senggol` di `src/player.js`), pahlawan, mobil balap, dan kendaraan yang dikemudikan.
 
 ## Angin dan cuaca
 
@@ -358,6 +373,7 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 | `konser.js` | Konser GBK: penonton, penampil, senjata dititipkan, naik ke tribun, bubar saat diserang; `K=gatot` untuk robot |
 | `lampu.js` | Cahaya malam: lampu jalan menerangi aspal, padam saat roboh dan saat siang, senja berangsur, lampu taman dan tiang sorot tidak di jalan, air, atau gedung |
 | `mata.js` | Penyesuaian terang: mati di hangar, bertahap saat gelap mendadak, langsung pas sesudah teleport, tempat teduh dibuka |
+| `asap.js` | Debu dan benturan: lapisan debu hanya hidup selama ada debu, warna debu menurut tanah, cipratan saat basah, kaca dan bekas di dinding, kualitas rendah |
 | `iklan.js` | Videotron: jumlah, letak yang aman, ajakan pasang iklan, rusak, padam, pulih; `LIHAT=1` mencetak tiap letak |
 | `dukung.js` | Lembar Dukung pengembang; `ASLI=1` memeriksa gambar yang benar-benar terpasang |
 | `zoom.js` | Halaman tidak bisa membesar di HP dan desktop |

@@ -44,7 +44,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Senjata warga: laju, peluru, panas, granat, roket, jurus pedang | `DATA` dan `JURUS` di `src/senjata.js`; bentuk dan bahan `src/alat.js`; lubang, retak kaca, jelaga, sayatan di dinding `src/bekas.js` |
 | Kekuatan pahlawan | objek `kuasa...` di `src/trio.js` dan `src/guntur.js`; `kuasa` di `src/candrasa.js` (pedang rembulan) dan `src/lesus.js` (pusaran, bayangan, angin) |
 | Jet dan mobil (wujud kendaraan) | `src/kendara.js` |
-| Efek ledakan, debu, api, petir | `src/fx.js`, `src/awan.js` (awan volumetrik) |
+| Efek ledakan, debu, api, petir | `src/fx.js`, `src/awan.js` (awan volumetrik); cara debu dan asap digambar dan diterangi: `src/asap.js`; warna debu tiap permukaan: `DEBU` di `src/fx.js` |
+| Pecahan kaca, bongkahan beton, bekas benturan di dinding | `beling`, `chunks`, `bentur` di `src/fx.js`; gambar bekasnya `src/bekas.js`; robot yang menyerempet: `senggol` di `src/player.js` |
 | Retakan tanah, lempeng yang terangkat, jejak kaki | `src/retak.js`; pemicunya `retakan`, `belah`, `decal` di `src/fx.js` |
 | Bentuk robot | `src/mech.js`, `karvanth.js`, `suluhan.js`, `cakrabayu.js`, `kalageni.js`, `waluku.js`; alat bentuknya `rakit.js` dan `ubah.js` |
 | Tubuh, wajah, rambut, baju manusia | bentuk: `src/tubuh.js`, `wajah.js`; bahan kulit dan kain: `BAHAN` dan `KAIN` di `src/human.js`; dipahat di pekerja latar lewat `pahat.js` |

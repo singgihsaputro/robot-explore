@@ -1,6 +1,7 @@
 // Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses.
 import * as THREE from 'three';
 import { Mata, MATA } from './mata.js';
+import { LapisAsap, NAIK } from './asap.js';
 import { Bayang } from './bayang.js';
 import { angin } from './angin.js';
 import { U, UNI, NOISE, SKYF, SEA, clamp, lerp, damp, makeNoise, sstep } from './shared.js';
@@ -143,8 +144,8 @@ export class Env {
         if(sun.w>.01){vec2 d=(sun.xy-vUv);float w=1.;for(int i=0;i<14;i++){vec2 u=vUv+d*(float(i)+n)/14.;w=1.-float(i)/18.;ry+=step(1.,texture2D(tD,clamp(u,.001,.999)).x)*w*smoothstep(.55,.0,length((u-sun.xy)*vec2(R.x/R.y,1.)));}ry*=sun.w/14.;}
         gl_FragColor=vec4(ao,ry,0.,1.);}`);
     // Pantulan layar: aspal basah, genangan, dan kaca gedung yang dekat. Yang tidak tampak di layar diisi pantulan gedung dari peta atap, jadi tidak terpotong di tepi.
-    this.mSR = M({ ...U, tD: t(), t: t(), R: v2(), pI: { value: new THREE.Matrix4() }, P: { value: new THREE.Matrix4() }, V: { value: new THREE.Matrix4() }, vI: { value: new THREE.Matrix4() } }, UNI + NOISE + SKYF + PANTUL + AIR_JALAN + RIAK + /* glsl */`
-      varying vec2 vUv;uniform sampler2D tD,t;uniform vec2 R;uniform mat4 pI,P,V,vI;
+    this.asap = new LapisAsap(); const as = this.asap.u; this.mSR = M({ ...U, tP: as.tP, uAsap: as.uAsap, tD: t(), t: t(), R: v2(), pI: { value: new THREE.Matrix4() }, P: { value: new THREE.Matrix4() }, V: { value: new THREE.Matrix4() }, vI: { value: new THREE.Matrix4() } }, UNI + NOISE + SKYF + PANTUL + AIR_JALAN + RIAK + /* glsl */`
+      varying vec2 vUv;uniform sampler2D tD,t,tP;uniform float uAsap;uniform vec2 R;uniform mat4 pI,P,V,vI;
       vec3 vp(vec2 u){float z=texture2D(tD,u).x;vec4 p=pI*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
       void main(){gl_FragColor=vec4(0.);float z0=texture2D(tD,vUv).x;if(z0>=1.)return;vec3 p=vp(vUv);if(-p.z>700.)return;
         // kemiringan dari tetangga yang kedalamannya paling dekat, supaya tepi benda tetap bersih
@@ -158,17 +159,17 @@ export class Env {
         float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=.35*(1.+jt),h=0.;vec2 u=vUv;vec3 a=p,b=p;
         for(int i=0;i<26;i++){a=b;b=p+d*s;s*=1.29;vec4 c=P*vec4(b,1.);if(c.w<.1)break;u=c.xy/c.w*.5+.5;if(min(u.x,u.y)<0.||max(u.x,u.y)>1.)break;float zs=vp(u).z,df=zs-b.z;if(df>(tanah?0.:.03-b.z*.0015)&&df<s*.75+.6){for(int k=0;k<5;k++){vec3 m=(a+b)*.5;vec4 f=P*vec4(m,1.);vec2 v=f.xy/f.w*.5+.5;if(vp(v).z>m.z){b=m;u=v;}else a=m;}h=1.;break;}}
         if(h<.5&&!tanah)return;
-        vec3 cr=vec3(0.);float ed=0.;if(h>.5){float bl=lb*min(1.,length(b-p)/22.);for(int k=0;k<5;k++){float o=(float(k)-2.+jt-.5)*.5;cr+=min(texture2D(t,clamp(u+vec2(o*bl*.16,o*bl),.002,.998)).rgb,vec3(7.));}cr*=.2;vec2 e=smoothstep(vec2(0.),vec2(.16,.10),u)*smoothstep(vec2(0.),vec2(.16,.30),1.-u);ed=e.x*e.y;}
+        vec3 cr=vec3(0.);float ed=0.;if(h>.5){float bl=lb*min(1.,length(b-p)/22.);for(int k=0;k<5;k++){float o=(float(k)-2.+jt-.5)*.5;cr+=min(texture2D(t,clamp(u+vec2(o*bl*.16,o*bl),.002,.998)).rgb,vec3(7.));}cr*=.2;if(uAsap>.5){vec4 q=texture2D(tP,u);cr=cr*(1.-q.a)+min(q.rgb,vec3(7.));}vec2 e=smoothstep(vec2(0.),vec2(.16,.10),u)*smoothstep(vec2(0.),vec2(.16,.30),1.-u);ed=e.x*e.y;}
         float A;if(tanah){A=min(1.,F*K*max(uWet*mix(.60,1.5,pu),mix(.18,.85,pu)*uNight*smoothstep(.25,.55,uNight))*smoothstep(700.,380.,-p.z));if(A<.004)return;
           if(ed<.99){vec3 dw=(vI*vec4(d,0.)).xyz;dw.y=abs(dw.y);vec4 kp=kotaPantul(w+vec3(0.,.4,0.),dw,mix(.07,.02,pu));cr=mix(mix(skyBase(dw)*.8,kp.rgb,kp.a),cr,ed);}}
         else A=min(.95,F*K*ed);
         gl_FragColor=vec4(cr*A,A);}`);
-    this.mDn = M({ t: t(), e: v2(), th: { value: 0 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float th;vec3 s(vec2 o){vec3 c=min(texture2D(t,vUv+o*e).rgb,vec3(24.));if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.2,l);}return c;}
+    this.mDn = M({ t: t(), e: v2(), th: { value: 0 }, tP: as.tP, ap: { value: 0 } }, `varying vec2 vUv;uniform sampler2D t,tP;uniform vec2 e;uniform float th,ap;vec3 s(vec2 o){vec3 c=min(texture2D(t,vUv+o*e).rgb,vec3(24.));if(ap>.5){vec4 q=texture2D(tP,vUv+o*e);c=c*(1.-q.a)+min(q.rgb,vec3(24.));}if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.2,l);}return c;}
       void main(){vec3 c=s(vec2(0.))*.25+(s(vec2(1,1))+s(vec2(-1,1))+s(vec2(1,-1))+s(vec2(-1,-1)))*.125+(s(vec2(2,0))+s(vec2(-2,0))+s(vec2(0,2))+s(vec2(0,-2)))*.0625;gl_FragColor=vec4(c,1.);}`);
     this.mUp = M({ t: t(), e: v2(), k: { value: 1 } }, `varying vec2 vUv;uniform sampler2D t;uniform vec2 e;uniform float k;void main(){vec3 c=texture2D(t,vUv).rgb*.25;for(int i=0;i<4;i++){float x=float(i&1)*2.-1.,y=float(i>>1)*2.-1.;c+=texture2D(t,vUv+e*vec2(x,y)).rgb*.125+texture2D(t,vUv+e*vec2(x,y)*vec2(float(i==0||i==3),float(i==1||i==2))*1.4).rgb*.0625;}gl_FragColor=vec4(c*k,1.);}`, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
     this.mLangit = M({ uAtap: U.uAtap, uAtapP: U.uAtapP, uLangit: U.uLangit, uSunDir: U.uSunDir, uLmp: U.uLmp }, LANGIT_FS);
-    this.mata = new Mata(M); this.mFin = M({ ...this.mata.u, aa: { value: 0 }, tajam: { value: 0 }, t: t(), tB: t(), tA: t(), tD: t(), tS: t(), sr: { value: 0 }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, nz: U.uNoise, ex: { value: 1 }, aoK: { value: 1 }, ray: { value: new THREE.Vector3() }, sp: { value: 0 }, un: U.uUnder, wet: U.uWet, T: U.uTime, R: v2(), hurt: { value: 0 }, sl: { value: 0 }, night: U.uNight }, /* glsl */`
-      varying vec2 vUv;uniform sampler2D t,tB,tA,tD,nz,tS;uniform float sr,sl;${MATA}uniform vec4 sh[3];uniform float ex,aoK,sp,un,wet,T,hurt,night;uniform vec3 ray;uniform vec2 R;
+    this.mata = new Mata(M, as); this.mFin = M({ ...this.mata.u, tP: as.tP, tPd: as.tPd, uAsap: as.uAsap, uPz: as.uPz, aa: { value: 0 }, tajam: { value: 0 }, t: t(), tB: t(), tA: t(), tD: t(), tS: t(), sr: { value: 0 }, sh: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, nz: U.uNoise, ex: { value: 1 }, aoK: { value: 1 }, ray: { value: new THREE.Vector3() }, sp: { value: 0 }, un: U.uUnder, wet: U.uWet, T: U.uTime, R: v2(), hurt: { value: 0 }, sl: { value: 0 }, night: U.uNight }, /* glsl */`
+      varying vec2 vUv;uniform sampler2D t,tB,tA,tD,nz,tS;uniform float sr,sl;${MATA}${NAIK}uniform vec4 sh[3];uniform float ex,aoK,sp,un,wet,T,hurt,night;uniform vec3 ray;uniform vec2 R;
       uniform float aa,tajam;
       ${TEPI}
       vec3 aces(vec3 v){v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.432951)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
@@ -182,7 +183,7 @@ export class Env {
         if(sp>.01){float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 a=col;for(int i=1;i<6;i++)a+=texture2D(t,u-c*sp*.027*(float(i)-n)*smoothstep(.045,.42,dot(c,c))).rgb;col=a/6.;col.r=mix(col.r,texture2D(t,u-c*sp*.005).r,.5);}
         col*=1.+tt;
         vec2 A=vec2(1.,0.);if(aoK>0.){vec2 e=1.6/R;A=(texture2D(tA,u+e).xy+texture2D(tA,u-e).xy+texture2D(tA,u+vec2(e.x,-e.y)).xy+texture2D(tA,u+vec2(-e.x,e.y)).xy)*.25;}
-        col*=mix(vec3(1.),pow(vec3(A.x),vec3(1.,1.06,1.12)*1.25),aoK);col+=ray*A.y;col+=texture2D(tB,u).rgb*mix(.074,.166,night);col*=mata();
+        col*=mix(vec3(1.),pow(vec3(A.x),vec3(1.,1.06,1.12)*1.25),aoK);if(uAsap>.5){vec4 q=naikAsap(u);col=col*(1.-q.a)+q.rgb;}col+=ray*A.y;col+=texture2D(tB,u).rgb*mix(.074,.166,night);col*=mata();
         ${WARNA}
         col=mix(col,vec3(.7,.05,.02),hurt*dot(c,c)*1.6);col=mix(12.92*col,1.055*pow(max(col,1e-5),vec3(1./2.4))-.055,step(.0031308,col));col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.004;gl_FragColor=vec4(col,1.);}`);
   }
@@ -196,18 +197,18 @@ export class Env {
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.W === W && this.H === H && this.rt.samples === this.q.msaa) return;
     this.rt?.depthTexture.dispose(); this.rt?.dispose(); this.ao?.dispose(); this.srt?.dispose(); this.bl?.forEach((b) => b.dispose());
     this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: this.q.msaa, stencilBuffer: true, resolveStencilBuffer: false, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) }); this.ao = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { depthBuffer: false }); this.srt = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { type: THREE.HalfFloatType, depthBuffer: false });
-    this.bl = [1, 2, 3, 4, 5, 6].map((i) => new THREE.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), { type: THREE.HalfFloatType, depthBuffer: false })); this.W = W; this.H = H;
+    this.asap.ukuran(W, H); this.bl = [1, 2, 3, 4, 5, 6].map((i) => new THREE.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), { type: THREE.HalfFloatType, depthBuffer: false })); this.W = W; this.H = H;
   }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
   render() {
-    const r = this.r, c = this.cam; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear; this.mata.ukur(this, this.cur.mt - 1.1 * U.uWet.value - 1.6 * (this.kelam || 0));
+    const r = this.r, c = this.cam; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear; this.asap.gambar(r, c, D, this.q.ao && this.scene === this.kota?.parent); this.mata.ukur(this, this.cur.mt - 1.1 * U.uWet.value - 1.6 * (this.kelam || 0));
     const s = U.uSunDir.value.clone().multiplyScalar(1e4).add(c.position).project(c), f = c.getWorldDirection(new THREE.Vector3()).dot(U.uSunDir.value), on = this.q.ao && f > .1 && !U.uUnder.value ? sstep(.1, .6, f) * U.uSunVis.value * (1 - U.uNight.value * .7) : 0;
     if (this.q.ao) { const a = this.mAO.uniforms; a.tD.value = D; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.R.value.set(this.W >> 1, this.H >> 1); a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, 0, on); this.pass(this.mAO, this.ao); }
     // aspal kering dilewati di dalam shader; kaca gedung dekat dihitung kapan saja
     const sr = this.q.ao && !U.uUnder.value && c.position.y < 420 && this.scene === this.kota?.parent ? 1 : 0; F.sr.value = sr;
     if (sr > .001) { const a = this.mSR.uniforms; a.tD.value = D; a.t.value = this.rt.texture; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.V.value.copy(c.matrixWorldInverse); a.vI.value.copy(c.matrixWorld); a.R.value.set(this.W, this.H); this.pass(this.mSR, this.srt); } F.tS.value = this.srt.texture;
     F.sh.value.forEach((v, i) => { const q = this.shk[i]; if (!q) { v.w = 0; return; } const d = q.p.distanceTo(c.position), n = q.p.clone().project(c), k = q.t / 1.1; if (n.z > 1 || d < 2) { v.w = 0; return; } const R = q.r * (1 - (1 - k) ** 2.2) * 7; v.set(n.x * .5 + .5, n.y * .5 + .5, R / d * c.projectionMatrix.elements[5] * .5, Math.min(.03, .22 * q.r / d) * (1 - k) ** 1.6); });
-    let src = this.rt; this.bl.forEach((b, i) => { const u = this.mDn.uniforms; u.t.value = src.texture; u.e.value.set(1 / src.width, 1 / src.height); u.th.value = i ? 0 : 1.06 - U.uNight.value * .23; this.pass(this.mDn, b); src = b; });
+    let src = this.rt; this.bl.forEach((b, i) => { const u = this.mDn.uniforms; u.t.value = src.texture; u.e.value.set(1 / src.width, 1 / src.height); u.th.value = i ? 0 : 1.06 - U.uNight.value * .23; u.ap.value = i ? 0 : this.asap.u.uAsap.value; this.pass(this.mDn, b); src = b; });
     r.autoClear = false; for (let i = this.bl.length - 1; i > 0; i--) { const u = this.mUp.uniforms; u.t.value = this.bl[i].texture; u.e.value.set(1.4 / this.bl[i].width, 1.4 / this.bl[i].height); u.k.value = 1; this.pass(this.mUp, this.bl[i - 1]); } r.autoClear = ac;
     F.t.value = this.rt.texture; F.tB.value = this.bl[0].texture; F.tA.value = this.ao.texture; F.ex.value = this.ex; F.aoK.value = this.q.ao ? 1 : 0; F.ray.value.copy(U.uFogSun.value).multiplyScalar(.55); F.R.value.set(this.W, this.H); F.sp.value = this.speedFx || 0; F.hurt.value = this.hurt || 0; F.sl.value = clamp(this.silau || 0, 0, 1); this.pass(this.mFin, null);
   }

@@ -2,7 +2,6 @@
 // Peluru dan bilah tidak pernah melukai orang: mereka kaget lalu berlari menjauh.
 import * as THREE from 'three';
 import { U, clamp, damp, sstep, angd, rnd, lerp } from './shared.js';
-import { S as GAYA } from './worker.js';
 import { RAGAM } from './ragam.js';
 import { jalaAlat, bahanAlat, UKUR } from './alat.js';
 import { genggam, kepalan } from './tubuh.js';
@@ -190,8 +189,8 @@ export class Persenjataan {
   /** peluru senapan mengenai sesuatu */
   tumbuk(h, d) {
     const { p, n, j } = h, fx = this.fx, dk = this.env.cam.position.distanceTo(p); if (j === 7) return this.lukaMobil(h.c, p, n, 1); if (j === 2) { fx.splash(p.x, p.z, .38, .3, p.y); this.sfx.play('percik', dk); return; } if (j > 4) { this.bunga(p, n, 5); this.sfx.play('desing', dk); if (j === 5) this.P.sea.hitShips(p, .8, .05, fx); return; }
-    this.gentar(p, 16); const kaca = j === 3 && h.ob?.s === GAYA.GLASS && Math.random() < .75, w = j === 1 ? this.warnaTanah(p) : [.66, .62, .55]; for (let i = 0; i < 2; i++) { const v = rnd(.6, 2.2); fx.add(DEBU, p.x, p.y, p.z, n.x * v + rnd(-.4, .4), n.y * v + rnd(.1, .6), n.z * v + rnd(-.4, .4), rnd(.4, .9), .05, rnd(.22, .42), ...w, .36); }
-    if (kaca) { const g = lerp(1, .22, U.uNight.value); for (let i = 0; i < 6; i++) fx.add(BUNGA, p.x, p.y, p.z, n.x * rnd(1, 4) + rnd(-1.4, 1.4), rnd(-.5, 2), n.z * rnd(1, 4) + rnd(-1.4, 1.4), rnd(.4, .9), rnd(.010, .020), .008, .62 * g, .78 * g, .92 * g); this.sfx.play('pecah', dk); this.bekas.tempel(p, n, KACA, rnd(.5, .85)); } else { fx.chunks(p.x + n.x * .05, p.y + n.y * .05, p.z + n.z * .05, 2, 2.4, .035); this.bekas.tempel(p, n, PELURU, rnd(.11, .17)); this.sfx.play(Math.random() < .3 ? 'desing' : 'tek', dk); }
+    this.gentar(p, 16); const kaca = j === 3 && this.G.city.kaca(h.ob, p.x, p.y, p.z) && Math.random() < .8, w = j === 1 ? this.warnaTanah(p) : [.66, .62, .55]; for (let i = 0; i < 2; i++) { const v = rnd(.6, 2.2); fx.add(DEBU, p.x, p.y, p.z, n.x * v + rnd(-.4, .4), n.y * v + rnd(.1, .6), n.z * v + rnd(-.4, .4), rnd(.4, .9), .05, rnd(.22, .42), ...w, .36); }
+    if (kaca) { const g = lerp(1, .22, U.uNight.value); for (let i = 0; i < 3; i++) fx.add(BUNGA, p.x, p.y, p.z, n.x * rnd(1, 4) + rnd(-1.4, 1.4), rnd(-.5, 2), n.z * rnd(1, 4) + rnd(-1.4, 1.4), rnd(.4, .9), rnd(.010, .020), .008, .62 * g, .78 * g, .92 * g); fx.beling(p.x + n.x * .05, p.y, p.z + n.z * .05, 7, 1.5, .075, .06, n); this.sfx.play('pecah', dk); this.bekas.tempel(p, n, KACA, rnd(.5, .85)); } else { fx.chunks(p.x + n.x * .05, p.y + n.y * .05, p.z + n.z * .05, 2, 2.4, .035); this.bekas.tempel(p, n, PELURU, rnd(.11, .17)); this.sfx.play(Math.random() < .3 ? 'desing' : 'tek', dk); }
   }
   warnaTanah(p) { const k = this.fx.bahan?.(p.x, p.z, 4)?.(p.x, p.z); return k === 2 ? [.30, .24, .15] : k === 1 ? [.34, .34, .35] : [.60, .57, .52]; }
   bunga(p, n, k, w = [1, .74, .36]) { for (let i = 0; i < k; i++) this.fx.add(BUNGA, p.x, p.y, p.z, n.x * rnd(1, 6) + rnd(-2.2, 2.2), n.y * rnd(1, 5) + rnd(-.4, 3), n.z * rnd(1, 6) + rnd(-2.2, 2.2), rnd(.16, .5), .035, .015, ...w); this.fx.add(KILAT, p.x, p.y, p.z, 0, 0, 0, .05, .10, .26, 1, .8, .5, .8); }
