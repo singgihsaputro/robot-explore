@@ -130,9 +130,9 @@ Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, rena
 
 ## src/ikon.js
 
-Ikon garis untuk menu dan tombol, digambar sendiri pada kisi 24 x 24. (28 baris, 9 KB)
+Ikon garis untuk menu dan tombol, digambar sendiri pada kisi 24 x 24. (29 baris, 9 KB)
 
-- `IKA` 24, `ikon` 25, `pasangIkon` 27
+- `IKA` 25, `ikon` 26, `pasangIkon` 28
 
 ## src/jurus.js
 
@@ -176,7 +176,7 @@ Bangunan ikonik bentuk khusus: Monas, Tugu Selamat Datang, Stadion Utama GBK, ku
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (112 baris, 28 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (112 baris, 29 KB)
 
 **class Game** (21): `boot()` 22, `simpan` 30, `simpanJam()` 31, `pernah(k)` 32, `once(k, s, f)` 33, `hooks()` 34, `events()` 54, `key(k)` 62, `motor()` 65, `pulih()` 67, `press(k, v)` 68, `act(a, v)` 69, `go(s)` 77, `lihat(p)` 78, `travel(x, z, n, yaw)` 79, `save()` 80, `load()` 81, `slotOk(k, q, v)` 82, `tick(dt)` 84, `rainFx(dt)` 95, `perf()` 97
 
@@ -354,11 +354,11 @@ Dasar robot yang bisa berubah bentuk: rangka humanoid, pose, dan "keping" (pelat
 
 ## src/ui.js
 
-Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (167 baris, 43 KB)
+Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (172 baris, 43 KB)
 
-- `KET` 24, `MODE` 44
+- `QRIS` 19, `KET` 26, `MODE` 46
 
-**class UI** (45): `toast(a, b = '', big)` 47, `bind()` 48, `opsi(k, q)` 59, `bilah()` 61, `slot(k)` 62, `char()` 64, `profil(t)` 71, `pilih(box)` 72, `rail(s)` 74, `kual()` 75, `atur1()` 76, `geser(i)` 77, `atur()` 78, `bantu()` 79, `ajar(dt)` 84, `sim()` 91, `simbar()` 96, `seberang()` 98, `simisi()` 99, `akibat()` 100, `fade(tunggu)` 105, `waktu()` 107, `jamT()` 111, `tele()` 113, `daftar()` 120, `simpanSini()` 126, `base(city)` 128, `openMap(P)` 129, `drawMap()` 130, `arrow(x, a, b, yaw, r)` 136, `minimap()` 137, `local(p, R)` 144, `megah()` 146, `street()` 147, `angkasa()` 149, `angk()` 150, `tuju()` 153, `update(dt)` 154, `hangar()` 159
+**class UI** (47): `toast(a, b = '', big)` 49, `bind()` 50, `opsi(k, q)` 61, `bilah()` 63, `slot(k)` 64, `char()` 66, `profil(t)` 73, `pilih(box)` 74, `dukung()` 77, `rail(s)` 79, `kual()` 80, `atur1()` 81, `geser(i)` 82, `atur()` 83, `bantu()` 84, `ajar(dt)` 89, `sim()` 96, `simbar()` 101, `seberang()` 103, `simisi()` 104, `akibat()` 105, `fade(tunggu)` 110, `waktu()` 112, `jamT()` 116, `tele()` 118, `daftar()` 125, `simpanSini()` 131, `base(city)` 133, `openMap(P)` 134, `drawMap()` 135, `arrow(x, a, b, yaw, r)` 141, `minimap()` 142, `local(p, R)` 149, `megah()` 151, `street()` 152, `angkasa()` 154, `angk()` 155, `tuju()` 158, `update(dt)` 159, `hangar()` 164
 
 ## src/wajah.js
 

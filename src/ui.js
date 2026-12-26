@@ -15,6 +15,8 @@ import { clamp } from './shared.js';
 import { SET_WALUKU, PART_WALUKU } from './waluku.js';
 import { jarakT, lamaT, cahayaT } from './angkasa.js';
 import { ikon, IKA, pasangIkon } from './ikon.js';
+/** gambar QRIS di lembar Dukung pengembang, misalnya 'assets/qris.jpg'. Kosong = tombolnya tidak tampil di mana pun */
+export const QRIS = '';
 const $ = (s, r = document) => r.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 const rp = (v) => v >= 1e12 ? 'Rp' + (v / 1e12).toFixed(2).replace('.', ',') + ' triliun' : v >= 1e9 ? 'Rp' + (v / 1e9).toFixed(1).replace('.', ',') + ' miliar' : v >= 1e6 ? 'Rp' + Math.round(v / 1e6) + ' juta' : 'Rp0';
 // isi hangar per karakter: set siap pakai, slot part, label warna, daftar part untuk dilihat satu per satu
@@ -43,7 +45,7 @@ const BANTU = {
 const rapi = (t) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ''), jarak = (d) => d < 950 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(d < 9950 ? 1 : 0).replace('.', ',') + ' km';
 export const MODE = { ground: 'Darat', air: 'Lompat', fly: 'Terbang', swim: 'Menyelam' };
 export class UI {
-  constructor(G) { this.G = G; this.k = 0; this.touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', this.touch); this.mini = $('#mini'); this.mx = this.mini.getContext('2d'); this.toastT = 0; pasangIkon(); this.kual(); this.bind(); }
+  constructor(G) { this.G = G; this.k = 0; this.touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', this.touch); document.body.classList.toggle('qris', !!QRIS); this.mini = $('#mini'); this.mx = this.mini.getContext('2d'); this.toastT = 0; pasangIkon(); this.kual(); this.bind(); }
   toast(a, b = '', big) { const t = $('#toast'); t.innerHTML = ''; t.append(el('b', '', a)); if (b) t.append(el('span', '', b)); t.className = 'on' + (big ? ' big' : ''); clearTimeout(this.toastT); this.toastT = setTimeout(() => { t.className = ''; }, big ? 3600 : 2400); }
   bind() {
     const G = this.G; document.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (b) { G.sfx.play('klik'); G.act(b.dataset.do, b.dataset.v); b.blur(); } }); this.atur1();
@@ -70,6 +72,9 @@ export class UI {
   /** nama, cerita singkat, dan angka karakter di layar judul */
   profil(t) { const s = SPEC[t], B = $('#tpil'); $('h2', B).textContent = s.name; $('p', B).textContent = KISAH[t]; const D = $('dl', B); D.innerHTML = ''; const k = (v) => Math.round(v * 3.6) + ' km/jam'; for (const [n, v] of t === 'waluku' ? [['Panjang', '33 m'], ['Terbang', k(s.flyB)], ['Loncat', '99,9% cahaya']] : [['Tinggi', String(s.h).replace('.', ',') + ' m'], ['Lari', k(s.lari || s.boost)], s.flyB ? ['Terbang', k(s.flyB)] : ['Motor', '115 km/jam']]) { const w = el('div'); w.append(el('dt', '', n), el('dd', '', v)); D.append(w); } }
   pilih(box) { if (box.children.length) return; for (const k of URUT) { if (box.id === 'hkar') { box.append(this.slot(k)); continue; } const b = el('button', 'kar' + (k === 'macan' || k === 'karvanth' ? ' k4' : '')); b.dataset.do = 'char'; b.dataset.v = k; b.append(wajah(k), el('b', '', SPEC[k].name), el('span', '', KET[k])); box.append(b); } this.char(); }
+  // ---------- dukung pengembang ----------
+  /** lembar QRIS; gambarnya baru diunduh saat lembar pertama kali dibuka */
+  dukung() { const D = $('#dukung'), g = $('img', D); if (!QRIS || D.open) return; if (!g.getAttribute('src')) { g.src = QRIS; $('a', D).href = QRIS; D.addEventListener('click', (e) => { if (e.target === D) D.close(); }); } D.showModal(); }
   // ---------- pusat menu, pengaturan, cara main, petunjuk ----------
   rail(s) { for (const b of document.querySelectorAll('#rail [data-k]')) { const on = b.dataset.k === ({ akibat: 'sim', reset: 'pause' }[s] || s); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (on && innerWidth < 760) b.scrollIntoView({ inline: 'center', block: 'nearest' }); } if (s === 'pause') this.atur(); if (s === 'help') this.bantu(); }
   kual() { const G = this.G; for (const id of ['#tkual', '#skual']) { const B = $(id); if (!B.children.length) for (const [k, n] of [['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]) { const b = el('button', '', n); b.dataset.q = k; b.onclick = () => { G.sfx.play('klik'); G.qp = k; G.simpan.set('q', k); if (G.state === 'load' && k !== G.qn) { G.act('reload'); return; } this.kual(); }; B.append(b); } for (const b of B.children) { b.classList.toggle('on', b.dataset.q === (G.qp || G.qn)); b.setAttribute('aria-pressed', b.dataset.q === (G.qp || G.qn)); } } $('#qnote').hidden = !G.qp || G.qp === G.qn; }

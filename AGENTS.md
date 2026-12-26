@@ -59,6 +59,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Mobil / warga | `src/traffic.js`, `src/mobil.js` / `src/people.js` |
 | Luar angkasa | `src/angkasa.js` |
 | Suara | `src/audio.js` (semua disintesis, tidak ada berkas suara) |
+| Tombol dan lembar Dukung pengembang | gambar: `QRIS` di `src/ui.js` (kosong = tombol tersembunyi), isi: `#dukung` di `index.html`. Jangan memasang QRIS yang belum disetujui pemilik repo |
 | Menu, HUD, gaya | `src/ui.js`, `src/style.css`, `index.html`, ikon `src/ikon.js` |
 | Tombol papan ketik, perpindahan layar | `src/main.js` (`act`, `key`, `go`) |
 | Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan) |
