@@ -84,9 +84,9 @@ Perakit geometri kecil. Berkas ini, tubuh.js, dan wajah.js juga dimuat pekerja l
 
 ## src/city.js
 
-Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (398 baris, 68 KB)
+Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (409 baris, 71 KB)
 
-**class City** (22): `noWorker()` 31, `job(m, cb)` 32, `local(j)` 33, `done(d, w)` 34, `init(url)` 36, `wb(slot, off, a, b, c, d)` 55, `alloc(n)` 56, `pmesh(P, base, mat, dep, rel = true, relA)` 57, `bayangKaki(m)` 64, `mGround()` 75, `mTrees()` 164, `dist(k, x, z)` 255, `siap(x, z, r, menara)` 257, `stream(x, z, force)` 261, `drop(k, T)` 268, `make(r)` 269, `unitHouse()` 281, `update(dt, cam, P, frame)` 283, `near(x, z, r, f)` 298, `towers(x, z)` 299, `hide(t, v)` 304, `sample(x, z)` 307, `ground(x, z)` 308, `inP(p, x, z)` 309, `polysNear(x, z, r, f)` 311, `sisi(x, z, r, f)` 313, `batal(p, x0, z0, y0, y1)` 315, `penuh(t)` 316, `roof(x, z, y, st = 3)` 317, `solid(x, y, z)` 318, `push(pos, r, y0, y1, st = 2.5)` 320, `ray(o, d, max)` 321, `houses(x, z, r, f)` 322, `bahan(x, z, r)` 324, `kotak(x, z, r, f)` 334, `houseAt(x, z, y, r = 0)` 335, `benda(o, r, py)` 337, `pijak(x, z, y, st = .8)` 345, `tebang(x, z, r, D, y = 0)` 347, `reset()` 356, `semesta(k)` 363, `save(T)` 371, `blast(p, r, k = 1, dir = null, o = {})` 373, `hitPan(m, org, p, r, k, D, polys, only)` 382, `fall(q, T, D, p)` 389
+**class City** (24): `noWorker()` 33, `job(m, cb)` 34, `local(j)` 35, `done(d, w)` 36, `init(url)` 38, `wb(slot, off, a, b, c, d)` 57, `alloc(n)` 58, `pmesh(P, base, mat, dep, rel = true, relA)` 59, `bayangKaki(m)` 66, `mGround()` 77, `mTrees()` 167, `dist(k, x, z)` 262, `siap(x, z, r, menara)` 264, `stream(x, z, force)` 268, `drop(k, T)` 275, `make(r)` 276, `unitHouse()` 288, `update(dt, cam, P, frame)` 290, `near(x, z, r, f)` 305, `towers(x, z)` 306, `hide(t, v)` 311, `sample(x, z)` 314, `kali(x, z)` 316, `ground(x, z)` 317, `muka(x, z)` 319, `inP(p, x, z)` 320, `polysNear(x, z, r, f)` 322, `sisi(x, z, r, f)` 324, `batal(p, x0, z0, y0, y1)` 326, `penuh(t)` 327, `roof(x, z, y, st = 3)` 328, `solid(x, y, z)` 329, `push(pos, r, y0, y1, st = 2.5)` 331, `ray(o, d, max)` 332, `houses(x, z, r, f)` 333, `bahan(x, z, r)` 335, `kotak(x, z, r, f)` 345, `houseAt(x, z, y, r = 0)` 346, `benda(o, r, py)` 348, `pijak(x, z, y, st = .8)` 356, `tebang(x, z, r, D, y = 0)` 358, `reset()` 367, `semesta(k)` 374, `save(T)` 382, `blast(p, r, k = 1, dir = null, o = {})` 384, `hitPan(m, org, p, r, k, D, polys, only)` 393, `fall(q, T, D, p)` 400
 
 ## src/cityshader.js
 
@@ -108,11 +108,11 @@ Tambahan per-bagian mengikuti IK, warna hangar dan animasi urai yang sudah ada. 
 
 ## src/env.js
 
-Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (208 baris, 28 KB)
+Renderer, langit, waktu (pagi/siang/senja/malam), hujan, bayangan, dan pasca-proses. (210 baris, 29 KB)
 
-- `QUAL` 10, `jam()` 36, `WAKTU` 37, `TODS` 38
+- `QUAL` 11, `jam()` 37, `WAKTU` 38, `TODS` 39
 
-**class Env** (41): `setQ(q)` 54, `sky()` 55, `setTod(n, now)` 92, `setHour(h, now)` 93, `shock(p, r)` 95, `mark(dur)` 97, `update(dt, t, focus, under)` 98, `dirtyEnv(m, w)` 122, `boom(p, k = 1, col)` 123, `post()` 126, `resize()` 182, `pass(m, rt)` 194, `render()` 195
+**class Env** (42): `setQ(q)` 55, `sky()` 56, `setTod(n, now)` 93, `setHour(h, now)` 94, `shock(p, r)` 96, `mark(dur)` 98, `update(dt, t, focus, under)` 99, `dirtyEnv(m, w)` 123, `boom(p, k = 1, col)` 124, `post()` 127, `resize()` 184, `pass(m, rt)` 196, `render()` 197
 
 ## src/fx.js
 
@@ -175,6 +175,14 @@ KALAGENI: panglima raksasa bertanduk, terilhami Batara Kala, yang berubah menjad
 - `PALET` 7, `SET_KALAGENI` 13, `PART_KALAGENI` 14, `panggul()` 21, `badan()` 23, `bahu()` 28, `kepala()` 29, `kap()` 55, `spatborDepan()` 56, `muka()` 61, `pintu()` 64, `spatborBelakang()` 65, `dek()` 67, `kabin()` 68, `buritan()` 71, `sayap()` 74, `lantai()` 75, `roda()` 76, `rem()` 79, `ceruk()` 82 (dalam), `tanduk()` 84, `duri()` 85, `turbin()` 86, `knalpot()` 87, `SKALA` 89
 
 **class Kalageni extends Ubah** (90): `repaint()` 97, `make()` 98, `gerak(dt, s)` 113
+
+## src/kali.js
+
+Tampilan tanah yang cekung dan menonjol: air sungai dan kolam, dinding batu kali, jembatan, dermaga, dan kanstin. Bentuknya dari tepian.js (dibuat worker.js per petak). (69 baris, 11 KB)
+
+- `RIAK` 8, `WARNA_AIR` 12, `LUBANG` 68
+
+**class Kali** (47): `pasang(T, r, g)` 56, `riak(dt, p)` 64, `lihat(T, cam)` 65
 
 ## src/karvanth.js
 
@@ -278,7 +286,7 @@ Pencakar langit Jakarta Pusat dan Selatan: SCBD, Sudirman, Thamrin, Kuningan, Bl
 
 ## src/people.js
 
-Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu bangun lagi. Tidak ada korban. (68 baris, 16 KB)
+Warga: jalan di trotoar, merekam pakai ponsel, panik dan lari, terpental lalu bangun lagi. Tidak ada korban. (68 baris, 17 KB)
 
 - `motor()` 62
 
@@ -368,6 +376,16 @@ SULUHAN: kesatria suar bersayap cahaya. Rancangan asli untuk game ini: cincin le
 
 **class Suluhan extends Ubah** (141): `repaint()` 146, `make()` 147, `kit(set)` 160, `laras(i)` 165, `ujung(i)` 166, `pose(dt, s)` 167, `gerak(dt, s)` 173
 
+## src/tepian.js
+
+Tanah yang cekung dan menonjol: dinding sungai dan kolam, bibir beton, jembatan datar, dermaga, pondasi bangunan di atas air, dan batu tepi jalan (kanstin). (142 baris, 22 KB)
+
+- `AIR` 6, `JB` 8, `airDi()` 21, `potong()` 44 (dalam), `samping()` 47 (dalam), `tepian()` 53
+
+**class Kisi** (11): `taruh(i, x0, z0, x1, z1)` 13, `di(x, z)` 14, `rapat()` 15
+
+**class Bidang** (29): `titik(x, y, z, a, b, c, u, v, j)` 31, `segi(a, b, c, d, fx, fy, fz, j, u0, u1, v0, v1, I = this.i)` 33, `balok(A, B, n, w0, w1, y0, y1, j, u0, u1, s = 'lda', I = this.i)` 38
+
 ## src/topeng.js
 
 Tiga kepala GATOT, rancangan asli bergaya satria wayang: alis menukik, mata sipit, kumis baja, sumping, dan mahkota. (56 baris, 9 KB)
@@ -436,13 +454,13 @@ WALUKU: kapal antarbintang, dinamai dari rasi bajak (Orion) penanda musim tanam 
 
 ## src/worker.js
 
-Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon). (135 baris, 23 KB)
+Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, jalan, jalan layang, taman, pohon). (163 baris, 28 KB)
 
-- `S` 3, `unpack()` 5, `earclip()` 31, `cap()` 37, `PETAK` 39, `tinggiPola` 42, `baris()` 44 (dalam), `walls()` 50, `boxAt()` 61, `building()` 63, `deck()` 84 (dalam), `loadTile()` 96, `buildTile()` 97, `buildTower()` 127, `buffers` 128
+- `S` 3, `unpack()` 6, `earclip()` 32, `cap()` 38, `PETAK` 40, `tinggiPola` 43, `baris()` 45 (dalam), `walls()` 51, `boxAt()` 62, `building()` 64, `deck()` 87 (dalam), `simpang()` 98 (dalam), `loadTile()` 116, `muat` 120, `buildTile()` 121, `buildTower()` 155, `buffers` 156
 
-**class Panels** (13): `al(n)` 15, `grow(k, i)` 16, `add(P, N, UV, tri, st, seed, hh, bld)` 18, `quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld)` 23, `out()` 24, `kisi()` 26
+**class Panels** (14): `al(n)` 16, `grow(k, i)` 17, `add(P, N, UV, tri, st, seed, hh, bld)` 19, `quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld)` 24, `out()` 25, `kisi()` 27
 
-**class Rib** (78): `v(x, z, t, a, b)` 79, `strip(P, w, t, off = 0, u0 = 0, s0 = 0, s1 = 1e9)` 80, `disc(x, z, r, t)` 81
+**class Rib** (79): `v(x, z, t, a, b)` 80, `strip(P, w, t, off = 0, u0 = 0, s0 = 0, s1 = 1e9)` 81, `disc(x, z, r, t)` 82, `sudut(C, L, t)` 84
 
 ## worker/index.js
 

@@ -9,6 +9,7 @@ Semua yang dipakai gim ada di repo ini. Tidak ada model atau suara dari toko ase
 | `assets/world.json` | 840 KB | Garis pantai, kedalaman laut, menara tinggi, nama jalan dan gedung |
 | `assets/map.jpg` | 945 KB | Peta 2048 × 2048 untuk peta besar dan tanah yang jauh |
 | `assets/roads.json` | 78 KB | 1.898 nama jalan dengan posisi dan arahnya |
+| `assets/lintas.json` | 54 KB | 1.708 potong jalan yang menjulur ke petak sebelahnya, untuk jembatan di perbatasan petak |
 | `assets/angkasa/` | 1,1 MB | Tekstur Bumi dan Bulan, katalog bintang, gambar menu planet |
 | `assets/wajah/` | 24 berkas, 414 KB | Potret karakter untuk menu |
 | `assets/og.jpg` | 179 KB | Gambar pratinjau saat tautan dibagikan, 1200 × 630 |
@@ -87,6 +88,7 @@ Teks lisensi aset angkasa ada di `assets/angkasa/LISENSI.txt`. Huruf Barlow dan 
 | Aset | Perintah |
 | --- | --- |
 | Kota | `python3 tools/fetch_overture.py <folder>` mengunduh data, lalu `python3 tools/build_world.py <folder> assets` (butuh `requests pyarrow shapely mapbox_earcut numpy pillow`) |
+| Jembatan di perbatasan petak | `node tools/lintas.js` menulis ulang `assets/lintas.json` dari petak kota, jalankan sesudah kota dibuat ulang |
 | Robot dan kendaraan | `python3 tools/robots.py assets/robots.json` (butuh `bpy`; pembantunya `meshlib.py`; argumen kedua berupa folder membuat gambar pratinjau) |
 | Potret karakter | `K=gatot node tools/uji/jalan.js potret`, lalu salin dari `tools/uji/hasil/` ke `assets/wajah/` |
 | Foto dokumen | `node tools/uji/jalan.js foto 1280 720`, contoh perintahnya di awal `tools/uji/foto.js` |

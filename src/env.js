@@ -4,6 +4,7 @@ import { Bayang } from './bayang.js';
 import { angin } from './angin.js';
 import { U, UNI, NOISE, SKYF, SEA, clamp, lerp, damp, makeNoise, sstep } from './shared.js';
 import { AIR_JALAN, AWAN, KOTA_PANTUL, TEPI, WARNA } from './senja.js';
+import { RIAK } from './kali.js';
 import { LANGIT } from './akhir.js';
 import { LANGIT_FS, PANTUL } from './pantul.js';
 
@@ -137,15 +138,16 @@ export class Env {
         if(sun.w>.01){vec2 d=(sun.xy-vUv);float w=1.;for(int i=0;i<14;i++){vec2 u=vUv+d*(float(i)+n)/14.;w=1.-float(i)/18.;ry+=step(1.,texture2D(tD,clamp(u,.001,.999)).x)*w*smoothstep(.55,.0,length((u-sun.xy)*vec2(R.x/R.y,1.)));}ry*=sun.w/14.;}
         gl_FragColor=vec4(ao,ry,0.,1.);}`);
     // Pantulan layar: aspal basah, genangan, dan kaca gedung yang dekat. Yang tidak tampak di layar diisi pantulan gedung dari peta atap, jadi tidak terpotong di tepi.
-    this.mSR = M({ ...U, tD: t(), t: t(), R: v2(), pI: { value: new THREE.Matrix4() }, P: { value: new THREE.Matrix4() }, V: { value: new THREE.Matrix4() }, vI: { value: new THREE.Matrix4() } }, UNI + NOISE + SKYF + PANTUL + AIR_JALAN + /* glsl */`
+    this.mSR = M({ ...U, tD: t(), t: t(), R: v2(), pI: { value: new THREE.Matrix4() }, P: { value: new THREE.Matrix4() }, V: { value: new THREE.Matrix4() }, vI: { value: new THREE.Matrix4() } }, UNI + NOISE + SKYF + PANTUL + AIR_JALAN + RIAK + /* glsl */`
       varying vec2 vUv;uniform sampler2D tD,t;uniform vec2 R;uniform mat4 pI,P,V,vI;
       vec3 vp(vec2 u){float z=texture2D(tD,u).x;vec4 p=pI*vec4(vec3(u,z)*2.-1.,1.);return p.xyz/p.w;}
       void main(){gl_FragColor=vec4(0.);float z0=texture2D(tD,vUv).x;if(z0>=1.)return;vec3 p=vp(vUv);if(-p.z>700.)return;
         // kemiringan dari tetangga yang kedalamannya paling dekat, supaya tepi benda tetap bersih
         vec2 px=1./R;vec3 x1=vp(vUv+vec2(px.x,0.)),x0=vp(vUv-vec2(px.x,0.)),y1=vp(vUv+vec2(0.,px.y)),y0=vp(vUv-vec2(0.,px.y));
         vec3 w=(vI*vec4(p,1.)).xyz,G=(vI*vec4(normalize(cross(abs(x1.z-p.z)<abs(x0.z-p.z)?x1-p:p-x0,abs(y1.z-p.z)<abs(y0.z-p.z)?y1-p:p-y0)),0.)).xyz,E=normalize(p),N;
-        bool tanah=abs(w.y)<min(.05-p.z*.003,.45)&&abs(G.y)>.93;float pu=0.,F,K,lb;
-        float al=texture2D(t,vUv).a;if(tanah){K=max(smoothstep(.05,.23,uWet),smoothstep(.43,.67,uNight))*min(al,max(0.,(1.6-al)/.6));/* alfa di atas 1 = rumput, tidak memantul */if(K<.004)return;pu=genangan(uNoise,w.xz);vec2 q=teksturAspal(uNoise,w.xz,uWet,pu,uTime,1.-smoothstep(8.,29.,-p.z));N=normalize(vec3(q.x,1.,q.y));lb=mix(.034,.004,pu);}
+        float pu=0.,F,K,lb,al=texture2D(t,vUv).a;bool air=w.y<-.2&&w.y>-1.4&&G.y>.9&&al<.985/* sungai dan kolam */,tanah=!air&&abs(w.y)<min(.05-p.z*.003,.45)&&abs(G.y)>.93;
+        if(tanah){K=max(smoothstep(.05,.23,uWet),smoothstep(.43,.67,uNight))*min(al,max(0.,(1.6-al)/.6));/* alfa di atas 1 = rumput, tidak memantul */if(K<.004)return;pu=genangan(uNoise,w.xz);vec2 q=teksturAspal(uNoise,w.xz,uWet,pu,uTime,1.-smoothstep(8.,29.,-p.z));N=normalize(vec3(q.x,1.,q.y));lb=mix(.034,.004,pu);}
+        else if(air){F=1.-al;if(F<.02||-p.z>520.)return;vec2 q=riak(uNoise,w.xz,uTime,-p.z);N=normalize(vec3(-q.x,1.,-q.y));K=smoothstep(520.,330.,-p.z);lb=.05;}
         else{F=1.-al;if(F<.03||-p.z>260.)return;if(abs(G.y)<.08)G=normalize(vec3(G.x,0.,G.z));N=normalize(G+vec3(texture2D(uNoise,vec2(w.x+w.z,w.y)*.09).rg-.5,0.).xzy*.014);K=smoothstep(260.,150.,-p.z);lb=.006;}
         vec3 n=(V*vec4(N,0.)).xyz,d=reflect(E,n);if(tanah)F=.03+.97*pow(1.-max(dot(-E,n),0.),mix(4.6,2.7,uWet));
         float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=.35*(1.+jt),h=0.;vec2 u=vUv;vec3 a=p,b=p;
@@ -188,12 +190,12 @@ export class Env {
     const W = Math.max(2, Math.floor(w * p)), H = Math.max(2, Math.floor(h * p));
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.W === W && this.H === H && this.rt.samples === this.q.msaa) return;
     this.rt?.depthTexture.dispose(); this.rt?.dispose(); this.ao?.dispose(); this.srt?.dispose(); this.bl?.forEach((b) => b.dispose());
-    this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: this.q.msaa, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedIntType) }); this.ao = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { depthBuffer: false }); this.srt = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { type: THREE.HalfFloatType, depthBuffer: false });
+    this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: this.q.msaa, stencilBuffer: true, resolveStencilBuffer: false, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) }); this.ao = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { depthBuffer: false }); this.srt = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { type: THREE.HalfFloatType, depthBuffer: false });
     this.bl = [1, 2, 3, 4, 5, 6].map((i) => new THREE.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), { type: THREE.HalfFloatType, depthBuffer: false })); this.W = W; this.H = H;
   }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
   render() {
-    const r = this.r, c = this.cam; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear;
+    const r = this.r, c = this.cam; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear;
     const s = U.uSunDir.value.clone().multiplyScalar(1e4).add(c.position).project(c), f = c.getWorldDirection(new THREE.Vector3()).dot(U.uSunDir.value), on = this.q.ao && f > .1 && !U.uUnder.value ? sstep(.1, .6, f) * U.uSunVis.value * (1 - U.uNight.value * .7) : 0;
     if (this.q.ao) { const a = this.mAO.uniforms; a.tD.value = D; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.R.value.set(this.W >> 1, this.H >> 1); a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, 0, on); this.pass(this.mAO, this.ao); }
     // aspal kering dilewati di dalam shader; kaca gedung dekat dihitung kapan saja

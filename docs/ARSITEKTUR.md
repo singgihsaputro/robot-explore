@@ -149,6 +149,21 @@ Dinding gedung dan rumah tetap satu bidang datar yang gambarnya prosedural. Di s
 
 `src/lantai.js` berisi pola bata paving (`paving`) untuk plaza dan jalan setapak, serta pelat beton (`pelat`) untuk apron dan dermaga.
 
+## Kali, kolam, jembatan, dan kanstin
+
+`src/tepian.js` (dijalankan di pekerja latar, tanpa Three.js) mengubah bidang air dan jalan dari data peta menjadi bentuk 3D. `src/kali.js` menggambarnya.
+
+| Bagian | Cara kerja |
+| --- | --- |
+| Tinggi air dan dasar | `AIR`: kali −1 dan dasar −2,6; kolam taman −0,35; kolam renang −0,3. `airDi(W, x, z)` menjawab "ada air di sini?" untuk fisika. `j` bernilai 0 di atas jembatan dan dermaga. |
+| Lubang di tanah | Tanah tetap satu bidang datar. `mTanda` menandai air di stensil lebih dulu, lalu bahan tanah (`LUBANG`) tidak digambar di sana. Urutannya: tanda, air, dinding, tanah, kanstin. |
+| Dinding | Batu kali, turap, atau beton menurut acakan, dengan bekas lumut di garis air. |
+| Jembatan | Jalan yang melintasi air diberi balok, sisi, dan pagar. Jalan yang menjulur dari petak sebelah diambil dari `assets/lintas.json`. |
+| Persimpangan | `simpang` di `src/worker.js` menyambung ujung jalan yang tidak tepat bertemu dan membulatkan sudutnya. |
+| Kanstin | Batu tepi 16 cm di jalan besar, hitam putih di jalan utama, terputus di zebra cross dan mulut jalan. |
+
+`airDi` memakai ulang satu objek hasil. Salin nilainya bila perlu disimpan sebelum memanggilnya lagi.
+
 ## Robot dan manusia
 
 - **Macan Wojo dan Gatot Wesi**: mesh dari `assets/robots.json`, dianimasikan `mech.js` dengan IK kaki.

@@ -113,6 +113,7 @@ WALUKU keluar dari atmosfer dengan `E`. Bumi, Bulan, Mars, Jupiter, dan Saturnus
 
 - Lalu lintas mengikuti jaringan jalan asli, termasuk jalan layang. Kendaraan bisa terpental dan menjadi rongsokan.
 - Warga berjalan di trotoar, merekam dengan ponsel, lalu lari saat robot mendekat. Yang terpental bangun lagi.
+- Kali dan kolam benar-benar cekung, dengan dinding batu, jembatan, dan kanstin di tepi jalan. Orang bisa tercebur, berenang, lalu naik lagi; robot bisa menyeberang.
 - Waktu bisa diatur dari 0 sampai 24 jam atau berjalan sendiri. Hujan membuat jalan basah dan memantul.
 - Robot bisa masuk laut dan menyelam; ada terumbu, ikan, dan kapal.
 

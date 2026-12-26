@@ -53,6 +53,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Hujan, percikan di tanah, daun beterbangan | `src/cuaca.js`; tetes di lensa: `mFin` di `src/env.js` |
 | Rumput 3D, warna taman, bekas injakan di rumput | `src/rumput.js` (`LAHAN` untuk warna dan letak, `Rumput` untuk helaian) |
 | Paving plaza dan jalan setapak, pelat beton | `src/lantai.js`; jenis bidang tanah: `mGround` di `src/city.js` |
+| Kali, kolam, jembatan, dermaga, kanstin | bentuk: `src/tepian.js`; gambar air dan dinding: `src/kali.js`; sudut persimpangan: `simpang` di `src/worker.js` |
 | Bendera merah putih | `src/bendera.js` (`TIANG`, `LINGKAR`) |
 | Simulasi bencana | `src/bencana.js`, `src/akhir.js` (kiamat, incursion), `src/seberang.js` (Jakarta satunya) |
 | Gedung ikonik | `src/kawasan.js`, `src/landmarks.js`; menara lain `src/pencakar.js`; menara raksasa dunia sana `src/megah.js` |
@@ -114,6 +115,8 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Teleport sebelum petak kota dimuat** membuat kamera menempel ke gedung. Selalu lewat `RJ.travel()` atau `P.warp(x, z, yaw, 1)`, yang memilih ulang tempat berdiri setelah kota siap.
 - **Jangan menjadwalkan kejadian dengan waktu mutlak** kalau pemain bisa berpindah dunia di tengahnya. Pakai jam simulasi `s.t`.
 - **Dunia satunya punya status bangunan terpisah** (`blA`, bukan `btA`). Kode yang membaca kerusakan harus lewat metode `city`, bukan teksturnya langsung.
+- **`city.kali(x, z)` mengembalikan objek yang sama setiap kali.** Panggilan berikutnya menimpa hasilnya. `null` berarti darat, `j` 0 berarti di atas jembatan.
+- **Air di darat butuh stensil.** Bahan tanah baru yang mendatar harus memakai `LUBANG` dari `src/kali.js`, kalau tidak kali tertutup lagi.
 - **Menara raksasa** di `megah.js` tersembunyi di Jakarta asal: `t.sem` benar dan `t.dead` benar. Jangan dihitung sebagai gedung roboh.
 - **Nilai NaN pada posisi atau yaw** menjalar ke suara dan kamera. Sebagian entri daftar teleport (`RJ.ui.tp`) tidak punya titik tuju, jadi periksa `tx` sebelum menghitung arah.
 - **Tombol huruf yang masih kosong** hanya O, Y, dan Z.
