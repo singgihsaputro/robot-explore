@@ -110,7 +110,7 @@ Tekan `F` dari dermaga, atau saat berenang di sampingnya.
 
 | Tombol | Fungsi |
 | --- | --- |
-| W A S D, mouse, roda mouse | Bergerak, melihat, jarak kamera |
+| W A S D, mouse, roda mouse | Bergerak, melihat, menjauhkan kamera (tidak pernah lebih dekat dari jarak biasa) |
 | Shift / Spasi | Lari kencang / lompat dan naik |
 | F / X | Terbang / turun dan menyelam |
 | Klik kiri, J / klik kanan, K | Serang / senjata jauh |

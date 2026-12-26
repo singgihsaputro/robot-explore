@@ -1,7 +1,7 @@
 // Jalankan semua uji, paling banyak 4 sekaligus. Pakai: node tools/uji/semua.js [kata ...]   (kata menyaring nama, contoh: teleport kapal)
 const { spawn } = require('child_process'), pt = require('path'), fs = require('fs'), { cpus } = require('os');
 const DAFTAR = [
-  ['kapal'], ['udara 640 360'], ['laut 640 360', { B: 1 }], ['laut 640 360', { B: 2 }], ['laut 640 360', { B: 3 }], ['kali 640 360'], ['ambil 640 360', { G: '0,7,10,11,13,14' }], ['seberang 480 300', { B: 3 }], ['tampilan 1280 720'], ['tampilan 1280 720', { T: 'ketik' }], ['dukung 1280 720'], ['dukung 390 844 mob'], ['kinerja 640 360'],
+  ['kapal'], ['udara 640 360'], ['laut 640 360', { B: 1 }], ['laut 640 360', { B: 2 }], ['laut 640 360', { B: 3 }], ['kali 640 360'], ['ambil 640 360', { G: '0,7,10,11,13,14' }], ['seberang 480 300', { B: 3 }], ['tampilan 1280 720'], ['tampilan 1280 720', { T: 'ketik' }], ['dukung 1280 720'], ['dukung 390 844 mob'], ['zoom 1280 720'], ['zoom 390 844 mob'], ['kinerja 640 360'],
   ['bencana 640 360', { J: 'gempa' }], ['bencana 640 360', { J: 'tornado,meteor' }], ['bencana 640 360', { J: 'nuklir' }], ['bencana 640 360', { J: 'tsunami' }], ['bencana 640 360', { J: 'gunung' }], ['bencana 640 360', { J: 'kiamat' }], ['bencana 640 360', { J: 'incursion' }], ['bencana 390 844 mob', { J: 'gempa' }],
   ['seberang 480 300', { B: 1, K: 'macan,orang,kalageni' }], ['seberang 480 300', { B: 2 }], ['seberang 480 300', { B: 4 }],
   ['teleport 480 300', { K: 'macan', I: '0/2' }], ['teleport 480 300', { K: 'orang', I: '1/2' }], ['teleport 390 844 mob', { K: 'gatot', I: '1/3' }], ['teleport 480 300', { K: 'waluku', I: '2/3' }],

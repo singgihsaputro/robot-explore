@@ -78,6 +78,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Tombol dan lembar Dukung pengembang | gambar: `QRIS` di `src/ui.js` (kosong = tombol tersembunyi), isi: `#dukung` di `index.html`. Jangan memasang QRIS yang belum disetujui pemilik repo |
 | Menu, HUD, gaya | `src/ui.js`, `src/style.css`, `index.html`, ikon `src/ikon.js` |
 | Tombol papan ketik, perpindahan layar | `src/main.js` (`act`, `key`, `go`) |
+| Zoom halaman (sengaja dimatikan) dan ketukan ganda di HP | `src/zoom.js`, `touch-action` di `src/style.css` |
 | Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan) |
 
 ## Resep

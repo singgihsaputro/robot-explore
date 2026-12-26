@@ -334,11 +334,11 @@ Tanjung Priok: derek dermaga, derek gantri lapangan, dan tumpukan peti kemas. Ta
 
 ## src/pelayaran.js
 
-Lalu lintas laut: feri, speedboat, kapal peti kemas, pinisi, kapal nelayan, kapal tunda, dan jetski yang berlayar, merapat, bersandar, lalu berangkat lagi. (288 baris, 53 KB)
+Lalu lintas laut: feri, speedboat, kapal peti kemas, pinisi, kapal nelayan, kapal tunda, dan jetski yang berlayar, merapat, bersandar, lalu berangkat lagi. (295 baris, 54 KB)
 
-**class Pelayaran** (57): `titikJalur()` 64, `buat(jn, o)` 65, `susun()` 67, `kembali(o)` 73, `bersih()` 74, `tenang()` 76, `dunia(o, x, z)` 78, `setempat(o, x, z)` 79, `lebar(D, Z)` 81, `air(x, z)` 83, `ombak(x, z, am)` 87, `goyang(o, dt)` 89, `cebar(o, i)` 96, `update(dt)` 99, `tidur(o)` 107, `gelombang()` 109, `muncul(o, baru)` 111, `jalur(o)` 119, `melaut(o, baru)` 121, `lintasan(x, z)` 127, `depan(o)` 129, `tut(o)` 134, `takut(o)` 136, `s_layar(o, dt)` 139, `maju(o)` 151, `balik(o)` 153, `s_jaring(o, dt)` 155, `lengkung(o, x1, z1, a1, k0, k1, a0 = o.a)` 157, `di2(q, t)` 158, `dititik(B, f)` 159, `samping(S)` 161, `ramai(o, x, z, r = 150)` 163, `dekat(o)` 165, `ancang(o, S)` 166, `s_merapat(o, dt)` 167, `geser(o, p, a, dt)` 168, `s_sandar(o, dt)` 169, `s_lepas(o, dt)` 170, `s_labuh(o, dt)` 172, `s_pemain()` 173, `s_tinggal(o, dt)` 175, `pulang(o)` 176, `s_tenggelam(o, dt)` 177, `s_karam(o)` 178, `hanyut(o, dt)` 180, `tsunami(bc, s, D, fw, dt)` 182, `di(x, y, z)` 186, `kena(p, r, k = 1)` 187, `tenggelamkan(o)` 189, `rakitan(dt)` 193, `dorong(p, r, y0, y1, diri)` 197, `sentuh(o, p, r)` 201, `dangkal(o, x, z)` 205, `tahan(o, dt)` 207, `benturan(o, i, x, z)` 213, `cari(P)` 217, `naik(P, o)` 220, `minta()` 224, `lepas(P, o)` 226, `pindah(P, o)` 232, `klakson(P, o)` 236, `jalan(P, o, dt)` 237, `tujuan(o)` 248, `matriks(o)` 251, `gambar(dt)` 252, `jejak(o, dt)` 263
+**class Pelayaran** (57): `titikJalur()` 64, `buat(jn, o)` 65, `susun()` 67, `kembali(o)` 73, `bersih()` 74, `tenang()` 76, `dunia(o, x, z)` 78, `setempat(o, x, z)` 79, `lebar(D, Z)` 81, `air(x, z)` 83, `ombak(x, z, am)` 87, `goyang(o, dt)` 89, `cebar(o, i)` 96, `update(dt)` 99, `tidur(o)` 107, `gelombang()` 109, `muncul(o, baru)` 111, `jalur(o)` 119, `melaut(o, baru)` 121, `lapang(J)` 128, `desak(o, dt, m)` 130, `pastikan(o, dt)` 132, `lintasan(x, z)` 134, `depan(o)` 136, `tut(o)` 141, `takut(o)` 143, `s_layar(o, dt)` 146, `maju(o)` 158, `balik(o)` 160, `s_jaring(o, dt)` 162, `lengkung(o, x1, z1, a1, k0, k1, a0 = o.a)` 164, `di2(q, t)` 165, `dititik(B, f)` 166, `samping(S)` 168, `ramai(o, x, z, r = 150)` 170, `dekat(o)` 172, `ancang(o, S)` 173, `s_merapat(o, dt)` 174, `geser(o, p, a, dt)` 175, `s_sandar(o, dt)` 176, `s_lepas(o, dt)` 177, `s_labuh(o, dt)` 179, `s_pemain()` 180, `s_tinggal(o, dt)` 182, `pulang(o)` 183, `s_tenggelam(o, dt)` 184, `s_karam(o)` 185, `hanyut(o, dt)` 187, `tsunami(bc, s, D, fw, dt)` 189, `di(x, y, z)` 193, `kena(p, r, k = 1)` 194, `tenggelamkan(o)` 196, `rakitan(dt)` 200, `dorong(p, r, y0, y1, diri)` 204, `sentuh(o, p, r)` 208, `dangkal(o, x, z)` 212, `tahan(o, dt)` 214, `benturan(o, i, x, z)` 220, `cari(P)` 224, `naik(P, o)` 227, `minta()` 231, `lepas(P, o)` 233, `pindah(P, o)` 239, `klakson(P, o)` 243, `jalan(P, o, dt)` 244, `tujuan(o)` 255, `matriks(o)` 258, `gambar(dt)` 259, `jejak(o, dt)` 270
 
-**class Buih** (267): `susun(L, S)` 281
+**class Buih** (274): `susun(L, S)` 288
 
 ## src/pencakar.js
 
@@ -547,6 +547,10 @@ Web Worker: buka petak peta lalu susun geometri (rumah instanced, panel gedung, 
 **class Panels** (15): `al(n)` 17, `grow(k, i)` 18, `add(P, N, UV, tri, st, seed, hh, bld)` 20, `quad(a, b, c, d, N, u0, u1, v0, v1, st, seed, hh, bld)` 25, `out()` 26, `kisi()` 28
 
 **class Rib** (80): `v(x, z, t, a, b)` 81, `strip(P, w, t, off = 0, u0 = 0, s0 = 0, s1 = 1e9)` 82, `disc(x, z, r, t)` 83, `sudut(C, L, t)` 85
+
+## src/zoom.js
+
+Halaman tidak pernah membesar: ketuk dua kali, cubit, Ctrl + gulir, dan Ctrl + tambah atau kurang dimatikan. Ctrl + 0 tetap jalan untuk mengembalikan ukuran. (24 baris, 2 KB)
 
 ## worker/index.js
 
