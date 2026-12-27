@@ -99,4 +99,4 @@ Kota jarang perlu dibuat ulang. Gedung ikonik, resep fasad, dan tempat teleport 
 
 ## Dukungan pengembang
 
-`assets/qris-ayok-ngaji.jpg` (874 × 1240) disalin utuh dari [Ayok Ngaji](https://github.com/singgihsaputro/quran-reciter/blob/main/web/public/qris-ayok-ngaji.jpg) atas permintaan pemilik. Gunakan hanya untuk dukungan pengembang yang sama. Gambar dimuat saat menu dukungan dibuka.
+`assets/qris-singdev-studio.jpg` (874 × 1240) adalah gambar QRIS asli SingDev Studio, Komputer yang diberikan pemilik untuk dukungan pengembang. Gambar dimuat saat menu dukungan dibuka dan digunakan juga untuk unduhan.

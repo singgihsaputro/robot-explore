@@ -20,7 +20,7 @@ import { SET_WALUKU, PART_WALUKU } from './waluku.js';
 import { jarakT, lamaT, cahayaT } from './angkasa.js';
 import { ikon, IKA, pasangIkon } from './ikon.js';
 /** gambar QRIS di lembar Dukung pengembang, misalnya 'assets/qris.jpg'. Kosong = tombolnya tidak tampil di mana pun */
-export const QRIS = 'assets/qris-ayok-ngaji.jpg';
+export const QRIS = 'assets/qris-singdev-studio.jpg';
 const $ = (s, r = document) => r.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 const rp = (v) => v >= 1e12 ? 'Rp' + (v / 1e12).toFixed(2).replace('.', ',') + ' triliun' : v >= 1e9 ? 'Rp' + (v / 1e9).toFixed(1).replace('.', ',') + ' miliar' : v >= 1e6 ? 'Rp' + Math.round(v / 1e6) + ' juta' : 'Rp0';
 // isi hangar per karakter: set siap pakai, slot part, label warna, daftar part untuk dilihat satu per satu
