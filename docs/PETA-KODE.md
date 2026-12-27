@@ -314,11 +314,11 @@ Konser "TTS: Malam Lembayung" di Gelora Bung Karno: penonton memenuhi tribun, la
 
 ## src/lagu.js
 
-Pemutar lagu konser: memesan potongan lagu ke pekerja latar (gubah.js), menyambungnya tepat di ketukan memakai jam suara, dan mengatur keras, redam, serta arahnya menurut letak pendengar. (50 baris, 7 KB)
+Pemutar lagu konser: memesan potongan lagu ke pekerja latar (gubah.js), menyambungnya tepat di ketukan memakai jam suara, dan mengatur keras, redam, serta arahnya menurut letak pendengar. (86 baris, 8 KB)
 
 - `URUTAN` 7
 
-**class Lagu** (10): `simpul()` 13, `pesan(n)` 18, `waktu()` 24, `bunyi(b, t, tuju, v = 1)` 26, `henti(k = .12)` 28, `jauh()` 30, `buang()` 31, `update(dt, K, C, k = 1)` 33, `sorak(k = 1)` 48
+**class Lagu** (10): `simpul()` 13, `pesan(n)` 27, `waktu()` 33, `bunyi(b, t, tuju, v = 1)` 35, `henti(k = .12)` 37, `jauh()` 39, `buang()` 40, `update(dt, K, C, k = 1)` 42, `sorak(k = 1)` 84
 
 ## src/lampu.js
 
