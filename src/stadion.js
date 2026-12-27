@@ -1,7 +1,7 @@
 // Stadion Utama GBK: tribun berundak yang bisa dinaiki, lorong dari gerbang ke lapangan, selasar bertiang, dan atap temu gelang. Juga panggung konser serta letak tiap kursi untuk penontonnya (dipakai konser.js).
 // Bentuknya tafsir sendiri dari denah peta dan ciri umum bangunannya. Koordinat relatif ke titik tengah lapangan: +x timur, +z selatan; panggung di ujung selatan.
 import { S, GELANG } from './worker.js';
-import { kit, G, C } from './kawasan.js';
+import { kit, geser, G, C } from './kawasan.js';
 
 const TAU = Math.PI * 2, { cos, sin, hypot, min, max, abs } = Math, lp = (a, b, k) => a + (b - a) * k;
 export const GBK = { x: GELANG.x, z: GELANG.z, A: 126, B: 147, H: 44, alas: .35 };
@@ -20,7 +20,7 @@ export const TANGGA = GERBANG.filter((g) => g.z < 45).flatMap((g) => [-1, 1].map
 /** tangga terdekat: q jarak dari pagar ke luar, s ke samping; null kalau jauh */
 const T0 = { f: null, q: 0, s: 0 }, diTangga = (x, z, m = 0, dalam = 3, luar = .1) => { for (const f of TANGGA) { const dx = x - f.x, dz = z - f.z, q = dx * f.nx + dz * f.nz; if (q < -dalam - m || q > luar) continue; const s = dz * f.nx - dx * f.nz; if (abs(s) < f.w + m) { T0.f = f; T0.q = q; T0.s = s; return T0; } } return null; }, tinggiTangga = (q) => .35 + .30834 * (max(0, min(5, Math.floor((q + 3) / .5))) + 1);
 /** kursi yang tertutup panggung */
-export const TUTUP = 45;
+const tertutup = (x, z) => z > 45 && abs(x) < 39;
 
 /** baris (pecahan) di titik x, z untuk elips X,Z yang melebar a,b tiap baris */
 const cari = (x, z, X, Z, a, b) => { let s = 0; for (let i = 0; i < 6; i++) { const p = X + a * s, q = Z + b * s, u = x / p, v = z / q, f = u * u + v * v - 1; s += f / (2 * (u * u * a / p + v * v * b / q) || 1); } return s; };
@@ -52,7 +52,7 @@ function pita(X0, Z0, X1, Z1, n, potong, f) { for (let i = 0; i < n; i++) { cons
 
 /** gaya kursi (S.SEAT): 0 sandaran di dinding undak, 1 pijakan, 2 kain penutup, 3 versi jauh */
 export function gelora(B, t, d) {
-  const k = kit(B, t, d), atas = (A, E, F, D, y, st, sd) => k.bidang([A[0], y, A[1]], [E[0], y, E[1]], [F[0], y, F[1]], [D[0], y, D[1]], st, sd), tegak = (A, D, y0, y1, st, sd) => k.bidang([A[0], y0, A[1]], [A[0], y1, A[1]], [D[0], y1, D[1]], [D[0], y0, D[1]], st, sd), tutup = (A) => A[1] > TUTUP;
+  const k = kit(B, t, d), atas = (A, E, F, D, y, st, sd) => k.bidang([A[0], y, A[1]], [E[0], y, E[1]], [F[0], y, F[1]], [D[0], y, D[1]], st, sd), tegak = (A, D, y0, y1, st, sd) => k.bidang([A[0], y0, A[1]], [A[0], y1, A[1]], [D[0], y1, D[1]], [D[0], y0, D[1]], st, sd), tutup = (A) => tertutup(...A);
   k.tutup(el(54, 76, 0, d ? 64 : 40).p, GBK.alas, S.FIELD, d ? 1 : 0); // dekat: lantai pelindung rumput
   const luar = (y) => [118 + 8 * y / 33, 139 + 8 * y / 33], LT = [0, 8, 16.2, 24.4, 33.4];
   if (!d) { // dari jauh: kerucut halus dan pita lantai
@@ -69,7 +69,7 @@ export function gelora(B, t, d) {
   BARIS.forEach(([X0, Z0, X1, Z1, y], i) => { const cut = i < 8, y2 = i === NB - 1 ? 13.9 : i === BARIS.length - 1 ? 34.6 : BARIS[i + 1][4]; pita(X0, Z0, X1, Z1, NS, cut, (A, E, F, D) => { const q = tutup(E) && tutup(F) ? 2 : 1; atas(A, E, F, D, y, S.SEAT, q); tegak(E, F, y, y2, i === BARIS.length - 1 ? G.CAT : S.SEAT, i === BARIS.length - 1 ? C.putih : q === 2 ? 2 : 0); }); });
   // jalan keliling di antara dua tribun, dinding tribun atas dengan pintu, dan pagarnya
   pita(82.05, 103.06, 85, 106, NS, 0, (A, E, F, D) => { atas(A, E, F, D, 13.9, G.CAT, C.abu); tegak(E, F, 13.9, 17.5, G.CAT, C.krem); }); pita(85, 106, 85.22, 106.22, NS, 0, (A, E, F, D) => atas(A, E, F, D, 17.5, G.CAT, C.putih));
-  for (let i = 0; i < 20; i++) { const a = (i + .5) / 20 * TAU, x = cos(a) * 84.9, z = sin(a) * 105.9, r = Math.atan2(cos(a) / 85, -sin(a) / 106); if (z > TUTUP) continue; const q = k.sub(x, z, r); q.kotak(0, 13.9, .2, 2.6, 2.3, .3, G.SOROT, C.arang); q.kotak(0, 16.2, .28, 3.0, .24, .5, G.NEON, C.putih); // pintu
+  for (let i = 0; i < 20; i++) { const a = (i + .5) / 20 * TAU, x = cos(a) * 84.9, z = sin(a) * 105.9, r = Math.atan2(cos(a) / 85, -sin(a) / 106); if (tertutup(x, z)) continue; const q = k.sub(x, z, r); q.kotak(0, 13.9, .2, 2.6, 2.3, .3, G.SOROT, C.arang); q.kotak(0, 16.2, .28, 3.0, .24, .5, G.NEON, C.putih); // pintu
     for (let j = 0; j < 7; j++) q.kotak(3.4 + j * .44, 13.9, .72, .44, .37 * (j + 1), 1.1, G.CAT, C.abu); } // tangga ke tribun atas
   // dinding belahan tribun di tiap lorong, langit-langit, lampu, dan ambang gerbangnya
   for (const g of GERBANG) {
@@ -94,6 +94,17 @@ export function gelora(B, t, d) {
     if (diLorong(c * 118, s * 139, 1.6)) continue; const Y = [0, 16.2, 33.4]; for (let j = 0; j < 2; j++) { const y0 = Y[j], y1 = Y[j + 1], w = .42, e = [1.5, 1.1, .8]; for (const [q0, d0, d1, q1, e0, e1] of [[-1, e[j], e[j + 1], 1, e[j], e[j + 1]], [-1, -1.2, -1.2, -1, e[j], e[j + 1]], [1, e[j], e[j + 1], 1, -1.2, -1.2]]) k.bidang(P(q0, y0, w, d0), P(q0, y1, w, d1), P(q1, y1, w, e1), P(q1, y0, w, e0), G.CAT, C.putih); }
     const b = P(0, 34.6, 0, -.6); k.pipa(b, [c * 128, 37, s * 149], .30, .24, G.CAT, C.abu, 4); k.pipa(b, [c * 118, 39.6, s * 139], .24, .18, G.CAT, C.abu, 4);
   }
+  const { titik, bawah, atas: tinggi } = MAHKOTA;
+  for (let i = 1; i < titik.length; i++) {
+    const [x, z] = titik[i - 1], [u, v] = titik[i];
+    const w = hypot(u - x, v - z), q = k.sub((x + u) / 2, (z + v) / 2, Math.atan2(z - v, x - u));
+    q.kotak(0, bawah - .72, .52, w + .04, tinggi - bawah + 1.35, .76, G.CAT, C.hitam);
+    q.kotak(0, bawah - .54, .02, w, .08, .16, G.NEON, C.ungu);
+    if (i % 4 === 0 || i === 1) {
+      const a = Math.atan2(i === 1 ? x / 51 : u / 51, i === 1 ? z / 55 : v / 55);
+      k.pipa([51 * sin(a), tinggi, 55 * cos(a)], [65 * sin(a), 41.4, 86 * cos(a)], .28, .42, G.CAT, C.arang, 4);
+    }
+  }
   // ---------- atap temu gelang ----------
   const R0 = [129, 150, 37.5], R1 = [108, 129, 44], R2 = [64, 85, 42]; for (const [a, b, m] of [[R0, R1, 2], [R1, R2, 4]]) for (let j = 0; j < m; j++) { const q = (e) => a.map((v, i) => lp(v, b[i], e)), u = q(j / m), v = q((j + 1) / m); pita(u[0], u[1], v[0], v[1], NK, 0, (A, E, F, D) => { k.bidang([A[0], u[2], A[1]], [E[0], v[2], E[1]], [F[0], v[2], F[1]], [D[0], u[2], D[1]], S.CANOPY, 8); }); }
   pita(129, 150, 129, 150, NK, 0, (A, E, F, D) => tegak(A, D, 36.2, 37.6, G.CAT, C.putih)); pita(64, 85, 64, 85, NK, 0, (A, E, F, D) => tegak(A, D, 40.4, 42.1, G.CAT, C.putih));
@@ -103,7 +114,32 @@ export function gelora(B, t, d) {
 
 // ---------- panggung ----------
 /** ukuran panggung, dipakai juga oleh konser.js */
-export const PANGGUNG = { y: 2.2, depan: 39, belakang: 57, lebar: 24, sayap: 33, pulau: 7, lorong: 2.6, layar: { x: 0, z: 55.6, w: 34, y0: 3.6, y1: 17 }, sisi: { x: 28.6, z: 53, w: 10, y0: 4.4, y1: 21, putar: .22 }, tengah: { x: 26, z: -22, w: 6.4, y0: 8.4, y1: 12.6 }, atap: 20.6 };
+export const PANGGUNG = {
+  y: 2.2, depan: 39, belakang: 57, lebar: 24, sayap: 35, atap: 20.6,
+  layar: { x: 0, z: 55.6, w: 30, y0: 2.6, y1: 19.6 },
+  sisi: { x: 26.4, z: 51.5, w: 17.4, y0: 2.8, y1: 19.3, putar: -.32 },
+  tengah: { x: 39, z: -22, w: 6.4, y0: 8.4, y1: 12.6 },
+};
+/** Layar di bibir atap selatan. Rangka dan gambar mengikuti busur yang sama. */
+export const MAHKOTA = { bawah: 29, atas: 41, titik: Array.from({ length: 41 }, (_, i) => {
+  const a = (i / 40 - .5) * 2.04; return [-51 * sin(a), 55 * cos(a)];
+}) };
+/** Satu keliling tanpa sambungan di simpang Y. Ujung lorong tetap terbuka ke panggung utama. */
+const kiri = [[-12, PANGGUNG.depan], [-4, 33], [-4, 8], [-9, 4], [-20, -3], [-22, -.5], [-34, -9], [-25, -21], [-13, -12.5], [-15, -10], [-7, -5.5]];
+export const JALUR = [...kiri, [0, -9], ...kiri.slice().reverse().map(([x, z]) => [-x, z])];
+const pagar = geser(JALUR, 1.55), batas = geser(JALUR, 2.25);
+// Sambungan dengan pagar depan, tepat di kedua sisi mulut lorong.
+pagar[0] = [-9.6, PANGGUNG.depan - 3.2];
+pagar[pagar.length - 1] = [9.6, PANGGUNG.depan - 3.2];
+function dekatJalur(x, z) {
+  if (abs(x) > 38 || z < -25) return false;
+  let di = false;
+  for (let i = 0, j = batas.length - 1; i < batas.length; j = i++) {
+    const [a, b] = batas[i], [c, d] = batas[j];
+    if ((b > z) !== (d > z) && x < a + (z - b) * (c - a) / (d - b)) di = !di;
+  }
+  return di;
+}
 /** rangka baja: balok dari a ke b, lebar s */
 export function rangka(k, a, b, s = .8, sel = 1.9) {
   const D = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = hypot(...D), f = D.map((v) => v / L), up = abs(f[1]) > .9 ? [1, 0, 0] : [0, 1, 0], u = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]], l = hypot(...u); u.forEach((v, i) => { u[i] = v / l; }); const v = [f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]], h = s / 2, P = (q, i, j) => [0, 1, 2].map((e) => a[e] + f[e] * q + u[e] * h * i + v[e] * h * j), K = [[-1, -1], [1, -1], [1, 1], [-1, 1]], n = max(1, Math.round(L / sel));
@@ -125,28 +161,42 @@ export function panggung(B, t, d) {
   // menara dan rangka atap
   const X = [-25.4, 25.4], Z = [p.depan + .6, p.belakang + .8]; for (const x of X) for (const z of [...Z, 48]) rangka(k, [x, .2, z], [x, p.atap, z]); for (const z of [...Z, 44.5, 50.5]) rangka(k, [X[0], p.atap, z], [X[1], p.atap, z]); for (const x of [...X, -8.4, 8.4]) rangka(k, [x, p.atap, Z[0]], [x, p.atap, Z[1]]);
   k.kotak(0, p.atap + .6, 48.7, 53, .12, 19.4, G.CAT, C.hitam); for (const x of X) for (const z of Z) k.kotak(x, 0, z, 2.6, .5, 2.6, G.CAT, C.hitam);
-  for (const s of [-1, 1]) { jajar(k, s * 22.4, p.depan - .6, 19.6, 14, Math.PI, 1.4); jajar(k, s * 24.4, p.depan + 1.2, 18.6, 10, Math.PI - s * .9, 1.2); for (let i = 0; i < 7; i++) k.kotak(s * (5.2 + i * 2.6), GBK.alas, p.depan - 1.1, 1.3, .95, .9, G.CAT, C.hitam); } // pengeras dan bas
+  for (const s of [-1, 1]) { jajar(k, s * 16.4, p.depan + .6, 20.2, 21, Math.PI, 1.55); jajar(k, s * 25.4, p.depan + .6, 20.2, 18, Math.PI - s * .45, 1.2); for (let i = 0; i < 7; i++) k.kotak(s * (12.8 + i * 1.7), GBK.alas, p.depan - 1.1, 1.3, .95, .9, G.CAT, C.hitam); } // pengeras dan bas
   for (let i = 0; i < 9; i++) if (abs(i - 4) > .5) k.kotak((i - 4) * 5, p.y, p.depan + .5, .7, .28, .5, G.CAT, C.hitam); // monitor lantai
+  // Deret lampu di atas layar utama.
+  for (let i = -6; i <= 6; i++) {
+    k.kotak(i * 1.3, p.atap + .72, 40, .88, .62, .7, G.CAT, C.hitam);
+    k.kotak(i * 1.3, p.atap + .8, 39.62, .55, .44, .1, G.NEON, i % 3 ? C.merahMuda : C.putih);
+  }
   // pagar pembatas di depan panggung
-  for (let i = 0; i < 24; i++) { const x = -27.6 + i * 2.4; if (abs(x) < 4.6) continue; k.kotak(x, GBK.alas, p.depan - 3.2, 2.36, 1.05, .06, G.CAT, C.arang); }
+  for (let i = 0; i < 24; i++) { const x = -27.6 + i * 2.4; if (abs(x) < 10.8) continue; k.kotak(x, GBK.alas, p.depan - 3.2, 2.36, 1.05, .06, G.CAT, C.arang); }
 }
-/** jalan ke tengah lapangan, panggung bundar, menara suara, dan meja pengatur; t berpusat di (0, -4) */
+/** jalan ke tengah lapangan, panggung bercabang, menara suara, dan meja pengatur; t berpusat di (0, -4) */
 export function tengah(B, t, d) {
-  const k = kit(B, t, d, 0, 0, 4), p = PANGGUNG, a = GBK.alas; for (const q of [(e) => [[p.lorong + e, p.depan], [-p.lorong - e, p.depan], [-p.lorong - e, p.pulau * .92], [p.lorong + e, p.pulau * .92]], (e) => el(p.pulau + e, p.pulau + e, 0, d ? 36 : 14).p]) { k.dinding(q(0), a, p.y, G.CAT, C.hitam); k.tutup(q(0), p.y, S.FIELD, 3); neon(k, q(.03), p.y); }
+  const k = kit(B, t, d, 0, 0, 4), p = PANGGUNG, a = GBK.alas;
+  k.dinding(JALUR, a, p.y, G.CAT, C.hitam); k.tutup(JALUR, p.y, S.FIELD, 3);
+  neon(k, geser(JALUR, .035), p.y);
+  if (d) for (let i = 1; i < JALUR.length; i++) {
+    const [x, z] = JALUR[i - 1], [u, v] = JALUR[i], L = hypot(u - x, v - z);
+    const q = k.sub(x, z, Math.atan2(v - z, u - x)), n = Math.ceil(L / 2.1);
+    for (let j = 0; j < n; j++) q.kotak((j + .5) * L / n, p.y - .55, -.04, L / n * .48, .12, .09, G.NEON, C.putih);
+    const [x0, z0] = pagar[i - 1], [x1, z1] = pagar[i];
+    k.kotak((x0 + x1) / 2, a, (z0 + z1) / 2, hypot(x1 - x0, z1 - z0), 1.05, .06, G.CAT, C.arang, Math.atan2(z1 - z0, x1 - x0));
+  }
   for (const s of [-1, 1]) { const T = p.tengah, x = s * T.x; if (d) { for (const e of [-1, 1]) for (const f of [-1, 1]) rangka(k, [x + e * 1.5, a, T.z + f * 1.2], [x + e * 1.5, 14.6, T.z + f * 1.2], .45, 1.5); jajar(k, x, T.z - 1.6, 14.2, 7, 0, 1.1); k.kotak(x, 14.6, T.z, 4.2, .16, 3.4, G.CAT, C.hitam); k.kotak(x, a, T.z, 4.6, .6, 3.8, G.CAT, C.hitam); } k.kotak(x, T.y0 - .3, T.z + 1.9, T.w + .5, T.y1 - T.y0 + .6, .4, G.CAT, C.hitam); if (!d) k.kotak(x, 0, T.z, 2, 14, 2, G.CAT, C.arang); }
   k.kotak(0, a, -38, 11, .9, 7, G.CAT, C.arang); k.kotak(0, 4.3, -38, 11.6, .18, 7.6, G.CAT, C.hitam); for (const x of [-5.2, 5.2]) for (const z of [-41, -35]) k.kotak(x, a, z, .16, 4, .16, G.CAT, C.abu);
   if (d) { for (let i = 0; i < 3; i++) { k.kotak(-3.4 + i * 3.4, 1.25, -35.6, 2.6, .95, .9, G.CAT, C.hitam); k.kotak(-3.4 + i * 3.4, 2.2, -35.4, 1.2, .5, .06, G.NEON, C.ungu); }
-    const N = 30; for (let i = 0; i < N; i++) { const b = i / N * TAU, x = cos(b) * 9.4, z = sin(b) * 9.4; if (z > 0 && abs(x) < 4.6) continue; k.kotak(x, a, z, .06, 1.05, 1.92, G.CAT, C.arang, b); } for (const s of [-1, 1]) for (let i = 0; i < 12; i++) k.kotak(s * 4.7, a, 9.2 + i * 2.4, .06, 1.05, 2.36, G.CAT, C.arang); }
+  }
 }
 
 // ---------- letak penonton ----------
 /** semua kursi yang terisi: f(x, y, z, hadap, baris, sudut); isi 0..1 = kepadatan */
 export function kursi(isi, acak, f, b0 = 0, b1 = BARIS.length) {
   const N = 480; for (let b = b0; b < b1; b++) {
-    const [X0, Z0, X1, Z1, y] = BARIS[b], X = (X0 + X1) / 2, Z = (Z0 + Z1) / 2; let px = X, pz = 0, l = 0, tj = .3; for (let i = 1; i <= N; i++) { const a = i / N * TAU, x = cos(a) * X, z = sin(a) * Z, e = hypot(x - px, z - pz); while (tj < l + e) { const k = (tj - l) / e, u = px + (x - px) * k, v = pz + (z - pz) * k, w = Math.atan2(v / Z, u / X); tj += .56; const g = ((w / TAU * 40) % 1 + 1) % 1; if (g < .055 || v > TUTUP || b < 9 && diLorong(u, v, .5) || b < NB && diTangga(u, v, -.55, 0, 30) || acak() > isi) continue; const q = .45 + .1 * b / 68, hx = -u * q + (0 - u) * (1 - q), hz = (44 - v) * (1 - q) - v * q; f(u, y, v, Math.atan2(hx, hz), b, w); } l += e; px = x; pz = z; }
+    const [X0, Z0, X1, Z1, y] = BARIS[b], X = (X0 + X1) / 2, Z = (Z0 + Z1) / 2; let px = X, pz = 0, l = 0, tj = .3; for (let i = 1; i <= N; i++) { const a = i / N * TAU, x = cos(a) * X, z = sin(a) * Z, e = hypot(x - px, z - pz); while (tj < l + e) { const k = (tj - l) / e, u = px + (x - px) * k, v = pz + (z - pz) * k, w = Math.atan2(v / Z, u / X); tj += .56; const g = ((w / TAU * 40) % 1 + 1) % 1; if (g < .055 || tertutup(u, v) || b < 9 && diLorong(u, v, .5) || b < NB && diTangga(u, v, -.55, 0, 30) || acak() > isi) continue; const q = .45 + .1 * b / 68, hx = -u * q + (0 - u) * (1 - q), hz = (44 - v) * (1 - q) - v * q; f(u, y, v, Math.atan2(hx, hz), b, w); } l += e; px = x; pz = z; }
   }
 }
 /** titik di lapangan boleh ditempati penonton */
 export function bolehBerdiri(x, z) {
-  const p = PANGGUNG; if ((x / 50.5) ** 2 + (z / 72.5) ** 2 > 1 || z > p.depan - 4.2 && abs(x) < 36 || z > 40) return false; if (abs(x) < 5.3 && z > 0) return false; if (hypot(x, z) < 10.1) return false; if (abs(x) < 7.4 && z < -32.6 && z > -43.4) return false; if (abs(abs(x) - p.tengah.x) < 3.4 && abs(z - p.tengah.z) < 3) return false; if (abs(z + 27.5) < 1.3 || abs(x) < 1.1 && z < -10 || diTangga(x, z, .3, 4.4)) return false; for (const g of GERBANG) { const dx = x - g.x, dz = z - g.z, q = -(dx * g.nx + dz * g.nz), s = abs(dz * g.nx - dx * g.nz); if (q < 9 && s < 3.4 + q * .1) return false; } return true;
+  const p = PANGGUNG; if ((x / 50.5) ** 2 + (z / 72.5) ** 2 > 1 || z > p.depan - 4.2 && abs(x) < 36 || z > 40) return false; if (dekatJalur(x, z)) return false; if (abs(x) < 7.4 && z < -32.6 && z > -43.4) return false; if (abs(abs(x) - p.tengah.x) < 3.4 && abs(z - p.tengah.z) < 3) return false; if (abs(z + 27.5) < 1.3 || abs(x) < 1.1 && z < -10 || diTangga(x, z, .3, 4.4)) return false; for (const g of GERBANG) { const dx = x - g.x, dz = z - g.z, q = -(dx * g.nx + dz * g.nz), s = abs(dz * g.nx - dx * g.nz); if (q < 9 && s < 3.4 + q * .1) return false; } return true;
 }

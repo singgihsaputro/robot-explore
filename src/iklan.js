@@ -1,12 +1,12 @@
 // Isi iklan videotron: tiap iklan terdiri atas dua kotak (gambar dan tulisan) yang disusun menyamping di layar lebar atau bertumpuk di layar tegak.
 // Semua barang dan jasanya karangan untuk gim ini. Mengganti iklan: ubah satu baris di IKLAN, dan gambarnya di GAMBAR bila perlu.
 import * as THREE from 'three';
-import { bungur, wungu } from './layar.js';
+import { bungur, tts } from './layar.js';
 
 const TAU = Math.PI * 2, HURUF = '"Barlow Condensed","Arial Narrow",Arial,sans-serif', JUDUL = '"Big Shoulders Display",Impact,"Arial Narrow",Arial,sans-serif', { cos, sin, PI } = Math;
 /** tl = tulisan [teks, tebal, warna, jarak ke baris berikutnya]; latar = nomor gerak latar di videotron.js; w = warna latar gelap, terang, dan aksen */
 export const IKLAN = [
-  { n: 'konser', latar: 0, w: ['#1b0646', '#7a22d6', '#ff5fd0'], tl: [['MALAM', 800, '#fff'], ['LEMBAYUNG', 800, '#fff'], ['', 0, '', .5], ['WUNGU  •  langsung dari GBK', 600, '#f3c9ff']] },
+  { n: 'konser', latar: 0, w: ['#1b0646', '#7a22d6', '#ff5fd0'], tl: [['MALAM', 800, '#fff'], ['LEMBAYUNG', 800, '#fff'], ['', 0, '', .5], ['TTS  •  langsung dari GBK', 600, '#f3c9ff']] },
   { n: 'kontak', latar: 1, w: ['#04222b', '#0b6f78', '#ffd23e'], tl: [['Hubungi', 600, '#bff3ee', .8], ['singgih.rochmad', 700, '#fff'], ['@gmail.com', 700, '#fff']] },
   { n: 'injak', latar: 2, w: ['#7d1206', '#f0561d', '#ffd9a0'], tl: [['ASURANSI', 800, '#fff'], ['INJAK', 800, '#ffe45c'], ['', 0, '', .5], ['Mobil terinjak robot?', 600, '#fff'], ['Kami ganti, tanpa debat.', 600, '#fff']], contoh: 1 },
   { n: 'bengkel', latar: 3, w: ['#071a33', '#14528f', '#59d8ff'], tl: [['BENGKEL', 800, '#fff'], ['RAKSASA', 800, '#ffc83a'], ['', 0, '', .5], ['Servis robot 24 jam.', 600, '#fff'], ['Ganti oli cuma 900 liter.', 600, '#fff']], contoh: 1 },
@@ -26,7 +26,7 @@ const potret = (g, a, x, y, h) => { if (!a) return; const w = h * a.width / a.he
 export const FOTO = { bengkel: 'gatot', injak: 'macan', bulan: 'waluku' };
 /** gambar tiap iklan di kotak 512 x 512; a = potret karakternya */
 const GAMBAR = {
-  konser(g) { const b = g.createRadialGradient(256, 236, 20, 256, 236, 250); b.addColorStop(0, 'rgba(255,190,255,.55)'); b.addColorStop(1, 'rgba(160,60,255,0)'); g.fillStyle = b; g.fillRect(0, 0, 512, 512); for (const [r, w] of [[190, '#e3b4ff'], [118, '#a04cf2']]) { const c = document.createElement('canvas'); c.width = c.height = 512; const e = c.getContext('2d'); e.fillStyle = w; bungur(e, 256, 206, r); g.drawImage(c, 0, 0); } lingkar(g, 256, 206, 20, '#fff2b8'); const t = document.createElement('canvas').getContext('2d'), w = wungu(t, 0, 0, 74); g.fillStyle = g.strokeStyle = '#fff'; wungu(g, 256 - w / 2, 486, 74); },
+  konser(g) { const b = g.createRadialGradient(256, 236, 20, 256, 236, 250); b.addColorStop(0, 'rgba(255,190,255,.55)'); b.addColorStop(1, 'rgba(160,60,255,0)'); g.fillStyle = b; g.fillRect(0, 0, 512, 512); for (const [r, w] of [[190, '#e3b4ff'], [118, '#a04cf2']]) { const c = document.createElement('canvas'); c.width = c.height = 512; const e = c.getContext('2d'); e.fillStyle = w; bungur(e, 256, 206, r); g.drawImage(c, 0, 0); } lingkar(g, 256, 206, 20, '#fff2b8'); const t = document.createElement('canvas').getContext('2d'), w = tts(t, 0, 0, 74); g.fillStyle = g.strokeStyle = '#fff'; tts(g, 256 - w / 2, 486, 74); },
   kontak(g) { g.textAlign = 'center'; g.textBaseline = 'middle'; [['Mau', 104, 118], ['tambahkan', 128, 226], ['iklan?', 178, 366]].forEach(([s, h, y], i) => { g.font = `900 ${h}px ${JUDUL}`; g.fillStyle = i === 2 ? '#ffd23e' : '#fff'; g.fillText(s, 256, y, 480); }); },
   injak(g, a) { potret(g, a, 250, 18, 372); g.save(); g.translate(256, 432); for (let i = 0; i < 9; i++) { const q = PI + (i + .5) / 9 * PI; g.fillStyle = 'rgba(255,240,190,.9)'; g.save(); g.rotate(q + PI / 2); g.fillRect(-4, -128 - (i % 2) * 16, 8, 34); g.restore(); } bulatkan(g, -120, -16, 240, 38, 16); g.fillStyle = '#2f7fe0'; g.fill(); bulatkan(g, -66, -34, 132, 28, 12); g.fillStyle = '#19406f'; g.fill(); for (const s of [-1, 1]) { g.save(); g.translate(s * 78, 26); g.rotate(s * .5); g.scale(1.25, .72); lingkar(g, 0, 0, 25, '#15181c'); lingkar(g, 0, 0, 11, '#c9ced6'); g.restore(); } lingkar(g, -108, -2, 7, '#fff6c0'); lingkar(g, 108, -2, 7, '#ff5a3c'); g.restore(); },
   bengkel(g, a) { g.save(); g.translate(256, 262); g.fillStyle = 'rgba(89,216,255,.30)'; g.beginPath(); for (let i = 0; i < 96; i++) { const q = i / 96 * TAU, r = (Math.floor(i / 4) % 2 ? 232 : 198); g.lineTo(cos(q) * r, sin(q) * r); } g.closePath(); g.moveTo(140, 0); g.arc(0, 0, 140, 0, TAU, true); g.fill('evenodd'); g.restore(); potret(g, a, 256, -40, 590); },

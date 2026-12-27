@@ -258,10 +258,10 @@ Dinding gedung dan rumah tetap satu bidang datar yang gambarnya prosedural. Di s
 
 | Modul | Tugas |
 | --- | --- |
-| `stadion.js` | Bentuk stadion dan panggung, letak kursi, dan `UNDAK`: tinggi pijakan dihitung langsung dari rumus barisnya karena sel tabrakan 1 m terlalu kasar untuk anak tangga |
+| `stadion.js` | Bentuk stadion, jalur Y beserta pagar dan batas penonton, letak kursi, dan `UNDAK`: tinggi pijakan dihitung langsung dari rumus barisnya karena sel tabrakan 1 m terlalu kasar untuk anak tangga |
 | `ramai.js` | `Ramai` menggambar tiap gugus orang sekali panggil. Yang dekat (`n3` orang) memakai badan 3D, sisanya papan bergambar orang yang sama dari segala arah. Goyang, loncat, menyibak (`uUsik`), dan bubar (`uKt`) dihitung di shader |
 | `penampil.js` | Tujuh badan manusia dari `tubuh.js` dengan pose dari ketukan, mulut yang ikut menyanyi, dan perpindahan formasi |
-| `layar.js` | Gambar layar LED dan tangkapan kamera panggung |
+| `layar.js` | Layar lengkung TTS, dinding LED, dan tangkapan kamera panggung. Efek galaksi di layar dan lantai memakai fungsi yang sama dari `shared.js` |
 | `sorot.js` | Berkas lampu, laser, konfeti, kembang api; semuanya menambah cahaya tanpa menulis kedalaman |
 | `gubah.js`, `lagu.js` | Lagunya dihitung di pekerja latar per delapan birama, lalu disambung tepat di ketukan memakai jam suara. Bila suara mati, ketukan maju dengan jam gim |
 | `halaman.js` | Lapak, antrean, spanduk, dan letak orang di halaman |

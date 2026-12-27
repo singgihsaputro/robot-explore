@@ -6,7 +6,7 @@ import { LAPAK } from './worker.js';
 import { kit, G, C } from './kawasan.js';
 import { S } from './worker.js';
 import { GBK, GERBANG, rangka } from './stadion.js';
-import { bungur, wungu } from './layar.js';
+import { bungur, tts } from './layar.js';
 import { rupaAcak } from './ramai.js';
 
 const TAU = Math.PI * 2, PI = Math.PI, { sin, cos, hypot, abs, min, max, floor, atan2 } = Math;
@@ -55,7 +55,7 @@ const TULIS = Object.values(JUAL).map((e) => e[0]);
 /** lembar 1024 x 1024: papan besar (atas), umbul-umbul tegak (kiri), tulisan lapak (kanan, 2 x 8) */
 function lembar() {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.fillStyle = g.strokeStyle = '#fff'; const kc = document.createElement('canvas').getContext('2d'), lambang = (x, y, r) => { const b = document.createElement('canvas'); b.width = b.height = 256; const e = b.getContext('2d'); e.fillStyle = '#fff'; bungur(e, 128, 128, 122); g.drawImage(b, x - r, y - r, r * 2, r * 2); }, T = (s, x, y, w, h) => { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${h}px "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif`; g.fillText(s, x, y, w); };
-  const w = wungu(kc, 0, 0, 120); wungu(g, 560 - w / 2, 142, 120); T('MALAM LEMBAYUNG', 560, 202, 720, 62); lambang(108, 128, 92); lambang(960, 128, 46);
+  const w = tts(kc, 0, 0, 120); tts(g, 560 - w / 2, 142, 120); T('MALAM LEMBAYUNG', 560, 202, 720, 62); lambang(108, 128, 92); lambang(960, 128, 46);
   lambang(128, 372, 92); { const W = ['W', 'U', 'N', 'G', 'U']; W.forEach((s, i) => T(s, 128, 540 + i * 100, 200, 104)); }
   TULIS.forEach((s, i) => T(s, 256 + 192 + (i % 2) * 384, 256 + 48 + (i >> 1) * 96, 350, s.length > 9 ? 52 : 66));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t;

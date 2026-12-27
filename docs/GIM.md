@@ -186,8 +186,9 @@ Menu teleport (`B`) memuat 41 tempat ikonik dan 13 pulau, lebih dari 1.200 gedun
 
 Pilih **Konser Malam Lembayung** di menu teleport. Waktunya pindah ke malam, dan stadionnya penuh.
 
-- Grup tujuh orang bernama **WUNGU** menyanyi dan menari dari panggung utama, lorong tengah, dan panggung kecil di tengah lapangan. Grup, lagu "Lembayung", lirik, tarian, dan lambang bunga bungurnya karangan sendiri.
-- Penontonnya sekitar 20.000 orang di tribun, lapangan, dan halaman (lebih sedikit di kualitas Rendah). Mereka mengayun tongkat lampu, melompat, merekam, ikut menyanyi, dan menyingkir saat pemain lewat.
+- Grup tujuh orang bernama **TTS** menyanyi dan menari dari panggung utama, lorong, dan titik temu dua cabang panggung berbentuk Y. Grup, lagu "Lembayung", lirik, tarian, dan lambang bunga bungurnya karangan sendiri.
+- Penontonnya sekitar 20.000 orang di tribun, lapangan, dan halaman (lebih sedikit di kualitas Rendah). Sebagian besar mengenakan baju hitam, merah, atau marun. Mereka mengayun tongkat lampu, melompat, merekam, ikut menyanyi, dan menyingkir saat pemain lewat.
+- Layar lengkung di bawah atap menampilkan nama TTS. Awan galaksi ungu dan biru mengalir di layar dan lantai panggung.
 - Warna panggung, layar, laser, konfeti, dan kembang api mengikuti ketukan lagu. Denyutnya dibuat lembut, dan lebih lembut lagi bila perangkat meminta gerak dikurangi.
 - Halaman stadion punya gapura, lapak suvenir dan jajanan, pagar antrean di lima gerbang, serta orang yang mengobrol, berswafoto, dan berjalan keliling.
 - Warga bisa masuk lewat gerbang, berdiri di lapangan, dan naik tangga ke tribun. Senjata dititipkan di pintu masuk dan kembali saat keluar. Robot menunggu di halaman.

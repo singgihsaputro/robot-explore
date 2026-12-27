@@ -34,9 +34,12 @@ function sorak() {
 }
 
 /** warna baju tiap orang dari benihnya: 0 atasan, 1 bawahan, 3 kulit */
-const WARNA = `vec3 wrK(int i,float s){float a=fract(s*13.7),b=fract(s*37.3),c=fract(s*61.1);if(i==3)return mix(vec3(.24,.125,.072),vec3(.52,.325,.215),a);vec3 h=.5+.5*cos(6.283*(b+vec3(0.,.33,.67)));
-if(i==0)return c<.32?mix(vec3(.085,.030,.21),vec3(.27,.14,.47),b):c<.50?vec3(.64,.63,.63)*(.75+.3*b):c<.72?vec3(.028,.027,.034)*(1.+b):c<.86?mix(vec3(.38,.29,.56),vec3(.60,.50,.72),b):mix(vec3(dot(h,vec3(.33))),h,.55)*(.12+.45*fract(s*91.));
-return a<.42?vec3(.045,.075,.16):a<.66?vec3(.03):a<.84?vec3(.24,.19,.12):vec3(.13);}`;
+const WARNA = `vec3 wrK(int i,float s){float a=fract(s*13.7),b=fract(s*37.3),c=fract(s*61.1);if(i==3)return mix(vec3(.24,.125,.072),vec3(.52,.325,.215),a);
+// Kaos dan jaket: 40% hitam, 32% marun, 22% merah, sisanya warna netral.
+if(i==0)return c<.40?mix(vec3(.009,.008,.012),vec3(.032,.030,.037),b)
+  :c<.72?mix(vec3(.12,.003,.015),vec3(.29,.009,.034),b)
+  :c<.94?mix(vec3(.46,.006,.012),vec3(.84,.025,.032),b):vec3(.48,.43,.42)*(.6+.5*b);
+return a<.62?vec3(.016,.014,.019)*(1.+b):a<.84?vec3(.058,.055,.062):vec3(.096,.005,.016);}`;
 /** gerak akar badan yang sama untuk badan 3D, gambar jauh, dan tongkat cahaya. iA letak dan arah, iB rupa, gaya, benih, pegangan (1 tongkat, 2 ponsel) */
 const GERAK = `attribute vec4 iA,iB;uniform vec4 uKt,uUsik[4],uPst;${TANGAN_GL}
 void gerakP(out vec3 p,out float yw,out float f,out float ada){float sd=iB.z,g=iB.y;p=iA.xyz;yw=iA.w;ada=1.;

@@ -10,6 +10,11 @@ module.exports = async ({ p, step, settle, open, shot }) => {
   if (K !== 'orang') { cek('robot menunggu di halaman', a.dl > 150 && a.dl < 230, a.dl.toFixed(0) + ' m'); const c = await nilai(() => { const c = RJ.P.cam; return c.cur / c.dist; }); cek('kamera tidak menempel', c > .6, c.toFixed(2)); }
   else {
     cek('berdiri di lapangan', a.jauh < 8 && a.y > .2 && a.y < .7, `${a.jauh.toFixed(1)} m, tinggi ${a.y.toFixed(2)}`); cek('senjata dititipkan', a.kini === '' && a.titip === 'senapan', JSON.stringify([a.kini, a.titip])); await nilai(() => RJ.sj.ganti('basoka')); cek('senjata tidak bisa diambil', await nilai(() => RJ.sj.kini === ''));
+    const tinggi = await nilai(() => {
+      const { cx, cz } = RJ.ksr.cari()[0];
+      return [[0, -17], [0, 14], [0, 0], [-24, -11], [24, -11]].map(([x, z]) => RJ.city.pijak(cx + x, cz + z, 2.3, .3));
+    });
+    cek('titik masuk bebas dan kedua cabang Y berpijak', tinggi.every((y, i) => Math.abs(y - (i ? 2.2 : .35)) < .04), tinggi.join(', '));
     // dari lapangan ke tribun lewat tangga di timur gerbang utara
     await nilai(() => { const P = RJ.P; P.pos.set(-2257.03 + 4.75, .4, 2605.49 - 71); P.vel.set(0, 0, 0); P.yaw = P.cam.yaw = Math.atan2(.135, -.991); P.key.w = 1; }); let y = 0; const J = []; for (let i = 0; i < 26; i++) { await step(16, .05, 0); y = await nilai(() => RJ.P.pos.y); J.push(y.toFixed(1)); if (y > 12) break; } await nilai(() => { RJ.P.key.w = 0; }); cek('naik tangga dan tribun', y > 12, J.join(' ')); if (E.FOTO) await shot('konser-tribun');
     const s = await nilai(() => { const u = RJ.ksr.ramai && RJ.P.pos; return [u.x + 2257, u.y, u.z - 2605.5].map((v) => v.toFixed(1)).join(); }); console.log('di tribun', s);

@@ -1,4 +1,4 @@
-// Konser "WUNGU: Malam Lembayung" di Gelora Bung Karno: penonton memenuhi tribun, lapangan, dan halaman stadion. Grup, lagu, lambang, tarian, dan tata panggungnya karangan sendiri.
+// Konser "TTS: Malam Lembayung" di Gelora Bung Karno: penonton memenuhi tribun, lapangan, dan halaman stadion. Grup, lagu, lambang, tarian, dan tata panggungnya karangan sendiri.
 // Semua mengikuti satu jam lagu (ketukan): tarian di penampil.js, layar di layar.js, berkas lampu di sorot.js, penonton di ramai.js, lagunya di lagu.js. Kalau stadion diserang atau ada bencana, konser berhenti dan semua orang keluar dengan selamat.
 import * as THREE from 'three';
 import { U, clamp, damp, sstep, rnd } from './shared.js';
@@ -16,9 +16,9 @@ export const BPM = 124, DT = 60 / BPM;              // DT = detik per ketukan
 const UNG = [.42, .09, 1], MGT = [1, .13, .62], LIL = [.72, .55, 1], PTH = [1, .94, 1.08], BIR = [.20, .34, 1], LSR = [.22, .85, 1.1];
 /** tata acara tiap bagian lagu, berganti tiap empat birama: l layar, p pola lampu penonton, g gaya sorot, w warna, k terang, s semangat penonton, ls laser */
 const TATA = {
-  buka: { l: [0], p: [0, 2], g: ['sapu'], w: [UNG, LIL], k: .55, s: .55 }, bait: { l: [6, 2, 5, 2], p: [0, 1, 3, 0], g: ['kipas', 'sapu'], w: [UNG, MGT], k: .75, s: .75 }, jelang: { l: [2, 1], p: [2, 1], g: ['putar', 'silang'], w: [BIR, LIL], k: .9, s: .9 },
-  reff: { l: [5, 1, 4, 7], p: [3, 1, 4, 6], g: ['silang', 'kipas', 'kumpul', 'putar'], w: [UNG, MGT], k: 1.15, s: 1.1, ls: 1 }, jembatan: { l: [3], p: [5, 5, 0, 5], g: ['bintang'], w: [LIL, BIR], k: .55, s: .22 }, puncak: { l: [7, 1, 4, 5], p: [6, 1, 3, 4], g: ['silang', 'putar', 'kipas', 'kumpul'], w: [MGT, PTH], k: 1.3, s: 1.25, ls: 1 },
-  tutup: { l: [0], p: [5], g: ['langit'], w: [LIL, UNG], k: .9, s: .6 }, sorak: { l: [6, 3], p: [0, 5], g: ['sapu'], w: [UNG, LIL], k: .5, s: .8 },
+  buka: { l: [8], p: [0, 2], g: ['sapu'], w: [UNG, LIL], k: .55, s: .55 }, bait: { l: [8, 2, 8, 6], p: [0, 1, 3, 0], g: ['kipas', 'sapu'], w: [UNG, MGT], k: .75, s: .75 }, jelang: { l: [8, 1], p: [2, 1], g: ['putar', 'silang'], w: [BIR, LIL], k: .9, s: .9 },
+  reff: { l: [8, 5, 8, 7], p: [3, 1, 4, 6], g: ['silang', 'kipas', 'kumpul', 'putar'], w: [UNG, MGT], k: 1.15, s: 1.1, ls: 1 }, jembatan: { l: [3], p: [5, 5, 0, 5], g: ['bintang'], w: [LIL, BIR], k: .55, s: .22 }, puncak: { l: [8, 1, 4, 8], p: [6, 1, 3, 4], g: ['silang', 'putar', 'kipas', 'kumpul'], w: [MGT, PTH], k: 1.3, s: 1.25, ls: 1 },
+  tutup: { l: [0], p: [5], g: ['langit'], w: [LIL, UNG], k: .9, s: .6 }, sorak: { l: [8, 3], p: [0, 5], g: ['sapu'], w: [UNG, LIL], k: .5, s: .8 },
 };
 /** penampil yang bernyanyi sendiri dan disorot kamera, berganti tiap dua birama */
 const SIAPA = [0, 2, 4, 1, 0, 5, 3, 6, 0, 1, 6, 2];
@@ -110,7 +110,10 @@ export class Konser {
     // ---- panggung ----
     if (!this.pn && d < 900) (this.psg ||= this.pasang()).next(); if (this.pn) {
       const pn = this.pn, dekat = d < 900 && main; pn.grup.visible = dekat && this.hidup(); if (pn.grup.visible) { const po = URUTAN[floor(b1 / 32)], s = floor(b1 / 8); pn.update(dt, b1, C, [po ? lafal(po, b1 % 32 * 4) : '', nama === 'bait' || nama === 'jembatan' ? SIAPA[s % 12] : -1]); } pn.uL.uKy.value.set(1, .90, .96).multiplyScalar((nama === 'jembatan' ? .62 : .80) * l * (.85 + .15 * pk)); pn.uL.uRm.value.set(...c1).multiplyScalar(1.05 * l);
-      const y = this.ly.u, L0 = A.l[i4 % A.l.length], Lp = i4 ? A.l[(i4 - 1) % A.l.length] : TATA[ACARA[(ia + ACARA.length - 1) % ACARA.length][1]].l[0]; y.uVi.value.set(Lp, L0, sstep(0, 1.2, ke % 16), main ? .82 : .10); y.uBt.value = b1; this.ly.m.visible = d < 2600 && this.hidup(); this.ly.m2.visible = pn.grup.visible; let kam = 0; if (this.rk && pn.grup.visible && d < 260 && nama !== 'buka') { this.fr = (this.fr || 0) + 1; if (this.fr % (this.q.part < .9 ? 3 : 2) === 0 && dt > 0 && G.manual !== 2) this.kmOk = this.rekam(b1); kam = this.kmOk ? 1 : 0; } y.uLd.value.x = damp(y.uLd.value.x, kam, 4, dt); y.uLd.value.y = damp(y.uLd.value.y, kam && (nama === 'jembatan' || i4 % 4 === 3) ? 1 : 0, 3, dt);
+      const y = this.ly.u, L0 = A.l[i4 % A.l.length], Lp = i4 ? A.l[(i4 - 1) % A.l.length] : TATA[ACARA[(ia + ACARA.length - 1) % ACARA.length][1]].l[0]; y.uVi.value.set(Lp, L0, sstep(0, 1.2, ke % 16), main ? .82 : .10); y.uBt.value = b1; this.ly.m.visible = d < 2600 && this.hidup(); this.ly.m2.visible = pn.grup.visible; let kam = 0; if (this.rk && pn.grup.visible && d < 260 && nama !== 'buka') { this.fr = (this.fr || 0) + 1; if (this.fr % (this.q.part < .9 ? 3 : 2) === 0 && dt > 0 && G.manual !== 2) this.kmOk = this.rekam(b1); kam = this.kmOk ? 1 : 0; }
+      // Saat latar galaksi (8), kamera tetap tampil di menara samping lapangan.
+      y.uLd.value.z = damp(y.uLd.value.z, L0 === 8 ? 0 : 1, 4, dt);
+      y.uLd.value.x = damp(y.uLd.value.x, kam, 4, dt); y.uLd.value.y = damp(y.uLd.value.y, kam && (nama === 'jembatan' || i4 % 4 === 3) ? 1 : 0, 3, dt);
       if (main && n > .02) this.sorot(b1, A, A.k * n, d); else { this.bk.mulai(); this.bk.selesai(); } if (dekat) this.letusan(b0, b1, A, nama, dt); this.kf.update(dt); this.ka.update();
     }
     this.semangat = K.y; if (!this.lagu && d < 900) this.lagu = new Lagu(G.sfx, this.q.part < .5); if (this.lagu) { if (d < 1600) { this.lagu.update(dt, this, this.env.cam); this.jl = 0; } else { this.lagu.jauh(); if ((this.jl = (this.jl || 0) + dt) > 40) { this.lagu.buang(); this.lagu = null; } } }

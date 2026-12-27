@@ -44,6 +44,22 @@ vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yz
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
 `;
+/** Kabut bintang yang sama pada layar dan ubin LED panggung. */
+export const GALAKSI = /* glsl */`
+vec3 galaksi(vec2 p){
+  vec2 q=p*.29+vec2(.007,-.005)*uTime;
+  vec2 alur=texture2D(uNoise,q*.48).rg-.5;
+  q+=alur*.21;
+  vec3 kabut=texture2D(uNoise,q).rgb;
+  float n=dot(kabut,vec3(.55,.22,.08))+texture2D(uNoise,q*3.2).r*.15;
+  vec3 c=mix(vec3(.012,.007,.105),vec3(.048,.058,.57),smoothstep(.26,.52,n));
+  c=mix(c,mix(vec3(.07,.37,1.1),vec3(.69,.12,.96),smoothstep(-.11,.12,alur.y)),smoothstep(.43,.69,n));
+  c+=vec3(1.,.59,.98)*smoothstep(.56,.88,n);
+  vec2 u=p*14.,h=h22(floor(u));
+  float r=length(fract(u)-.17-.66*h);
+  return c+vec3(.95,.86,1.2)*step(.80,h.x)*exp(-r*r*58.)*(.4+.6*h.y);
+}
+`;
 export const UNI = /* glsl */`
 uniform float uTime,uFogDen,uFogH,uNight,uWet,uUnder,uSunVis,uShow;
 uniform vec3 uSunDir,uSunCol,uZen,uHor,uFogSun,uSeaCol,uNearC,uMapR,uFlashC;uniform vec4 uGrid,uFlash,uSuar,uSuarC;uniform vec2 uGridN,uSuarR;uniform vec3 uSuarD;
