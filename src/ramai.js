@@ -15,7 +15,7 @@ export const rupaAcak = (r) => RUPA.findIndex((e) => r < e[0]);
 const NR = RUPA.length, NG = 7, NA = 5, NE = 3, SEL = NG * NA * NE, KOL = 32, EL = [6, 30, 58], ND = 16;
 
 /** uniform bersama: uKt [fase tiap dua ketukan, semangat, detik sejak bubar atau -1, -], uUsik bola penyibak, uDkt jarak orang 3D, uPst pusat keliling */
-export const uR = { uKt: { value: new THREE.Vector4(0, .5, -1, 0) }, uUsik: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uDkt: { value: 0 }, uPst: { value: new THREE.Vector4(0, 0, 126, 147) }, uGs: { value: null }, uAtl: { value: null }, uPola: { value: new THREE.Vector4(0, 0, 0, 1) }, uPw: { value: [new THREE.Color(.42, .10, 1), new THREE.Color(1, .28, .92), new THREE.Color(.9, .85, 1)] }, uTulis: { value: null }, uPx: { value: new THREE.Vector2(700, 1.7) } };
+export const uR = { uKt: { value: new THREE.Vector4(0, .5, -1, 0) }, uUsik: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uDkt: { value: 0 }, uPst: { value: new THREE.Vector4(0, 0, 126, 147) }, uGs: { value: null }, uAtl: { value: null }, uPola: { value: new THREE.Vector4(0, 0, 0, 1) }, uPw: { value: [new THREE.Color(.95, .89, 1), new THREE.Color(1, .62, .72), new THREE.Color(1, .91, .68)] }, uTulis: { value: null }, uPx: { value: new THREE.Vector2(700, 1.7) } };
 
 /** letak kepalan tangan kanan dan condong tongkatnya, dipakai gerak badan (JavaScript) dan tongkat cahaya (GLSL) */
 const TANGAN = (g, a) => g === 0 ? [-.20 + .25 * sin(a), 1.80 - .05 * sin(a) ** 2, .22] : g === 1 ? [-.27, 1.74 + .11 * cos(2 * a), .22] : [-.22, 1.56 + .17 * cos(2 * a), .36], CONDONG = (g, a) => [g ? 0 : -.42 * sin(a), g === 2 ? .5 : .12];

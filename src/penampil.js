@@ -84,10 +84,10 @@ function pasangPose(R, p, bibit) {
 const H = new V3();
 
 // ---------- susunan di panggung ----------
-const W = PANGGUNG.depan + 3.2; // baris depan
+const W = PANGGUNG.depan + 6; // baris depan
 /** letak tujuh orang [x, z] */
 const F = {
-  vi: [[0, W], [-2.0, W + 1.5], [2.0, W + 1.5], [-4.0, W + 3], [4.0, W + 3], [-6.0, W + 4.5], [6.0, W + 4.5]], baris: [[0, W], [-2.4, W], [2.4, W], [-4.8, W], [4.8, W], [-7.2, W], [7.2, W]], dua: [[-1.3, W], [1.3, W], [0, W + 2.2], [-2.7, W + 2.2], [2.7, W + 2.2], [-5.2, W + 2.2], [5.2, W + 2.2]], lingkar: [0, 1, 2, 3, 4, 5, 6].map((i) => i ? [2.9 * sin(i / 6 * TAU), W + 3.2 - 2.9 * cos(i / 6 * TAU)] : [0, W + 3.2]), lebar: [[0, W - .8], [-5.4, W + .4], [5.4, W + .4], [-10.8, W], [10.8, W], [-16, W + 1], [16, W + 1]], panah: [[0, W + 3.6], [-1.7, W + 2.2], [1.7, W + 2.2], [-3.4, W + .9], [3.4, W + .9], [-5.1, W - .3], [5.1, W - .3]], latar: [[0, 53.2], [-2, 53.6], [2, 53.6], [-4, 53.8], [4, 53.8], [-6, 53.9], [6, 53.9]],
+  vi: [[0, W], [-2.0, W + 1.5], [2.0, W + 1.5], [-4.0, W + 3], [4.0, W + 3], [-6.0, W + 4.5], [6.0, W + 4.5]], baris: [[0, W], [-2.4, W], [2.4, W], [-4.8, W], [4.8, W], [-7.2, W], [7.2, W]], dua: [[-1.3, W], [1.3, W], [0, W + 2.2], [-2.7, W + 2.2], [2.7, W + 2.2], [-5.2, W + 2.2], [5.2, W + 2.2]], lingkar: [0, 1, 2, 3, 4, 5, 6].map((i) => i ? [2.9 * sin(i / 6 * TAU), W + 3.2 - 2.9 * cos(i / 6 * TAU)] : [0, W + 3.2]), lebar: [[0, W - .8], [-4.4, W + .4], [4.4, W + .4], [-8.6, W], [8.6, W], [-12, W + 1], [12, W + 1]], panah: [[0, W + 3.6], [-1.7, W + 2.2], [1.7, W + 2.2], [-3.4, W + .9], [3.4, W + .9], [-5.1, W - .3], [5.1, W - .3]], latar: [[0, 5.2], [-2, 5.6], [2, 5.6], [-4, 5.8], [4, 5.8], [-6, 5.9], [6, 5.9]],
   pulau: [0, 1, 2, 3, 4, 5, 6].map((i) => i ? [4.1 * sin((i - .5) / 6 * TAU), -4.1 * cos((i - .5) / 6 * TAU)] : [0, 0]), pulauV: [[0, -3.6], [-1.9, -2.2], [1.9, -2.2], [-3.6, -.6], [3.6, -.6], [-1.9, 1.6], [1.9, 1.6]],
 };
 const DI = (f) => f.startsWith('pulau');
@@ -103,18 +103,20 @@ export const ACARA = [
   [56, 'jelang', 'panah', ['ombak', 'kunci', 'langkah', 'loncat'], 7],
   [64, 'reff', 'vi', ['kelopak', 'denyut', 'kelopak', 'putar'], 5],
   [72, 'reff', 'dua', ['kelopak', 'kunci', 'kelopak', 'loncat'], 5],
-  [80, 'jembatan', 'pulau', ['santai', 'santai', 'santai', 'santai', 'santai', 'santai', 'santai', 'ombak'], 28],
+  [80, 'jembatan', 'pulau', ['santai', 'santai', 'santai', 'santai', 'santai', 'santai', 'santai', 'ombak'], 9],
   [96, 'puncak', 'pulauV', ['kelopak', 'denyut', 'kelopak', 'putar'], 3],
   [104, 'puncak', 'pulau', ['kelopak', 'loncat', 'kelopak', 'loncat'], 4],
   [112, 'tutup', 'pulauV', ['akhir', 'lambai', 'lambai', 'lambai'], 3],
-  [120, 'sorak', 'baris', ['lambai', 'lambai', 'santai', 'lambai'], 27],
+  [120, 'sorak', 'baris', ['lambai', 'lambai', 'santai', 'lambai'], 8],
 ];
 export const BIRAMA = 128;                          // satu putaran acara
 const cariA = (b) => { let i = ACARA.length - 1; while (i > 0 && ACARA[i][0] * 4 > b) i--; return i; };
 export const bagian = (b) => ACARA[cariA(((b % (BIRAMA * 4)) + BIRAMA * 4) % (BIRAMA * 4))][1];
-/** lintasan orang ke-i dari susunan p ke q; k 0..1. Naik turun panggung bundar selalu lewat jalan tengah */
+/** Semua formasi berada di satu dek sehingga perpindahan bisa langsung. */
 function lintas(p, q, i, k, o) {
-  const a = F[p][i], b = F[q][i]; if (DI(p) === DI(q)) { o[0] = lp(a[0], b[0], k); o[1] = lp(a[1], b[1], k); return hypot(b[0] - a[0], b[1] - a[1]); } const lx = (i % 3 - 1) * 1.15, P = DI(p) ? [a, [lx * .8, 5.2], [lx, 38.4 + (i % 2)], b] : [a, [lx, 38.6 + (i % 2)], [lx * .8, 5.2], b], L = [0]; for (let j = 1; j < 4; j++) L[j] = L[j - 1] + hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); const s = k * L[3]; let j = 1; while (j < 3 && s > L[j]) j++; const u = (s - L[j - 1]) / max(.01, L[j] - L[j - 1]); o[0] = lp(P[j - 1][0], P[j][0], u); o[1] = lp(P[j - 1][1], P[j][1], u); return L[3];
+  const a = F[p][i], b = F[q][i];
+  o[0] = lp(a[0], b[0], k); o[1] = lp(a[1], b[1], k);
+  return hypot(b[0] - a[0], b[1] - a[1]);
 }
 const LT = [0, 0], LS = [0, 0];
 /** letak, arah hadap, kadar berjalan orang ke-i pada ketukan b (0..BIRAMA*4) */

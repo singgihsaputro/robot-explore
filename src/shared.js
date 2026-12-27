@@ -72,7 +72,7 @@ vec3 smc(vec3 e,vec3 p){float l=dot(e,vec3(.42,.42,.16)),h=fract(sin(floor(p.x/2
 vec3 konser(vec3 p,vec3 n){if(uKsr.z<.001)return vec3(0.);vec3 q=vec3(p.x-uKsr.x,p.y,p.z-uKsr.y);float d=dot(q.xz,q.xz);if(d>1.7e5)return vec3(0.);
   float e=length(q.xz/vec2(118.,139.)),u=length(q.xz/vec2(54.,76.)),i=(u-1.)*mix(63.5,92.7,q.z*q.z/(5776.*u*u+1.)),h=i<33.?2.2+.352*i:16.5+.484*(i-36.4);
   bool bw=u>1.03&&p.y<h-1.3;if(bw&&e<.985)return vec3(.88,.80,1.)*(.17+.09*n.y)*uKsr.z;
-  if(!bw&&e<1.&&p.y<43.){vec3 l=normalize(vec3(-q.x*.8,52.-q.y,-q.z*.8)),s=vec3(-q.x*.75,11.-q.y,47.-q.z);float w=.5+.5*sin(q.x*.036+uTime*.33)*sin(q.z*.031-uTime*.24+q.y*.06),r=dot(s,s);
+  if(!bw&&e<1.&&p.y<43.){vec3 l=normalize(vec3(-q.x*.8,52.-q.y,-q.z*.8)),s=vec3(-q.x*.75,12.-q.y,-q.z);float w=.5+.5*sin(q.x*.036+uTime*.33)*sin(q.z*.031-uTime*.24+q.y*.06),r=dot(s,s);
     return ((mix(uKsC[0],uKsC[1],w)*(.30+.70*max(dot(n,l),0.))*(.55+.45*sin(e*9.-uTime*.7))*(.72+.28*uKsr.w))+uKsC[2]*(.22+.78*max(dot(n,s)/sqrt(r+1.),0.))*(520./(520.+r)))*uKsr.z;}
   vec2 o=normalize(q.xz/vec2(13924.,19321.)+1e-9);float g=max(e-1.,0.);return uKsC[3]*uKsr.z*(g<.14&&p.y>.6?(.22+.78*max(dot(n.xz,o),0.))*(.30+.70*exp(-p.y*.035)):.34*exp(-max(g-.08,0.)*3.6)*exp(-p.y*.05));}
 float jrk(vec2 w){vec2 u=(w-uJarakR.xy)/uJarakR.z;return uJarakR.w<.5||min(u.x,u.y)<.002||max(u.x,u.y)>.998?9e3:texture2D(uJarak,u).r;}

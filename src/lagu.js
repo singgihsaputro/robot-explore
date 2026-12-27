@@ -40,7 +40,7 @@ export class Lagu {
   buang() { this.jauh(); if (this.rs) { this.rs.stop(); this.rs = null; } this.B = {}; this.w?.terminate(); this.w = null; this.sibuk = 0; }
   /** K konser, C kamera (Object3D), k kadar (menu dibuka = pelan) */
   update(dt, K, C, k = 1) {
-    if (!this.simpul()) return; const c = this.c, now = c.currentTime, p = C.position, x = p.x - GBK.x, z = p.z - GBK.z, e = Math.hypot(x / GBK.A, z / GBK.B), ds = Math.hypot(x, z - 46, p.y - 8), main = K.st === 'main', boleh = this.s.mus && this.s.on && main && !this.gagal;
+    if (!this.simpul()) return; const c = this.c, now = c.currentTime, p = C.position, x = p.x - GBK.x, z = p.z - GBK.z, e = Math.hypot(x / GBK.A, z / GBK.B), ds = Math.hypot(x, z, p.y - 8), main = K.st === 'main', boleh = this.s.mus && this.s.on && main && !this.gagal;
     // Di pelataran GBK, bas menembus dinding dan sorak keluar dari gerbang.
     // Saat melewati dinding, baurkan kedua suasana agar volume tidak meloncat.
     const luar = Math.max(sstep(.89, 1.04, e), sstep(39, 50, p.y));
@@ -60,8 +60,8 @@ export class Lagu {
     S(this.gm.gain, boleh ? this.g : 0); S(this.fm.frequency, this.f);
     S(this.bas.gain, air ? 0 : 3.5 * luar * (1 - atas), .18);
     S(this.gd.gain, boleh ? .10 * this.g * (1 - luar) : 0, .2);
-    const m = C.matrixWorld.elements, l = Math.hypot(x, z - 46) || 1;
-    if (this.sal.pan) S(this.sal.pan, clamp((-x * m[0] - (z - 46) * m[2]) / l, -1, 1) * .45 * Math.min(1, ds / 25), .12);
+    const m = C.matrixWorld.elements, l = Math.hypot(x, z) || 1;
+    if (this.sal.pan) S(this.sal.pan, clamp((-x * m[0] - z * m[2]) / l, -1, 1) * .45 * Math.min(1, ds / 25), .12);
     if (this.tribun.pan) S(this.tribun.pan, (-x * m[0] - z * m[2]) / Math.max(1, Math.hypot(x, z)) * .36 * luar, .18);
     // ---- riuh penonton ----
     this.sk = damp(this.sk, 0, .45, dt);

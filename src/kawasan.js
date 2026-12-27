@@ -282,7 +282,7 @@ export const TEMPAT = [
   p('Gereja Katedral Jakarta', 1078, -2812, 1130, -2855, 'ikon', 'Menara kerawang neo-gotik', 'lapangan banteng'),
   p('Kota Tua, Museum Fatahillah', -1050, -6680, -1065, -6610, 'ikon', 'Alun-alun dan museum', 'batavia fatahilah'),
   p('Gelora Bung Karno', -2250.7, 2414, -2255, 2606, 'ikon', 'Stadion Utama', 'gbk senayan stadion'),
-  p('Konser Malam Lembayung', -2257, 2588.5, -2257, 2653, 'ikon', 'Konser grup TTS di dalam GBK', 'konser musik tts gbk senayan stadion panggung penonton', { jam: 19.5, robot: [-2250.7, 2414] }),
+  p('Konser Malam Lembayung', -2257, 2550.5, -2257, 2605.5, 'ikon', 'Konser grup TTS di dalam GBK', 'konser musik tts gbk senayan stadion panggung penonton', { jam: 19.5, robot: [-2250.7, 2414] }),
   p('Gedung DPR/MPR', -2440, 1585, -2533, 1708, 'ikon', 'Atap hijau bersayap', 'senayan parlemen'),
   p('Patung Pancoran', 2312, 5366, 2278, 5317, 'ikon', 'Patung Dirgantara', 'dirgantara'),
   p('Blok M Plaza', -2859, 5480, -2811, 5440, 'ikon', 'Mal di samping stasiun MRT', 'blok m bulungan melawai'),

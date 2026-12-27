@@ -50,3 +50,51 @@ export class KembangApi {
   tembak(x, y, z, w, R = 55, tunda = 0) { const i = this.i = (this.i + 1) % this.L; this.u.uF.value[i].set(x, y, z, U.uTime.value + tunda); this.u.uW.value[i].set(w[0], w[1], w[2], R); this.akhir = U.uTime.value + tunda + 4; }
   update() { this.m.visible = (this.akhir || 0) > U.uTime.value; if (this.m.visible) this.u.uSk.value = this.env.rt.height / (2 * Math.tan(this.env.cam.fov * Math.PI / 360)); }
 }
+
+/** Kipas emas di atas atap GBK. Satu pita per percikan, dengan jejak yang jatuh mengikuti gravitasi. */
+export class KipasAtap {
+  constructor(env, pusat, hemat) {
+    const g = new THREE.InstancedBufferGeometry(), P = [], I = [], O = [], V = [], ruas = hemat ? 12 : 22;
+    for (let i = 0; i <= ruas; i++) {
+      const j = i * 2; P.push(-1, i / ruas, 0, 1, i / ruas, 0);
+      if (i) I.push(j - 2, j - 1, j, j - 1, j + 1, j);
+    }
+    const n = 24, lebar = hemat ? 5 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = i * Math.PI * 2 / n, x = cos(a), z = sin(a);
+      for (let j = -lebar; j <= lebar; j++) {
+        const u = j / lebar, tinggi = j % 4 === 0, laju = tinggi ? 27 + 3 * sin(i * 47 + j) : 17 + cos(j * 7);
+        const v = u * (tinggi ? 17 : 13), luar = tinggi ? 8 : 2;
+        O.push(pusat.x + x * 93, 43.4, pusat.z + z * 114, (i % 3) * .055 + Math.abs(u) * .1);
+        V.push(x * luar - z * v, laju - 4 * u * u, z * luar + x * v, tinggi ? 1 : 0);
+      }
+    }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+    g.setAttribute('iO', new THREE.InstancedBufferAttribute(new Float32Array(O), 4));
+    g.setAttribute('iV', new THREE.InstancedBufferAttribute(new Float32Array(V), 4)); g.instanceCount = O.length / 4;
+    this.waktu = { value: 0 };
+    this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...TAMBAH, side: THREE.DoubleSide, forceSinglePass: true,
+      uniforms: { uUmur: this.waktu },
+      vertexShader: `attribute vec4 iO,iV;uniform float uUmur;varying vec3 vApi;
+        void main(){
+          float umur=uUmur-iO.w,ekor=position.y,t=max(0.,umur-ekor*mix(.62,.93,iV.w));
+          vec3 p=iO.xyz+iV.xyz*t-vec3(0.,5.8*t*t,0.);
+          vec3 n=cross(iV.xyz-vec3(0.,11.6*t,0.),cameraPosition-p);
+          float lebar=mix(.40,.23,iV.w)*(.35+.65*(1.-ekor)+1.2*exp(-ekor*22.));
+          p+=position.x*lebar*n/max(.001,length(n));
+          float akhir=mix(1.22,3.3,iV.w);
+          vApi=vec3(position.x,ekor,smoothstep(0.,.09,t)*(1.-smoothstep(akhir*.52,akhir,umur)));
+          gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+        }`,
+      fragmentShader: `varying vec3 vApi;
+        void main(){
+          vec3 c=mix(vec3(5.5,.10,.025),vec3(3.9,2.22,.18),smoothstep(.0,.17,vApi.y));
+          gl_FragColor=vec4(c*vApi.z*pow(max(0.,1.-abs(vApi.x)),1.4)*pow(max(0.,1.-vApi.y),1.35),0.);
+        }` }));
+    this.m.visible = false; this.m.frustumCulled = false; this.m.renderOrder = 8; env.scene.add(this.m);
+  }
+  update(detik, aktif) {
+    this.waktu.value = detik;
+    this.m.visible = aktif && this.waktu.value < 3.55;
+  }
+}

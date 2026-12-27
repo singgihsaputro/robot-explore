@@ -236,10 +236,11 @@ void fasad(){gW=0.;gP=1.;gI=vec3(0.);
     if(sd>.006){vec2 q=vWPos.xz-uKsr.xy,t=vec2(abs(fract(q.x)-.5),abs(fract(q.y)-.5));float sm=max(ln(fract(q.x+.5),.006,px),ln(fract(q.y+.5),.006,px))*(1.-smoothstep(.05,.3,px)),k=h21(floor(q)+.5),r=length(q),e;fC=vec3(.013,.012,.017)*(.8+.4*k);fR=.15+.10*k*nz;fN=vec2(k-.5,fract(k*7.3)-.5)*.006;
       vec3 led;
       if(sd>.010){
-        float alur=min(abs(q.x)+max(0.,6.-q.y),abs(q.y+.66*abs(q.x)-3.5));
-        float cahaya=exp(-alur*.68)+.52*exp(-r*.24);
-        led=galaksi(q*.15)*1.35+vec3(.105,.026,.22)+vec3(.76,.50,.9)*cahaya;
-        e=(.46+.13*uKsr.w)*mix(.5,1.,uNight);
+        float jalur=abs(abs(q.x)-abs(q.y)*.91);
+        float tepi=exp(-abs(jalur-4.1)*5.)*smoothstep(12.,18.,r);
+        float cincin=exp(-abs(r-9.)*5.)+.5*exp(-abs(r-8.6)*5.);
+        led=vec3(.12,.065,.16)+galaksi(q*.10)*.13+vec3(.9,.78,.95)*(cincin+tepi);
+        e=(.48+.15*uKsr.w)*mix(.45,1.,uNight);
       }else{
         float w=fract((q.y+abs(q.x)*.35)*.10-uKsB*.25),z=1.-smoothstep(.0,.36,abs(w-.5));
         e=z*z*.42*smoothstep(26.,14.,abs(q.x))+.30*uKsr.w*exp(-length(q-vec2(0.,45.))*.16);

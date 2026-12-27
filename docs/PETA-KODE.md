@@ -140,9 +140,9 @@ Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumb
 
 ## src/cityshader.js
 
-GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (314 baris, 48 KB)
+GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (315 baris, 48 KB)
 
-- `MOVE` 5, `gerak` 14, `FPU` 86, `FNN` 290, `FE` 291, `RA` 305, `panelMats()` 306, `houseMats()` 310
+- `MOVE` 5, `gerak` 14, `FPU` 86, `FNN` 291, `FE` 292, `RA` 306, `panelMats()` 307, `houseMats()` 311
 
 ## src/cuaca.js
 
@@ -306,11 +306,11 @@ Kokpit: tiang jendela, panel, kemudi, tuas gas, dan dua layar instrumen yang hid
 
 ## src/konser.js
 
-Konser "TTS: Malam Lembayung" di Gelora Bung Karno: penonton memenuhi tribun, lapangan, dan halaman stadion. Grup, lagu, lambang, tarian, dan tata panggungnya karangan sendiri. (129 baris, 21 KB)
+Konser "TTS: Malam Lembayung" di Gelora Bung Karno: penonton memenuhi tribun, lapangan, dan halaman stadion. Grup, lagu, lambang, tarian, dan tata panggungnya karangan sendiri. (133 baris, 20 KB)
 
 - `BPM` 15
 
-**class Konser** (28): `jarak(p)` 32, `b` 34, `lampu()` 49, `rekam(b)` 59, `sorot(b, A, k0, jauh)` 64, `letusan(b0, b1, A, nama, dt)` 81, `bubarkan()` 89, `guncang(p, r = 4, k = 1)` 91, `titip(P)` 93, `jeda()` 95, `pulih()` 96, `update(dt)` 97, `hidup()` 122, `cari()` 123, `usik(P)` 125, `sembunyi()` 127
+**class Konser** (28): `jarak(p)` 32, `b` 34, `lampu()` 49, `rekam(b)` 64, `sorot(b, A, k0, jauh)` 69, `letusan(b0, b1, A, nama, dt)` 86, `bubarkan()` 94, `guncang(p, r = 4, k = 1)` 96, `titip(P)` 98, `jeda()` 100, `pulih()` 101, `update(dt)` 102, `hidup()` 126, `cari()` 127, `usik(P)` 129, `sembunyi()` 131
 
 ## src/lagu.js
 
@@ -348,11 +348,11 @@ Permukaan lantai luar: bata paving bersilang untuk plaza dan jalur taman, pelat 
 
 ## src/layar.js
 
-Layar LED konser: gambar latar yang bergerak mengikuti ketukan, tulisan, dan tangkapan kamera panggung. Semua digambar shader; tulisan dan lambang bunga bungur dilukis sekali ke satu lembar. (116 baris, 15 KB)
+Layar LED konser: gambar latar yang bergerak mengikuti ketukan, tulisan, dan tangkapan kamera panggung. Semua digambar shader; tulisan dan lambang bunga bungur dilukis sekali ke satu lembar. (109 baris, 13 KB)
 
 - `bungur()` 8, `tts()` 10, `KOTAK` 23, `lembar()` 24 (dalam), `tulisTribun()` 30
 
-**class Layar** (93): -
+**class Layar** (95): -
 
 ## src/lesus.js
 
@@ -456,11 +456,11 @@ Lalu lintas laut: feri, speedboat, kapal peti kemas, pinisi, kapal nelayan, kapa
 
 ## src/penampil.js
 
-Grup penampil konser: tujuh orang karangan sendiri beserta tariannya. Pose dihitung dari ketukan lagu, jadi selalu serempak dan bisa dimulai dari bagian mana pun. (160 baris, 26 KB)
+Grup penampil konser: tujuh orang karangan sendiri beserta tariannya. Pose dihitung dari ketukan lagu, jadi selalu serempak dan bisa dimulai dari bagian mana pun. (162 baris, 25 KB)
 
-- `ANGGOTA` 12, `NP` 21, `tapak()` 27 (dalam), `TARI` 69, `ambil()` 73 (dalam), `pasangPose()` 79 (dalam), `ACARA` 95, `BIRAMA` 112, `bagian` 114, `lintas()` 116 (dalam), `letak()` 121 (dalam)
+- `ANGGOTA` 12, `NP` 21, `tapak()` 27 (dalam), `TARI` 69, `ambil()` 73 (dalam), `pasangPose()` 79 (dalam), `ACARA` 95, `BIRAMA` 112, `bagian` 114, `lintas()` 116 (dalam), `letak()` 123 (dalam)
 
-**class Penampil** (130): `update(dt, b, C, mulut)` 142, `titik(i, j, o)` 158
+**class Penampil** (132): `update(dt, b, C, mulut)` 144, `titik(i, j, o)` 160
 
 ## src/pencakar.js
 
@@ -590,7 +590,7 @@ Uniform bersama + potongan GLSL yang dipakai semua material (kabut, bayangan jau
 
 ## src/sorot.js
 
-Cahaya panggung: berkas lampu kepala putar, laser, lampu langit, konfeti, dan kembang api. Semuanya ditambahkan ke gambar tanpa mengubah kedalaman; gerak konfeti dan kembang api dihitung di shader dari waktu mulainya. (53 baris, 9 KB)
+Cahaya panggung: berkas lampu kepala putar, laser, lampu langit, konfeti, dan kembang api. Semuanya ditambahkan ke gambar tanpa mengubah kedalaman; gerak konfeti dan kembang api dihitung di shader dari waktu mulainya. (101 baris, 11 KB)
 
 - `TAMBAH` 6
 
@@ -600,11 +600,13 @@ Cahaya panggung: berkas lampu kepala putar, laser, lampu langit, konfeti, dan ke
 
 **class KembangApi** (43): `tembak(x, y, z, w, R = 55, tunda = 0)` 50, `update()` 51
 
+**class KipasAtap** (55): `update(detik, aktif)` 96
+
 ## src/stadion.js
 
-Stadion Utama GBK: tribun berundak yang bisa dinaiki, lorong dari gerbang ke lapangan, selasar bertiang, dan atap temu gelang. Juga panggung konser serta letak tiap kursi untuk penontonnya (dipakai konser.js). (203 baris, 24 KB)
+Stadion Utama GBK: tribun berundak yang bisa dinaiki, lorong dari gerbang ke lapangan, selasar bertiang, dan atap temu gelang. Juga panggung konser serta letak tiap kursi untuk penontonnya (dipakai konser.js). (181 baris, 20 KB)
 
-- `GBK` 7, `BARIS` 9, `NB` 12, `LORONG` 14, `diLorong` 17, `TANGGA` 19, `UNDAK` 28, `di()` 30, `lantai()` 34, `isi()` 35, `dorong()` 37, `sisa()` 47 (dalam), `pita()` 51 (dalam), `gelora()` 54, `PANGGUNG` 117, `MAHKOTA` 124, `JALUR` 129, `dekatJalur()` 134 (dalam), `rangka()` 144, `panggung()` 154, `tengah()` 175, `kursi()` 194, `bolehBerdiri()` 200
+- `GBK` 7, `BARIS` 9, `NB` 12, `LORONG` 14, `diLorong` 17, `TANGGA` 19, `UNDAK` 25, `di()` 27, `lantai()` 31, `isi()` 32, `dorong()` 34, `sisa()` 44 (dalam), `pita()` 48 (dalam), `gelora()` 51, `PANGGUNG` 103, `JALUR` 109, `dekatJalur()` 115 (dalam), `rangka()` 125, `panggung()` 135, `tengah()` 155, `kursi()` 170, `bolehBerdiri()` 176
 
 ## src/suluhan.js
 

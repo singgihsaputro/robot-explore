@@ -1,7 +1,7 @@
 // Layar LED konser: gambar latar yang bergerak mengikuti ketukan, tulisan, dan tangkapan kamera panggung. Semua digambar shader; tulisan dan lambang bunga bungur dilukis sekali ke satu lembar.
 import * as THREE from 'three';
 import { U, UNI, NOISE, KABUT, GALAKSI } from './shared.js';
-import { PANGGUNG, GBK, MAHKOTA } from './stadion.js';
+import { PANGGUNG, GBK } from './stadion.js';
 
 const TAU = Math.PI * 2, { sin, cos, abs } = Math;
 /** lambang: bunga bungur berkelopak enam yang berkerut */
@@ -31,7 +31,7 @@ export function tulisTribun() { const c = document.createElement('canvas'); c.wi
 
 /** latar bergerak. p tegak -1..1, mendatar -rs..rs; b ketukan; id nomor latar */
 const LATAR = /* glsl */`
-uniform sampler2D uTk,uKam;uniform vec4 uVi,uLd;uniform float uBt,uAl;
+uniform sampler2D uTk,uKam;uniform vec4 uVi;uniform float uBt,uLd;
 #define UNG vec3(.30,.05,.95)
 #define MGT vec3(1.05,.10,.62)
 #define LIL vec3(.78,.62,1.05)
@@ -70,46 +70,39 @@ vec3 latar(float id,vec2 p,float rs){
   float w=mod(floor(b*.5),4.),x=mod(floor(b*.5),2.);vec2 q=p/(1.02+.10*pk);float s=tk(vec4(.5,.5+w*.125,.5,.125),vec2(q.x/min(rs*1.8,3.9)+.5,q.y/min(rs*.45,.98)+.5)),st=step(.5,fract((p.y+p.x*.25)*3.-b*.5));vec3 A=mix(UNG*.75,MGT*.8,x),B=vec3(1.1,1.05,1.25);return mix(A*(.35+.45*st),B,s)*(.85+.25*pk);}
 `;
 const VP = 'attribute vec4 aL;varying vec4 vL;varying vec2 vU;varying vec3 vWPos;void main(){vL=aL;vU=uv;vWPos=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
-// aL: jenis (0 utama, 1 samping, 2 tengah, 3 pita keliling, 4 layar lengkung), lebar, tinggi
+// aL: jenis (0 kubus video, 3 pita keliling), lebar, tinggi
 const FP = UNI + NOISE + KABUT + GALAKSI + LATAR + /* glsl */`
 varying vec4 vL;varying vec2 vU;varying vec3 vWPos;
-vec4 kamera(vec2 u,float rs){float k=max(1.,rs/.602);vec2 q=vec2(u.x,.5+(u.y-.5)/k+(1.-1./k)*.30);vec4 t=texture2D(uKam,clamp(q,.002,.998));float l=dot(t.rgb,vec3(.3,.59,.11));vec3 c=mix(t.rgb,mix(vec3(.10,.02,.30),vec3(1.05,.85,1.25),smoothstep(0.,.7,l)),.22);return vec4(c*1.25,smoothstep(.25,.75,t.a));}
 void main(){
   float rs=vL.y/vL.z;vec2 p=(vU*2.-1.)*vec2(rs,1.);vec3 c;
-  if(vL.x>3.5){
-    float j=judul(p+vec2(0.,.16),1.52);
-    float sub=tk(vec4(0.,.25,1.,.10),vec2(p.x/3.3+.5,(p.y-.67)/.32+.5));
-    float tepi=smoothstep(1.8,3.8,abs(p.x));
-    c=galaksi(p*.75)*(.18+.72*tepi)+vec3(.23,.018,.12)*exp(-abs(p.x)*.58);
-    c+=vec3(2.1,1.08,1.6)*j+vec3(.97,.78,1.)*sub;
+  if(vL.x>2.5){float u=vU.x*vL.y/9.6+uTime*.05,k=fract(u);vec2 q=vec2(k*9.6,(vU.y-.5));float s=max(tk(vec4(0.,0.,1.,.25),vec2((q.x-.2)/2.9,q.y/.78+.5)),max(tk(vec4(0.,.25,1.,.10),vec2((q.x-3.6)/4.9,q.y/.86+.5))*step(3.6,q.x),bunga(q-vec2(8.95,0.),.40)));float w=.5+.5*sin(vU.x*37.7-uBt*1.5708);c=mix(mix(UNG,MGT,w)*(.16+.22*w),vec3(1.05,.95,1.25),s);}
+  else{
+    c=latar(uVi.x,p,rs);
+    if(uVi.z>.001)c=mix(c,latar(uVi.y,p,rs),smoothstep(0.,.25,uVi.z*1.25-h21(floor(p*7.))*.25));
+    if(uLd>.001){
+      vec4 artis=texture2D(uKam,vU);
+      c*=1.-.68*uLd;
+      c=mix(c,artis.rgb*.76,smoothstep(.1,.9,artis.a)*uLd);
+    }
+    float nama=judul(p-vec2(-1.42,-.76),.29);
+    c=mix(c,vec3(1.35,1.12,1.3),nama);
   }
-  else if(vL.x>2.5){float u=vU.x*vL.y/9.6+uTime*.05,k=fract(u);vec2 q=vec2(k*9.6,(vU.y-.5));float s=max(tk(vec4(0.,0.,1.,.25),vec2((q.x-.2)/2.9,q.y/.78+.5)),max(tk(vec4(0.,.25,1.,.10),vec2((q.x-3.6)/4.9,q.y/.86+.5))*step(3.6,q.x),bunga(q-vec2(8.95,0.),.40)));float w=.5+.5*sin(vU.x*37.7-uBt*1.5708);c=mix(mix(UNG,MGT,w)*(.16+.22*w),vec3(1.05,.95,1.25),s);}
-  else{c=latar(uVi.x,p,rs);if(uVi.z>.001){float g=smoothstep(0.,.25,uVi.z*1.25-h21(floor(p*7.))*.25);c=mix(c,latar(uVi.y,p,rs),g);}if(vL.x>.5&&uLd.x>.001){c=mix(c,kamera(vU,rs).rgb,uLd.x*(vL.x>1.5?1.:uLd.z));}else if(vL.x<.5&&uLd.y>.001){for(int i=0;i<3;i++){float o=i<1?-.56*rs:i<2?.56*rs:0.,z=1.-smoothstep(rs*.24,rs*.26,abs(p.x-o));vec4 m=kamera(vec2(.5+(p.x-o)/(rs*.52),vU.y),rs*.26);if(i<2)m=vec4(mix(UNG,LIL,smoothstep(0.,.8,dot(m.rgb,vec3(.33)))*1.2)*.75,m.a*.55);c=mix(c,m.rgb,m.a*z*uLd.y);}}}
   // butiran lampu tampak saat dekat
   float d=length(cameraPosition-vWPos),px=d*.0011;vec2 e=fract(vU*vL.yz/.05)-.5;c*=mix(1.,smoothstep(.52,.20,length(e))*1.9,smoothstep(.035,.012,px));
-  c*=uVi.w*mix(.75,1.75,uNight)*nyala(vWPos);c+=vec3(.012,.012,.015)*(1.-uNight);if(uSem>.5)c=smc(c,vWPos);gl_FragColor=vec4(applyFog(c,vWPos),uAl);}`;
+  c*=uVi.w*mix(.75,1.75,uNight)*nyala(vWPos);c+=vec3(.012,.012,.015)*(1.-uNight);if(uSem>.5)c=smc(c,vWPos);gl_FragColor=vec4(applyFog(c,vWPos),1.);}`;
 
-/** semua layar dalam satu gambar: utama, dua samping, dua di tengah lapangan, pita di pagar tribun atas, dan layar lengkung */
+/** semua layar dalam satu gambar: empat sisi kubus dan pita di pagar tribun atas */
 export class Layar {
   constructor(env) {
-    this.env = env; const P = [], N = [], Q = [], I = [], t = lembar(); this.u = { uTk: { value: t }, uKam: { value: null }, uVi: { value: new THREE.Vector4(0, 1, 0, 1) }, uLd: { value: new THREE.Vector4() }, uBt: { value: 0 }, uAl: { value: 1 } };
+    this.env = env; const P = [], N = [], Q = [], I = [], t = lembar(); this.u = { uTk: { value: t }, uKam: { value: null }, uVi: { value: new THREE.Vector4(0, 1, 0, 1) }, uLd: { value: 0 }, uBt: { value: 0 } };
     const kotak = (j, x, z, w, y0, y1, a = 0) => { const n = P.length / 3, c = cos(a), s = sin(a), H = y1 - y0; for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const e = (.5 - u) * w; P.push(GBK.x + x + c * e, y0 + v * H, GBK.z + z + s * e); Q.push(u, v); N.push(j, w, H, 0); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); }, p = PANGGUNG;
-    kotak(0, p.layar.x, p.layar.z + .04, p.layar.w, p.layar.y0, p.layar.y1); for (const s of [-1, 1]) { const h = p.sisi, a = s * h.putar; kotak(1, s * h.x - sin(a) * .14, h.z + cos(a) * .14, h.w, h.y0, h.y1, a); kotak(2, s * p.tengah.x, p.tengah.z + 1.66, p.tengah.w, p.tengah.y0, p.tengah.y1); }
+    const h = p.layar;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, r = h.r + .09;
+      kotak(0, sin(a) * r, -cos(a) * r, h.w, h.y0, h.y1, a);
+    }
     { const n = 96, R = [84.86, 105.86], L = Array.from({ length: n + 1 }, (_, i) => { const a = i / n * TAU; return [cos(a) * R[0], sin(a) * R[1]]; }); let l = 0; const S = [0]; for (let i = 1; i <= n; i++) S.push(l += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); const m = P.length / 3; for (let i = 0; i <= n; i++) for (const v of [0, 1]) { P.push(GBK.x + L[i][0], 16.46 + v * .92, GBK.z + L[i][1]); Q.push(S[i] / l, v); N.push(3, l, .92, 0); } for (let i = 0; i < n; i++) { const q = m + i * 2; I.push(q, q + 1, q + 3, q, q + 3, q + 2); } }
-    const { titik, atas, bawah } = MAHKOTA, m = P.length / 3, n = titik.length - 1;
-    let lebar = 0;
-    for (let i = 1; i <= n; i++) lebar += Math.hypot(titik[i][0] - titik[i - 1][0], titik[i][1] - titik[i - 1][1]);
-    titik.forEach(([x, z], i) => {
-      const j = m + i * 2;
-      for (const v of [0, 1]) {
-        P.push(GBK.x + x, v ? atas : bawah, GBK.z + z);
-        Q.push(i / n, v); N.push(4, lebar, atas - bawah, 0);
-      }
-      if (i < n) I.push(j, j + 1, j + 3, j, j + 3, j + 2);
-    });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Q, 2)); g.setAttribute('aL', new THREE.Float32BufferAttribute(N, 4)); g.setIndex(I); g.computeBoundingSphere();
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VP, fragmentShader: FP, uniforms: { ...U, ...this.u }, side: 2 })); env.scene.add(this.m);
-    // layar utama saja, untuk latar tangkapan kamera (layarnya sendiri tidak boleh menggambar dirinya)
-    this.m2 = new THREE.Mesh(g.clone(), new THREE.ShaderMaterial({ vertexShader: VP, fragmentShader: FP, uniforms: { ...U, ...this.u, uLd: { value: new THREE.Vector4() }, uKam: { value: null }, uAl: { value: 0 } }, side: 2 })); this.m2.geometry.setDrawRange(0, 6); this.m2.layers.set(5); env.scene.add(this.m2);
   }
 }
