@@ -363,6 +363,8 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 
 `wrangler.jsonc` menyajikan repo ini sebagai aset statis di Cloudflare. Hanya `/analytics` dan `/api/*` yang melewati `worker/index.js`, dan catatannya disimpan di Durable Object SQLite. `src/catat.js` mengirim ringkasan tiap 45 detik tanpa cookie, dan diam di localhost, di mode `manual`, dan di browser otomatis. Karakter atau simulasi baru harus ditambahkan ke `KARAKTER` atau `SIMULASI` di worker, kalau tidak catatannya dibuang. Mencoba lokal: `npx wrangler dev --var AKUN_AWAL:uji:sandi-uji-123`.
 
+Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masukan`. Pesan terpisah dari sesi dan hanya bisa dibaca lewat `/analytics/data` setelah masuk. Uji penyimpanan lokal menggunakan `node tools/uji/masukan.mjs` dengan SQLite di memori.
+
 ## Uji
 
 | Skrip di `tools/uji/` | Yang diperiksa |

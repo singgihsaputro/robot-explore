@@ -96,3 +96,7 @@ Teks lisensi aset angkasa ada di `assets/angkasa/LISENSI.txt`. Huruf Barlow dan 
 | Petak untuk hosting dengan batas jumlah berkas | `python3 tools/pack_tiles.py <folder keluaran>` menggabungkan 3 × 3 petak per berkas |
 
 Kota jarang perlu dibuat ulang. Gedung ikonik, resep fasad, dan tempat teleport ditambahkan di kode, di atas data petak.
+
+## Dukungan pengembang
+
+`assets/qris-ayok-ngaji.jpg` (874 × 1240) disalin utuh dari [Ayok Ngaji](https://github.com/singgihsaputro/quran-reciter/blob/main/web/public/qris-ayok-ngaji.jpg) atas permintaan pemilik. Gunakan hanya untuk dukungan pengembang yang sama. Gambar dimuat saat menu dukungan dibuka.

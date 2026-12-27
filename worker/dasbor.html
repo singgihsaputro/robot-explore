@@ -42,6 +42,13 @@ footer{color:var(--dim);font-size:14.5px;margin-top:22px;max-width:72ch}
 @media(max-width:940px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{grid-template-columns:repeat(2,1fr)}.kpi>div:first-child{grid-column:1/-1}.kpi>div+div{border-top:1px solid var(--line)}.kpi>div:nth-child(even){border-left:0}}
 @media(max-width:680px){body{padding-left:14px;padding-right:14px}.g2,.g3{grid-template-columns:minmax(0,1fr)}.c,.kpi>div{padding:16px}.kn{margin-left:0;width:100%}h1{font-size:40px}.kol{margin-left:32px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#ide header,#ipager {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0}
+#ide header span,#ide time {color:var(--dim);font-size:14px}
+#idaftar {max-height:430px;overflow:auto;margin-top:12px}
+#idaftar article {border-top:1px solid var(--line);padding:14px 0}
+#idaftar b {font-weight:600;color:var(--ak);margin-right:12px}
+#idaftar article p {margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--bone);font-size:16px}
+#ipager {margin-top:10px}#ipager button:disabled {opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -51,6 +58,11 @@ footer{color:var(--dim);font-size:14.5px;margin-top:22px;max-width:72ch}
 <div id="isi" class="muat">
   <section class="kpi" id="kpi" aria-label="Ringkasan"></section>
   <section class="c g"><div><h2 id="ht"></h2><div class="kol" id="kh" tabindex="0" role="img"></div><details><summary>Lihat sebagai tabel</summary><div class="gs" id="th"></div></details></div></section>
+  <section class="c" id="ide">
+    <header><h2>Masukan pemain</h2><span id="ijumlah"></span></header>
+    <div id="idaftar" tabindex="0" aria-label="Pesan pemain"></div>
+    <div id="ipager" hidden><button id="ibaru">Lebih baru</button><span id="ihal"></span><button id="ilama">Lebih lama</button></div>
+  </section>
   <div class="g g2"><section class="c"><h2>Dari buka halaman sampai main</h2><ul class="br" id="cr"></ul></section><section class="c"><h2>Jam ramai</h2><p>Kunjungan per jam, waktu Jakarta</p><div class="kol kc" id="kj" tabindex="0" role="img"></div></section></div>
   <div class="g g3"><section class="c"><h2>Karakter</h2><p>Menurut lama dimainkan</p><ul class="br" id="kr"></ul></section><section class="c"><h2>Simulasi</h2><p>Berapa kali dijalankan</p><ul class="br" id="sm"></ul></section><section class="c"><h2>Tujuan teleport</h2><p>Berapa kali dituju</p><ul class="br" id="tp"></ul></section></div>
   <div class="g g3"><section class="c"><h2>Datang dari mana</h2><p>Situs atau aplikasi asal kunjungan</p><ul class="br" id="as"></ul></section><section class="c"><h2>Lokasi</h2><h3>Negara</h3><ul class="br" id="ng"></ul><h3>Kota</h3><ul class="br" id="kt"></ul></section><section class="c"><h2>Perangkat</h2><h3>Jenis</h3><ul class="br" id="al"></ul><h3>Browser</h3><ul class="br" id="bw"></ul><h3>Sistem operasi</h3><ul class="br" id="so"></ul></section></div>
@@ -82,7 +94,25 @@ function kolom(box, rows, ket) {
 function peringkat(id, L, kosong) { const u = $(id); if (!L.length) { u.replaceChildren(el('li', 'ket', kosong)); return; } const mx = Math.max(...L.map((x) => x[1])); u.replaceChildren(...L.map(([n, v, t, k]) => { const l = el('li'), b = el('b', '', t ?? n0(v)), d = el('div'), i = el('i'); if (k) b.append(el('small', '', k)); i.style.width = (mx ? v / mx * 100 : 0) + '%'; if (!v) i.hidden = true; d.append(i); l.append(el('span', '', n), b, d); return l; })); }
 function tabel(id, H, B, kosong) { const w = $(id); if (!B.length) { w.replaceChildren(el('p', 'ket', kosong)); return; } const t = el('table'), a = el('thead'), r = el('tr'), b = el('tbody'); H.forEach(([h, c]) => { const x = el('th', c, h); x.scope = 'col'; r.append(x); }); a.append(r); for (const x of B) { const q = el('tr'); x.forEach((v, i) => q.append(el('td', H[i][1], v))); b.append(q); } t.append(a, b); w.replaceChildren(t); }
 const bagian = (L, f = (k) => k) => { const s = L.reduce((a, x) => a + x[1], 0); return L.map(([k, v]) => [f(k), v, n0(v), persen(v, s)]); };
+let hal = 0, isiTerakhir;
+function pesanPemain({ jumlah, nomor, banyak, daftar }) {
+  const isi = JSON.stringify([nomor, jumlah, daftar]); if (isiTerakhir === isi) return;
+  const kotak = $('idaftar'), jenis = { fitur: 'Usulan fitur', saran: 'Saran', masalah: 'Laporan masalah' };
+  const baris = daftar.map((m) => {
+    const item = el('article'), waktu = new Date(m.t);
+    const jam = el('time', '', waktu.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }) + ' WIB');
+    jam.dateTime = waktu.toISOString();
+    item.append(el('b', '', jenis[m.jenis]), jam, el('p', '', m.pesan)); return item;
+  });
+  kotak.replaceChildren(...(jumlah ? baris : [el('p', 'ket', 'Belum ada masukan pada rentang ini.')]));
+  kotak.scrollTop = 0; isiTerakhir = isi;
+  $('ijumlah').textContent = n0(jumlah) + ' pesan';
+  $('ipager').hidden = jumlah <= banyak;
+  $('ihal').textContent = (nomor + 1) + ' / ' + Math.ceil(jumlah / banyak);
+  $('ibaru').disabled = !nomor; $('ilama').disabled = (nomor + 1) * banyak >= jumlah;
+}
 function gambar(D) {
+  pesanPemain(D.masukan);
   const J = D.jml, A = D.lalu, K = J.kunjungan || 0, k = $('kini'); k.classList.toggle('ada', D.kini > 0); k.lastChild.textContent = D.kini ? `${n0(D.kini)} orang sedang membuka game` : 'Belum ada yang online sekarang'; $('upd').textContent = 'Diperbarui ' + new Date(D.t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const rata = (x) => (x?.main ? (x.detik || 0) / x.main : 0), rt = Object.fromEntries(D.runtuh), beda = (b, a, f = n0) => { if (!A || !a) return null; if (D.r === '1') return [`Kemarin ${f(a)}`]; const p = Math.round((b / a - 1) * 100); return p ? [`${p > 0 ? '▲' : '▼'} ${n0(Math.abs(p))}% dari ${NR[D.r]}`, p > 0 ? 'naik' : 'turun'] : [`Sama dengan ${NR[D.r]}`, '']; };
   $('kpi').replaceChildren(...[['Pengunjung', n0(J.unik), beda(J.unik || 0, A?.unik)], ['Kunjungan', n0(K), beda(K, A?.kunjungan)], ['Mulai main', K ? persen(J.main || 0, K) : '0%', [`${n0(J.main)} dari ${n0(K)} kunjungan`]], ['Rata-rata lama main', lama(rata(J)), beda(rata(J), rata(A), lama) || [`Total ${lama(J.detik)}`]], ['Gedung dirobohkan', n0((rt.gedung || 0) + (rt.menara || 0)), [`${n0(rt.menara)} di antaranya pencakar langit`]]].map(([n, v, d]) => { const x = el('div'); x.append(el('span', '', n), el('b', '', v)); if (d) x.append(el('span', d[1] || '', d[0])); return x; }));
@@ -94,8 +124,10 @@ function gambar(D) {
   tabel('pf', [['Perangkat'], ['Waktu muat', 'n'], ['FPS', 'n'], ['Terasa berat', 'n']], D.perf.map((p) => [p.alat, p.muat == null ? '-' : nf.format(Math.round(p.muat / 100) / 10) + ' dtk', p.fps == null ? '-' : n0(p.fps), p.berat == null ? '-' : Math.round(p.berat * 100) + '%']), 'Belum ada data kelancaran.'); if (D.perf.length) $('pf').append(el('p', 'ksg', '"Terasa berat" berarti rata-rata di bawah 24 FPS.')); tabel('gl', [['Pesan', 'p'], ['Jumlah', 'n']], D.galat.map(([x, v]) => [x, n0(v)]), 'Tidak ada error tercatat.');
   tabel('ak', [['Waktu'], ['Lama main', 'n'], ['Karakter'], ['Simulasi', 'n'], ['Lokasi'], ['Perangkat'], ['Asal']], D.akhir.sort((a, b) => b.a - a.a).map((s) => [new Date(s.a).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), s.main ? lama(s.det) : 'Tidak main', s.kar.split(',').filter(Boolean).map((x) => KAR[x] || x).join(', ') || '-', n0(s.sim), [s.kota, negara(s.neg)].filter(Boolean).join(', '), `${s.alat}, ${s.brw} (${s.os})`, s.asal]), 'Belum ada kunjungan di rentang ini.');
 }
-let akhir; async function ambil() { if (busy) return; busy = 1; const r = R; try { const q = await fetch('/analytics/data?r=' + r); if (q.status === 401) { location.reload(); return; } if (!q.ok) throw 0; akhir = await q.json(); gambar(akhir); $('isi').classList.remove('muat'); } catch { $('upd').textContent = 'Gagal memuat data. Dicoba lagi otomatis.'; } busy = 0; if (r !== R) ambil(); }
-const pilih = (r) => { R = r; try { localStorage.setItem('rj_an_r', r); } catch { /* mode privat */ } for (const b of document.querySelectorAll('[data-r]')) b.setAttribute('aria-pressed', b.dataset.r === r); $('isi').classList.add('muat'); tutup(); ambil(); };
+let akhir; async function ambil() { if (busy) return; busy = 1; const r = R, h = hal; try { const q = await fetch('/analytics/data?r=' + r + '&hal=' + h); if (q.status === 401) { location.reload(); return; } if (!q.ok) throw 0; const data = await q.json(); if (h === hal && r === R) { akhir = data; gambar(akhir); } $('isi').classList.remove('muat'); } catch { $('upd').textContent = 'Gagal memuat data. Dicoba lagi otomatis.'; } busy = 0; if (r !== R || h !== hal) ambil(); }
+$('ibaru').onclick = () => { if (!busy && hal) { hal--; ambil(); } };
+$('ilama').onclick = () => { if (!busy) { hal++; ambil(); } };
+const pilih = (r) => { R = r; hal = 0; try { localStorage.setItem('rj_an_r', r); } catch { /* mode privat */ } for (const b of document.querySelectorAll('[data-r]')) b.setAttribute('aria-pressed', b.dataset.r === r); $('isi').classList.add('muat'); tutup(); ambil(); };
 for (const b of document.querySelectorAll('[data-r]')) b.onclick = () => pilih(b.dataset.r); pilih(['1', '7', '30', '90', 'semua'].includes(R) ? R : '7');
 setInterval(() => { if (!document.hidden && $('tip').hidden) ambil(); }, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ambil(); }); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => akhir && gambar(akhir), 150); }); addEventListener('scroll', tutup, { passive: true });
 $('bk').onclick = async () => { await fetch('/analytics/keluar', { method: 'POST' }); location.replace('/analytics'); }; $('bp').onclick = () => { $('fp').reset(); $('pe').textContent = ''; $('dp').showModal(); }; $('bt').onclick = () => $('dp').close();

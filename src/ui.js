@@ -20,7 +20,7 @@ import { SET_WALUKU, PART_WALUKU } from './waluku.js';
 import { jarakT, lamaT, cahayaT } from './angkasa.js';
 import { ikon, IKA, pasangIkon } from './ikon.js';
 /** gambar QRIS di lembar Dukung pengembang, misalnya 'assets/qris.jpg'. Kosong = tombolnya tidak tampil di mana pun */
-export const QRIS = '';
+export const QRIS = 'assets/qris-ayok-ngaji.jpg';
 const $ = (s, r = document) => r.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 const rp = (v) => v >= 1e12 ? 'Rp' + (v / 1e12).toFixed(2).replace('.', ',') + ' triliun' : v >= 1e9 ? 'Rp' + (v / 1e9).toFixed(1).replace('.', ',') + ' miliar' : v >= 1e6 ? 'Rp' + Math.round(v / 1e6) + ' juta' : 'Rp0';
 // isi hangar per karakter: set siap pakai, slot part, label warna, daftar part untuk dilihat satu per satu
@@ -60,7 +60,7 @@ export class UI {
   constructor(G) { this.G = G; this.k = 0; this.touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', this.touch); document.body.classList.toggle('qris', !!QRIS); this.mini = $('#mini'); this.mx = this.mini.getContext('2d'); this.toastT = 0; pasangIkon(); this.kual(); this.bind(); }
   toast(a, b = '', big) { const t = $('#toast'); t.innerHTML = ''; t.append(el('b', '', a)); if (b) t.append(el('span', '', b)); t.className = 'on' + (big ? ' big' : ''); clearTimeout(this.toastT); this.toastT = setTimeout(() => { t.className = ''; }, big ? 3600 : 2400); }
   bind() {
-    const G = this.G; document.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (b) { G.sfx.play('klik'); G.act(b.dataset.do, b.dataset.v); b.blur(); } }); this.atur1();
+    const G = this.G; document.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (b) { G.sfx.play('klik'); G.act(b.dataset.do, b.dataset.v); b.blur(); } }); this.atur1(); this.masukan();
     // peta besar
     const c = this.mapC = $('#mapc'); this.mv = { x: 0, z: 0, s: .02 }; let d = null; const pts = new Map(); c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); d = { x: e.clientX, y: e.clientY, m: 0 }; });
     c.addEventListener('pointermove', (e) => { if (!pts.has(e.pointerId)) return; const o = pts.get(e.pointerId), a = [...pts.values()]; if (a.length === 2) { const D0 = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); pts.set(e.pointerId, [e.clientX, e.clientY]); const b = [...pts.values()], D1 = Math.hypot(b[0][0] - b[1][0], b[0][1] - b[1][1]); this.mv.s = clamp(this.mv.s * D1 / D0, .004, .6); d.m = 99; } else { this.mv.x -= (e.clientX - o[0]) / this.mv.s; this.mv.z -= (e.clientY - o[1]) / this.mv.s; d.m += Math.abs(e.clientX - o[0]) + Math.abs(e.clientY - o[1]); pts.set(e.pointerId, [e.clientX, e.clientY]); } this.drawMap(); });
@@ -88,7 +88,53 @@ export class UI {
   pilih(box) { if (box.children.length) return; for (const k of URUT) { if (box.id === 'hkar') { box.append(this.slot(k)); continue; } const b = el('button', 'kar' + (k === 'macan' || k === 'karvanth' ? ' k4' : '')); b.dataset.do = 'char'; b.dataset.v = k; b.append(wajah(k), el('b', '', SPEC[k].name), el('span', '', KET[k])); box.append(b); } this.char(); }
   // ---------- dukung pengembang ----------
   /** lembar QRIS; gambarnya baru diunduh saat lembar pertama kali dibuka */
-  dukung() { const D = $('#dukung'), g = $('img', D); if (!QRIS || D.open) return; if (!g.getAttribute('src')) { g.src = QRIS; $('a', D).href = QRIS; D.addEventListener('click', (e) => { if (e.target === D) D.close(); }); } D.showModal(); }
+  dukung() {
+    const D = $('#dukung'), g = $('img', D);
+    if (!QRIS || D.open) return;
+    if (!g.getAttribute('src') || $('#dkgagal').hidden === false) {
+      g.onerror = () => { $('#dkgagal').hidden = false; };
+      g.onload = () => { $('#dkgagal').hidden = true; };
+      g.src = QRIS; $('a', D).href = QRIS;
+    }
+    D.showModal(); D.scrollTop = 0;
+  }
+  /** Masukan sukarela, terpisah dari pembayaran dan catatan sesi. */
+  masukan() {
+    const D = $('#dukung'), form = $('#dkform'), tombol = $('button', form), jenis = $('#dkjenis'), pesan = $('#dkpesan');
+    const galat = $('#dkgalat'), ok = $('#dkok');
+    const pilih = (ide, selesai = false) => {
+      $('#dkqr').setAttribute('aria-pressed', !ide); $('#dkide').setAttribute('aria-pressed', ide);
+      $('#dkbayar').hidden = ide; form.hidden = !ide; ok.hidden = !selesai;
+      D.scrollTop = 0;
+      if (selesai && D.open) ok.focus({ preventScroll: true });
+    };
+    D.addEventListener('click', (e) => {
+      const r = D.getBoundingClientRect();
+      if (e.target === D && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) D.close();
+    });
+    D.addEventListener('close', () => pilih(false));
+    $('#dkqr').onclick = () => pilih(false); $('#dkide').onclick = () => pilih(true);
+    const contoh = { fitur: pesan.placeholder, saran: 'Bagian mana yang bisa kami perbaiki?', masalah: 'Apa yang terjadi? Ceritakan langkah dan lokasi di dalam game.' };
+    let id;
+    jenis.onchange = () => { pesan.placeholder = contoh[jenis.value]; id = null; };
+    pesan.oninput = () => { $('#dkjumlah').textContent = pesan.value.length + ' / 1000'; galat.hidden = true; id = null; };
+    form.onsubmit = async (e) => {
+      e.preventDefault(); if (tombol.disabled) return;
+      const gagal = (s) => { galat.textContent = s; galat.hidden = false; };
+      if (!pesan.value.trim()) { gagal('Tulis pesanmu dulu.'); pesan.focus(); return; }
+      galat.hidden = true; tombol.disabled = jenis.disabled = pesan.readOnly = true; tombol.textContent = 'Mengirim…';
+      const batal = new AbortController(), batas = setTimeout(() => batal.abort(), 15000);
+      try {
+        id ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+        const r = await fetch('/api/masukan', { method: 'POST', signal: batal.signal, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, jenis: jenis.value, pesan: pesan.value.trim() }) });
+        const data = await r.json();
+        if (!r.ok || !data?.ok) { gagal(data?.e || 'Pesan belum terkirim. Coba lagi.'); return; }
+        form.reset(); pesan.oninput(); jenis.onchange(); pilih(false, true);
+      } catch { gagal('Belum ada konfirmasi. Periksa koneksi dan coba kirim lagi.'); }
+      finally { clearTimeout(batas); tombol.disabled = jenis.disabled = pesan.readOnly = false; tombol.textContent = 'Kirim masukan'; }
+    };
+  }
   // ---------- pusat menu, pengaturan, cara main, petunjuk ----------
   rail(s) { for (const b of document.querySelectorAll('#rail [data-k]')) { const on = b.dataset.k === ({ akibat: 'sim', reset: 'pause' }[s] || s); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (on && innerWidth < 760) b.scrollIntoView({ inline: 'center', block: 'nearest' }); } if (s === 'pause') this.atur(); if (s === 'help') this.bantu(); }
   kual() { const G = this.G; for (const id of ['#tkual', '#skual']) { const B = $(id); if (!B.children.length) for (const [k, n] of [['rendah', 'Rendah'], ['sedang', 'Sedang'], ['tinggi', 'Tinggi']]) { const b = el('button', '', n); b.dataset.q = k; b.onclick = () => { G.sfx.play('klik'); G.qp = k; G.simpan.set('q', k); if (G.state === 'load' && k !== G.qn) { G.act('reload'); return; } this.kual(); }; B.append(b); } for (const b of B.children) { b.classList.toggle('on', b.dataset.q === (G.qp || G.qn)); b.setAttribute('aria-pressed', b.dataset.q === (G.qp || G.qn)); } } $('#qnote').hidden = !G.qp || G.qp === G.qn; }

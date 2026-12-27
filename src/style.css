@@ -167,11 +167,31 @@ body:not(.qris) [data-do=dukung] {display:none!important}
 #dukung img {flex:none;width:300px;height:auto;aspect-ratio:874/1240;border-radius:10px;background:#fff}
 #dukung .dk>div {display:flex;flex-direction:column;gap:12px;min-width:0;flex:1}
 #dukung p {line-height:1.5}
-#dukung .dk p:not(:first-child) {color:var(--dim)}
+#dukung h3 {margin:0;font-size:22px}
+#dukung .dk p:not(:first-child),#dukung .dk-catatan,#dkjumlah {color:var(--dim)}
+#dukung .dk-catatan,#dkjumlah {font-size:14px}
+.dk-pilih {display:flex;gap:4px;padding:4px;background:#070e10;margin-bottom:18px}
+.dk-pilih button {flex:1;padding:9px 5px;background:transparent;color:var(--dim)}
+.dk-pilih [aria-pressed=true] {background:var(--up2);color:var(--ak)}
+#dkform {display:grid;gap:10px}
+#dkform label {font-weight:600}
+.dk-label {display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+#dkform select,#dkform textarea {width:100%;min-width:0;background:#121f23;border:1px solid var(--line);border-radius:6px;padding:12px;color:var(--bone);font:inherit;font-size:16px;user-select:text;-webkit-user-select:text;touch-action:auto}
+#dkform textarea {resize:vertical;min-height:100px;max-height:42dvh}
+#dkform textarea::placeholder {color:#a1aeae}
+#dkform :is(select,textarea):focus {outline:2px solid var(--ak)}
+#dkform button {min-height:46px;margin-top:6px}
+#dkform button:disabled {opacity:.6;cursor:wait}
+#dkok {color:#bfe39a;background:#172c23;padding:12px;border-left:3px solid currentColor}
+#dukung #dkgalat,#dukung #dkgagal {color:#ffada5}
 #dukung a {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 16px;text-decoration:none}
 @media(max-width:760px){
   #tduk {position:absolute;right:20px;top:calc(22px + var(--sat));margin:0;min-height:40px;padding:7px 13px}
-  #tduk .pj {display:none}
+  #tduk .pj,#rail [data-do=dukung] .pj {display:none}
+  .dk-pilih button {font-size:14px}
+  .dk-pilih i {display:none}
+  #dukung .dk:has(#dkok:not([hidden])) #dkok {order:-1}
+  #dukung .dk:has(#dkok:not([hidden]))>div {display:contents}
   #rail .ri {flex:none}
   #rail .ri [data-do=dukung] {position:sticky;right:-6px;width:82px;padding-left:14px;margin:0;background:linear-gradient(90deg,transparent,#0a1316 34%)}
   #dukung {padding:16px 18px 20px}

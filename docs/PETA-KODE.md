@@ -678,11 +678,11 @@ Lalu lintas udara: pesawat yang parkir, meluncur, lepas landas, melintasi kota, 
 
 ## src/ui.js
 
-Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (191 baris, 52 KB)
+Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (237 baris, 55 KB)
 
 - `QRIS` 23, `KET` 30, `MODE` 58
 
-**class UI** (59): `toast(a, b = '', big)` 61, `bind()` 62, `opsi(k, q)` 73, `bilah()` 75, `slot(k)` 76, `char()` 78, `senjata(k)` 85, `profil(t)` 87, `pilih(box)` 88, `dukung()` 91, `rail(s)` 93, `kual()` 94, `atur1()` 95, `geser(i)` 96, `atur()` 97, `bantu()` 98, `ajar(dt)` 103, `sim()` 110, `simbar()` 115, `seberang()` 117, `simisi()` 118, `akibat()` 119, `fade(tunggu)` 124, `waktu()` 126, `jamT()` 130, `tele()` 132, `daftar()` 139, `simpanSini()` 145, `base(city)` 147, `openMap(P)` 148, `drawMap()` 149, `arrow(x, a, b, yaw, r)` 155, `minimap()` 156, `local(p, R)` 163, `megah()` 165, `street()` 166, `angkasa()` 168, `angk()` 169, `tuju()` 172, `ajakNaik()` 174, `update(dt)` 178, `hangar()` 183
+**class UI** (59): `toast(a, b = '', big)` 61, `bind()` 62, `opsi(k, q)` 73, `bilah()` 75, `slot(k)` 76, `char()` 78, `senjata(k)` 85, `profil(t)` 87, `pilih(box)` 88, `dukung()` 91, `masukan()` 102, `rail(s)` 139, `kual()` 140, `atur1()` 141, `geser(i)` 142, `atur()` 143, `bantu()` 144, `ajar(dt)` 149, `sim()` 156, `simbar()` 161, `seberang()` 163, `simisi()` 164, `akibat()` 165, `fade(tunggu)` 170, `waktu()` 172, `jamT()` 176, `tele()` 178, `daftar()` 185, `simpanSini()` 191, `base(city)` 193, `openMap(P)` 194, `drawMap()` 195, `arrow(x, a, b, yaw, r)` 201, `minimap()` 202, `local(p, R)` 209, `megah()` 211, `street()` 212, `angkasa()` 214, `angk()` 215, `tuju()` 218, `ajakNaik()` 220, `update(dt)` 224, `hangar()` 229
 
 ## src/videotron.js
 
@@ -722,8 +722,8 @@ Halaman tidak pernah membesar: ketuk dua kali, cubit, Ctrl + gulir, dan Ctrl + t
 
 ## worker/index.js
 
-Worker kecil di depan game: menerima catatan anonim dari game dan menyajikan dasbor /analytics. (121 baris, 16 KB)
+Worker kecil di depan game: menerima catatan anonim dari game dan menyajikan dasbor /analytics. (151 baris, 19 KB)
 
-- `olah()` 17 (dalam), `kenali()` 20 (dalam), `saring()` 91 (dalam), `halaman()` 99 (dalam), `fetch()` 103
+- `olah()` 17 (dalam), `kenali()` 20 (dalam), `saring()` 108 (dalam), `halaman()` 116 (dalam), `fetch()` 120
 
-**class Catatan extends DurableObject** (28): `satu(s, ...a)` 39, `tambah(h, d, k, n = 1)` 40, `garam(h)` 42, `catat(p, o)` 46, `akun()` 63, `pasang(user, sandi)` 64, `awal()` 66, `masuk(user, sandi, ip)` 68, `sah(k)` 73, `keluar(k)` 74, `ganti(k, lama, baru, ip)` 75, `data(r)` 77
+**class Catatan extends DurableObject** (28): `satu(s, ...a)` 42, `tambah(h, d, k, n = 1)` 43, `garam(h)` 45, `simpanMasukan({ id, jenis, pesan }, ip)` 50, `catat(p, o)` 58, `akun()` 75, `pasang(user, sandi)` 76, `awal()` 78, `masuk(user, sandi, ip)` 80, `sah(k)` 85, `keluar(k)` 86, `ganti(k, lama, baru, ip)` 87, `data(r, halaman = 0)` 89

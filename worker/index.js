@@ -32,6 +32,9 @@ export class Catatan extends DurableObject {
       CREATE TABLE IF NOT EXISTS unik(h TEXT, x TEXT, PRIMARY KEY(h, x)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS sesi(s TEXT PRIMARY KEY, a INTEGER, z INTEGER, det REAL DEFAULT 0, neg TEXT, kota TEXT, alat TEXT, brw TEXT, os TEXT, asal TEXT, main INTEGER DEFAULT 0, kar TEXT DEFAULT '', sim INTEGER DEFAULT 0, muat REAL, fps REAL) WITHOUT ROWID;
       CREATE INDEX IF NOT EXISTS sesi_z ON sesi(z);
+      CREATE TABLE IF NOT EXISTS masukan(id TEXT PRIMARY KEY, t INTEGER NOT NULL, jenis TEXT NOT NULL, pesan TEXT NOT NULL) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS masukan_t ON masukan(t, id);
+      CREATE TABLE IF NOT EXISTS jeda_ide(k TEXT PRIMARY KEY, sampai INTEGER NOT NULL) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS masuk(t TEXT PRIMARY KEY, x INTEGER) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS gagal(i TEXT PRIMARY KEY, n INTEGER, x INTEGER) WITHOUT ROWID;`);
@@ -41,7 +44,16 @@ export class Catatan extends DurableObject {
   /** garam acak yang diganti tiap hari lalu dibuang, supaya pengunjung tidak bisa dilacak antarhari */
   garam(h) {
     const r = this.satu("SELECT v FROM meta WHERE k = 'garam'"), g = r && JSON.parse(r.v); if (g?.h === h) return g.v; const v = acak(16), t = Date.now(); this.q.exec("INSERT OR REPLACE INTO meta VALUES('garam', ?)", JSON.stringify({ h, v }));
-    this.q.exec('DELETE FROM unik WHERE h < ?', h); this.q.exec('DELETE FROM sesi WHERE z < ?', t - SIMPAN_SESI); this.q.exec('DELETE FROM masuk WHERE x < ?', t); this.q.exec('DELETE FROM gagal WHERE x < ?', t); return v;
+    this.q.exec('DELETE FROM jeda_ide WHERE sampai < ?', t); this.q.exec('DELETE FROM unik WHERE h < ?', h); this.q.exec('DELETE FROM sesi WHERE z < ?', t - SIMPAN_SESI); this.q.exec('DELETE FROM masuk WHERE x < ?', t); this.q.exec('DELETE FROM gagal WHERE x < ?', t); return v;
+  }
+  /** Pisahkan pesan dari sesi permainan. ID kiriman tetap sama saat koneksi terputus dan pemain mencoba lagi. */
+  async simpanMasukan({ id, jenis, pesan }, ip) {
+    const t = Date.now(), k = await sha(this.garam(hariKe(t)) + 'ide:' + ip);
+    if (this.satu('SELECT 1 FROM masukan WHERE id = ?', id)) return true;
+    if (this.satu('SELECT 1 FROM jeda_ide WHERE k = ? AND sampai > ?', k, t)) return false;
+    this.q.exec('INSERT INTO masukan(id, t, jenis, pesan) VALUES(?, ?, ?, ?)', id, t, jenis, pesan);
+    this.q.exec('INSERT OR REPLACE INTO jeda_ide VALUES(?, ?)', k, t + 30000);
+    return true;
   }
   async catat(p, o) {
     const t = Date.now(), h = hariKe(t), x = (await sha(this.garam(h) + o.ip + o.ua)).slice(0, 20);
@@ -74,13 +86,18 @@ export class Catatan extends DurableObject {
   async keluar(k) { if (k) this.q.exec('DELETE FROM masuk WHERE t = ?', await sha(k)); }
   async ganti(k, lama, baru, ip) { if (!await this.sah(k)) return { e: 'Sesi sudah habis. Masuk lagi dulu.' }; const a = this.akun(), r = await this.masuk(a.user, lama, ip); if (r.kunci) return { e: `Terlalu banyak percobaan. Coba lagi ${r.kunci} menit lagi.` }; if (!r.t) return { e: 'Password lama salah.' }; await this.pasang(a.user, baru); return this.masuk(a.user, baru, ip); }
   // ---------- isi dasbor ----------
-  data(r) {
+  data(r, halaman = 0) {
     const t = Date.now(), n = RENTANG[r], hi = hariKe(t), awal = n ? hariKe(t - (n - 1) * HARI) : this.satu("SELECT min(h) AS h FROM hit")?.h || hi, lalu = n ? hariKe(t - (2 * n - 1) * HARI) : null;
     const G = {}; for (const { d, k, n: v } of this.q.exec("SELECT d, k, sum(n) AS n FROM hit WHERE h >= ? GROUP BY d, k", awal)) (G[d] ||= []).push([k, v]); for (const d in G) G[d].sort((a, b) => b[1] - a[1]); const jml = (h0, h1) => Object.fromEntries(this.q.exec("SELECT k, sum(n) AS n FROM hit WHERE h >= ? AND h < ? AND d = 'jumlah' GROUP BY k", h0, h1).toArray().map((x) => [x.k, x.n]));
     const D = {}; for (const { h, k, n: v } of this.q.exec("SELECT h, k, n FROM hit WHERE h >= ? AND d = 'jumlah'", awal)) (D[h] ||= {})[k] = v; const hari = []; for (let q = Date.parse(awal); q <= Date.parse(hi); q += HARI) { const h = new Date(q).toISOString().slice(0, 10), x = D[h] || {}; hari.push([h, x.kunjungan || 0, x.unik || 0, x.main || 0]); }
     const jam = Array(24).fill(0); for (const [k, v] of G.jam || []) jam[+k] = v; const a0 = Date.parse(awal) - WIB, P = {}; for (const x of this.q.exec('SELECT alat, muat, fps FROM sesi WHERE z >= ? AND (muat IS NOT NULL OR fps IS NOT NULL) ORDER BY z DESC LIMIT 4000', a0)) { const p = P[x.alat] ||= { m: [], f: [] }; if (x.muat != null) p.m.push(x.muat); if (x.fps != null) p.f.push(x.fps); }
     const med = (l) => (l.length ? l.sort((a, b) => a - b)[l.length >> 1] : null), perf = Object.entries(P).map(([alat, p]) => ({ alat, n: Math.max(p.m.length, p.f.length), muat: med(p.m), fps: med(p.f), berat: p.f.length ? p.f.filter((f) => f < 24).length / p.f.length : null })).sort((a, b) => b.n - a.n);
+    const sejak = n ? a0 : 0, banyak = 15;
+    const jumlah = this.satu('SELECT count(*) AS n FROM masukan WHERE t >= ?', sejak).n;
+    const nomor = Math.min(halaman, Math.max(0, Math.ceil(jumlah / banyak) - 1));
+    const daftar = this.q.exec('SELECT t, jenis, pesan FROM masukan WHERE t >= ? ORDER BY t DESC, id DESC LIMIT ? OFFSET ?', sejak, banyak, nomor * banyak).toArray();
     const top = (d, k = 8) => (G[d] || []).slice(0, k); return {
+      masukan: { jumlah, nomor, banyak, daftar },
       t, r, awal, kini: this.satu('SELECT count(*) AS n FROM sesi WHERE z > ?', t - 1e5).n, jml: jml(awal, '9'), lalu: lalu && this.satu('SELECT 1 AS a FROM hit WHERE h < ? LIMIT 1', awal) ? jml(lalu, awal) : null, hari, jam,
       karakter: top('karakter'), pakai: G.pakai || [], simulasi: G.simulasi || [], tempat: top('tempat', 10), wujud: top('wujud'), runtuh: G.runtuh || [], asal: top('asal'), negara: top('negara'), kota: top('kota'), alat: top('alat'), browser: top('browser'), os: top('os'), kualitas: top('kualitas'), galat: top('galat', 6), perf,
       akhir: this.q.exec('SELECT a, z, det, neg, kota, alat, brw, os, asal, main, kar, sim, muat, fps FROM sesi WHERE z >= ? ORDER BY z DESC LIMIT 30', a0).toArray() };
@@ -102,8 +119,21 @@ const kue = (v, umur) => ({ 'set-cookie': `rj_an=${v}; Path=/analytics; Max-Age=
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', POST = req.method === 'POST', ip = req.headers.get('cf-connecting-ip') || '-', DB = () => env.CATATAN.get(env.CATATAN.idFromName('utama'), { locationHint: 'apac' });
-    if (p !== '/api/catat' && p !== '/analytics' && !p.startsWith('/analytics/')) return env.ASSETS.fetch(req);
+    if (p !== '/api/catat' && p !== '/api/masukan' && p !== '/analytics' && !p.startsWith('/analytics/')) return env.ASSETS.fetch(req);
     if (POST && req.headers.get('origin') !== u.origin) return json({ e: 'Asal permintaan tidak dikenal' }, 403);
+    if (p === '/api/masukan') {
+      if (!POST) return json({ e: 'Gunakan POST.' }, 405);
+      if (req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return json({ e: 'Format tidak sesuai.' }, 415);
+      if (Number(req.headers.get('content-length')) > 8192) return json({ e: 'Pesan terlalu panjang.' }, 413);
+      let j;
+      try { const t = await req.text(); if (t.length <= 8192) j = JSON.parse(t); } catch { /* periksa di bawah */ }
+      const { id, jenis, pesan } = j || {};
+      if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id) || !['fitur', 'saran', 'masalah'].includes(jenis)
+          || typeof pesan !== 'string' || !pesan.trim() || pesan.length > 1000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(pesan))
+        return json({ e: 'Pilih jenis masukan dan tulis pesan maksimal 1.000 karakter.' }, 400);
+      const ok = await DB().simpanMasukan({ id, jenis, pesan: pesan.trim() }, ip);
+      return ok ? json({ ok: 1 }, 201) : json({ e: 'Tunggu 30 detik sebelum mengirim masukan berikutnya.' }, 429, { 'Retry-After': '30' });
+    }
     if (p === '/api/catat') {
       if (!POST) return new Response(null, { status: 405 }); const ua = req.headers.get('user-agent') || ''; if (!ua || BOT.test(ua) || +(req.headers.get('content-length') || 0) > 4096) return new Response(null, { status: 204 });
       let d; try { const t = await req.text(); d = t.length <= 4096 ? saring(JSON.parse(t), u.hostname) : null; } catch { d = null; } if (!d) return new Response(null, { status: 400 }); const cf = req.cf || {}; await DB().catat(d, { ip, ua, neg: /^[A-Z0-9]{2}$/.test(cf.country) ? cf.country : 'XX', kota: teks(cf.city, 48), ...kenali(ua) }); return new Response(null, { status: 204 });
@@ -112,7 +142,7 @@ export default {
     if (p === '/analytics' && !POST) return await db.sah(k) ? halaman(HAL_DASBOR) : halaman(HAL_MASUK);
     if (p === '/analytics/masuk' && POST) { const j = await isi(); if (typeof j.user !== 'string' || typeof j.sandi !== 'string' || !j.user || !j.sandi) return json({ e: 'Isi username dan password.' }, 400); const r = await db.masuk(j.user.trim().slice(0, 60), j.sandi.slice(0, 200), ip); return r.t ? json({ ok: 1 }, 200, kue(r.t, SESI_LAMA / 1000)) : r.kunci ? json({ e: `Terlalu banyak percobaan. Coba lagi ${r.kunci} menit lagi.` }, 429) : json({ e: 'Username atau password salah.' }, 401); }
     if (!await db.sah(k)) return json({ e: 'Belum masuk' }, 401);
-    if (p === '/analytics/data' && !POST) { const r = u.searchParams.get('r') || '7'; return r in RENTANG ? json(await db.data(r)) : json({ e: 'Rentang tidak dikenal' }, 400); }
+    if (p === '/analytics/data' && !POST) { const r = u.searchParams.get('r') || '7'; const hal = Number(u.searchParams.get('hal')); return Object.hasOwn(RENTANG, r) && Number.isSafeInteger(hal) && hal >= 0 ? json(await db.data(r, hal)) : json({ e: 'Rentang tidak dikenal' }, 400); }
     if (p === '/analytics/keluar' && POST) { await db.keluar(k); return json({ ok: 1 }, 200, kue('', 0)); }
     if (p === '/analytics/sandi' && POST) { const j = await isi(); if (typeof j.baru !== 'string' || j.baru.length < 8 || j.baru.length > 200 || typeof j.lama !== 'string') return json({ e: 'Password baru minimal 8 karakter.' }, 400); const r = await db.ganti(k, j.lama.slice(0, 200), j.baru, ip); return r.t ? json({ ok: 1 }, 200, kue(r.t, SESI_LAMA / 1000)) : json({ e: r.e || 'Gagal mengganti password.' }, 400); }
     return json({ e: 'Tidak ada' }, 404);

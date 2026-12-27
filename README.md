@@ -143,6 +143,8 @@ Membuat ulang aset: `fetch_overture.py` mengunduh data, `build_world.py` menyusu
 
 ## Analytics
 
+**Dukung pengembang** tersedia di layar awal dan menu jeda. Pemain bisa menyimpan QRIS, mengusulkan fitur, melaporkan masalah, atau memberi saran tanpa berdonasi. Kiriman muncul di **Masukan pemain** pada dasbor sesuai rentang tanggal.
+
 Halaman `/analytics` menampilkan jumlah pengunjung, lama main, karakter dan simulasi favorit, asal kunjungan, perangkat, dan kelancaran game. Halaman ini hanya bisa dibuka dengan username dan password.
 
 - `src/catat.js` mengirim catatan pemakaian dari game: tanpa cookie, dengan id acak yang baru setiap halaman dibuka.
