@@ -100,6 +100,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Tombol papan ketik, perpindahan layar | `src/main.js` (`act`, `key`, `go`) |
 | Zoom halaman (sengaja dimatikan) dan ketukan ganda di HP | `src/zoom.js`, `touch-action` di `src/style.css` |
 | Dunia bersama di sisi pemain: sambungan, badan orang lain, label nama, kerusakan bersama | `src/bersama.js`; layar masuk dan daftar pemain `ajak`, `ajakan`, `dunia` di `src/ui.js` |
+| Nyawa di dunia bersama: angka aturan, siapa yang kena, efek kena, badan bundas, tumbang, tempat muncul lagi | `src/nyawa.js` (`NYAWA`), `src/luka.js` (`Luka`, `MUNCUL`), `serang` di `worker/ruang.js`; gambar bundasnya `LUKA_C` di `src/shared.js` |
 | Dunia bersama di sisi server: jatah, jarak pandang, bangunan roboh, pemulihan tengah malam | `worker/ruang.js` (aturan, `ATUR`), `worker/dunia.js` (Durable Object) |
 | Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan) |
 
@@ -120,9 +121,11 @@ Karakter baru juga harus masuk `TIPE` di `worker/ruang.js` (kalau tidak, pemain 
 
 **Mengubah data peta.** Dunia bersama mengenali bangunan dari nomornya di data peta. Setiap kali `assets/tiles`, `world.json`, `kawasan.js`, `pencakar.js`, atau `landmarks.js` berubah, naikkan `PETA` di `src/bersama.js`. Kalau lupa, gedung yang roboh di layar orang lain bisa gedung yang berbeda.
 
-**Mengubah dunia bersama.** Pesan baru ditambahkan di dua tempat: `terima` di `worker/ruang.js` dan `terima` di `src/bersama.js`. Jangan percaya isi pesan pemain: batasi panjang, angka, dan jumlahnya di server. Hal yang mengubah kota untuk semua orang (bencana, pulihkan) ditolak lewat `larang`. Uji: `node tools/uji/ruang.mjs` dan `node tools/uji/semua.js bersama`.
+**Mengubah dunia bersama.** Pesan baru ditambahkan di dua tempat: `terima` di `worker/ruang.js` dan `terima` di `src/bersama.js`. Jangan percaya isi pesan pemain: batasi panjang, angka, dan jumlahnya di server. Hal yang mengubah kota untuk semua orang (bencana, pulihkan) ditolak lewat `larang`. Uji: `node tools/uji/ruang.mjs` dan `node tools/uji/semua.js bersama nyawa`.
 
-**Menambah senjata warga.** Bentuknya satu fungsi di `src/alat.js` (titik nol di pegangan, laras ke +z), daftarkan di `jalaAlat` dan isi `UKUR` (letak mulut laras, popor, pegangan tangan kiri). Lalu di `src/senjata.js`: nama di `TANGAN` dan `NAMA`, pose dan jeda di `DATA`, cara menembak di `tembak`. Label tombol ada di `AKSI` (`sj.<nama>`) pada `src/player.js`, ikon di `IKA` pada `src/ikon.js`, bantuan di tab Senjata pada `src/ui.js`. Senjata warga tidak pernah melukai orang (`gentar` membuat mereka lari) dan pelurunya tidak memanggil `city.blast`. Uji: `node tools/uji/semua.js senjata`.
+**Jurus baru dan pemain lain.** Semua yang lewat `P.hit` otomatis melukai pemain lain. Peluru yang bergerak sendiri harus berhenti di badan mereka: periksa dengan `padat(P, q)` (`src/jurus.js`) atau `P.G?.luka?.di(x, y, z)`, bukan hanya `city.solid`. Garis bidik `city.ray` sudah berhenti sendiri.
+
+**Menambah senjata warga.** Bentuknya satu fungsi di `src/alat.js` (titik nol di pegangan, laras ke +z), daftarkan di `jalaAlat` dan isi `UKUR` (letak mulut laras, popor, pegangan tangan kiri). Lalu di `src/senjata.js`: nama di `TANGAN` dan `NAMA`, pose dan jeda di `DATA`, cara menembak di `tembak`. Label tombol ada di `AKSI` (`sj.<nama>`) pada `src/player.js`, ikon di `IKA` pada `src/ikon.js`, bantuan di tab Senjata pada `src/ui.js`. Senjata warga tidak pernah melukai warga kota (`gentar` membuat mereka lari); pemain lain di dunia bersama dilukai lewat `G.luka.serang` saat `sinar` mengembalikan j = 8 dan pelurunya tidak memanggil `city.blast`. Uji: `node tools/uji/semua.js senjata`.
 
 **Menambah ragam kendaraan.** Buat bentuknya sebagai satu fungsi di `mobil.js` atau `roda2.js` (roda lewat alat rodanya, supaya ikut berputar dan berbelok), daftarkan namanya, lalu tambah satu baris `R(...)` di `src/ragam.js`. Badan dengan nomor tipe baru juga butuh ukuran kabin di `RUANG` pada `src/kabin.js`. Jumlah semua peluang `f` harus tetap 1. Kendaraan baru otomatis ikut lalu lintas dan bisa dikemudikan. Uji: `node tools/uji/semua.js ambil`.
 

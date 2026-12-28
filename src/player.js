@@ -117,7 +117,7 @@ export class Player {
   /** kekuatan pahlawan super: k = l, r, q, e */
   kuasa(k) { if (!this.m.ub && this.m.hero) this.m.o.aksi(this, k); }
   /** ledakan ke segala hal: kota, lalu lintas, kapal */
-  hit(p, r, k, dir, o) { if (!(o?.dmg < 1) && (!this.manusia || this.sakti) && !this.on.show?.()) { this.G?.bersama?.ledak(p, r, k); const [a, b] = this.dy.kena(p, r, k, this.type, this); r *= a; k *= b; } else if (r > 2.5) this.G?.bersama?.ledak(p, r, k * .5); const a = this.city.blast(p, r, k, dir, o), c = this.traffic.hit(p, r, k), s = this.sea.hitShips(p, r, k, this.fx); if (a.holy) this.on.holy?.(); a.n = a.h + a.pan + c + s + a.fall.length; if (c) { this.city.stat.rp += c * 2.3e8; this.city.stat.mobil = (this.city.stat.mobil || 0) + c; } return a; }
+  hit(p, r, k, dir, o) { if (!(o?.dmg < 1) && (!this.manusia || this.sakti) && !this.on.show?.()) { this.G?.bersama?.ledak(p, r, k); const [a, b] = this.dy.kena(p, r, k, this.type, this); r *= a; k *= b; } else if (r > 2.5) this.G?.bersama?.ledak(p, r, k * .5); if (!this.on.show?.()) this.G?.luka?.ledakan(p, r, k, o?.luka, o?.dmg < 1 ? o.dmg : 1); const a = this.city.blast(p, r, k, dir, o), c = this.traffic.hit(p, r, k), s = this.sea.hitShips(p, r, k, this.fx); if (a.holy) this.on.holy?.(); a.n = a.h + a.pan + c + s + a.fall.length; if (c) { this.city.stat.rp += c * 2.3e8; this.city.stat.mobil = (this.city.stat.mobil || 0) + c; } return a; }
 
   // ---------- serangan ----------
   can(n, cd, en = 0) { if ((this.cd[n] || 0) > 0 || this.en < en) { if (this.en < en) this.on.low?.(); return false; } this.cd[n] = cd; this.en -= en; if (n === 'q' || n === 'e') this.dy.siap(this, n === 'e'); return true; }

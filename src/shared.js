@@ -182,7 +182,16 @@ const SUAR = `if(uSuar.w>.001){vec3 l=vWPos-uSuar.xyz;float d=length(l);l/=max(d
 const CAHAYA = `{vec3 nw=inverseTransformDirection(nonPerturbedNormal,viewMatrix);vec2 lg=langit(vWPos,nw);reflectedLight.indirectDiffuse*=mix(vec3(.47,.43,.39),vec3(1.),lg.x);reflectedLight.indirectSpecular*=mix(mix(.42,1.,lg.x),1.,smoothstep(.42,.25,roughnessFactor));
 if(uUnder<.5)reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor*.8)*uSunCol*max(uSunDir.y,0.)*lg.y*(.5-.5*nw.y)*.062*exp(-max(vWPos.y,0.)*.028);}`;
 /** MeshStandardMaterial dengan sisipan GLSL. s: {vp,vn,vt,fp,fc,fr,fe} */
+/** badan yang bundas: gosong, baret sampai logamnya, bara di tepi luka, dan kilat saat kena. Dipakai semua bahan yang punya seragam uLuka
+ *  uLuka: x bundas 0..1, y kilat (di bawah nol perisai), z kerapatan pola, w 1 untuk manusia (kotor dan lecet, tanpa bara) */
+const LUKA_P = 'uniform vec4 uLuka;', LUKA_C = `float lkH=0.,lkG=0.;vec3 lkE=vec3(0.);if(uLuka.x>.01){float b=uLuka.x;vec3 q=vL*uLuka.z;float a=texture2D(uNoise,q.zy*.043+.13).r,n=a;${RINGAN ? 'n=mix(a,texture2D(uNoise,q.xy*.11+.41).g,.4);' : 'n=(a+texture2D(uNoise,q.xy*.051+.41).g+texture2D(uNoise,q.xz*.047+.7).b)*.25+texture2D(uNoise,(q.xy+q.zz)*.31).r*.25;'}
+  float am=mix(.67,.475,pow(b,.72)),s=texture2D(uNoise,vec2(q.y*.55+q.z*.4,(q.z-q.y*.35+q.x)*.03)+.2).b;lkH=smoothstep(am,am+.035,n);lkG=smoothstep(mix(.80,.56,b),mix(.84,.62,b),s);
+  if(uLuka.w>.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.078,.058),lkH*.86);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.165,.13),lkG*.55);}
+  else{diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,.020,.019),lkH*.93);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.53,.49),lkG*(1.-lkH*.55)*.85);float t=smoothstep(am+.004,am+.014,n)*(1.-smoothstep(am+.016,am+.03,n));lkE=vec3(1.,.22,.03)*t*smoothstep(.55,1.,b)*smoothstep(.45,.62,s)*(.65+.35*sin(uTime*6.+a*40.))*2.4;}}
+`, LUKA_R = 'roughnessFactor=mix(mix(roughnessFactor,.93,lkH),.34,lkG*(1.-uLuka.w)*(1.-lkH));metalnessFactor=mix(mix(metalnessFactor,.12,lkH),.9,lkG*(1.-uLuka.w)*(1.-lkH));',
+  LUKA_E = 'if(uLuka.x>.01)totalEmissiveRadiance=totalEmissiveRadiance*(1.-lkH*.8)*(uLuka.x>.7&&uLuka.w<.5?.72+.28*step(.35,fract(sin(floor(uTime*3.))*43.7)):1.)+lkE;if(abs(uLuka.y)>.01){float rm=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=uLuka.y>0.?mix(vec3(1.5,.42,.12),vec3(2.4,2.1,1.7),uLuka.y)*uLuka.y*(.16+rm*rm):vec3(.12,.55,.9)*-uLuka.y*rm*rm*rm*1.3;}';
 export function std(p, s = {}, uni = {}) {
+  if (uni.uLuka) { s = { ...s }; for (const [k, v] of [['fp', LUKA_P], ['fc', LUKA_C], ['fr', LUKA_R], ['fe', LUKA_E]]) { s[k] = (s[k] || '') + v; if (s[k + 'R'] !== undefined) s[k + 'R'] += v; } }
   // tingkat Ringan: tiap sisipan boleh punya versi pendek berakhiran R (fpR, fcR, ...); ra dan ak hanya untuk pantulan layar
   if (RINGAN) { s = { ...s, ra: '', ak: '' }; for (const k of ['vp', 'vn', 'vt', 'fp', 'fc', 'fr', 'fn', 'fe', 'fa']) if (s[k + 'R'] !== undefined) s[k] = s[k + 'R']; if (s.phys) { p = { ...p }; delete p.clearcoat; delete p.clearcoatRoughness; } }
   const m = new (s.phys && !RINGAN ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)(p); m.fog = false;

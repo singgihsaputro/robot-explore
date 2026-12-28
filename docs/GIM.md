@@ -60,7 +60,21 @@ LINTANG, saat `Shift` ditahan: badannya bergetar menembus rumah dan gedung tanpa
 | Rumah, gedung, menara, dan pohon yang roboh | Jam dan cuaca |
 | Ledakan jurus pemain lain | Kualitas gambar dan suara |
 
-Paling banyak 60 orang (12 per jaringan). Simulasi bencana dan tombol pulihkan kota ditolak. Kota pulih setiap tengah malam WIB. Pemain tidak bisa saling melukai, dan tidak ada obrolan. Nama panggilan 1 sampai 16 huruf; kata kasar diganti nama acak.
+Paling banyak 60 orang (12 per jaringan). Simulasi bencana dan tombol pulihkan kota ditolak. Kota pulih setiap tengah malam WIB. Tidak ada obrolan. Nama panggilan 1 sampai 16 huruf; kata kasar diganti nama acak.
+
+### Nyawa
+
+Hanya ada di dunia bersama. Angkanya di `NYAWA` (`src/nyawa.js`), dipakai pemain dan server.
+
+| Hal | Aturan |
+| --- | --- |
+| Nyawa penuh | 100 untuk semua karakter, tetap sama saat ganti karakter |
+| Satu serangan | 2 sampai 14 menurut kekuatan jurus, berkurang ke tepi ledakan; granat 24, roket 30, pedang 10 (belah 18), peluru 2,4 |
+| Batas | Paling banyak 36 sekaligus, lalu 22 per detik, dari semua penyerang digabung |
+| Pulih | 5 per detik setelah 8 detik tidak kena |
+| Tumbang | Terbaring 3,6 detik, semua tombol terkunci, lalu muncul lagi di salah satu tempat `MUNCUL` (`src/luka.js`) yang jauhnya lebih dari 600 m |
+| Kebal | 5 detik setelah masuk atau muncul lagi (badan bersinar biru), habis bila ikut menyerang. Yang membuka menu lebih dari 4 detik dan yang di angkasa juga tidak bisa dilukai |
+| Bundas | Mulai tampak di bawah 90. Robot: baret, gosong, berasap, lalu membara dan tersengat listrik. Orang: kotor dan lecet, tanpa darah |
 
 ## Senjata warga
 

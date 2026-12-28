@@ -394,6 +394,8 @@ Satu Durable Object `Dunia` (`worker/dunia.js`) memegang semua sambungan WebSock
 - **Gerak.** Pemain mengirim keadaannya beberapa kali per detik, lebih jarang saat sendirian atau diam. Server mengumpulkannya tiap `ATUR.jeda` milidetik dan hanya meneruskan pemain yang berjarak kurang dari `ATUR.dekat` meter. Semua orang dikirim ke peta tiap 3 detik. Di layar, gerak pemain lain digambar terlambat `TUNDA` detik supaya mulus.
 - **Badan.** Pemain lain memakai kelas robot yang sama, dipinjam dari `kolam`. Jumlah yang digambar rinci dibatasi `BADAN` menurut kualitas; selebihnya hanya nama dan titik di peta.
 - **Kerusakan.** Bangunan yang roboh dicatat sebagai himpunan per petak: jenis, nomor, arah, dan cara jatuh. Karena berupa himpunan, urutan pesan tidak berpengaruh dan laporan ganda diabaikan. Petak `M` berisi menara. Kerusakan diminta saat petaknya dimuat, lalu dipasang lewat `city.terapkan`.
+- **Nyawa.** Layar penyerang menentukan siapa yang kena (`Luka.ledakan`, `sinar`, `di` di `luka.js`), karena yang ia lihat sudah terlambat `TUNDA` detik. Serangannya dikumpulkan 0,12 detik lalu dikirim sebagai pesan `k`. Server (`serang` di `ruang.js`) memeriksa jarak dan kebal, membatasi kerusakan, menyimpan angkanya, lalu mengabarkan `n` ke semua orang. Nyawa yang pulih sendiri tidak dikirim: kedua sisi menghitungnya dengan `nyawaKini`. Yang tumbang memilih tempatnya sendiri dan mengirim `h`; kalau tidak ada kabar, server membangunkannya setelah `NYAWA.lupa`.
+- **Badan bundas.** Bahan yang punya seragam `uLuka` mendapat sisipan `LUKA_C` di `std()`: gosong, baret, bara di tepinya, kilat saat kena, dan perisai. Seragamnya milik tiap badan, jadi pemain lain dengan robot yang sama bisa berbeda kerusakannya. Saat main sendiri nilainya 0 dan sisipannya dilewati.
 - **Pemulihan.** Alarm Durable Object menghapus catatan setiap tengah malam WIB, dan semua layar menerima `pulih`.
 - **Jatah.** Pesan per pemain dan jumlah bangunan per detik dibatasi. Pengirim yang membanjiri diputus. Alamat IP hanya disimpan sebagai sidik harian untuk membatasi jumlah sambungan per jaringan.
 - **Biaya.** Sambungannya memakai mode tidur, jadi dunia yang kosong tidak memakai waktu server.
@@ -421,6 +423,7 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `lintang.js` | LINTANG: lari di jalan dan air, menembus dinding tanpa merusak, menaiki menara, waktu lambat, terjangan, pusaran |
 | `silau.js` | Jurus tidak memutihkan layar dan tidak meninggalkan bercak hitam; `K=macan,...` |
 | `bersama.js` | Dunia bersama dengan tiga pemain sungguhan di browser: badan, gerak, kendaraan, kerusakan yang sama, larangan bencana, sambung ulang, tengah malam |
+| `nyawa.js` | Dua pemain saling serang: perisai, pukulan, peluru jauh, senapan warga, badan bundas, tumbang, tombol terkunci, muncul lagi di tempat ikonik |
 | `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
 | `mutu.mjs` | Pemilihan tingkat kualitas otomatis, tanpa browser |
 | `masukan.mjs` | Penyimpanan masukan pemain dan akses dasbor, tanpa browser |

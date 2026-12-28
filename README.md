@@ -32,7 +32,10 @@ Pilih **Dunia bersama** di layar awal (atau tekan `O` saat bermain), tulis nama 
 - Bencana tidak bisa dipanggil di sini. Simulasi bencana hanya ada saat **Main sendiri**.
 - Kota pulih sendiri setiap jam 12 malam WIB.
 - Pemain lain punya label nama dan titik di peta. Tombol `O` membuka daftar pemain dan bisa membawamu ke dekat mereka.
-- Paling banyak 60 orang sekaligus. Tidak ada obrolan, dan pemain tidak bisa saling melukai.
+- Paling banyak 60 orang sekaligus. Tidak ada obrolan.
+- Pemain bisa saling serang. Semua jurus dan senjata berlaku, dan tiap orang punya bar nyawa (di kiri bawah layarmu, dan di bawah nama pemain lain).
+- Yang kena tersentak dan memercik. Makin sedikit nyawanya, makin bundas badannya: robot penuh baret, gosong, lalu berasap; orang jadi kotor dan lecet. Tidak ada darah.
+- Nyawa pulih sendiri setelah 8 detik tidak kena serangan. Kalau habis, kamu tumbang lalu muncul lagi dengan nyawa penuh di tempat ikonik acak, misalnya Bundaran HI, Monas, atau GBK, dan kebal selama 5 detik.
 - Lalu lintas, warga, jam, dan cuaca tetap milik layar masing-masing.
 
 ## Senjata

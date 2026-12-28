@@ -45,7 +45,7 @@ export class Bots {
     for (const n in this.geo) if (/_head_/.test(n)) tandaiMata(this.geo[n], n[0] === 'g');
   }
   mat(pal, stripe) {
-    const u = { uPal: { value: ['#888', '#888', '#17191c', '#c79a4a', '#a9adb2', '#0ff', '#0c0c0d', '#0ff'].map((c) => new THREE.Color(c)) }, uGlow: { value: 1 }, uStr: { value: stripe ? 1 : 0 }, uInst: { value: 0 }, uKd: { value: 0 } };
+    const u = { uPal: { value: ['#888', '#888', '#17191c', '#c79a4a', '#a9adb2', '#0ff', '#0c0c0d', '#0ff'].map((c) => new THREE.Color(c)) }, uGlow: { value: 1 }, uStr: { value: stripe ? 1 : 0 }, uInst: { value: 0 }, uKd: { value: 0 }, uLuka: { value: new THREE.Vector4(0, 0, 1, 0) } };
     const m = std({ clearcoat: .58, clearcoatRoughness: .22 }, { phys: true, key: 'robot', vp: 'attribute vec4 aD;varying vec4 vD;varying vec3 vL;', vt: 'vD=aD;vL=position;', fp: `varying vec4 vD;varying vec3 vL;uniform vec3 uPal[8];uniform float uGlow,uStr,uKd;float rM,rR,rE;vec3 rC,rG;
       void robot(){int k=int(vD.x+.5);bool mt=k==9;if(mt)k=7;float ao=vD.y/255.,ed=vD.z,rn=vD.w/255.;vec3 p=vL;vec3 n3=vec3(texture2D(uNoise,p.zy*.11+rn).r,texture2D(uNoise,p.xz*.19+rn).g,texture2D(uNoise,p.xy*.53+rn*3.).b);float g=n3.x*.5+n3.y*.3+n3.z*.2;rC=uPal[k];rG=vec3(0.);rE=0.;
         if(k<2){rM=.34;rR=.23+.18*n3.y;rC*=.86+.22*rn+.12*(g-.5);
