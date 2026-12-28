@@ -140,9 +140,9 @@ Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumb
 
 ## src/cityshader.js
 
-GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (371 baris, 59 KB)
+GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan. (376 baris, 59 KB)
 
-- `MOVE` 5, `gerak` 14, `FPU` 86, `FNN` 347, `FE` 348, `RA` 362, `panelMats()` 363, `houseMats()` 367
+- `MOVE` 8, `gerak` 17, `FPU` 91, `FNN` 352, `FE` 353, `RA` 367, `panelMats()` 368, `houseMats()` 372
 
 ## src/cuaca.js
 

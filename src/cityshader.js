@@ -1,6 +1,9 @@
 // GLSL kota: gerak panel (lepas, ambruk, tumbang) + fasad prosedural semua jenis bangunan.
 import { std, depthOf, GALAKSI } from './shared.js';
 import { PETAK } from './worker.js';
+import { RINGAN } from './mutu.js';
+// Tingkat Ringan tidak melubangi pecahan di shader piksel. Gantinya di sini: pecahan besar diciutkan, dan yang berada di dalam kawah disingkirkan
+const PECAH = RINGAN ? 'mix(P-aCtr,pcg(P-aCtr),smoothstep(0.,.35,tr))' : '(P-aCtr)', KAWAH_U = RINGAN ? 'uniform vec4 uKawah;' : '', kawah = (c) => RINGAN ? `if(uKawah.w>.5&&length(${c}+modelMatrix[3].xz-uKawah.xy)<uKawah.z*1.3)P=vec3(0.,-80.,0.);` : '';
 
 export const MOVE = /* glsl */`
 vec3 rax(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);}
@@ -19,7 +22,7 @@ ${atr}uniform highp sampler2D uBT;uniform float uSem,uLw;
 vec3 gCt;vec4 gRl;void ambil(){${amb}}
 #define aCtr gCt
 #define aRel gRl
-varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;uniform vec4 uGoy;
+varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;uniform vec4 uGoy;${KAWAH_U}
 ${MOVE}
 // panel raksasa tidak rebah utuh: ukurannya dibatasi supaya puing tidak mencuat puluhan meter
 vec3 pcg(vec3 q){return q*min(1.,6.5/max(length(q),.01));}
@@ -33,7 +36,7 @@ void movePanel(inout vec3 P,inout vec3 N){
   #endif
   float tr=aRel.x>0.?uTime-aRel.x:-1.;vBk=0.;vDm=max(-aRel.x,0.);
   bool col=A.x>0.&&uTime>A.x;
-  if(tr>0.&&!(col&&aRel.x>A.x)){vBk=1.;P=aCtr+(P-aCtr)*mix(1.,.5+.4*r.y,smoothstep(0.,.5,tr));ball(P,N,aCtr,aCtr,aRel.yzw*(.55+.9*r.z)+(r-.5)*3.,tr,.1+r.y*.9,r);}
+  if(tr>0.&&!(col&&aRel.x>A.x)){vBk=1.;P=aCtr+${PECAH}*mix(1.,.5+.4*r.y,smoothstep(0.,.5,tr));ball(P,N,aCtr,aCtr,aRel.yzw*(.55+.9*r.z)+(r-.5)*3.,tr,.1+r.y*.9,r);}
   else if(col){float t=uTime-A.x,h=max(aCtr.y-B.w,0.);vec2 o=aCtr.xz-B.xy;float pile=min(B.z*.055,8.);vec2 D=vec2(cos(A.y),sin(A.y));
     float kc=.45+.42*r.y;
     if(A.z<1.5&&B.z>18.){ // runtuh bertahap: retak di satu lantai, blok atas menimpa lantai di bawahnya satu per satu
@@ -56,13 +59,14 @@ void movePanel(inout vec3 P,inout vec3 N){
   if(uGoy.x+uGoy.y>.001&&vBk<.5&&B.z>1.&&!col){ // gempa: makin tinggi gedung, makin lambat dan makin lebar ayunannya
     float H=B.z,q=clamp(P.y/H,0.,1.),w=6.2832/clamp(H*.024,.35,6.5),ph=fract(floor(aBld+.5)*.618)*1.4;vec2 D=vec2(cos(uGoy.w),sin(uGoy.w));float am=uGoy.x*pow(H/200.,.9)*pow(q,1.35);
     P.xz+=D*am*sin(uTime*w+ph)+vec2(-D.y,D.x)*am*.4*sin(uTime*w*.93+ph*2.)+D*uGoy.y*.07*min(H/14.,1.)*q*sin(uTime*13.+ph*4.);}
+  ${kawah('gCt.xz')}
 }`;
 const PV = gerak('attribute vec3 aCtr;attribute vec4 aSty;attribute float aBld;attribute vec4 aRel;', 'gCt=aCtr;gRl=uLw>.5?vec4(0.):aRel;');
 const n1 = (v) => (v % 1 ? '' + v : v + '.'), PTK = `vec3 petak(float s){return ${PETAK.map((e, i) => (i < 7 ? `s<${i}.5?` : '') + `vec3(${e.map(n1)})`).join(':')};}`;
 const HV = /* glsl */`
 attribute vec4 iA,iB,aV;attribute vec2 iT;uniform float uLw;vec2 gT;void ambil(){gT=uLw>.5?vec2(0.):iT;}
 #define iT gT
-varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;uniform vec4 uGoy;
+varying vec2 vU;flat varying vec4 vS;varying vec3 vL;varying float vBk;varying float vDm;uniform vec4 uGoy;${KAWAH_U}
 ${MOVE}${PTK}
 void house(out vec3 P,out vec3 N){ambil();
   float w=iA.z,d=iA.w,h=iB.y,sd=iB.w,st=iB.z,rk=fract(sd*17.31),f=aV.w;
@@ -80,6 +84,7 @@ void house(out vec3 P,out vec3 N){ambil();
     vec3 v=N*(1.5+r.x*4.)+vec3(D.x,0.,D.y)*(2.+r.y*7.);v.y=f<3.5?r.y*3.:2.+r.z*6.;ball(P,N,c,c,v,t,.12+r.z*.5,r);vBk=1.;}
   else if(uGoy.y>.001)P.xz+=vec2(sin(uTime*15.+sd*40.),cos(uTime*13.+sd*70.))*uGoy.y*.075*P.y/max(h,1.);
   float ca=cos(iB.x),sa=sin(iB.x);P.xz=vec2(P.x*ca-P.z*sa,P.x*sa+P.z*ca)+iA.xy;N.xz=vec2(N.x*ca-N.z*sa,N.x*sa+N.z*ca);
+  ${kawah('iA.xy')}
 }`;
 
 /** alat bantu gambar dinding, dipakai juga oleh rinci.js */

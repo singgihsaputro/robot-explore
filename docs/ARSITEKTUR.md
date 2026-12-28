@@ -340,7 +340,7 @@ Bila resolusi sudah turun tetapi gerakannya tetap berat, `kurangi()` di `src/mai
 
 `RINGAN` bernilai benar di tingkat ini. Yang berbeda:
 
-- **Sisipan shader berakhiran R.** Di `std()`, `fpR`, `fcR`, `frR`, `fnR`, `feR`, dan seterusnya menggantikan pasangannya. Dinding gedung (`FP_R` di `src/cityshader.js`) menggambar jendela rata tanpa ruangan di baliknya, dengan satu contoh derau dan tanpa `discard`; jalan punya `fcR` sendiri di `src/city.js`; `PAVING`, `AIR_JALAN`, dan `PANTUL` memakai fungsi bernama sama yang isinya pendek.
+- **Sisipan shader berakhiran R.** Di `std()`, `fpR`, `fcR`, `frR`, `fnR`, `feR`, dan seterusnya menggantikan pasangannya. Dinding gedung (`FP_R` di `src/cityshader.js`) menggambar jendela rata tanpa ruangan di baliknya, dengan satu contoh derau dan tanpa `discard`. Karena pecahannya tidak dilubangi, vertex shader menciutkan pecahan yang lebih besar dari 6,5 m (`PECAH`) dan menyingkirkan yang berada di kawah (`kawah`); jalan punya `fcR` sendiri di `src/city.js`; `PAVING`, `AIR_JALAN`, dan `PANTUL` memakai fungsi bernama sama yang isinya pendek.
 - **Cahaya.** Langit dan pantulannya dihitung dengan rumus (`LANGIT_R` di `src/shared.js`), jadi tidak ada peta pantulan yang harus disusun ulang. Kilau matahari memakai rumus pendek. Kilat ledakan hanya lewat `uFlash`, tanpa lampu titik.
 - **Bayangan.** Satu contoh per lapis. Badan pemain dan benda bergerak digambar bergantian, tiap frame satu.
 - **Segitiga.** Badan pemain sepertiganya, pohon jauh berupa gambar datar, permukaan tanah berpetak dua kali lebih lebar, tanpa bagian 3D di dinding (`rin` 0).
