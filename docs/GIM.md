@@ -23,7 +23,15 @@ Kecepatan dalam meter per detik (kalikan 3,6 untuk km/jam). Sumber: `SPEC` dan `
 
 GUNTUR dan LINTANG mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka larinya berlaku untuk wujud pahlawan.
 
-Robot bisa dibongkar pasang di hangar (`G`): bagian badan, warna, dan set jadi. Manusia bisa berganti sosok, rambut, dan baju.
+Robot bisa dibongkar pasang di hangar (`G`): bagian badan, warna, dan set jadi. Manusia punya kustom sendiri di tiga lembar:
+
+| Lembar | Pilihan |
+| --- | --- |
+| Wajah | 8 contoh jadi, tombol Acak, gender, 7 bentuk wajah, 10 geseran (`CIRI`), 8 warna kulit dan warna bebas, kumis dan janggut (laki-laki), kacamata |
+| Rambut & hijab | pendek, cepak, ikal, berantakan, bergelombang, bob, panjang, kuncir, sanggul; hijab segi empat, pashmina, dan panjang menutup dada; topi, peci; 7 warna rambut |
+| Baju & tas | kaos, kemeja, jaket, batik, baju koko, tunik, gamis; motif garis, kotak, bintik; celana panjang, celana selutut, rok panjang, sarung; ransel, selempang, tas bahu, tas pinggang |
+
+Semua pakaian sopan. Yang hanya cocok untuk satu gender (misalnya hijab, gamis, peci, janggut) disembunyikan untuk yang lain, dan diganti sendiri saat gender diubah.
 
 ![SCBD malam hari](gambar/scbd-malam.jpg)
 

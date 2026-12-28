@@ -289,6 +289,7 @@ Shadernya menyusun gambar dan tulisan menurut bentuk layar (menyamping di layar 
 
 Tanda hidup semua karakter berasal dari `src/hidup.js`. Kelas `Nyawa` menghitung kedipan, lirikan, napas, rasa lelah, dan badan yang bekerja seperti pegas: mengangguk saat mengerem, menekuk saat mendarat, miring saat didorong. Fungsi `rasa` membaca keadaan pemain (laju menurut arah badan, silau, kerasnya pendaratan, kamera yang ditatap).
 
+- Bentuk wajah pilihan pemain digeser di shader (`wajahP` di `wajah.js`, seragam `uMj`, `uMk`, `uMl`) sesudah kelopak dan sebelum tulang, jadi rambut, hijab, dan kacamata ikut dengan sendirinya. Warna kulit wajah tetap digambar menurut titik asalnya (`vL`), sehingga alis dan bibir tidak bergeser dari tempatnya. Bila `uMl.w` 0 (warga, penampil) langkah ini dilewati.
 - Kelopak manusia digeser di shader (`HIDUP_VP` di `wajah.js`). Sudut gesernya tersimpan sebagai pecahan nomor bahan di atribut `aM`.
 - Kelopak robot adalah pelat baja yang digambar di atas mata: bahan 40 (mata) dan 41 (anak mata) di `rakit.js`, bahan 9 di `mech.js`. Watak tiap robot ada di `WATAK`.
 - Warga berkedip dan bernapas menurut benihnya di kartu grafis (`hidupW` di `tubuh.js`). Yang berdiri dekat menoleh ke kamera.
@@ -423,6 +424,7 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `lintang.js` | LINTANG: lari di jalan dan air, menembus dinding tanpa merusak, menaiki menara, waktu lambat, terjangan, pusaran |
 | `silau.js` | Jurus tidak memutihkan layar dan tidak meninggalkan bercak hitam; `K=macan,...` |
 | `bersama.js` | Dunia bersama dengan tiga pemain sungguhan di browser: badan, gerak, kendaraan, kerusakan yang sama, larangan bencana, sambung ulang, tengah malam |
+| `rias.js` | Kustom Manusia: semua pilihan membentuk badan yang sehat, geser wajah, syarat gender, acak, simpan, dan tampak sama di layar pemain lain |
 | `nyawa.js` | Dua pemain saling serang: perisai, pukulan, peluru jauh, senapan warga, badan bundas, tumbang, tombol terkunci, muncul lagi di tempat ikonik |
 | `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
 | `mutu.mjs` | Pemilihan tingkat kualitas otomatis, tanpa browser |

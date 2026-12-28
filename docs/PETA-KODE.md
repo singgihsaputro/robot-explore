@@ -238,11 +238,11 @@ Tanda hidup semua karakter: kedip, lirikan, menoleh sendiri, napas yang makin be
 
 ## src/human.js
 
-Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat. (158 baris, 35 KB)
+Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat. (190 baris, 42 KB)
 
-- `SLOT_ORANG` 14, `SET_ORANG` 21, `badan()` 28, `KAIN` 46, `BAHAN` 56, `halangan()` 121, `langkah()` 128, `payung()` 148 (dalam), `kamera()` 154 (dalam)
+- `SLOT_ORANG` 16, `CIRI` 28, `WAJAH_SIAP` 30, `KULIT` 31, `WARNA_RAMBUT` 32, `SET_ORANG` 35, `acakOrang()` 46, `cocokkan()` 52, `badan()` 54, `KAIN` 72, `BAHAN` 82, `halangan()` 153, `langkah()` 160, `payung()` 180 (dalam), `kamera()` 186 (dalam)
 
-**class Orang** (85): `repaint()` 92, `build()` 93, `bangun()` 95, `siapkan()` 97, `set(k, v)` 98, `useSet(n)` 99, `name` 100, `color(i, c)` 101, `start()` 102, `hidupi(dt, s)` 104, `update(dt, s)` 109
+**class Orang** (115): `repaint()` 122, `build()` 123, `rias()` 125, `bangun()` 127, `siapkan()` 129, `set(k, v)` 130, `useSet(n)` 131, `name` 132, `color(i, c)` 133, `start()` 134, `hidupi(dt, s)` 136, `update(dt, s)` 141
 
 ## src/iklan.js
 
@@ -386,9 +386,9 @@ Nyawa pemain di dunia bersama: siapa yang kena serangan, percikan dan sentakanny
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (154 baris, 34 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (157 baris, 35 KB)
 
-**class Game** (39): `boot()` 40, `simpan` 50, `simpanJam()` 51, `pernah(k)` 52, `once(k, s, f)` 53, `hooks()` 54, `events()` 73, `key(k)` 81, `pulih()` 86, `kotaBaru()` 88, `press(k, v)` 89, `act(a, v)` 90, `go(s)` 99, `lihat(p)` 100, `travel(x, z, n, yaw, o = {})` 101, `save()` 102, `rakit(k, m)` 104, `load()` 105, `slotOk(k, q, v)` 106, `tick(dt)` 108, `memuat()` 123, `petakAda()` 127, `petir(dt)` 129, `perf()` 131, `kurangi()` 148
+**class Game** (40): `boot()` 41, `simpan` 51, `simpanJam()` 52, `pernah(k)` 53, `once(k, s, f)` 54, `hooks()` 55, `events()` 74, `key(k)` 82, `pulih()` 87, `kotaBaru()` 89, `press(k, v)` 90, `act(a, v)` 91, `go(s)` 102, `lihat(p)` 103, `travel(x, z, n, yaw, o = {})` 104, `save()` 105, `rakit(k, m)` 107, `load()` 108, `slotOk(k, q, v)` 109, `tick(dt)` 111, `memuat()` 126, `petakAda()` 130, `petir(dt)` 132, `perf()` 134, `kurangi()` 151
 
 ## src/mata.js
 
@@ -676,9 +676,9 @@ Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat 
 
 ## src/tubuh.js
 
-Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang. (308 baris, 62 KB)
+Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang. (334 baris, 69 KB)
 
-- `NT` 13, `SD` 14, `genggam()` 38, `kepalan` 42, `gaya()` 49, `panjangDaur` 79, `baju()` 130 (dalam), `tangan()` 159 (dalam), `ruas()` 171 (dalam), `celana()` 179 (dalam), `sepatu()` 191 (dalam), `rok()` 208 (dalam), `ransel()` 210 (dalam), `leher()` 217 (dalam), `kepalaKecil()` 219 (dalam), `orang()` 226, `selimut()` 231 (dalam), `longgar()` 250 (dalam), `jarang()` 262, `jala` 268, `NF` 269, `WARGA2_VP` 274, `TULANG_VP` 297, `pengendara()` 302
+- `NT` 13, `SD` 14, `genggam()` 38, `kepalan` 42, `gaya()` 49, `panjangDaur` 79, `baju()` 131 (dalam), `tangan()` 160 (dalam), `ruas()` 172 (dalam), `celana()` 180 (dalam), `sepatu()` 192 (dalam), `kainBawah()` 210 (dalam), `kakiRok()` 211 (dalam), `ransel()` 213 (dalam), `tali()` 221 (dalam), `tas()` 226 (dalam), `kacamata()` 235 (dalam), `leher()` 243 (dalam), `kepalaKecil()` 245 (dalam), `orang()` 252, `selimut()` 257 (dalam), `longgar()` 276 (dalam), `jarang()` 288, `jala` 294, `NF` 295, `WARGA2_VP` 300, `TULANG_VP` 323, `pengendara()` 328
 
 **class Rangka** (16): `nol()` 18, `put(j, x, y = 0, z = 0)` 20, `hitung(a = 0, b = NT)` 21, `raih(kiri, t, h, k)` 24, `selesai(o = this.larik, at = 0)` 29
 
@@ -702,11 +702,11 @@ Lalu lintas udara: pesawat yang parkir, meluncur, lepas landas, melintasi kota, 
 
 ## src/ui.js
 
-Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (249 baris, 56 KB)
+Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (266 baris, 60 KB)
 
-- `QRIS` 21, `KET` 28, `MODE` 54
+- `QRIS` 22, `KET` 29, `MODE` 55
 
-**class UI** (55): `toast(a, b = '', big)` 57, `bind()` 58, `opsi(k, q)` 69, `bilah()` 71, `slot(k)` 72, `char()` 74, `senjata(k)` 81, `profil(t)` 83, `pilih(box)` 84, `dukung()` 87, `masukan()` 98, `ajak()` 135, `ajakan()` 136, `dunia()` 142, `rail(s)` 149, `kual()` 150, `atur1()` 152, `geser(i)` 153, `atur()` 154, `bantu()` 155, `ajar(dt)` 160, `sim()` 167, `simbar()` 172, `seberang()` 174, `simisi()` 175, `akibat()` 176, `fade(tunggu)` 181, `waktu()` 183, `jamT()` 187, `tele()` 189, `daftar()` 196, `simpanSini()` 202, `base(city)` 204, `openMap(P)` 205, `drawMap()` 206, `arrow(x, a, b, yaw, r)` 213, `minimap()` 214, `local(p, R)` 221, `megah()` 223, `street()` 224, `angkasa()` 226, `angk()` 227, `tuju()` 230, `ajakNaik()` 232, `update(dt)` 236, `hangar()` 241
+**class UI** (56): `toast(a, b = '', big)` 58, `bind()` 59, `opsi(k, q)` 70, `bilah()` 72, `slot(k)` 73, `char()` 75, `rias(B, m)` 82, `senjata(k)` 97, `profil(t)` 99, `pilih(box)` 100, `dukung()` 103, `masukan()` 114, `ajak()` 151, `ajakan()` 152, `dunia()` 158, `rail(s)` 165, `kual()` 166, `atur1()` 168, `geser(i)` 169, `atur()` 170, `bantu()` 171, `ajar(dt)` 176, `sim()` 183, `simbar()` 188, `seberang()` 190, `simisi()` 191, `akibat()` 192, `fade(tunggu)` 197, `waktu()` 199, `jamT()` 203, `tele()` 205, `daftar()` 212, `simpanSini()` 218, `base(city)` 220, `openMap(P)` 221, `drawMap()` 222, `arrow(x, a, b, yaw, r)` 229, `minimap()` 230, `local(p, R)` 237, `megah()` 239, `street()` 240, `angkasa()` 242, `angk()` 243, `tuju()` 246, `ajakNaik()` 248, `update(dt)` 252, `hangar()` 257
 
 ## src/videotron.js
 
@@ -718,9 +718,9 @@ Videotron: layar LED besar di dinding gedung ikonik dan di tiang pinggir jalan, 
 
 ## src/wajah.js
 
-Kepala manusia jarak dekat: tulang wajah, kelopak, bibir, telinga, dan rambut per helai. (125 baris, 25 KB)
+Kepala manusia jarak dekat: tulang wajah, kelopak, bibir, telinga, dan rambut per helai. (175 baris, 34 KB)
 
-- `muka()` 14, `kisi()` 29, `helai()` 35 (dalam), `garis` 42, `HIDUP_VP` 44, `GARIS_GL` 48, `kepala()` 63, `rambut()` 77 (dalam), `cangkang()` 116
+- `muka()` 14, `kisi()` 29, `helai()` 35 (dalam), `garis` 42, `HIDUP_VP` 44, `GARIS_GL` 60, `HIJAB` 76, `pita()` 78 (dalam), `kepala()` 80, `rambut()` 94 (dalam), `cangkang()` 155, `janggut()` 166
 
 ## src/waluku.js
 

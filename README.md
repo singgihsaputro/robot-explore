@@ -17,6 +17,8 @@ Semua menu ada di satu tempat (`Esc`), dan warna tampilannya mengikuti karakter 
 
 Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar, kaki, ekor, punggung, dan warna.
 
+**Manusia bisa kamu bentuk sendiri.** Pilih Manusia di layar awal lalu **Ubah penampilan**, atau tekan `G` saat bermain. Yang bisa diubah: gender, bentuk wajah (10 geseran), warna kulit, 14 gaya rambut, hijab, dan penutup kepala, warna rambut, kumis dan janggut, kacamata, baju, motif, bawahan, dan tas. Tombol **Acak** memilihkan semuanya. Di dunia bersama, pemain lain melihat penampilan yang sama.
+
 ## Pahlawan super
 
 Dua karakter seukuran manusia yang mulai sebagai warga biasa lalu berubah dengan tombol **V**. Rancangan asli.

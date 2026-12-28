@@ -51,6 +51,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Wajah robot: mata menyala, mulut bertaring, pelat pipi, sayatan cahaya | alat bersama `src/garang.js`; susunannya `kepala` di modul tiap robot, GATOT di `src/topeng.js` |
 | Bentuk robot | `src/mech.js`, `karvanth.js`, `suluhan.js`, `cakrabayu.js`, `kalageni.js`, `waluku.js`; alat bentuknya `rakit.js` dan `ubah.js` |
 | Tubuh, wajah, rambut, baju manusia | bentuk: `src/tubuh.js`, `wajah.js`; bahan kulit dan kain: `BAHAN` dan `KAIN` di `src/human.js`; dipahat di pekerja latar lewat `pahat.js` |
+| Kustom Manusia: daftar pilihan, contoh jadi, bentuk wajah, warna kulit dan rambut, motif | `SLOT_ORANG`, `SET_ORANG`, `CIRI`, `rias` di `src/human.js`; bentuk wajahnya `wajahP` di `src/wajah.js`; rambut, hijab, janggut `rambut` dan `janggut` di `src/wajah.js`; baju, tas, kacamata `baju`, `kainBawah`, `tas`, `kacamata` di `src/tubuh.js`; menunya `rias` di `src/ui.js` |
 | Pahlawan super | `src/pahlawan.js` (dasar, bahan kain dan logamnya), `guntur.js`, `lintang.js` |
 | Kedipan, lirikan, napas, badan yang memantul | `src/hidup.js` (`Nyawa`, `WATAK` tiap robot) |
 | Kuat dan arah angin, hembusan, kain dan rambut yang berkibar | `src/angin.js` (`angin`, GLSL `ANGIN` dan `KIBAR`); kelonggaran tiap bagian baju: `longgar` di `src/tubuh.js` |
@@ -118,6 +119,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 Pahlawan bisa punya kain (`kain`: jubah, mantel melingkar, atau syal), rambut dan ujung ikat kepala yang bergoyang (tulang 12), dan senjata (tulang 10).
 
 Karakter baru juga harus masuk `TIPE` di `worker/ruang.js` (kalau tidak, pemain lain melihatnya sebagai macan), `GAYA` di `src/dahsyat.js`, dan `KAR` di `worker/dasbor.html`.
+
+**Menambah pilihan penampilan Manusia.** Tambah satu nama di `opt` pada `SLOT_ORANG` (dan syaratnya di `untuk` bila khusus satu gender), lalu bentuknya di `src/wajah.js` atau `src/tubuh.js`. Pakaian harus sopan. Nomor bahan baru butuh cabang di `BAHAN`. Yang cukup berupa warna atau pola diatur di `rias()` lewat seragam, supaya tidak memahat ulang badan. Server menerima paling banyak 14 pilihan per pemain (`part` di `worker/ruang.js`). Uji: `node tools/uji/semua.js rias`, lalu foto dari depan, belakang, dan saat berlari, karena kain paling sering tembus saat bergerak.
 
 **Mengubah data peta.** Dunia bersama mengenali bangunan dari nomornya di data peta. Setiap kali `assets/tiles`, `world.json`, `kawasan.js`, `pencakar.js`, atau `landmarks.js` berubah, naikkan `PETA` di `src/bersama.js`. Kalau lupa, gedung yang roboh di layar orang lain bisa gedung yang berbeda.
 

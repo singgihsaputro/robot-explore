@@ -23,7 +23,7 @@ export function namaBersih(s, acak = Math.random) {
 const angka = (v, a, b, d = 100) => (Number.isFinite(v) ? Math.round(Math.min(b, Math.max(a, v)) * d) / d : 0), bulat = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const PETAK = /^(?:M|-?\d{1,3}_-?\d{1,3})$/, VERSI = /^[\w.-]{1,24}$/;
 const tipe = (v) => (TIPE.has(v) ? v : 'macan'), warna = (v) => (Array.isArray(v) && v.length === 4 && v.every((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? v : null);
-const part = (v) => { const o = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, n] of Object.entries(v).slice(0, 10)) if (/^\w{1,14}$/.test(k) && typeof n === 'string' && /^\w{1,16}$/.test(n)) o[k] = n; return o; };
+const part = (v) => { const o = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, n] of Object.entries(v).slice(0, 14)) if (/^\w{1,14}$/.test(k) && typeof n === 'string' && /^\w{1,16}$/.test(n)) o[k] = n; return o; };
 /** keadaan gerak: x y z arah vx vy vz ragam tanda belok lihat dongak jet guling angguk setir, lalu nama kendaraan */
 const BATAS = [[-9e4, 9e4], [-200, 2e4], [-9e4, 9e4], [-7, 7], [-1200, 1200], [-1200, 1200], [-1200, 1200], [0, 3], [0, 4095], [-4, 4], [-4, 4], [-2, 2], [0, 2], [-7, 7], [-7, 7], [-2, 2]];
 const gerak = (a) => { const s = BATAS.map(([lo, hi], i) => angka(a[i + 1], lo, hi, i === 7 || i === 8 ? 1 : 100)); const k = a[BATAS.length + 1]; s.push(typeof k === 'string' && /^\w{1,16}$/.test(k) ? k : 0); return s; };
