@@ -164,6 +164,22 @@ Urutan kejadiannya mengikuti kenyataan sejauh mungkin: gelombang P datang sebelu
 
 ![Tornado di Sudirman](gambar/tornado.jpg)
 
+### Urutan kiamat
+
+Tingkat "Hancur total" berjalan 104 detik. Tingkat di bawahnya memakai bagian awal yang sama, lalu mereda.
+
+| Detik | Yang terjadi |
+| --- | --- |
+| 0 | Dunia hening |
+| 5 | Sangkakala terdengar, langit berdenyut dalam gelang-gelang terang |
+| 8 sampai 34 | Bulan menutup matahari, lalu cahayanya terpilin masuk sampai padam; bintang berjatuhan dari satu titik di langit |
+| 22 sampai 50 | Langit robek dengan tepi terbakar, angkasa gelap tampak di baliknya |
+| 27 sampai 50 | Lima gunung tercabut dan naik, puing di tanah ikut melayang |
+| 50 | Gunung dibenturkan, lalu terurai menjadi gumpalan seperti bulu berwarna |
+| 68 | Dinding debu bangkit 3,6 km jauhnya dan melaju ke pemain; kota roboh berurutan saat dilewatinya |
+| 75 | Dinding debu tiba, semuanya tertutup |
+| 86 | Debu mengendap: hamparan rata, cakrawala terang, hening |
+
 ### Jakarta di seberang
 
 Pada Incursion, Bumi lain turun dan di sana ada Jakarta yang lain, lengkap dengan 35 menara raksasa rancangan sendiri. Kota itu bisa didatangi dengan `U` atau terbang ke atas. Kerusakan di kedua kota terpisah.

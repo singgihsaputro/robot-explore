@@ -4,9 +4,9 @@ Dibuat otomatis oleh `node tools/peta-kode.js`; jangan disunting tangan. Angka d
 
 ## src/akhir.js
 
-Dua simulasi akhir zaman: tanda-tanda kiamat yang disebut di Al-Qur'an, dan incursion (dua Bumi bertabrakan). (200 baris, 44 KB)
+Dua simulasi akhir zaman: tanda-tanda kiamat yang disebut di Al-Qur'an, dan incursion (dua Bumi bertabrakan). (272 baris, 56 KB)
 
-- `LANGIT` 9, `DIDIH` 67, `gunungGeo()` 71 (dalam), `AKHIR` 81, `siapBumi()` 83, `gunungAngkat()` 85, `rekah()` 89, `terangkat()` 94, `pecahan()` 98, `panggung()` 103, `arahLangit()` 104, `sapuDebu()` 106, `pentalSemua()` 107, `acakRuntuh()` 109, `redaAkhir()` 111, `bersihAkhir()` 112, `m_kiamat()` 115, `puncakKiamat()` 121, `u_kiamat()` 125, `gerakGunung()` 146, `m_incursion()` 154, `bumiHancur()` 157, `bertabrakan()` 158, `u_incursion()` 159, `duaKota()` 183, `laporanAkhir()` 194
+- `LANGIT` 15, `DIDIH` 91, `gunungGeo()` 95 (dalam), `AKHIR` 105, `siapBumi()` 107, `gunungAngkat()` 109, `bulu()` 123, `siapBulu()` 124, `gulungan()` 134, `siapGulungan()` 135, `rekah()` 146, `terangkat()` 151, `pecahan()` 155, `panggung()` 160, `arahLangit()` 161, `sapuDebu()` 163, `pentalSemua()` 164, `acakRuntuh()` 166, `redaAkhir()` 168, `bersihAkhir()` 169, `m_kiamat()` 172, `puncakKiamat()` 181, `tibaKiamat()` 183, `u_kiamat()` 187, `gerakGunung()` 218, `m_incursion()` 226, `bumiHancur()` 229, `bertabrakan()` 230, `u_incursion()` 231, `duaKota()` 255, `laporanAkhir()` 266
 
 ## src/alat.js
 
@@ -94,7 +94,7 @@ Simulasi bencana: gempa, tornado, meteor, nuklir, tsunami, letusan gunung, kiama
 
 - `JENIS` 8
 
-**class Bencana** (22): `aktif` 24, `lapang(D, sudut, ok)` 26, `nanti(t, f)` 30, `mulai(j, i)` 32, `henti()` 37, `tutup()` 38, `tenang()` 40, `pulihkan()` 42, `sapu()` 49, `tile(T)` 50, `catat(t, k, rp)` 51, `petak(T)` 52, `menara()` 59, `retak(m, lv, sv)` 64, `roboh(q, T, t, a)` 65, `batal()` 72, `bakar(x, z, r, lama = 90)` 79, `bakarDekat(n, t = 0)` 80, `busur(R = 420, z0)` 82, `padam(x, z, r, k = 1, d = 0)` 83, `panik(R = 300)` 84, `pantul(k)` 85, `batu(p, v, o = {})` 86, `update(dt)` 88, `jamur(x, z, o)` 112, `kubah(p, v)` 113, `tumbuh(w, dt)` 115, `kolom(w, dt)` 118, `m_nuklir(s, D)` 121, `kilat(s, D)` 128, `sampai(s, D)` 134, `u_nuklir(s, D, dt)` 140, `m_gempa(s, D)` 152, `u_gempa(s, D, dt)` 160, `m_tornado(s, D)` 170, `corong()` 173, `u_tornado(s, D, dt)` 182, `m_meteor(s, D)` 199, `tumbuk(s, D)` 208, `kejut(s, D)` 218, `kawah(s, R)` 226, `u_meteor(s, D, dt)` 231, `pantai(cx, cz)` 240, `jarak(x, z)` 247, `dalam(q)` 248, `muka(x, z)` 250, `m_tsunami(s, D)` 251, `tepi(p)` 260, `laju(s, f)` 261, `airMesh()` 262, `apungan()` 272, `u_tsunami(s, D, dt)` 275, `bawah(c)` 291, `hujanAbu()` 294, `m_gunung(s, D)` 295, `u_gunung(s, D, dt)` 299, `m_fiksi(s, D)` 306, `u_fiksi(s, D, dt)` 312, `laporan()` 325
+**class Bencana** (22): `aktif` 24, `lapang(D, sudut, ok, pohon)` 26, `nanti(t, f)` 30, `mulai(j, i)` 32, `henti()` 37, `tutup()` 38, `tenang()` 40, `pulihkan()` 42, `sapu()` 49, `tile(T)` 50, `catat(t, k, rp)` 51, `petak(T)` 52, `menara()` 59, `retak(m, lv, sv)` 64, `roboh(q, T, t, a)` 65, `batal()` 72, `bakar(x, z, r, lama = 90)` 79, `bakarDekat(n, t = 0)` 80, `busur(R = 420, z0, w)` 82, `padam(x, z, r, k = 1, d = 0)` 83, `panik(R = 300)` 84, `pantul(k)` 85, `batu(p, v, o = {})` 86, `update(dt)` 88, `jamur(x, z, o)` 112, `kubah(p, v)` 113, `tumbuh(w, dt)` 115, `kolom(w, dt)` 118, `m_nuklir(s, D)` 121, `kilat(s, D)` 128, `sampai(s, D)` 134, `u_nuklir(s, D, dt)` 140, `m_gempa(s, D)` 152, `u_gempa(s, D, dt)` 160, `m_tornado(s, D)` 170, `corong()` 173, `u_tornado(s, D, dt)` 182, `m_meteor(s, D)` 199, `tumbuk(s, D)` 208, `kejut(s, D)` 218, `kawah(s, R)` 226, `u_meteor(s, D, dt)` 231, `pantai(cx, cz)` 240, `jarak(x, z)` 247, `dalam(q)` 248, `muka(x, z)` 250, `m_tsunami(s, D)` 251, `tepi(p)` 260, `laju(s, f)` 261, `airMesh()` 262, `apungan()` 272, `u_tsunami(s, D, dt)` 275, `bawah(c)` 291, `hujanAbu()` 294, `m_gunung(s, D)` 295, `u_gunung(s, D, dt)` 299, `m_fiksi(s, D)` 306, `u_fiksi(s, D, dt)` 312, `laporan()` 325
 
 ## src/bendera.js
 

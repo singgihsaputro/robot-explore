@@ -65,6 +65,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Iklan di videotron: isi, warna, urutan tayang | `IKLAN`, `TAYANG`, dan gambarnya di `src/iklan.js` |
 | Letak videotron, tiang, efek layar rusak, pantulan cahayanya di tanah | `src/videotron.js` (`TITIK`); layar di gedung: alat `layar` di `src/kawasan.js` |
 | Simulasi bencana | `src/bencana.js`, `src/akhir.js` (kiamat, incursion), `src/seberang.js` (Jakarta satunya) |
+| Kiamat: langit robek, matahari digulung, bintang jatuh | fungsi `kia` di `LANGIT` (`src/akhir.js`) |
+| Kiamat: gunung, bulu, dinding debu, waktunya | `GUNUNG`, `siapBulu`, `siapGulungan`, dan `BENTUR`, `JAUH`, `TIBA` di `src/akhir.js` |
 | Gedung ikonik | `src/kawasan.js`, `src/landmarks.js`; menara lain `src/pencakar.js`; menara raksasa dunia sana `src/megah.js` |
 | Tampilan dinding, kaca, lampu malam, dinding rusak | `src/cityshader.js` |
 | Bagian 3D di dinding dan atap: bingkai jendela, balkon, tenda, AC, tangki, bubungan | `src/rinci.js` (satu metode per gaya: `ruko`, `hunian`, `susun`, `kantor`, `kaca`, `dinas`, `mal`, `atap`) |
@@ -164,7 +166,7 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Nilai NaN pada posisi atau yaw** menjalar ke suara dan kamera. Sebagian entri daftar teleport (`RJ.ui.tp`) tidak punya titik tuju, jadi periksa `tx` sebelum menghitung arah.
 - **Tombol huruf yang masih kosong** hanya O dan Y.
 - **`P.jr` berisi jurus yang sedang berjalan** (`gerak` di `src/jurus.js`). Nama properti di `this.m` pada modul pahlawan harus unik: `tj`, `lj`, dan banyak nama pendek lain sudah dipakai kelas dasarnya.
-- **Nilai `varying` bisa keluar dari 0..1 di tepi segitiga** karena MSAA. Shader cahaya yang memakai `exp` atau `pow` harus membatasinya dulu dengan `clamp`, kalau tidak satu piksel tak hingga menyebar jadi bercak kuning.
+- **Nilai `varying` bisa keluar dari 0..1 di tepi segitiga** karena MSAA. Shader cahaya yang memakai `exp` atau `pow` harus membatasinya dulu dengan `clamp`, kalau tidak satu piksel tak hingga menyebar jadi bercak kuning. Pangkat dari angka negatif di tepi seperti itu juga membuat petir berlubang hitam (`petir` di `src/fx.js`).
 - **Lalu lintas dan warga di luar layar tidak digambar**, hanya bayangannya. Layarnya diambil dari `env.pandang()` sesudah kamera ditempatkan, jadi kode yang memindahkan kamera harus berjalan sebelum `traffic.update`.
 - **`position` di shader sendiri selalu dianggap `vec3`** oleh Three.js. Atribut berisi empat angka harus memakai nama lain.
 - **Kanal keempat peta langit bergantian isinya:** tanah yang tersorot matahari saat siang, lampu kota saat malam. Kode yang membacanya harus lewat `langit()` atau `kotaMalam()`, bukan teksturnya langsung.
