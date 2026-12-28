@@ -1,4 +1,5 @@
 // Bayangan matahari empat lapis: diri pemain, benda bergerak (keduanya tiap frame), kota sekitar, dan kota jauh (keduanya disimpan lalu dipakai ulang).
+import { RINGAN } from './mutu.js';
 import * as THREE from 'three';
 import { U, clamp, sstep } from './shared.js';
 import { TINGGI, DASAR } from './pantul.js';
@@ -43,7 +44,7 @@ export class Bayang {
   atur(dt, f, d) {
     const [A, B, C, D] = this.L, T = this.env.tokoh, K = this.env.kota, luar = !!K && K.parent !== this.env.scene; this.f0 ||= f.clone(); if (this.f0.distanceTo(f) > 120) { this.f0.copy(f); this.v.set(0, 0, 0); this.kotor = 1; } if (dt > 0) { _q.subVectors(f, this.f0).divideScalar(Math.max(dt, .004)); this.v.lerp(_q, 1 - Math.exp(-4 * dt)); this.f0.copy(f); }
     A.hidup = A.n && T?.root ? 1 : 0; if (A.hidup) this.letak(A, this.badan(T), d, this.R0); else U.uBp.value[0].w = U.uKp.value.w = 0; if (luar) { U.uKp.value.w = 0; B.hidup = 0; for (let i = 1; i < 4; i++) U.uBp.value[i].w = 0; C.hidup = D.hidup = 0; this.kotor = this.kotorJ = this.kotorE = 1; U.uAtapP.value.w = 0; this.E.siap = this.E.hidup = 0; return; }
-    { const E = this.E; this.jedaE -= dt; this.jedaH -= dt; if (this.jedaE < 0 && (!E.hidup || this.kotorE || Math.hypot(f.x - E.p.x, f.z - E.p.y) > E.Rn * .2)) { E.perlu = 1; this.jedaE = E.hidup ? 1.3 : .25; this.kotorE = 0; const t = 2 * E.Rn / E.n; E.px = Math.round(f.x / t) * t; E.pz = Math.round(f.z / t) * t; } this.ds ||= new V3(); if (E.hidup && this.jedaH < 0 && 1 - this.ds.dot(d) > 3e-5) { E.hitung = 1; this.jedaH = .5; } if (E.hitung || E.siap) this.ds.copy(d); }
+    { const E = this.E; this.jedaE -= dt; this.jedaH -= dt; if (this.jedaE < 0 && (!E.hidup || this.kotorE || Math.hypot(f.x - E.p.x, f.z - E.p.y) > E.Rn * (RINGAN ? .32 : .2))) { E.perlu = 1; this.jedaE = E.hidup ? RINGAN ? 3 : 1.3 : .25; this.kotorE = 0; const t = 2 * E.Rn / E.n; E.px = Math.round(f.x / t) * t; E.pz = Math.round(f.z / t) * t; } this.ds ||= new V3(); if (E.hidup && this.jedaH < 0 && 1 - this.ds.dot(d) > 3e-5) { E.hitung = 1; this.jedaH = .5; } if (E.hitung || E.siap) this.ds.copy(d); }
     B.hidup = B.n ? 1 : 0; const cm = this.env.cam; if (B.hidup) { cm.getWorldDirection(_q); _c.copy(f); _c.x += _q.x * this.Rd * .38; _c.z += _q.z * this.Rd * .38; this.letak(B, _c, d, this.Rd); }
     // kota sekitar: digambar ulang saat pemain hampir keluar dari tengah peta, matahari bergeser, atau ada yang runtuh
     if (C.n) { this.jedaK -= dt; const g = U.uGoy.value, geser = 1 - C.d.dot(d), gerak = U.uTime.value < this.aktif || g.x + g.y > .02; _p.copy(f).setY(clamp(f.y, -8, 60)).applyMatrix4(C.inv); const jauh = Math.max(Math.abs(_p.x - C.c.x), Math.abs(_p.y - C.c.y)) / this.Rk; if (!C.hidup || C.R !== this.Rk || jauh > .55 || geser > 4e-5 || this.jedaK < 0 && (jauh > .24 || geser > 1e-6 || this.kotor || gerak)) { this.jedaK = gerak || geser > 1e-6 ? .045 : .2; this.kotor = 0; C.perlu = 1; const s = Math.min(1, .2 * this.Rk / (Math.hypot(this.v.x, this.v.z) + .01)); _c.copy(f).setY(clamp(f.y, -8, 60)); _c.x += this.v.x * s; _c.z += this.v.z * s; this.pk ||= new V3(); this.pk.copy(_c); this.dk ||= new V3(); this.dk.copy(d); } }
@@ -54,12 +55,14 @@ export class Bayang {
   /** gambar peta yang perlu; daftar gambar utama sudah tersusun, jadi benda boleh disembunyikan sebentar di sini */
   gambar() {
     const { env } = this, [A, B, C, D] = this.L, K = env.kota, T = env.tokoh, tr = T?.root, M = U.uBm.value;
-    if (A.hidup) { const m = T.mesh, v = m && !T.hero && !m.visible; if (v) m.visible = true; const lihat = tr.visible; tr.visible = true; this.asli(A, tr); tr.visible = lihat; if (v) m.visible = false; M[0].copy(A.s.matrix); }
-    if (B.hidup) { const k = K?.visible, t = tr?.visible; if (K) K.visible = false; if (tr) tr.visible = false; for (const w of this.wakil) w.visible = true; this.asli(B, env.scene); for (const w of this.wakil) w.visible = false; if (K) K.visible = k; if (tr) tr.visible = t; M[1].copy(B.s.matrix); }
-    if (C.perlu && K) { C.perlu = 0; C.hidup = 1; this.letak(C, this.pk, this.dk, this.Rk); this.asli(C, K); M[2].copy(C.s.matrix); }
+    // tingkat Ringan: badan pemain dan benda bergerak bergantian, tiap bingkai satu
+    const t0 = U.uTime.value, lama = (L) => !(Math.abs(t0 - L.tg) < .07), gilir = RINGAN ? this.gl = (this.gl || 0) % 2 + 1 : 0, kota = env.peta;
+    if (A.hidup && (gilir !== 2 || lama(A))) { A.tg = t0; const m = T.mesh, v = m && !T.hero && !m.visible; if (v) m.visible = true; const lihat = tr.visible; tr.visible = true; this.asli(A, tr); tr.visible = lihat; if (v) m.visible = false; M[0].copy(A.s.matrix); }
+    if (B.hidup && (gilir !== 1 || lama(B))) { B.tg = t0; const k = K?.visible, t = tr?.visible; if (K) K.visible = false; if (tr) tr.visible = false; for (const w of this.wakil) w.visible = true; this.asli(B, env.scene); for (const w of this.wakil) w.visible = false; if (K) K.visible = k; if (tr) tr.visible = t; M[1].copy(B.s.matrix); }
+    if (C.perlu && K) { C.perlu = 0; C.hidup = 1; this.letak(C, this.pk, this.dk, this.Rk); kota?.sekat(this.pk, this.Rk * 1.5 + 60); this.asli(C, K); kota?.sekat(); M[2].copy(C.s.matrix); }
     { const E = this.E; if (E.perlu && env.farCasters.length) { // lembar cadangan digambar, baru dipakai mulai frame berikutnya
-      E.perlu = 0; const R = E.Rn, k = E.s.camera; if (E.R !== R) { E.R = R; k.left = k.bottom = -R; k.right = k.top = R; k.updateProjectionMatrix(); } E.l.target.matrixWorld.setPosition(E.px, 0, E.pz); E.l.matrixWorld.setPosition(E.px, TINGGI, E.pz); E.s.map = E.rt[E.b ^= 1]; this.jb.children = env.farCasters; this.asli(E, this.jb); E.siap = 1; } }
-    if (D.perlu && env.farCasters.length) { D.perlu = 0; D.hidup = 1; this.letak(D, this.pj, this.dj, 1900); this.jb.children = env.farCasters; this.asli(D, this.jb); M[3].copy(D.s.matrix); }
+      E.perlu = 0; const R = E.Rn, k = E.s.camera; if (E.R !== R) { E.R = R; k.left = k.bottom = -R; k.right = k.top = R; k.updateProjectionMatrix(); } E.l.target.matrixWorld.setPosition(E.px, 0, E.pz); E.l.matrixWorld.setPosition(E.px, TINGGI, E.pz); E.s.map = E.rt[E.b ^= 1]; this.jb.children = env.farCasters; kota?.sekat(null); this.asli(E, this.jb); kota?.sekat(); E.siap = 1; } }
+    if (D.perlu && env.farCasters.length) { D.perlu = 0; D.hidup = 1; this.letak(D, this.pj, this.dj, 1900); this.jb.children = env.farCasters; kota?.sekat(null); this.asli(D, this.jb); kota?.sekat(); M[3].copy(D.s.matrix); }
   }
 }
 

@@ -108,6 +108,17 @@ python3 -m http.server 8000
 
 Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 
+## Kalau terasa berat
+
+Gim memilih kualitas gambar sendiri sesuai kemampuan perangkat, lalu menyesuaikan ketajaman dan jarak pandang selama bermain. Pilihannya bisa diganti di layar awal atau di **Pengaturan**:
+
+| Tingkat | Cocok untuk | Yang dikorbankan |
+| --- | --- | --- |
+| Ringan | HP kebanyakan, laptop lama | Tidak ada ruangan di balik jendela, bayangan lebih tajam di tepinya, tanpa pantulan kota, jarak pandang lebih dekat, jalan lebih sepi |
+| Rendah | HP kelas atas, laptop biasa | Tanpa pantulan di kaca dan aspal, tanpa penghalus tepi |
+| Sedang | Laptop dan komputer yang kuat | Jarak pandang dan keramaian di bawah Tinggi |
+| Tinggi | Komputer dengan kartu grafis khusus game | Paling berat |
+
 ## Kontrol
 
 | Tombol | Fungsi |

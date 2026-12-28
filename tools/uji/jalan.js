@@ -16,8 +16,8 @@ let gagal = 0; const tulis = console.log; console.log = (...a) => { if (/^(GAGAL
   const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: !!mob, isMobile: !!mob, deviceScaleFactor: 1 }), p = await c.newPage(), sudah = new Set();
   p.on('console', (m) => { const t = m.text().slice(0, 1800); if (!['error', 'warning'].includes(m.type()) || /GPU stall|swiftshader/i.test(t) || sudah.has(t)) return; sudah.add(t); console.log(`[${m.type()}]`, t); });
   p.on('pageerror', (e) => console.log('[pageerror]', String(e.message).slice(0, 300), String(e.stack).slice(0, 900))); p.on('requestfailed', (r) => console.log('[berkas gagal]', r.url().slice(0, 140)));
-  /** buka gim dalam mode manual (?manual): waktu hanya maju lewat step() */
-  const open = async (q = '') => { await p.goto(`${alamat}/index.html?manual&${q}`); await p.waitForFunction('window.RJ_OK', null, { timeout: 90000 }); };
+  /** buka gim dalam mode manual (?manual): waktu hanya maju lewat step(). MUTU=ringan memaksa semua uji memakai tingkat itu */
+  const open = async (q = '') => { if (process.env.MUTU) q = /\bq=/.test(q) ? q.replace(/\bq=\w+/, 'q=' + process.env.MUTU) : `q=${process.env.MUTU}&${q}`; await p.goto(`${alamat}/index.html?manual&${q}`); await p.waitForFunction('window.RJ_OK', null, { timeout: 90000 }); };
   /** majukan n frame; hanya frame terakhir yang digambar, atau tidak sama sekali bila gambar = 0 */
   const step = (n, dt = 1 / 30, gambar = 1) => p.evaluate(async ([n, dt, g]) => { for (let i = 0; i < n; i++) { RJ.manual = g && i === n - 1 ? 1 : 2; RJ.tick(dt); if (i % 6 === 0) await new Promise((r) => setTimeout(r, 0)); } }, [n, dt, gambar]);
   /** tunggu semua petak kota di sekitar pemain selesai dimuat */

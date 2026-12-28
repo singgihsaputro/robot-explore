@@ -1,4 +1,5 @@
 // Karakter manusia seukuran orang asli: badan rinci, ganti baju, jalan, lari, renang, naik motor, dan kamera jarak dekat.
+import { RINGAN } from './mutu.js';
 import * as THREE from 'three';
 import { U, SEA, std, depthOf, clamp, damp, sstep, angd, rnd, lerp } from './shared.js';
 import { RAGAM } from './ragam.js';
@@ -91,7 +92,7 @@ export class Orang {
   repaint() { this.pal.forEach((p, i) => this.u.uW.value[i].set(p)); }
   build() { this.basi = { ...this.cfg }; if (this.jadwal) this.bangun(); }
   /** jala dibuat saat pertama kali tampil */
-  bangun() { const c = this.basi, k = Object.values(c).join(); this.basi = null; this.jadwal = 1; if (k === this.kunci) return; this.kunci = k; pahat(c, .84, (L) => { if (this.kunci !== k) return; const g = pasang(new THREE.BufferGeometry(), L); this.mesh.geometry.dispose(); this.byg.geometry.dispose(); this.mesh.geometry = g; this.byg.geometry = jalaBayang(g, L.b); this.tris = g.index.count / 3; this.u.uBt.value = (c.atasan === 'batik' ? 1 : 0) + (c.sosok === 'wanita' ? 2 : 0); this.mesh.scale.setScalar(c.sosok === 'wanita' ? .955 : 1.015); }); }
+  bangun() { const c = this.basi, k = Object.values(c).join(); this.basi = null; this.jadwal = 1; if (k === this.kunci) return; this.kunci = k; pahat(c, RINGAN ? .42 : .84, (L) => { if (this.kunci !== k) return; const g = pasang(new THREE.BufferGeometry(), L); this.mesh.geometry.dispose(); this.byg.geometry.dispose(); this.mesh.geometry = g; this.byg.geometry = jalaBayang(g, L.b); this.tris = g.index.count / 3; this.u.uBt.value = (c.atasan === 'batik' ? 1 : 0) + (c.sosok === 'wanita' ? 2 : 0); this.mesh.scale.setScalar(c.sosok === 'wanita' ? .955 : 1.015); }); }
   /** pesan jala lebih awal di latar, supaya tidak tersendat saat dipilih */
   siapkan() { if (this.basi) this.bangun(); }
   set(k, v) { this.cfg[k] = v; this.build(); }

@@ -261,3 +261,5 @@ body.photo #nama {display:none}
   #gob {padding:10px 18px;font-size:18px}
   #dn {top:calc(70px + var(--sat))}
 }
+#qket {margin:0;padding:2px 15px 8px;font-size:14px;line-height:1.45;color:var(--dim)}
+@media(max-width:480px){.tg:has(#skual) {flex-wrap:wrap}#skual {width:100%;margin:2px 0 4px}#skual button {flex:1;padding-left:6px;padding-right:6px}}

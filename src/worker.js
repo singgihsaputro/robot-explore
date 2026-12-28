@@ -30,6 +30,13 @@ export class Panels {
     const c = new Float32Array(K.size * 3), o = new Uint32Array(K.size + 1); let n = 0, j = 0; for (const L of K.values()) n += L.length - 3; const l = new Uint32Array(n); n = 0; for (const L of K.values()) { c[j * 3] = L[0] * 32 + 16; c[j * 3 + 1] = L[1] * 32 + 16; c[j * 3 + 2] = L[2] * 32 + 16; o[j++] = n; for (let q = 3; q < L.length; q++) l[n++] = L[q]; } o[j] = n; return { c, o, l };
   }
 }
+/** kelompokkan segitiga panel menurut kotak n x n di petaknya, supaya kotak di luar layar tidak ikut digambar. P.s = [awal, jumlah, x, y, z, jari-jari] tiap kotak yang berisi */
+export function sekat(P, ts, n = 7) {
+  const p = P.pan, N = p.length / 6, K = Array.from({ length: n * n }, () => []), C = ts / n, ke = (v) => Math.min(n - 1, Math.max(0, v / C | 0)), a = new Uint32Array(N + 1); let m = 0;
+  for (let i = 0; i < N; i++) { const o = p[i * 6 + 3], e = o + p[i * 6 + 4]; a[i] = m; while (m < P.ix.length && P.ix[m] >= o && P.ix[m] < e) m++; K[ke(p[i * 6]) + n * ke(p[i * 6 + 2])].push(i); } a[N] = m; if (m !== P.ix.length) return P;
+  const X = new Uint32Array(m), s = []; m = 0; for (const L of K) { if (!L.length) continue; const m0 = m; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (const i of L) { for (let j = a[i]; j < a[i + 1]; j++) X[m++] = P.ix[j]; const o = p[i * 6 + 3], e = o + p[i * 6 + 4]; for (let v = o; v < e; v++) { const x = P.pos[v * 3], y = P.pos[v * 3 + 1], z = P.pos[v * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } } s.push(m0, m - m0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2); }
+  P.ix = X; P.s = new Float32Array(s); return P;
+}
 export function earclip(p) {                      // p: [[x,z]..] CCW
   const n = p.length, I = [...Array(n).keys()], T = []; let g = 0; const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
   while (I.length > 3 && g++ < n * n) { let ok = false; for (let i = 0; i < I.length; i++) { const a = I[(i + I.length - 1) % I.length], b = I[i], c = I[(i + 1) % I.length]; if (cr(p[a], p[b], p[c]) <= 1e-7) continue; let bad = false; for (const q of I) if (q !== a && q !== b && q !== c && cr(p[a], p[b], p[q]) >= 0 && cr(p[b], p[c], p[q]) >= 0 && cr(p[c], p[a], p[q]) >= 0) { bad = true; break; } if (bad) continue; T.push(a, b, c); I.splice(i, 1); ok = true; break; } if (!ok) { I.splice(0, 1); } }
@@ -193,7 +200,7 @@ export async function buildTile(j, key, ts, q, skip = [], tanam = [], tamu = [],
   }
   if (D.Ln) { let o = 0, yo = 0; for (let i = 0; i < D.Ln.length; i++) { const P = [], Y = []; let x = 0, z = 0; for (let k = 0; k < D.Ln[i]; k++) { x += D.Lxy[o++]; z += D.Lxy[o++]; P.push([x / q, z / q]); Y.push(D.Ly[yo++] / 8); } if (Math.max(...Y) < .3) { G.strip(P, 4.2, 6); jln.push({ P, h: 2.1, w: 2.1, c: -1 }); } else { let al = 0; for (let k = 1; k < P.length; k++) al = deck(B, P[k - 1], P[k], Math.max(.05, Y[k - 1]), Math.max(.05, Y[k]), 5.2, S.RAIL, al, 1); } } }
   if (D.Zx) for (let i = 0; i < D.Zx.length; i++) { const a = D.Za[i] / 1000, w = D.Zw[i] / 10, x = D.Zx[i] / q, z = D.Zz[i] / q, dx = Math.sin(a), dz = Math.cos(a), P = [[x - dx * 2, z - dz * 2], [x + dx * 2, z + dz * 2]]; G.strip(P, w - .8, 7); zebra.push([x, z, a, w / 2]); }
-  out.G = G.out(ts); const pn = B.out(); out.P = pn; out.polys = polys; out.dk = new Float32Array(B.dk || []); out.pl = new Float32Array(B.pl || []);
+  out.G = G.out(ts); const pn = sekat(B.out(), ts); out.P = pn; out.polys = polys; out.dk = new Float32Array(B.dk || []); out.pl = new Float32Array(B.pl || []);
   out.road = { n: new Uint16Array(road.n), w: new Float32Array(road.w), c: new Uint8Array(road.c), f: new Uint8Array(road.f), a: new Uint32Array(road.a), b: new Uint32Array(road.b), m: new Uint16Array(road.m), xy: new Float32Array(road.xy), y: new Float32Array(road.y) };
   const glg = Math.floor(GELANG.x / ts) === tx && Math.floor(GELANG.z / ts) === tz; // petak yang memuat GBK
   if (D.At || pad.length) { // bidang tanah; segitiganya dibalik supaya menghadap ke atas

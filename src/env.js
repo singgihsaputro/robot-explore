@@ -9,11 +9,13 @@ import { AIR_JALAN, AWAN, KOTA_PANTUL, TEPI, WARNA } from './senja.js';
 import { RIAK } from './kali.js';
 import { LANGIT } from './akhir.js';
 import { LANGIT_FS, PANTUL } from './pantul.js';
+import { RINGAN } from './mutu.js';
 
 export const QUAL = {
-  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], at: [384, 400, 160], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14, rin: 55 },
-  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], at: [768, 520, 256], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30, rin: 115 },
-  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], at: [1024, 680, 320], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50, rin: 165 },
+  ringan: { pr: 1, msaa: 0, ao: 0, sh: [512, 512, 1024, 0], at: [256, 400, 128], rd: [60, 26], rk: [150, 60], house: 800, thin: .45, tree: 20, treeFar: 480, car: 70, ppl: 70, part: .35, det: 300, tower: 8, rin: 0, lampu: [70, 0, 520] },
+  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], at: [384, 400, 160], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14, rin: 55, lampu: [120, 500, 1200] },
+  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], at: [768, 520, 256], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30, rin: 115, lampu: [120, 500, 1200] },
+  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], at: [1024, 680, 320], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50, rin: 165, lampu: [120, 500, 1200] },
 };
 // kunci waktu per jam: [jam, tinggi, arah, warna matahari/bulan, kuat, zenit, cakrawala, kabut searah matahari, pantulan, kabut, malam, pajanan, terang acuan mata (log2, lihat mata.js)]
 const JAM = [
@@ -50,8 +52,8 @@ export class Env {
     this.h = 17.5; this.auto = false; this.tgt = jam(this.h); this.cur = structuredClone(this.tgt); this.tod = 'senja'; this.shk = []; this.rain = 0; this.rainT = 0; this.flash = 0;
     const sun = this.sun = new THREE.DirectionalLight(0xffffff, 3); this.scene.add(sun, sun.target); this.farCasters = []; this.bay = new Bayang(this);
     this.fill = new THREE.HemisphereLight(0xffffff, 0x8a7f70, .25); this.scene.add(this.fill);
-    const sp = this.spot = new THREE.SpotLight(0xfff0d0, 0, 240, .32, .55, 1.25); this.scene.add(sp, sp.target);
-    this.lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffa050, 0, 260, 1.6); this.scene.add(l); return l; });
+    // di tingkat Ringan kilat ledakan cukup dari uFlash (applyFog), lampunya tidak masuk adegan
+    this.lamps = [0, 1, 2].map(() => new THREE.PointLight(0xffa050, 0, 260, 1.6)); this.lampuAdegan = RINGAN ? [] : this.lamps; if (!RINGAN) this.scene.add(...this.lamps);
     this.sky(); this.post(); this.setQ(q); this.envT = -1;
   }
   setQ(q) { this.q = q; this.bay.pasang(q); this.resize(); }
@@ -120,9 +122,10 @@ export class Env {
     U.uNearC.value.copy(focus);
     this.fill.intensity = (.38 - .085 * c.night + .11 * w) * (1 - G * .55) + (this.kt || 0) * G;
     this.fill.color.setRGB(.82 - .30 * c.night, .91 - .21 * c.night, 1); if (this.kt) this.fill.color.lerp({ r: 1, g: .86, b: .70 }, Math.min(1, this.kt * 2) * G);
-    this.envGround.color.setRGB(.126 + .035 * c.night, .117 - .032 * c.night, .113 - .048 * c.night); for (const q of this.shk) q.t += dt; this.shk = this.shk.filter((q) => q.t < 1.1); this.scene.environmentIntensity = c.env * (1 - .35 * G); this.ex = lerp(c.ex, 1.26, G ** 2.4) * (under ? 1.25 : 1); this.silau = Math.max(0, (this.silau || 0) - dt * (this.silauL || .8)); if (Math.abs((this.kelamT || 0) - G) > .02) this.envT = Math.min(this.envT, 1.1);
+    this.envGround.color.setRGB(.126 + .035 * c.night, .117 - .032 * c.night, .113 - .048 * c.night); for (const q of this.shk) q.t += dt; this.shk = this.shk.filter((q) => q.t < 1.1); this.scene.environmentIntensity = U.uEnvI.value = c.env * (1 - .35 * G); U.uTnh.value.set(this.envGround.color.r, this.envGround.color.g, this.envGround.color.b); this.ex = lerp(c.ex, 1.26, G ** 2.4) * (under ? 1.25 : 1); this.silau = Math.max(0, (this.silau || 0) - dt * (this.silauL || .8)); if (Math.abs((this.kelamT || 0) - G) > .02) this.envT = Math.min(this.envT, 1.1);
     this.flash = Math.max(0, this.flash - dt * 2.4); U.uFlash.value.w = this.flash; for (const l of this.lamps) l.intensity *= Math.exp(-dt * 5);
     // peta lingkungan diperbarui hanya saat langit berubah
+    if (RINGAN) { this.bay.atur(dt, focus, d); return; } // langitnya dari rumus, tidak perlu peta pantulan
     this.envT -= dt; if (this.envT < 0 || (this.envLeft > 0 && moved > .0005 && this.envT < 4.4) || (Math.abs(w - (this.envRain || 0)) > .19 && this.envT < 4.2)) { this.envT = 5; this.envLeft -= .1; if (this.dirtyEnv(moved, w + G * 3 + U.uLetus.value.w * .6 + U.uKia.value.y * 2 + U.uKia.value.z + (U.uBum.value.w ? 2 + 4 / U.uBum.value.w : 0) + U.uBumB.value.z)) { this.envRain = w; const uu = U.uUnder.value; U.uUnder.value = 0; const t2 = this.pm.fromScene(this.envScene, 0, .1, 200); U.uUnder.value = uu; this.scene.environment = t2.texture; this.envRT?.dispose(); this.envRT = t2; } }
     this.bay.atur(dt, focus, d);
   }
@@ -196,20 +199,22 @@ export class Env {
     this.mFin.uniforms.tajam.value = .065 + .36 * (1 - this.scale);
     const W = Math.max(2, Math.floor(w * p)), H = Math.max(2, Math.floor(h * p));
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.W === W && this.H === H && this.rt.samples === this.q.msaa) return;
+    // tiga kanal 11 bit: separuh memori dan lalu lintas data RGBA16F. Gambar utama butuh alfa hanya untuk pantulan layar
+    const padat = (t) => { if (this.r.extensions.has('EXT_color_buffer_float')) { t.texture.format = THREE.RGBFormat; t.texture.internalFormat = 'R11F_G11F_B10F'; } return t; };
     this.rt?.depthTexture.dispose(); this.rt?.dispose(); this.ao?.dispose(); this.srt?.dispose(); this.bl?.forEach((b) => b.dispose());
-    this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: this.q.msaa, stencilBuffer: true, resolveStencilBuffer: false, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) }); this.ao = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { depthBuffer: false }); this.srt = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { type: THREE.HalfFloatType, depthBuffer: false });
-    this.asap.ukuran(W, H); this.bl = [1, 2, 3, 4, 5, 6].map((i) => new THREE.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), { type: THREE.HalfFloatType, depthBuffer: false })); this.W = W; this.H = H;
+    this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: this.q.msaa, stencilBuffer: true, resolveStencilBuffer: false, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat) }); if (!this.q.ao) padat(this.rt); this.ao = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { depthBuffer: false }); this.srt = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { type: THREE.HalfFloatType, depthBuffer: false });
+    this.asap.ukuran(W, H); this.bl = (RINGAN ? [2, 3, 4, 5] : [1, 2, 3, 4, 5, 6]).map((i) => padat(new THREE.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), { type: THREE.HalfFloatType, depthBuffer: false }))); this.W = W; this.H = H;
   }
   pass(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
   render() {
-    const r = this.r, c = this.cam; this.kosong = 0; r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear; this.asap.gambar(r, c, D, this.q.ao && this.scene === this.kota?.parent); this.mata.ukur(this, this.cur.mt - 1.1 * U.uWet.value - 1.6 * (this.kelam || 0));
+    const r = this.r, c = this.cam; this.kosong = 0; if (this.peta) { this.pandang(); this.peta.sekat(); } r.info.reset(); if (this.scene === this.kota?.parent) this.bay.langit(this); this.bay.antre = 1; r.setRenderTarget(this.rt); r.clear(); const lw = this.lawan; if (lw?.on && this.scene === lw.G.city.root.parent && !U.uUnder.value) { const a0 = r.autoClear; r.autoClear = false; r.render(this.dome, c); lw.gambar(r, c); r.clearStencil(); this.dome.visible = false; r.render(this.scene, c); this.dome.visible = true; r.autoClear = a0; } else r.render(this.scene, c); const D = this.rt.depthTexture, F = this.mFin.uniforms, ac = r.autoClear; this.asap.gambar(r, c, D, this.q.ao && this.scene === this.kota?.parent); this.mata.ukur(this, this.cur.mt - 1.1 * U.uWet.value - 1.6 * (this.kelam || 0));
     const s = U.uSunDir.value.clone().multiplyScalar(1e4).add(c.position).project(c), f = c.getWorldDirection(new THREE.Vector3()).dot(U.uSunDir.value), on = this.q.ao && f > .1 && !U.uUnder.value ? sstep(.1, .6, f) * U.uSunVis.value * (1 - U.uNight.value * .7) : 0;
     if (this.q.ao) { const a = this.mAO.uniforms; a.tD.value = D; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.R.value.set(this.W >> 1, this.H >> 1); a.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, 0, on); this.pass(this.mAO, this.ao); }
     // aspal kering dilewati di dalam shader; kaca gedung dekat dihitung kapan saja
     const sr = this.q.ao && !U.uUnder.value && c.position.y < 420 && this.scene === this.kota?.parent ? 1 : 0; F.sr.value = sr;
     if (sr > .001) { const a = this.mSR.uniforms; a.tD.value = D; a.t.value = this.rt.texture; a.pI.value.copy(c.projectionMatrixInverse); a.P.value.copy(c.projectionMatrix); a.V.value.copy(c.matrixWorldInverse); a.vI.value.copy(c.matrixWorld); a.R.value.set(this.W, this.H); this.pass(this.mSR, this.srt); } F.tS.value = this.srt.texture;
     F.sh.value.forEach((v, i) => { const q = this.shk[i]; if (!q) { v.w = 0; return; } const d = q.p.distanceTo(c.position), n = q.p.clone().project(c), k = q.t / 1.1; if (n.z > 1 || d < 2) { v.w = 0; return; } const R = q.r * (1 - (1 - k) ** 2.2) * 7; v.set(n.x * .5 + .5, n.y * .5 + .5, R / d * c.projectionMatrix.elements[5] * .5, Math.min(.03, .22 * q.r / d) * (1 - k) ** 1.6); });
-    let src = this.rt; this.bl.forEach((b, i) => { const u = this.mDn.uniforms; u.t.value = src.texture; u.e.value.set(1 / src.width, 1 / src.height); u.th.value = i ? 0 : 1.06 - U.uNight.value * .23; u.ap.value = i ? 0 : this.asap.u.uAsap.value; this.pass(this.mDn, b); src = b; });
+    let src = this.rt; this.bl.forEach((b, i) => { const u = this.mDn.uniforms; u.t.value = src.texture; u.e.value.set(1 / src.width, 1 / src.height).multiplyScalar(RINGAN && !i ? 1.8 : 1); u.th.value = i ? 0 : 1.06 - U.uNight.value * .23; u.ap.value = i ? 0 : this.asap.u.uAsap.value; this.pass(this.mDn, b); src = b; });
     r.autoClear = false; for (let i = this.bl.length - 1; i > 0; i--) { const u = this.mUp.uniforms; u.t.value = this.bl[i].texture; u.e.value.set(1.4 / this.bl[i].width, 1.4 / this.bl[i].height); u.k.value = 1; this.pass(this.mUp, this.bl[i - 1]); } r.autoClear = ac;
     F.t.value = this.rt.texture; F.tB.value = this.bl[0].texture; F.tA.value = this.ao.texture; F.ex.value = this.ex; F.aoK.value = this.q.ao ? 1 : 0; F.ray.value.copy(U.uFogSun.value).multiplyScalar(.55); F.R.value.set(this.W, this.H); F.sp.value = this.speedFx || 0; F.hurt.value = this.hurt || 0; F.sl.value = clamp(this.silau || 0, 0, 1); this.pass(this.mFin, null);
   }

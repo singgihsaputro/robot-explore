@@ -2,12 +2,14 @@
 import * as THREE from 'three';
 import { PANTUL } from './pantul.js';
 import { angin } from './angin.js';
+import { RINGAN, HEMAT } from './mutu.js';
 /** versi bawaannya membuang memori di tiap panggilan, dan gim ini memanggilnya ribuan kali per frame; paling banyak tiga angka */
 Math.hypot = (a = 0, b = 0, c = 0) => Math.sqrt(a * a + b * b + c * c);
 
 const v3 = (r = 0, g = 0, b = 0) => ({ value: new THREE.Vector3(r, g, b) });
 const f = (v = 0) => ({ value: v });
 export const U = {
+  uEnvI: f(1), uTnh: v3(.12, .11, .1), // kuat cahaya langit dan warna tanah untuk pantulan tingkat Ringan
   uTime: f(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uFogSun: v3(),
   uFogDen: f(2e-4), uFogH: f(.0018), uNight: f(), uWet: f(), uUnder: f(), uSeaCol: v3(.02, .16, .2), uSunVis: f(1),
   // bayangan: peta kedalaman 0 diri, 1 dekat, 2 kota, 3 jauh; uBm dunia ke peta; uBp [texel, peta per meter, dalam meter, hidup]; uKk bola penutup cahaya langit di kaki pemain
@@ -60,6 +62,15 @@ vec3 galaksi(vec2 p){
   return c+vec3(.95,.86,1.2)*step(.80,h.x)*exp(-r*r*58.)*(.4+.6*h.y);
 }
 `;
+// cahaya konser: lengkap menurut bentuk tribun, atau rata menurut jarak (tingkat Ringan)
+const KONSER_F = /* glsl */`vec3 konser(vec3 p,vec3 n){if(uKsr.z<.001)return vec3(0.);vec3 q=vec3(p.x-uKsr.x,p.y,p.z-uKsr.y);float d=dot(q.xz,q.xz);if(d>1.7e5)return vec3(0.);
+  float e=length(q.xz/vec2(118.,139.)),u=length(q.xz/vec2(54.,76.)),i=(u-1.)*mix(63.5,92.7,q.z*q.z/(5776.*u*u+1.)),h=i<33.?2.2+.352*i:16.5+.484*(i-36.4);
+  bool bw=u>1.03&&p.y<h-1.3;if(bw&&e<.985)return vec3(.88,.80,1.)*(.17+.09*n.y)*uKsr.z;
+  if(!bw&&e<1.&&p.y<43.){vec3 l=normalize(vec3(-q.x*.8,52.-q.y,-q.z*.8)),s=vec3(-q.x*.75,12.-q.y,-q.z);float w=.5+.5*sin(q.x*.036+uTime*.33)*sin(q.z*.031-uTime*.24+q.y*.06),r=dot(s,s);
+    return ((mix(uKsC[0],uKsC[1],w)*(.30+.70*max(dot(n,l),0.))*(.55+.45*sin(e*9.-uTime*.7))*(.72+.28*uKsr.w))+uKsC[2]*(.22+.78*max(dot(n,s)/sqrt(r+1.),0.))*(520./(520.+r)))*uKsr.z;}
+  vec2 o=normalize(q.xz/vec2(13924.,19321.)+1e-9);float g=max(e-1.,0.);return uKsC[3]*uKsr.z*(g<.14&&p.y>.6?(.22+.78*max(dot(n.xz,o),0.))*(.30+.70*exp(-p.y*.035)):.34*exp(-max(g-.08,0.)*3.6)*exp(-p.y*.05));}
+`, KONSER_R = /* glsl */`vec3 konser(vec3 p,vec3 n){if(uKsr.z<.001)return vec3(0.);vec2 q=p.xz-uKsr.xy;float d=dot(q,q);if(d>1.7e5)return vec3(0.);return (mix(uKsC[0],uKsC[1],.5+.5*sin(q.x*.036+uTime*.33))*(.55+.25*n.y)*exp(-d*.00004)+uKsC[3]*.3*exp(-d*.00001))*uKsr.z*(.8+.2*uKsr.w);}
+`;
 export const UNI = /* glsl */`
 uniform float uTime,uFogDen,uFogH,uNight,uWet,uUnder,uSunVis,uShow;
 uniform vec3 uSunDir,uSunCol,uZen,uHor,uFogSun,uSeaCol,uNearC,uMapR,uFlashC;uniform vec4 uGrid,uFlash,uSuar,uSuarC;uniform vec2 uGridN,uSuarR;uniform vec3 uSuarD;
@@ -69,13 +80,7 @@ float nyala(vec3 p){return uPadam.w<.01?1.:1.-uPadam.w*smoothstep(uPadam.z,uPada
 // dunia seberang: cahaya buatannya sian, ungu, dan emas pucat, bukan natrium
 vec3 smc(vec3 e,vec3 p){float l=dot(e,vec3(.42,.42,.16)),h=fract(sin(floor(p.x/230.)*12.9+floor(p.z/230.)*78.2)*437.5);vec3 k=h<.56?vec3(.22,.98,1.18):h<.72?vec3(.74,.52,1.28):vec3(1.18,.98,.64);float s=max(e.r,max(e.g,e.b))-min(e.r,min(e.g,e.b));return mix(e,l*k*1.25,.62+.30*smoothstep(0.,.25,s/(l+.02)));}
 // cahaya konser yang menerpa permukaan di dalam dan sekitar stadion (bentuk tribunnya dari stadion.js)
-vec3 konser(vec3 p,vec3 n){if(uKsr.z<.001)return vec3(0.);vec3 q=vec3(p.x-uKsr.x,p.y,p.z-uKsr.y);float d=dot(q.xz,q.xz);if(d>1.7e5)return vec3(0.);
-  float e=length(q.xz/vec2(118.,139.)),u=length(q.xz/vec2(54.,76.)),i=(u-1.)*mix(63.5,92.7,q.z*q.z/(5776.*u*u+1.)),h=i<33.?2.2+.352*i:16.5+.484*(i-36.4);
-  bool bw=u>1.03&&p.y<h-1.3;if(bw&&e<.985)return vec3(.88,.80,1.)*(.17+.09*n.y)*uKsr.z;
-  if(!bw&&e<1.&&p.y<43.){vec3 l=normalize(vec3(-q.x*.8,52.-q.y,-q.z*.8)),s=vec3(-q.x*.75,12.-q.y,-q.z);float w=.5+.5*sin(q.x*.036+uTime*.33)*sin(q.z*.031-uTime*.24+q.y*.06),r=dot(s,s);
-    return ((mix(uKsC[0],uKsC[1],w)*(.30+.70*max(dot(n,l),0.))*(.55+.45*sin(e*9.-uTime*.7))*(.72+.28*uKsr.w))+uKsC[2]*(.22+.78*max(dot(n,s)/sqrt(r+1.),0.))*(520./(520.+r)))*uKsr.z;}
-  vec2 o=normalize(q.xz/vec2(13924.,19321.)+1e-9);float g=max(e-1.,0.);return uKsC[3]*uKsr.z*(g<.14&&p.y>.6?(.22+.78*max(dot(n.xz,o),0.))*(.30+.70*exp(-p.y*.035)):.34*exp(-max(g-.08,0.)*3.6)*exp(-p.y*.05));}
-float jrk(vec2 w){vec2 u=(w-uJarakR.xy)/uJarakR.z;return uJarakR.w<.5||min(u.x,u.y)<.002||max(u.x,u.y)>.998?9e3:texture2D(uJarak,u).r;}
+${RINGAN ? KONSER_R : KONSER_F}float jrk(vec2 w){vec2 u=(w-uJarakR.xy)/uJarakR.z;return uJarakR.w<.5||min(u.x,u.y)<.002||max(u.x,u.y)>.998?9e3:texture2D(uJarak,u).r;}
 float tbl(float s){return uTs.y*(s<0.?1.:pow(max(0.,1.-s/uTs.z),.7));}
 float tsu(float s){float r=uTs.x-s;return r<=0.?0.:tbl(s)*(.5*(1.-exp(-r/7.))+.5*(1.-exp(-r/160.)))*uTs.w-.12*(1.-uTs.w);}
 `;
@@ -104,11 +109,16 @@ float urai(vec4 v){return dot(v,vec4(.99609375,.0038909912,1.5199184e-5,5.960464
 float tepi(highp sampler2DShadow S,sampler2D R,int i,vec3 wp,vec3 n,float lb,mat2 M){
   vec4 p=uBp[i];float tm=p.x/p.y;vec3 s=(uBm[i]*vec4(wp+n*tm,1.)).xyz;float w=smoothstep(.5,.47,max(abs(s.x-.5),abs(s.y-.5)))*step(s.z,1.);if(w<=0.)return 1.;
   vec2 g=vec2(0.);if(dot(n,n)>.1){vec3 q=mat3(uBm[i])*n;q=vec3(q.xy/p.y,q.z*p.z);g=q.xy/min(q.z,-.34)*-1./(p.y*p.z);}
-  float z0=s.z-(tm*.55+.002)/p.z,t=p.x*.8,rs=lb*p.y,zb=0.,c=0.,a=0.;for(int j=0;j<4;j++){vec2 o=vec2(j<2?-.35:.35,(j&1)==0?-.9:.9);o=(j==1||j==2?o.yx:o)*t;a+=textureLod(S,vec3(s.xy+o,z0+dot(o,g)),0.);}a*=.25;
+  float z0=s.z-(tm*.55+.002)/p.z,t=p.x*.8,rs=lb*p.y,zb=0.,c=0.,a=0.;for(int j=0;j<4;j++){vec2 o=vec2(j<2?-.35:.35,(j&1)==0?-.9:.9);o=(j==1||j==2?o.yx:o)*t;a+=textureLod(S,vec3(s.xy+o,z0+dot(o,g)),0.);}a*=.25;${HEMAT ? 'return mix(1.,a,w);' : ''}
   for(int j=0;j<6;j++){vec2 o=M*PIR[j*2+1]*rs;float z=urai(textureLod(R,s.xy+o,0.));if(z<z0+dot(o,g)){zb+=z;c+=1.;}}
   if(c>.5){float r=min((z0-zb/c)*p.z*.0056,lb)*p.y;if(r>t*1.3&&!(c>5.5&&a<.01&&r<rs*.7)){a=0.;for(int j=0;j<12;j++){vec2 o=M*PIR[j]*r;a+=textureLod(S,vec3(s.xy+o,z0+dot(o,g)),0.);}a/=12.;}}
   return mix(1.,a,w);}
-float bayang(vec3 wp,vec3 n,float hadap){
+${RINGAN ? `// tingkat Ringan: satu contoh per lapis; penyaring 2x2 dari kartu grafis sudah melembutkan tepinya
+float bayang(vec3 wp,vec3 n,float hadap){float r=1.;if(hadap>0.){
+    if(uBp[0].w>.5){vec4 p=uBp[0];vec3 s=(uBm[0]*vec4(wp+n*1.4*p.x/p.y,1.)).xyz;if(max(abs(s.x-.5),abs(s.y-.5))<.49&&s.z<1.)r=textureLod(uB0,vec3(s.xy,s.z-(.6*p.x/p.y+.004)/p.z),0.);}
+    if(uBp[1].w>.5){vec4 p=uBp[1];vec3 s=(uBm[1]*vec4(wp+n*1.5*p.x/p.y,1.)).xyz;if(max(abs(s.x-.5),abs(s.y-.5))<.48&&s.z<1.)r*=textureLod(uB1,vec3(s.xy,s.z-(.7*p.x/p.y+.004)/p.z),0.);}
+    if(uBp[2].w>.5){vec4 p=uBp[2];vec3 s=(uBm[2]*vec4(wp+n*1.5*p.x/p.y,1.)).xyz;float w=smoothstep(.5,.44,max(abs(s.x-.5),abs(s.y-.5)))*step(s.z,1.);if(w>0.)r*=mix(1.,textureLod(uB2,vec3(s.xy,s.z-(.8*p.x/p.y+.004)/p.z),0.),w);}}
+  return r;}` : `float bayang(vec3 wp,vec3 n,float hadap){
   float r=1.;if(hadap>0.){float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853,c=cos(a),d=sin(a);mat2 M=mat2(c,d,-d,c);
     if(uBp[0].w>.5)r=tepi(uB0,uB0r,0,wp,n,.015/uBp[0].y,M);
     if(uBp[1].w>.5){vec4 p=uBp[1];vec3 s=(uBm[1]*vec4(wp+n*1.3*p.x/p.y,1.)).xyz;float w=smoothstep(.5,.46,max(abs(s.x-.5),abs(s.y-.5)))*step(s.z,1.);if(w>0.){s.z-=(.5*p.x/p.y+.004)/p.z;float k=0.;for(int j=0;j<5;j++)k+=textureLod(uB1,vec3(s.xy+M*PIR[j*2+1]*p.x*1.5,s.z),0.);r*=mix(1.,k*.2,w);}}
@@ -117,19 +127,37 @@ float bayang(vec3 wp,vec3 n,float hadap){
   // titik acak tiap piksel diratakan di petak 2x2
   vec2 u=fract(gl_FragCoord.xy*.5)*2.-1.;r-=clamp(dFdx(r)*u.x,-.1,.1);r-=clamp(dFdy(r)*u.y,-.1,.1);
   float cl=texture2D(uNoise,wp.xz*.00016+uTime*.0009).r*.65+texture2D(uNoise,wp.xz*.0006-uTime*.0012).g*.35;
-  return clamp(r,0.,1.)*mix(1.,mix(.38,1.,smoothstep(.33,.45,cl)),(1.-uNight)*step(-.5,wp.y)*.85);}
+  return clamp(r,0.,1.)*mix(1.,mix(.38,1.,smoothstep(.33,.45,cl)),(1.-uNight)*step(-.5,wp.y)*.85);}`}
 // cahaya langit yang tertutup badan pemain: gelap lembut di bawah telapak dan perut, ada walau matahari tertutup awan
 float kontak(vec3 p,vec3 n){if(uKp.w<=0.)return 1.;vec3 e=p-uKp.xyz;if(dot(e,e)>uKp.w*uKp.w)return 1.;float a=1.;for(int i=0;i<8;i++){vec4 b=uKk[i];if(b.w<=0.)break;vec3 d=b.xyz-p;float l=dot(d,d),r=b.w*b.w;a*=1.-clamp((dot(n,d)/sqrt(max(l,1e-6))*.85+.15)*r/max(l,r*.8),0.,1.)*.86;}return mix(a,1.,smoothstep(.6,1.,length(e)/uKp.w));}
 `;
 const C = THREE.ShaderChunk;
+/** langit dari rumus, pengganti peta pantulan: d arah, r kekasaran */
+export const LANGIT_R = /* glsl */`uniform vec3 uTnh;uniform float uEnvI;
+vec3 langitR(vec3 d,float r){float s=max(dot(d,uSunDir),0.);vec3 c=mix(uHor,uZen,1.-exp(-max(d.y,0.)*mix(3.4,2.,r)));c=mix(c,uFogSun,pow(s,mix(6.,2.,r))*.6);return mix(uTnh,c,smoothstep(-.05-.75*r,.05+.75*r,d.y))*uEnvI;}
+vec3 langitI(vec3 n){return (mix(uTnh,uHor*.52+uZen*.42+uFogSun*.14*max(dot(n,uSunDir),0.),n.y*.5+.5))*uEnvI*3.14159;}
+`;
 C.fog_pars_vertex = 'varying vec3 vWPos;';
 C.fog_vertex = 'vWPos=transpose(mat3(viewMatrix))*mvPosition.xyz+cameraPosition;';
-C.fog_pars_fragment = 'varying vec3 vWPos;\n' + UNI + NOISE + FOG + PANTUL;
+C.fog_pars_fragment = 'varying vec3 vWPos;\n' + UNI + NOISE + FOG + PANTUL + (RINGAN ? LANGIT_R : '');
+// lampu ledakan yang sedang padam tidak dihitung
+C.lights_fragment_begin = C.lights_fragment_begin.replace('RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', 'if(directLight.visible)RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );');
 // cahaya langit siang sedikit dinetralkan supaya tempat teduh tidak kebiruan
 C.lights_fragment_maps = C.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', 'iblIrradiance+=getIBLIrradiance(geometryNormal);iblIrradiance=mix(iblIrradiance,dot(iblIrradiance,vec3(.3,.59,.11))*vec3(1.02,1.,.97),mix(.32,.45,smoothstep(.12,.42,uSunDir.y))*(1.-uNight)*(1.-uUnder));');
 // gedung sekitar terpantul di permukaan licin; berlaku untuk semua bahan standar
 C.lights_fragment_maps = C.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);
 {vec3 rr=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);float lk=min(length(fwidth(rr)),.5),kr=material.roughness;if(kr<.44&&uAtapP.w>.9&&uUnder<.5&&dot(vViewPosition,vViewPosition)<6.4e5){vec4 kp=kotaPantul(vWPos+inverseTransformDirection(geometryNormal,viewMatrix)*.6,rr,kr*.5+lk*.5+.01);radiance=mix(radiance,kp.rgb,kp.a*smoothstep(.44,.3,kr));}}`);
+if (RINGAN) { // kilau matahari dan langit dengan rumus pendek
+  C.lights_fragment_maps = `#if defined(RE_IndirectDiffuse)
+{vec3 nR=inverseTransformDirection(geometryNormal,viewMatrix);iblIrradiance+=langitI(nR);}
+#endif
+#if defined(RE_IndirectSpecular)
+radiance+=langitR(inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix),material.roughness);
+#endif`;
+  const potong = (nama, isi) => { const k = C.lights_physical_pars_fragment, a = k.indexOf('void ' + nama + '('), b = k.indexOf('{', a); let d = 0, e = b; do { if (k[e] === '{') d++; else if (k[e] === '}') d--; e++; } while (d); C.lights_physical_pars_fragment = k.slice(0, b) + '{' + isi + '}' + k.slice(e); };
+  potong('RE_Direct_Physical', 'float nl=dot(geometryNormal,directLight.direction);if(nl>0.){vec3 h=normalize(directLight.direction+geometryViewDir);float nh=saturate(dot(geometryNormal,h)),lh=saturate(dot(directLight.direction,h)),a=material.roughness*material.roughness,a2=a*a,d=nh*nh*(a2-1.)+1.00001;reflectedLight.directSpecular+=nl*directLight.color*material.specularColor*min(RECIPROCAL_PI*a2/(d*d*max(.1,lh*lh)*(a*4.+2.)),40.);reflectedLight.directDiffuse+=nl*directLight.color*RECIPROCAL_PI*material.diffuseColor;}');
+  potong('RE_IndirectSpecular_Physical', 'float nv=saturate(dot(geometryNormal,geometryViewDir)),f=pow(1.-nv,4.)*(1.-material.roughness);reflectedLight.indirectSpecular+=radiance*(material.specularColor*(1.-.35*material.roughness)+f*.6);reflectedLight.indirectDiffuse+=material.diffuseColor*irradiance*RECIPROCAL_PI;');
+}
 C.fog_fragment = 'gl_FragColor.rgb=min(applyFog(gl_FragColor.rgb,vWPos),vec3(900.));'; // batas atas: kilau yang tak terhingga pernah menodai warna di sekitarnya
 { // bayangan buatan sendiri (bayang) menggantikan bayangan bawaan Three.js pada lampu matahari
   const k = C.lights_fragment_begin, a = k.indexOf('directionalLight = directionalLights[ i ];'), b = k.indexOf('#endif', a) + 6;
@@ -140,7 +168,9 @@ C.fog_fragment = 'gl_FragColor.rgb=min(applyFog(gl_FragColor.rgb,vWPos),vec3(900
 const GLOW = 'if(uNight>.01&&uUnder<.5&&uShow<.5)totalEmissiveRadiance+=diffuseColor.rgb*uNight*kotaMalam(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix));';
 // abu gunung menumpuk di bidang yang menghadap atas; lumpur tsunami tertinggal sampai garis air
 // hangus oleh kilat panas: hanya sisi yang menghadap ledakan, yang terlindung tetap bersih
-const ALAM = `if(uHangus.w>.004&&uShow<.5){vec3 l=uHangus.xyz-vWPos;float n=texture2D(uNoise,vWPos.xz*.05+vWPos.y*.03).r*.5+texture2D(uNoise,vWPos.xz*.6+vWPos.y*.2).g*.5,f=smoothstep(-.02,.28,dot(inverseTransformDirection(normal,viewMatrix),normalize(l)));float k=clamp(uHangus.w*smoothstep(uHangusR*1.35,uHangusR*.4,length(l.xz))*mix(.12,1.,f)*(.5+.75*n),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.10+vec3(.013,.011,.010),k);roughnessFactor=mix(roughnessFactor,.95,k);metalnessFactor*=1.-k;}
+const ALAM = RINGAN ? `if(uShow<.5&&uHangus.w+uAbu+uLumpur.x>.004){float up=inverseTransformDirection(normal,viewMatrix).y;if(uHangus.w>.004){vec3 l=uHangus.xyz-vWPos;float k=clamp(uHangus.w*smoothstep(uHangusR*1.35,uHangusR*.4,length(l.xz)),0.,1.);diffuseColor.rgb*=1.-.88*k;}
+if(uAbu>.004)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.28,.265),clamp(smoothstep(.1,.6,up+uAbu*.3-.2)*uAbu*1.6+uAbu*.25,0.,.94));
+if(uLumpur.x>.004&&vWPos.y<uTs.y+1.){float s=jrk(vWPos.xz);if(s<uLumpur.y&&s>-40.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.10,.07),smoothstep(tbl(s)*.92+.1,tbl(s)*.92-.25,vWPos.y)*uLumpur.x*mix(.6,.92,smoothstep(.4,.9,up)));}}` : `if(uHangus.w>.004&&uShow<.5){vec3 l=uHangus.xyz-vWPos;float n=texture2D(uNoise,vWPos.xz*.05+vWPos.y*.03).r*.5+texture2D(uNoise,vWPos.xz*.6+vWPos.y*.2).g*.5,f=smoothstep(-.02,.28,dot(inverseTransformDirection(normal,viewMatrix),normalize(l)));float k=clamp(uHangus.w*smoothstep(uHangusR*1.35,uHangusR*.4,length(l.xz))*mix(.12,1.,f)*(.5+.75*n),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.10+vec3(.013,.011,.010),k);roughnessFactor=mix(roughnessFactor,.95,k);metalnessFactor*=1.-k;}
 if(uAbu>.004&&uShow<.5){float up=inverseTransformDirection(normal,viewMatrix).y,n=texture2D(uNoise,vWPos.xz*.07).r*.5+texture2D(uNoise,vWPos.xz*.7).g*.5;float k=smoothstep(.12,.62,up+uAbu*.3-.2+(n-.5)*.5)*smoothstep(0.,.35,uAbu*1.3-n*.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.275)*(.72+.5*n),k*.94);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.26,.25),uAbu*.25);roughnessFactor=mix(roughnessFactor,1.,k);metalnessFactor*=1.-k;}
 if(uLumpur.x>.004&&vWPos.y<uTs.y+1.&&uShow<.5){float s=jrk(vWPos.xz);if(s<uLumpur.y&&s>-40.){float n=texture2D(uNoise,vWPos.xz*.045+vWPos.y*.02).r,n2=texture2D(uNoise,vWPos.xz*.6+vWPos.y*.13).g,hm=tbl(s)*.92+(n-.5)*.7,k=smoothstep(hm+.1,hm-.25,vWPos.y)*uLumpur.x,up=smoothstep(.4,.9,inverseTransformDirection(normal,viewMatrix).y);vec3 md=mix(vec3(.165,.125,.085),vec3(.095,.072,.05),n)*(.7+.6*n2);diffuseColor.rgb=mix(diffuseColor.rgb,md,k*mix(.55+.3*n2,.92,up));diffuseColor.rgb*=1.-.35*k*smoothstep(.5,0.,abs(vWPos.y-hm+.15));roughnessFactor=mix(roughnessFactor,mix(.75,.18,smoothstep(.45,.6,n)*up),k);metalnessFactor*=1.-k;}}`;
 // lubang kawah: [bahan, kelipatan jari-jari]
@@ -153,19 +183,21 @@ const CAHAYA = `{vec3 nw=inverseTransformDirection(nonPerturbedNormal,viewMatrix
 if(uUnder<.5)reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor*.8)*uSunCol*max(uSunDir.y,0.)*lg.y*(.5-.5*nw.y)*.062*exp(-max(vWPos.y,0.)*.028);}`;
 /** MeshStandardMaterial dengan sisipan GLSL. s: {vp,vn,vt,fp,fc,fr,fe} */
 export function std(p, s = {}, uni = {}) {
-  const m = new (s.phys ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)(p); m.fog = false;
+  // tingkat Ringan: tiap sisipan boleh punya versi pendek berakhiran R (fpR, fcR, ...); ra dan ak hanya untuk pantulan layar
+  if (RINGAN) { s = { ...s, ra: '', ak: '' }; for (const k of ['vp', 'vn', 'vt', 'fp', 'fc', 'fr', 'fn', 'fe', 'fa']) if (s[k + 'R'] !== undefined) s[k] = s[k + 'R']; if (s.phys) { p = { ...p }; delete p.clearcoat; delete p.clearcoatRoughness; } }
+  const m = new (s.phys && !RINGAN ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)(p); m.fog = false;
   m.onBeforeCompile = (h) => {
     Object.assign(h.uniforms, U, uni);
     h.vertexShader = h.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;\n' + (s.vp || ''))
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (s.vn || '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (s.vt || ''));
     h.fragmentShader = (TANAH.test(s.key) ? '#define TANAH\n' : '') + h.fragmentShader.replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n' + (s.fp || ''))
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (LUB[s.key] ? `if(uKawah.w>.5&&length(vWPos.xz-uKawah.xy)<uKawah.z*${LUB[s.key].toFixed(2)})discard;` : '') + (s.fc || ''))
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (LUB[s.key] && (!RINGAN || TANAH.test(s.key)) ? `if(uKawah.w>.5&&length(vWPos.xz-uKawah.xy)<uKawah.z*${LUB[s.key].toFixed(2)})discard;` : '') + (s.fc || ''))
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + (s.fr || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (s.fn || ''))
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (TETAP.test(s.key) ? '' : ALAM) + (s.fe || '') + GLOW + KONSER + (TETAP.test(s.key) ? '' : SEMESTA) + SUAR)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (TETAP.test(s.key) ? '' : ALAM) + (s.fe || '') + GLOW + KONSER + (TETAP.test(s.key) || RINGAN ? '' : SEMESTA) + SUAR)
       .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + (s.ra || ''))
       .replace('#include <fog_fragment>', '#include <fog_fragment>\n' + (s.ak || ''))
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + CAHAYA + (TETAP.test(s.key) ? '' : '{float kk=' + (s.kk || '') + 'kontak(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix));reflectedLight.indirectDiffuse*=kk;reflectedLight.indirectSpecular*=mix(.35,1.,kk);}') + (s.fa || ''));
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + CAHAYA + (TETAP.test(s.key) || RINGAN && !TANAH.test(s.key) ? '' : '{float kk=' + (s.kk || '') + 'kontak(vWPos,inverseTransformDirection(nonPerturbedNormal,viewMatrix));reflectedLight.indirectDiffuse*=kk;reflectedLight.indirectSpecular*=mix(.35,1.,kk);}') + (s.fa || ''));
   };
   const key = s.key; m.customProgramCacheKey = () => key; return m;
 }

@@ -1,5 +1,11 @@
 // Permukaan lantai luar: bata paving bersilang untuk plaza dan jalur taman, pelat beton untuk apron dan dermaga.
-export const PAVING = /* glsl */`
+import { RINGAN } from './mutu.js';
+/** versi pendek: warna rata-rata dan garis pembagi saja, tanpa bata satu per satu */
+const PENDEK = /* glsl */`
+  vec3 paving(vec2 w,float px,float n,float n2,out float al){vec2 g=abs(fract(w/8.4)-.5)*8.4;float lis=1.-smoothstep(.42-px,.42+px,min(g.x,g.y));al=0.;return mix(vec3(.206,.197,.182),vec3(.190,.104,.074),lis*.9)*(.72+.38*n+.24*n2);}
+  vec3 pelat(vec2 w,float px,float n,float n2,out float al){vec2 f=abs(fract(w/5.)-.5)*5.;al=(1.-smoothstep(.006,.02+px,2.5-max(f.x,f.y)))*(1.-smoothstep(.05,.6,px));return vec3(.262,.255,.240)*(.70+.42*n+.22*n2)*(1.-.5*al);}
+`;
+export const PAVING = RINGAN ? PENDEK : /* glsl */`
   // bata 2 banding 1 bersilang; kembalikan jarak ke celah terdekat, id = nomor bata
   float silang(vec2 p,out vec2 id){vec2 c=floor(p),f=p-c;float k=mod(c.x-c.y,4.);vec2 m=min(f,1.-f);id=k<1.5&&k>.5?c-vec2(1.,0.):k>2.5?c+vec2(0.,1.):c;
     return k<.5?min(f.x,m.y):k<1.5?min(1.-f.x,m.y):k<2.5?min(1.-f.y,m.x):min(f.y,m.x);}

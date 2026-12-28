@@ -1,4 +1,5 @@
 // Bagian langit yang dipakai bersama oleh kamera dan peta pantulan.
+import { RINGAN } from './mutu.js';
 export const AWAN = /* glsl */`
   vec2 angin=vec2(.00049,-.00027)*uTime;
   vec2 uv=p*vec2(.078,.111)+angin;
@@ -137,7 +138,10 @@ export class Kinerja {
 }
 
 // Peta dan kemiringan permukaan yang sama untuk PBR jalan dan refleksi layar.
-export const AIR_JALAN = /* glsl */`
+export const AIR_JALAN = RINGAN ? /* glsl */`
+  float genangan(sampler2D tex,vec2 w){return smoothstep(.474,.576,texture2D(tex,w*vec2(.034,.054)+.2).r);}
+  vec2 teksturAspal(sampler2D tex,vec2 w,float basah,float pu,float waktu,float dekat){return vec2(0.);}
+` : /* glsl */`
   float genangan(sampler2D tex,vec2 w){
     vec2 bentang=w*vec2(.034,.054)+.2;
     float elevasi=texture2D(tex,bentang).r*.66+texture2D(tex,w*.155).g*.24+texture2D(tex,w*.55).b*.1;

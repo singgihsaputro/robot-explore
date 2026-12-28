@@ -319,17 +319,37 @@ Tanda hidup semua karakter berasal dari `src/hidup.js`. Kelas `Nyawa` menghitung
 
 `QUAL` di `src/env.js`:
 
-| | Rendah | Sedang | Tinggi |
-| --- | --- | --- | --- |
-| Skala piksel maksimum | 1 | 1,25 | 1,6 |
-| MSAA / oklusi | 0 / tidak | 2 / ya | 4 / ya |
-| Peta bayangan: diri, dekat, kota, jauh | 768, 768, 1536, tidak ada | 1024, 1536, 3072, 2048 | 2048, 2560, 4096, 4096 |
-| Peta atap: ukuran, jangkauan | 384, 400 m, tanpa pantulan | 768, 520 m | 1024, 680 m |
-| Jarak rumah / pohon | 1.100 / 260 m | 2.000 / 380 m | 3.000 / 520 m |
-| Mobil / warga | 120 / 130 | 230 / 320 | 340 / 560 |
-| Menara rinci, jaraknya | 14, 420 m | 30, 650 m | 50, 900 m |
+| | Ringan | Rendah | Sedang | Tinggi |
+| --- | --- | --- | --- | --- |
+| Skala piksel maksimum | 1 | 1 | 1,25 | 1,6 |
+| MSAA / oklusi | 0 / tidak | 0 / tidak | 2 / ya | 4 / ya |
+| Peta bayangan: diri, dekat, kota, jauh | 512, 512, 1024, tidak ada | 768, 768, 1536, tidak ada | 1024, 1536, 3072, 2048 | 2048, 2560, 4096, 4096 |
+| Peta atap: ukuran, jangkauan | 256, 400 m, tanpa pantulan | 384, 400 m, tanpa pantulan | 768, 520 m | 1024, 680 m |
+| Jarak rumah / pohon | 800 / 20 m | 1.100 / 260 m | 2.000 / 380 m | 3.000 / 520 m |
+| Mobil / warga | 70 / 70 | 120 / 130 | 230 / 320 | 340 / 560 |
+| Menara rinci, jaraknya | 8, 300 m | 14, 420 m | 30, 650 m | 50, 900 m |
+| Shader | versi pendek | lengkap, bayangan 4 contoh | lengkap | lengkap |
 
-Bawaannya Rendah di layar sentuh dan Sedang di komputer. Pengatur resolusi di `perf()` memakai `Kinerja` dari `src/senja.js`. Tiap 50 frame dinilai sekali: skala turun setelah tiga periode yang tersendat (di atas 18,2 ms dengan lebih dari 4 frame lambat), dua periode di atas 23 ms, atau satu periode di atas 34 ms, dan pulih setelah dua periode stabil di bawah 18,6 ms. Batasnya 50–100% dari resolusi internal tiap tingkat. Jeda panjang dan waktu memuat dilewati. Dua hal dijaga supaya tidak mengganggu: skala yang barusan terbukti terlalu berat baru dicoba lagi 20 detik kemudian (berlipat dua tiap kali gagal), dan bila sudah turun jauh tanpa hasil (`percuma`: prosesor yang lambat, atau layar yang dibatasi 30 gambar per detik) ketajamannya dikembalikan. Mengganti ukuran kanvas mengosongkan isinya, jadi `perf()` berjalan sebelum menggambar dan `env.kosong` menandai kanvas yang belum digambar ulang, misalnya saat layar diputar di menu jeda. Kualitas Sedang dan Tinggi mempertahankan ukuran keluaran minimal satu piksel per piksel CSS dan menyaring tepi kontras di tahap akhir.
+### Memilih tingkat
+
+`src/mutu.js` menentukan tingkat sebelum modul lain dimuat, karena isi shader disusun menurut tingkatnya. Berganti tingkat berarti memuat ulang halaman. Urutannya: `?q=` di alamat, pilihan pemain (`rj_q`), tingkat otomatis yang tersimpan (`rj_qo`), lalu `ukurGpu()`: menggambar satu shader hitung di kanvas kecil selama puluhan milidetik, sekali saja. `tingkatUntuk()` mengubah angkanya menjadi tingkat. Uji: `node tools/uji/mutu.mjs`.
+
+Bila resolusi sudah turun tetapi gerakannya tetap berat, `kurangi()` di `src/main.js` memendekkan jarak pandang dan menyepikan jalan sampai tiga kali tanpa memuat ulang. Kalau masih berat juga dan pemain belum pernah memilih sendiri, `turunkan()` menyimpan tingkat di bawahnya untuk kunjungan berikutnya.
+
+### Tingkat Ringan
+
+`RINGAN` bernilai benar di tingkat ini. Yang berbeda:
+
+- **Sisipan shader berakhiran R.** Di `std()`, `fpR`, `fcR`, `frR`, `fnR`, `feR`, dan seterusnya menggantikan pasangannya. Dinding gedung (`FP_R` di `src/cityshader.js`) menggambar jendela rata tanpa ruangan di baliknya, dengan satu contoh derau dan tanpa `discard`; jalan punya `fcR` sendiri di `src/city.js`; `PAVING`, `AIR_JALAN`, dan `PANTUL` memakai fungsi bernama sama yang isinya pendek.
+- **Cahaya.** Langit dan pantulannya dihitung dengan rumus (`LANGIT_R` di `src/shared.js`), jadi tidak ada peta pantulan yang harus disusun ulang. Kilau matahari memakai rumus pendek. Kilat ledakan hanya lewat `uFlash`, tanpa lampu titik.
+- **Bayangan.** Satu contoh per lapis. Badan pemain dan benda bergerak digambar bergantian, tiap frame satu.
+- **Segitiga.** Badan pemain sepertiganya, pohon jauh berupa gambar datar, permukaan tanah berpetak dua kali lebih lebar, tanpa bagian 3D di dinding (`rin` 0).
+
+Shader baru yang berat sebaiknya punya versi R. Semua uji bisa dijalankan di tingkat ini dengan `MUTU=ringan`, misalnya `MUTU=ringan node tools/uji/jalan.js wujud 480 270`.
+
+### Resolusi yang menyesuaikan
+
+Pengatur resolusi di `perf()` memakai `Kinerja` dari `src/senja.js`. Tiap 50 frame dinilai sekali: skala turun setelah tiga periode yang tersendat (di atas 18,2 ms dengan lebih dari 4 frame lambat), dua periode di atas 23 ms, atau satu periode di atas 34 ms, dan pulih setelah dua periode stabil di bawah 18,6 ms. Batasnya 50–100% dari resolusi internal tiap tingkat. Jeda panjang dan waktu memuat dilewati. Dua hal dijaga supaya tidak mengganggu: skala yang barusan terbukti terlalu berat baru dicoba lagi 20 detik kemudian (berlipat dua tiap kali gagal), dan bila sudah turun jauh tanpa hasil (`percuma`: prosesor yang lambat, atau layar yang dibatasi 30 gambar per detik) ketajamannya dikembalikan. Mengganti ukuran kanvas mengosongkan isinya, jadi `perf()` berjalan sebelum menggambar dan `env.kosong` menandai kanvas yang belum digambar ulang, misalnya saat layar diputar di menu jeda. Kualitas Sedang dan Tinggi mempertahankan ukuran keluaran minimal satu piksel per piksel CSS dan menyaring tepi kontras di tahap akhir.
 
 Yang tidak digambar karena tidak akan terlihat:
 
@@ -339,6 +359,8 @@ Yang tidak digambar karena tidak akan terlihat:
 - **Tiang lampu** di dalam 120 m memakai bentuk rinci dan membayangi jalan (`lampuDekat()` di `src/city.js`); sisanya bentuk sederhana.
 - **Jalan di belakang kamera.** `Rib.out` di `src/worker.js` membagi jalan tiap petak jadi empat bagian yang dipotong tepat di garis tengahnya, dan `Rib.tutup` membuang tutup persimpangan yang bertumpuk.
 - **Puing** baru digambar sesudah ada yang pecah.
+- **Kotak gedung di luar layar.** `sekat()` di `src/worker.js` mengurutkan segitiga panel tiap petak menurut kotak 7 × 7, dan `city.sekat()` memilih kotak yang tampak tiap frame lewat `geometry.groups`. Saat peta bayangan digambar, kotaknya dipilih menurut jarak, karena gedung di belakang kamera tetap membayangi.
+- **Lampu ledakan yang padam** tidak dihitung di shader (`directLight.visible`).
 
 Yang bisa membuat gerakannya tersentak, dan cara mencegahnya:
 
@@ -353,7 +375,7 @@ Patokan sebelum menambah beban: satu adegan kota pada kualitas Sedang sekitar 20
 
 | Parameter URL | Fungsi |
 | --- | --- |
-| `q=rendah\|sedang\|tinggi` | Kualitas |
+| `q=ringan\|rendah\|sedang\|tinggi` | Kualitas |
 | `jam=0..24` atau `t=pagi\|siang\|senja\|magrib\|malam` | Waktu |
 | `at=x,z,arah` | Titik mulai, arah dalam radian |
 | `ajar` | Tampilkan tutorial lagi |
@@ -400,6 +422,7 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `silau.js` | Jurus tidak memutihkan layar dan tidak meninggalkan bercak hitam; `K=macan,...` |
 | `bersama.js` | Dunia bersama dengan tiga pemain sungguhan di browser: badan, gerak, kendaraan, kerusakan yang sama, larangan bencana, sambung ulang, tengah malam |
 | `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
+| `mutu.mjs` | Pemilihan tingkat kualitas otomatis, tanpa browser |
 | `masukan.mjs` | Penyimpanan masukan pemain dan akses dasbor, tanpa browser |
 | `konser.js` | Konser GBK: penonton, penampil, senjata dititipkan, naik ke tribun, bubar saat diserang; `K=gatot` untuk robot |
 | `lampu.js` | Cahaya malam: lampu jalan menerangi aspal, padam saat roboh dan saat siang, senja berangsur, lampu taman dan tiang sorot tidak di jalan, air, atau gedung |

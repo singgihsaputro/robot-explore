@@ -2,6 +2,8 @@
 // U.uAtap kedalaman dari atas (dikemas RGBA), U.uAtapP [pusat x, pusat z, 1/lebar, 1 lengkap / .5 tanpa pantulan / 0 mati],
 // U.uLangit [bagian langit yang tampak di ketinggian 1,5 m, 14 m, 45 m, lalu bagian tanah sekitar yang kena matahari].
 
+import { RINGAN } from './mutu.js';
+
 /** jarak kamera peta atap ke tanah dan jangkauannya, dalam meter */
 export const TINGGI = 1000, DASAR = 60;
 
@@ -9,6 +11,22 @@ export const ATAP = /* glsl */`
 uniform sampler2D uAtap,uLangit;uniform vec4 uAtapP;uniform float uLmp;
 float atap(vec2 p){vec2 u=(p-uAtapP.xy)*uAtapP.z;if(max(abs(u.x),abs(u.y))>.497)return -9.;float z=dot(textureLod(uAtap,vec2(u.x,-u.y)+.5,0.),vec4(.99609375,.0038909912,1.5199184e-5,5.9604645e-8));return z>.955?-9.:${(TINGGI - 1).toFixed(1)}-z*${(TINGGI + DASAR - 1).toFixed(1)};}
 `;
+
+const KOTA = /* glsl */`vec4 kotaPantul(vec3 P,vec3 r,float ks){
+  float h=length(r.xz);if(uAtapP.w<.9||h<.08)return vec4(0.);
+  float s=3.2/max(h,.3),t=s,m=1.,tp=0.,tm=0.,A=-9.,Am=-9.;bool kena=false;
+  for(int i=0;i<15;i++){vec3 q=P+r*t;if(q.y<-.5||q.y>430.)break;A=atap(q.xz);float c=(q.y-A)/(t*ks+.2);if(c<0.){kena=true;break;}if(c<m){m=c;tm=t;Am=A;}tp=t;s*=1.29;t+=s;}
+  if(kena){float a=tp,b=t;for(int i=0;i<4;i++){float c=(a+b)*.5;vec3 q=P+r*c;float z=atap(q.xz);if(q.y<z){b=c;A=z;}else a=c;}t=b;m=0.;
+    // tepi siluet dilembutkan ke samping sesuai sebaran sinar, supaya petak peta atap tidak terlihat bertangga
+    float rs=t*ks+.35;vec2 sm=vec2(-r.z,r.x)/h*rs,maju=r.xz/h*.9;vec3 h0=P+r*t;float cv=0.;for(int i=0;i<4;i++)cv+=smoothstep(-rs,rs*.6,atap(h0.xz+maju+sm*(float(i)*.6-.9))-h0.y);m=1.-clamp(cv*.5-1.,0.,1.);}else{if(m>=1.)return vec4(0.);t=tm;A=Am;}
+  vec3 H=P+r*t;H.y=min(H.y,A);float id=floor(A*.5+.3),k=h21(vec2(id,id*.37+3.)),k2=fract(k*7.31);
+  vec3 al=k<.36?mix(vec3(.10,.15,.21),vec3(.07,.12,.14),k2):k<.72?mix(vec3(.42,.40,.36),vec3(.54,.53,.51),k2):k<.86?vec3(.36,.29,.23):vec3(.30,.32,.35);
+  float sn=max(dot(-r.xz/h,uSunDir.xz),0.)*uSunVis,fp=clamp(t*ks*.5,0.,1.);vec2 g=vec2((H.x+H.z)/3.1,H.y/3.7),f=fract(g);
+  float w=mix(step(.2,f.x)*step(.32,f.y),.54,smoothstep(.12,.7,fp)),on=mix(step(.6,h21(floor(g)+id*7.))*w,.21,smoothstep(.2,.8,fp));
+  vec3 c=al*(uHor*.5+uZen*.22+uSunCol*sn*.27)*mix(1.12,.5,w)+w*mix(uHor,uZen,.35)*.15*(1.-uNight);
+  c+=uNight*nyala(H)*(on*mix(vec3(1.,.70,.40),vec3(.80,.90,1.),k2)*1.05+vec3(1.,.58,.28)*al*exp(-max(H.y,0.)*.085)*1.1);
+  c=mix(c,mix(uHor,uZen,.2),1.-exp(-t*.0012));
+  return vec4(c,1.-smoothstep(0.,1.,m));}`;
 
 export const PANTUL = ATAP + /* glsl */`
 // x langit yang tampak (0 sampai 1), y tanah sekitar yang tersorot matahari
@@ -26,21 +44,7 @@ vec3 kotaMalam(vec3 P,vec3 n){
   return c*nyala(P);}
 // Gedung yang terpantul. Sinar ditelusuri di atas peta atap; tinggi atapnya dipakai sebagai nomor gedung supaya warnanya tetap.
 // ks = sebaran sinar per meter (kasar permukaan + lengkungnya). Hasil: warna, selubung.
-vec4 kotaPantul(vec3 P,vec3 r,float ks){
-  float h=length(r.xz);if(uAtapP.w<.9||h<.08)return vec4(0.);
-  float s=3.2/max(h,.3),t=s,m=1.,tp=0.,tm=0.,A=-9.,Am=-9.;bool kena=false;
-  for(int i=0;i<15;i++){vec3 q=P+r*t;if(q.y<-.5||q.y>430.)break;A=atap(q.xz);float c=(q.y-A)/(t*ks+.2);if(c<0.){kena=true;break;}if(c<m){m=c;tm=t;Am=A;}tp=t;s*=1.29;t+=s;}
-  if(kena){float a=tp,b=t;for(int i=0;i<4;i++){float c=(a+b)*.5;vec3 q=P+r*c;float z=atap(q.xz);if(q.y<z){b=c;A=z;}else a=c;}t=b;m=0.;
-    // tepi siluet dilembutkan ke samping sesuai sebaran sinar, supaya petak peta atap tidak terlihat bertangga
-    float rs=t*ks+.35;vec2 sm=vec2(-r.z,r.x)/h*rs,maju=r.xz/h*.9;vec3 h0=P+r*t;float cv=0.;for(int i=0;i<4;i++)cv+=smoothstep(-rs,rs*.6,atap(h0.xz+maju+sm*(float(i)*.6-.9))-h0.y);m=1.-clamp(cv*.5-1.,0.,1.);}else{if(m>=1.)return vec4(0.);t=tm;A=Am;}
-  vec3 H=P+r*t;H.y=min(H.y,A);float id=floor(A*.5+.3),k=h21(vec2(id,id*.37+3.)),k2=fract(k*7.31);
-  vec3 al=k<.36?mix(vec3(.10,.15,.21),vec3(.07,.12,.14),k2):k<.72?mix(vec3(.42,.40,.36),vec3(.54,.53,.51),k2):k<.86?vec3(.36,.29,.23):vec3(.30,.32,.35);
-  float sn=max(dot(-r.xz/h,uSunDir.xz),0.)*uSunVis,fp=clamp(t*ks*.5,0.,1.);vec2 g=vec2((H.x+H.z)/3.1,H.y/3.7),f=fract(g);
-  float w=mix(step(.2,f.x)*step(.32,f.y),.54,smoothstep(.12,.7,fp)),on=mix(step(.6,h21(floor(g)+id*7.))*w,.21,smoothstep(.2,.8,fp));
-  vec3 c=al*(uHor*.5+uZen*.22+uSunCol*sn*.27)*mix(1.12,.5,w)+w*mix(uHor,uZen,.35)*.15*(1.-uNight);
-  c+=uNight*nyala(H)*(on*mix(vec3(1.,.70,.40),vec3(.80,.90,1.),k2)*1.05+vec3(1.,.58,.28)*al*exp(-max(H.y,0.)*.085)*1.1);
-  c=mix(c,mix(uHor,uZen,.2),1.-exp(-t*.0012));
-  return vec4(c,1.-smoothstep(0.,1.,m));}
+${RINGAN ? 'vec4 kotaPantul(vec3 P,vec3 r,float ks){return vec4(0.);}' : KOTA}
 `;
 
 /** satu lintasan kecil di kartu grafis: langit yang tampak dan matahari di tanah, dihitung ulang hanya saat peta atap atau matahari berubah */

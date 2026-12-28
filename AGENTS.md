@@ -78,6 +78,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Cahaya kota malam hari: lampu jalan, kaki gedung, toko, teras | `src/lampu.js` (`Lampu`, `SOROT`), warnanya `kotaMalam` di `src/pantul.js`; lampu taman dan dermaga: `lampuTaman` di `src/worker.js`; tiang sorot: `TIANG` di `src/pelabuhan.js`; lampu depan lalu lintas: `sorot` di `src/traffic.js` |
 | Mata menyesuaikan terang: tempat teduh dibuka, silau diredupkan, biru dinetralkan | `src/mata.js`; terang yang dianggap wajar tiap jam: angka terakhir tiap baris `JAM` di `src/env.js` |
 | Gerakan tersentak: shader yang disiapkan lebih dulu, layar pembuka | `src/hangat.js` (`Hangat`), `memuat` di `src/main.js` |
+| Tingkat kualitas: pemilihan otomatis, tingkat Ringan | `src/mutu.js` (`tingkatUntuk`, `RINGAN`), angkanya `QUAL` di `src/env.js`; versi pendek shader berakhiran R, dijelaskan di ARSITEKTUR |
+| Jarak pandang dan keramaian yang turun sendiri saat berat | `kurangi` di `src/main.js` |
 | Resolusi yang menyesuaikan kecepatan perangkat | `Kinerja` di `src/senja.js`, `perf` di `src/main.js` |
 | Bayangan | `src/bayang.js` (peta), `bayang`, `tepi`, `kontak` di chunk `FOG` pada `src/shared.js` |
 | Pantulan gedung di kaca dan genangan, gelap terang gang | `src/pantul.js`; pantulan layar `mSR` di `src/env.js` |
@@ -132,7 +134,7 @@ Karakter baru juga harus masuk `TIPE` di `worker/ruang.js` (kalau tidak, pemain 
 
 **Menambah iklan di videotron.** Tambah satu baris di `IKLAN` (`src/iklan.js`): tulisan `tl`, tiga warna `w`, dan nomor gerak latar `latar` (fungsi `latar` di shader `src/videotron.js`), lalu gambarnya di `GAMBAR` dengan nama yang sama dan masukkan namanya ke `TAYANG`. Lembar gambarnya memuat 8 iklan (4 × 4 kotak); lebih dari itu, besarkan lembarnya di `lembarIklan` dan `kotakI`. Iklan contoh harus karangan sendiri dan diberi `contoh: 1`. Iklan sungguhan hanya dipasang kalau pemilik repo memintanya. Videotron baru: satu baris di `TITIK`, lalu jalankan `node tools/uji/semua.js iklan`, yang memeriksa letaknya tidak di jalan, kali, gedung, atau pohon.
 
-**Mengubah shader.** Pakai `std(params, { key, vp, vn, vt, fp, fc, fr, fn, fe, fa }, uniforms)` dari `shared.js`. Setiap varian wajib punya `key` unik; kalau sama, Three.js memakai ulang program lama dan perubahan tidak terlihat. Kalau vertex berubah, ubah juga pasangan `depthOf(...)` supaya bayangannya ikut.
+**Mengubah shader.** Shader yang berat butuh versi pendek berakhiran R untuk tingkat Ringan, dan hasilnya difoto di kedua tingkat (`q=ringan` dan `q=rendah`). Pakai `std(params, { key, vp, vn, vt, fp, fc, fr, fn, fe, fa }, uniforms)` dari `shared.js`. Setiap varian wajib punya `key` unik; kalau sama, Three.js memakai ulang program lama dan perubahan tidak terlihat. Kalau vertex berubah, ubah juga pasangan `depthOf(...)` supaya bayangannya ikut.
 
 ## Membaca kode dengan hemat
 
