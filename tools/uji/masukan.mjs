@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 
 const baca = (f) => readFileSync(new URL('../../worker/' + f, import.meta.url), 'utf8');
-const sumber = baca('index.js').replace(/^import .*;$/gm, '') + '\nreturn { Catatan, worker: layanan };';
+const sumber = baca('index.js').replace(/^(?:import|export \{) .*;$/gm, '') + '\nreturn { Catatan, worker: layanan };';
 const { Catatan, worker } = Function('DurableObject', 'HAL_MASUK', 'HAL_DASBOR', sumber.replace('export class', 'class').replace('export default', 'const layanan ='))(class {}, 'masuk', baca('dasbor.html'));
 const db = new DatabaseSync(':memory:');
 const sql = { exec(s, ...args) {

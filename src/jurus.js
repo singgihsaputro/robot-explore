@@ -5,9 +5,9 @@ import { DUST, FIRE, SPARK, SMOKE, KILAT } from './fx.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, PI = Math.PI, NOL = new V3(), ATAS = new V3(0, 1, 0);
 // ---------- bentuk ----------
 const cahaya = (mode, c, side = 2, tambah = true) => new THREE.ShaderMaterial({ uniforms: { uTime: U.uTime, c: { value: new THREE.Color(...c) }, a: { value: 1 } }, transparent: tambah, depthWrite: !tambah, side, blending: tambah ? THREE.AdditiveBlending : THREE.NormalBlending, vertexShader: 'varying vec2 vW;varying vec3 vN,vV,vP;void main(){vW=uv;vP=position;vec4 m=modelViewMatrix*vec4(position,1.);vV=-m.xyz;vN=normalMatrix*normal;gl_Position=projectionMatrix*m;}', fragmentShader: `varying vec2 vW;varying vec3 vN,vV,vP;uniform vec3 c;uniform float uTime,a;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-void main(){vec2 vU=clamp(vW,0.,1.);float f=abs(dot(normalize(vN),normalize(vV)));${[
+void main(){vec2 vU=clamp(vW,0.,1.);float f=clamp(abs(dot(normalize(vN),normalize(vV))),0.,1.);${[
   // 0 sabit: tepi luar tajam menyala, ekor memudar ke dalam
-  'float e=1.-vU.y,s=sin(vU.x*3.14159);float n=ns(vec3(vU.x*14.,vU.y*3.-uTime*9.,1.));float k=pow(e,2.2)*(.55+.7*n)+smoothstep(.16,.0,vU.y)*2.6;gl_FragColor=vec4((c*k*1.7+vec3(1.6)*smoothstep(.09,.0,vU.y))*s*a,1.);',
+  'float e=1.-vU.y,s=sin(vU.x*3.14159);float n=ns(vec3(vU.x*14.,vU.y*3.-uTime*9.,1.));float k=pow(max(e,0.),2.2)*(.55+.7*n)+smoothstep(.16,.0,vU.y)*2.6;gl_FragColor=vec4((c*k*1.7+vec3(1.6)*smoothstep(.09,.0,vU.y))*s*a,1.);',
   // 1 tenaga padat: tepi terang, urat bergerak
   'float r=pow(1.-f,1.8),n=ns(vP*2.6+vec3(0.,0.,-uTime*5.));float v=smoothstep(.10,.0,abs(n-.5));gl_FragColor=vec4(c*(.28+r*2.6+v*1.1)*a,1.);',
   // 2 lahar: kerak gelap retak berpijar

@@ -54,7 +54,7 @@ function godam() {
 }
 // ---------- kekuatan ----------
 /** kilat dari awan ke satu titik beserta akibatnya */
-function halilintar(P, q, r, k, dir, w = 6) { const a = new V3(q.x + rnd(-40, 40), Math.max(q.y + 170, 330), q.z + rnd(-40, 40)); P.fx.petir(a, q, PETIR, w); const h = P.hit(q.clone(), r, k, dir); P.fx.boom(q, r * .55, .45, [.6, .8, 1.5]); P.fx.sparks(q.x, q.y, q.z, 26, 26, PETIR); P.env.boom(q, 1.1, [.6, .8, 1.4]); const g = P.city.ground(q.x, q.z); if (q.y < g + 3) { P.fx.retakan(q.x, g, q.z, r * .75, { w: PETIR, k: .8, n: .7 }); P.fx.dust(q.x, g + .5, q.z, r * .6, .7); } P.sfx.play('petir', q.distanceTo(P.pos) * .5, 1.1); P.shake = Math.max(P.shake, .8 / (1 + q.distanceTo(P.pos) / 60)); return h; }
+function halilintar(P, q, r, k, dir, w = 6) { const a = new V3(q.x + rnd(-40, 40), Math.max(q.y + 170, 330), q.z + rnd(-40, 40)); P.fx.petir(a, q, PETIR, w); const h = P.hit(q.clone(), r, k, dir); P.fx.sparks(q.x, q.y, q.z, 26, 26, PETIR); P.env.boom(q, clamp(q.distanceTo(P.pos) / 70, .12, .9), [.6, .8, 1.4]); const g = P.city.ground(q.x, q.z); if (q.y < g + 3) { P.fx.retakan(q.x, g, q.z, r * .75, { w: PETIR, k: .8, n: .7 }); P.fx.dust(q.x, g + .5, q.z, r * .6, .7); } P.sfx.play('petir', q.distanceTo(P.pos) * .5, 1.1); P.shake = Math.max(P.shake, .8 / (1 + q.distanceTo(P.pos) / 60)); return h; }
 function muncul(P) { const p = P.pos.clone(); const q = p.clone().setY(p.y + 1.9); P.fx.petir(new V3(p.x + 18, p.y + 260, p.z - 12), q, PETIR, 9); P.fx.petir(new V3(p.x - 26, p.y + 280, p.z + 9), q, PETIR, 5); P.sfx.play('petir', 0, 1.3); P.sfx.play('fall', 120, .4); P.env.boom(q, 1.5, [.6, .8, 1.4]); P.env.shock(q, 3); P.shake = .9; P.fx.wave(p.x, p.y, p.z, 16, [.5, .8, 1.6], .5); if (!P.roofed && P.mode === 'ground') { P.fx.retakan(p.x, p.y, p.z, 3.8, { w: PETIR, k: .8 }); P.fx.cincin(p.x, p.y + .2, p.z, 9, .6); } kelap(P, q, 40, 14); P.traffic.hit(p, 6, .4); for (let i = 1; i < 6; i++) P.later(i * .16, () => { const a = rnd(6.28), e = P.pos.clone().add(new V3(Math.cos(a) * rnd(1.5, 3), .05, Math.sin(a) * rnd(1.5, 3))); P.fx.petir(P.pos.clone().setY(P.pos.y + 1.2), e, PETIR, .5); kelap(P, e, 5, 5); }); }
 function aksi(P, k) {
   const m = P.m, C = P.city; if (m.ub || !m.hero) return; const sibuk = m.act && m.act.name !== 'jongkok' && m.act.t / m.act.dur < .7;
@@ -66,7 +66,6 @@ function aksi(P, k) {
 /** badai: awan menggelap, kilat menyambar sekeliling. Tetap diurus walau pemain berganti karakter */
 export function badai(P, dt) {
   if (P.badai > 0) { P.badai -= dt; P.bdT -= dt; if (P.bdT < 0 && P.badai > .4) { P.bdT = rnd(.10, .26); const a = rnd(6.28), r = 16 + 105 * Math.sqrt(Math.random()), x = P.pos.x + Math.cos(a) * r, z = P.pos.z + Math.sin(a) * r, h = P.city.ray(new V3(x, Math.max(330, P.pos.y + 60), z), new V3(0, -1, 0), 900); halilintar(P, h.p, 9.5, 1.2, new V3(Math.cos(a) * .4, -.8, Math.sin(a) * .4).normalize(), 7); if (P.sakti && Math.random() < .5) P.fx.petir(new V3(P.pos.x + rnd(-30, 30), P.pos.y + 220, P.pos.z + rnd(-30, 30)), P.m.ujung(), PETIR, 3); } }
-  else if (P.gh > 0) P.gh -= dt; // langit gerhana milik CANDRASA
   else if (P.bk) { const e = P.env; if (!P.bkT) { P.bkT = 1; if (!P.G?.bc?.s) e.kelamT = 0; } if (P.G?.bc?.s || e.kelam < .004) { if (!P.G?.bc?.s) [e.kc, e.kd, e.kn, e.kl, e.kc2] = P.bk; P.bk = null; P.bkT = 0; } }
 }
 function lemparan(P, dt) {

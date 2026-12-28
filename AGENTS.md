@@ -42,14 +42,16 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Nama tombol aksi di layar | `AKSI` di `src/player.js`; teks bantuan `BANTU` dan `SENTUH` di `src/ui.js` |
 | Senjata dan jurus robot | tabel `J` di `src/jurus.js`; pukulan dan pemicunya `melee`, `shoot`, `special`, `beam` di `src/player.js` |
 | Senjata warga: laju, peluru, panas, granat, roket, jurus pedang | `DATA` dan `JURUS` di `src/senjata.js`; bentuk dan bahan `src/alat.js`; lubang, retak kaca, jelaga, sayatan di dinding `src/bekas.js` |
-| Kekuatan pahlawan | objek `kuasa...` di `src/trio.js` dan `src/guntur.js`; `kuasa` di `src/candrasa.js` (pedang rembulan) dan `src/lesus.js` (pusaran, bayangan, angin) |
+| Kekuatan pahlawan | `aksi` dan `tiap` di `src/guntur.js` dan `src/lintang.js` (di sana juga `kendali`, `tembus`, dan `pose` lari) |
+| Ledakan besar semua jurus: bola api, kubah, tiang cahaya, warna dan gaya tiap karakter, pengali daya rusak | `src/dahsyat.js` (`GAYA`, `kena`, `puncak`, `NAIK`); dipanggil dari `hit` dan `can` di `src/player.js` |
 | Jet dan mobil (wujud kendaraan) | `src/kendara.js` |
 | Efek ledakan, debu, api, petir | `src/fx.js`, `src/awan.js` (awan volumetrik); cara debu dan asap digambar dan diterangi: `src/asap.js`; warna debu tiap permukaan: `DEBU` di `src/fx.js` |
 | Pecahan kaca, bongkahan beton, bekas benturan di dinding | `beling`, `chunks`, `bentur` di `src/fx.js`; gambar bekasnya `src/bekas.js`; robot yang menyerempet: `senggol` di `src/player.js` |
 | Retakan tanah, lempeng yang terangkat, jejak kaki | `src/retak.js`; pemicunya `retakan`, `belah`, `decal` di `src/fx.js` |
+| Wajah robot: mata menyala, mulut bertaring, pelat pipi, sayatan cahaya | alat bersama `src/garang.js`; susunannya `kepala` di modul tiap robot, GATOT di `src/topeng.js` |
 | Bentuk robot | `src/mech.js`, `karvanth.js`, `suluhan.js`, `cakrabayu.js`, `kalageni.js`, `waluku.js`; alat bentuknya `rakit.js` dan `ubah.js` |
 | Tubuh, wajah, rambut, baju manusia | bentuk: `src/tubuh.js`, `wajah.js`; bahan kulit dan kain: `BAHAN` dan `KAIN` di `src/human.js`; dipahat di pekerja latar lewat `pahat.js` |
-| Pahlawan super | `src/pahlawan.js` (dasar, bahan kain dan logamnya), `guntur.js`, `trio.js`, `candrasa.js`, `lesus.js` |
+| Pahlawan super | `src/pahlawan.js` (dasar, bahan kain dan logamnya), `guntur.js`, `lintang.js` |
 | Kedipan, lirikan, napas, badan yang memantul | `src/hidup.js` (`Nyawa`, `WATAK` tiap robot) |
 | Kuat dan arah angin, hembusan, kain dan rambut yang berkibar | `src/angin.js` (`angin`, GLSL `ANGIN` dan `KIBAR`); kelonggaran tiap bagian baju: `longgar` di `src/tubuh.js` |
 | Hujan, percikan di tanah, daun beterbangan | `src/cuaca.js`; tetes di lensa: `mFin` di `src/env.js` |
@@ -95,6 +97,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Menu, HUD, gaya | `src/ui.js`, `src/style.css`, `index.html`, ikon `src/ikon.js` |
 | Tombol papan ketik, perpindahan layar | `src/main.js` (`act`, `key`, `go`) |
 | Zoom halaman (sengaja dimatikan) dan ketukan ganda di HP | `src/zoom.js`, `touch-action` di `src/style.css` |
+| Dunia bersama di sisi pemain: sambungan, badan orang lain, label nama, kerusakan bersama | `src/bersama.js`; layar masuk dan daftar pemain `ajak`, `ajakan`, `dunia` di `src/ui.js` |
+| Dunia bersama di sisi server: jatah, jarak pandang, bangunan roboh, pemulihan tengah malam | `worker/ruang.js` (aturan, `ATUR`), `worker/dunia.js` (Durable Object) |
 | Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan) |
 
 ## Resep
@@ -108,7 +112,13 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 **Menambah karakter.** Modul sendiri yang mewarisi `Modular` (robot), `Ubah` (robot berubah wujud), atau `Pahlawan` (manusia berubah), lalu:
 `player.js` (`SPEC`, `URUT`, `AKSI`, `mechs`, dan `WARGA` bila manusia) → `ui.js` (`SETK`, `SLOTK`, `PARTK`, `WARNA`, `KET`, `KISAH`, `BANTU`, `SENTUH`) → jurus di `jurus.js` (robot) atau objek `kuasa...` (pahlawan) → potret dengan `K=<nama> node tools/uji/jalan.js potret` disalin ke `assets/wajah/` → `KARAKTER` di `worker/index.js` → README dan `docs/GIM.md`.
 
-Karakter yang didaftarkan di `NANTI` (`player.js`) baru dibuat saat pertama dipilih, supaya gim tetap cepat terbuka; warna tersimpannya dipasang lewat `lahir`. Pahlawan bisa punya kain (`kain`: jubah, mantel melingkar, atau syal), rambut dan ujung ikat kepala yang bergoyang (tulang 12), dan senjata (tulang 10).
+Pahlawan bisa punya kain (`kain`: jubah, mantel melingkar, atau syal), rambut dan ujung ikat kepala yang bergoyang (tulang 12), dan senjata (tulang 10).
+
+Karakter baru juga harus masuk `TIPE` di `worker/ruang.js` (kalau tidak, pemain lain melihatnya sebagai macan), `GAYA` di `src/dahsyat.js`, dan `KAR` di `worker/dasbor.html`.
+
+**Mengubah data peta.** Dunia bersama mengenali bangunan dari nomornya di data peta. Setiap kali `assets/tiles`, `world.json`, `kawasan.js`, `pencakar.js`, atau `landmarks.js` berubah, naikkan `PETA` di `src/bersama.js`. Kalau lupa, gedung yang roboh di layar orang lain bisa gedung yang berbeda.
+
+**Mengubah dunia bersama.** Pesan baru ditambahkan di dua tempat: `terima` di `worker/ruang.js` dan `terima` di `src/bersama.js`. Jangan percaya isi pesan pemain: batasi panjang, angka, dan jumlahnya di server. Hal yang mengubah kota untuk semua orang (bencana, pulihkan) ditolak lewat `larang`. Uji: `node tools/uji/ruang.mjs` dan `node tools/uji/semua.js bersama`.
 
 **Menambah senjata warga.** Bentuknya satu fungsi di `src/alat.js` (titik nol di pegangan, laras ke +z), daftarkan di `jalaAlat` dan isi `UKUR` (letak mulut laras, popor, pegangan tangan kiri). Lalu di `src/senjata.js`: nama di `TANGAN` dan `NAMA`, pose dan jeda di `DATA`, cara menembak di `tembak`. Label tombol ada di `AKSI` (`sj.<nama>`) pada `src/player.js`, ikon di `IKA` pada `src/ikon.js`, bantuan di tab Senjata pada `src/ui.js`. Senjata warga tidak pernah melukai orang (`gentar` membuat mereka lari) dan pelurunya tidak memanggil `city.blast`. Uji: `node tools/uji/semua.js senjata`.
 
@@ -164,7 +174,8 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 - **Bahan bawaan Three.js** (`MeshStandardMaterial` polos) gagal digambar di adegan kota karena bayangannya memakai cara sendiri. Selalu lewat `std(...)`.
 - **Menara raksasa** di `megah.js` tersembunyi di Jakarta asal: `t.sem` benar dan `t.dead` benar. Jangan dihitung sebagai gedung roboh.
 - **Nilai NaN pada posisi atau yaw** menjalar ke suara dan kamera. Sebagian entri daftar teleport (`RJ.ui.tp`) tidak punya titik tuju, jadi periksa `tx` sebelum menghitung arah.
-- **Tombol huruf yang masih kosong** hanya O dan Y.
+- **Tombol huruf yang masih kosong** hanya Y.
+- **`Bag` dengan `B.s = -1` sudah mencerminkan sisi kiri.** Memakai `cer(s, ...)` di dalamnya mencerminkan dua kali, sehingga kedua pelat jatuh di sisi yang sama.
 - **`P.jr` berisi jurus yang sedang berjalan** (`gerak` di `src/jurus.js`). Nama properti di `this.m` pada modul pahlawan harus unik: `tj`, `lj`, dan banyak nama pendek lain sudah dipakai kelas dasarnya.
 - **Nilai `varying` bisa keluar dari 0..1 di tepi segitiga** karena MSAA. Shader cahaya yang memakai `exp` atau `pow` harus membatasinya dulu dengan `clamp`, kalau tidak satu piksel tak hingga menyebar jadi bercak kuning. Pangkat dari angka negatif di tepi seperti itu juga membuat petir berlubang hitam (`petir` di `src/fx.js`).
 - **Lalu lintas dan warga di luar layar tidak digambar**, hanya bayangannya. Layarnya diambil dari `env.pandang()` sesudah kamera ditempatkan, jadi kode yang memindahkan kamera harus berjalan sebelum `traffic.update`.

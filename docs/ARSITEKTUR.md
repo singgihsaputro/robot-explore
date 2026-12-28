@@ -17,6 +17,7 @@ index.html → main.js (Game = window.RJ)
               ├─ armada   gambar pesawat dan kapal, lampu kelip (armada.js)
               ├─ bc       simulasi bencana          (bencana.js, akhir.js)
               ├─ sb       Jakarta satunya           (seberang.js)
+              ├─ bersama  dunia bersama             (bersama.js) ↔ worker/dunia.js
               ├─ ang      luar angkasa              (angkasa.js)
               ├─ traffic, ppl, sea, fx              mobil, warga, laut, efek
               └─ ui, sfx                            antarmuka dan suara
@@ -173,6 +174,7 @@ Peta langit yang sama punya kanal keempat. Siang hari isinya bagian tanah yang t
 - Jangkauannya sengaja terbatas: paling redup 0,75 kali, paling terang 2,4 kali siang hari dan 1,3 kali malam hari, supaya malam tetap terasa malam.
 - Siang hari warna biru di tempat teduh dinetralkan sedikit, seperti kamera. Malam hari dan saat langit gelap oleh abu penetralnya mati, jadi cahaya ungu konser tidak berubah.
 - Mati di hangar, di bawah air, dan di luar angkasa.
+- Kilat ledakan diredam pada gambar itu juga, tanpa menunggu saringan: bila terang gambar lebih dari 1,1 tingkat di atas acuan, selisihnya dipotong. Ledakan di depan kamera tetap terlihat bentuknya dan layar tidak memutih. Uji: `silau.js`.
 
 ## Tanah pecah
 
@@ -363,6 +365,19 @@ Pilihan pemain disimpan di `localStorage` dengan awalan `rj_`: kualitas, jam, se
 
 `wrangler.jsonc` menyajikan repo ini sebagai aset statis di Cloudflare. Hanya `/analytics` dan `/api/*` yang melewati `worker/index.js`, dan catatannya disimpan di Durable Object SQLite. `src/catat.js` mengirim ringkasan tiap 45 detik tanpa cookie, dan diam di localhost, di mode `manual`, dan di browser otomatis. Karakter atau simulasi baru harus ditambahkan ke `KARAKTER` atau `SIMULASI` di worker, kalau tidak catatannya dibuang. Mencoba lokal: `npx wrangler dev --var AKUN_AWAL:uji:sandi-uji-123`.
 
+### Dunia bersama
+
+Satu Durable Object `Dunia` (`worker/dunia.js`) memegang semua sambungan WebSocket di `/api/dunia`. Aturannya di `worker/ruang.js`, yang tidak bergantung pada Cloudflare supaya bisa diuji dengan Node.
+
+- **Gerak.** Pemain mengirim keadaannya beberapa kali per detik, lebih jarang saat sendirian atau diam. Server mengumpulkannya tiap `ATUR.jeda` milidetik dan hanya meneruskan pemain yang berjarak kurang dari `ATUR.dekat` meter. Semua orang dikirim ke peta tiap 3 detik. Di layar, gerak pemain lain digambar terlambat `TUNDA` detik supaya mulus.
+- **Badan.** Pemain lain memakai kelas robot yang sama, dipinjam dari `kolam`. Jumlah yang digambar rinci dibatasi `BADAN` menurut kualitas; selebihnya hanya nama dan titik di peta.
+- **Kerusakan.** Bangunan yang roboh dicatat sebagai himpunan per petak: jenis, nomor, arah, dan cara jatuh. Karena berupa himpunan, urutan pesan tidak berpengaruh dan laporan ganda diabaikan. Petak `M` berisi menara. Kerusakan diminta saat petaknya dimuat, lalu dipasang lewat `city.terapkan`.
+- **Pemulihan.** Alarm Durable Object menghapus catatan setiap tengah malam WIB, dan semua layar menerima `pulih`.
+- **Jatah.** Pesan per pemain dan jumlah bangunan per detik dibatasi. Pengirim yang membanjiri diputus. Alamat IP hanya disimpan sebagai sidik harian untuk membatasi jumlah sambungan per jaringan.
+- **Biaya.** Sambungannya memakai mode tidur, jadi dunia yang kosong tidak memakai waktu server.
+
+Mencoba di komputer sendiri: `npx wrangler dev`, lalu buka gim dengan `?dunia=ws://localhost:8787/api/dunia`. Alamat ini hanya diterima untuk localhost.
+
 Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masukan`. Pesan terpisah dari sesi dan hanya bisa dibaca lewat `/analytics/data` setelah masuk. Uji penyimpanan lokal menggunakan `node tools/uji/masukan.mjs` dengan SQLite di memori.
 
 ## Uji
@@ -380,7 +395,12 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `laut.js` | `B=1..3` lalu lintas laut, mengemudikan semua kapal, tenggelam, teleport, tsunami |
 | `kali.js` | Kali, kolam, jembatan, dan apa yang terjadi saat tercebur |
 | `senjata.js` | Senjata warga: genggaman, bidikan, peluru, kapan disimpan |
-| `wujud.js` | CANDRASA dan LESUS: berubah wujud, semua jurus, bayangan, langit pulih, tampilan tersimpan |
+| `wujud.js` | GUNTUR dan daftar karakter: berubah wujud, semua jurus, langit pulih setelah badai, tampilan tersimpan, dan karakter lama yang sudah dihapus tidak merusak simpanan |
+| `lintang.js` | LINTANG: lari di jalan dan air, menembus dinding tanpa merusak, menaiki menara, waktu lambat, terjangan, pusaran |
+| `silau.js` | Jurus tidak memutihkan layar dan tidak meninggalkan bercak hitam; `K=macan,...` |
+| `bersama.js` | Dunia bersama dengan tiga pemain sungguhan di browser: badan, gerak, kendaraan, kerusakan yang sama, larangan bencana, sambung ulang, tengah malam |
+| `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
+| `masukan.mjs` | Penyimpanan masukan pemain dan akses dasbor, tanpa browser |
 | `konser.js` | Konser GBK: penonton, penampil, senjata dititipkan, naik ke tribun, bubar saat diserang; `K=gatot` untuk robot |
 | `lampu.js` | Cahaya malam: lampu jalan menerangi aspal, padam saat roboh dan saat siang, senja berangsur, lampu taman dan tiang sorot tidak di jalan, air, atau gedung |
 | `mata.js` | Penyesuaian terang: mati di hangar, bertahap saat gelap mendadak, langsung pas sesudah teleport, tempat teduh dibuka |

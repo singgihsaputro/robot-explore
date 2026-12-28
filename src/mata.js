@@ -1,6 +1,6 @@
 // Mata yang menyesuaikan terang: terang rata-rata gambar diukur tiap frame, disaring perlahan, lalu dipakai penggabung akhir (mFin di env.js).
 // Gang, kolong, dan sisi teduh pelan-pelan terbaca, pemandangan yang silau meredup, dan biru di tempat teduh sedikit dinetralkan seperti pada kamera.
-// Jangkauannya dibatasi supaya suasana siang, senja, dan malam tetap terasa.
+// Kilat jurus dan ledakan diredam seketika, tidak menunggu saringan. Jangkauannya dibatasi supaya suasana siang, senja, dan malam tetap terasa.
 import * as THREE from 'three';
 import { U, lerp } from './shared.js';
 
@@ -12,9 +12,9 @@ const UKUR = /* glsl */`varying vec2 vUv;uniform sampler2D t,tP;uniform float uA
 const SARING = /* glsl */`uniform sampler2D t,p;uniform vec2 k;
   void main(){vec3 s=vec3(0.);float w=0.;for(int j=0;j<${N};j++)for(int i=0;i<${N};i++){vec2 c=((vec2(float(i),float(j))+.5)/${N}.-vec2(.5,.40))*vec2(1.5,2.);float q=exp(-dot(c,c)*1.7)+.05;s+=texelFetch(t,ivec2(i,j),0).rgb*q;w+=q;}
     s/=w;vec4 a=texelFetch(p,ivec2(0),0);gl_FragColor=vec4(mix(a.r,s.r,s.r>a.r?k.x:k.y),mix(a.gb,s.gb,k.y),s.r);}`;
-/** dipakai di shader penggabung: pengali warna. uMata = (terang acuan, kepekaan, batas redup, batas terang) dalam log2; uPutih = kuat penetral warna */
+/** dipakai di shader penggabung: pengali warna. e.a = terang gambar saat ini juga; kilat ledakan yang memutihkan layar langsung diredam (s) supaya bentuknya tetap terlihat dan mata tidak silau. uMata = (terang acuan, kepekaan, batas redup, batas terang) dalam log2; uPutih = kuat penetral warna */
 export const MATA = /* glsl */`uniform sampler2D tE;uniform vec4 uMata;uniform float uPutih;
-  vec3 mata(){if(uMata.y<=0.)return vec3(1.);vec4 e=texelFetch(tE,ivec2(0),0);vec2 w=clamp(pow(max(e.gb,vec2(.2)),vec2(-uPutih)),vec2(.94,.86),vec2(1.12,1.06));return exp2(clamp((uMata.x-e.r)*uMata.y,uMata.z,uMata.w))*vec3(w.x,1.,w.y);}`;
+  vec3 mata(){if(uMata.y<=0.)return vec3(1.);vec4 e=texelFetch(tE,ivec2(0),0);vec2 w=clamp(pow(max(e.gb,vec2(.2)),vec2(-uPutih)),vec2(.94,.86),vec2(1.12,1.06));float s=clamp((e.a-uMata.x-1.1)*.95,0.,3.);return exp2(clamp((uMata.x-e.r)*uMata.y,uMata.z,uMata.w)-s)*vec3(w.x,1.,w.y);}`;
 
 export class Mata {
   /** M = pembuat bahan layar penuh dari env.js, as = uniform lapisan debu (asap.js) */

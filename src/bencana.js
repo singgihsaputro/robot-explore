@@ -30,7 +30,7 @@ export class Bencana {
   nanti(t, f) { this.Q.push([U.uTime.value + t, f]); }
   /** jatuhkan bencana j dengan skala ke-i */
   mulai(j, i) {
-    const G = this.G; if (this.s || this.sisa) { this.pulihkan(); G.city.reset(); G.fx.bersih(); G.traffic.bersih(); } const D = JENIS[j].s[i][2], t0 = U.uTime.value;
+    const G = this.G; if (G.bersama?.larang('bencana')) return; if (this.s || this.sisa) { this.pulihkan(); G.city.reset(); G.fx.bersih(); G.traffic.bersih(); } const D = JENIS[j].s[i][2], t0 = U.uTime.value;
     this.s = { j, i, D, n: `${JENIS[j].n}${JENIS[j].p || ' '}${JENIS[j].s[i][0]}`, t: 0, t0, fase: '', info: [], dekat: [], nf: 0, nd: 0, awal: { ...G.city.stat } }; this.sisa = true; this['m_' + j](this.s, D); G.ui.toast(JENIS[j].n, JENIS[j].s[i][1], 1); G.ui.simbar();
   }
   /** hentikan peristiwa; kerusakan yang sudah terjadi dibiarkan */

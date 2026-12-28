@@ -84,12 +84,7 @@ export class Sfx {
     else if (n === 'percik') { if (this.lim(n, .05)) return; this.noise(.17, 'bandpass', 1300, 3000, .3 * a); this.tone(.08, 'sine', 540, 240, .09 * a); }
     else if (n === 'uap') { if (this.lim(n, .4)) return; this.noise(1.2, 'highpass', 2500, 4800, .2 * a, { a: .05 }); }
     else if (n === 'denting2') { if (this.lim(n, .04)) return; const f = rnd(4100, 5400); this.tone(.11, 'sine', f, f * .995, .028 * a); this.tone(.06, 'sine', f * 1.62, f * 1.6, .013 * a); }
-    else if (n === 'rembulan') { if (this.lim(n, .08)) return; for (const [f, v] of [[622, .05], [933, .034], [1244, .02]]) this.tone(1.3, 'sine', f * .995, f, v * a, { a: .18, rv: 1 }); this.tone(1.1, 'sawtooth', 78, 83, .05 * a, { a: .25 }); this.noise(.9, 'bandpass', 900, 3600, .09 * a, { q: 2, a: .35 }); }
-    else if (n === 'gerhana') { this.tone(1.6, 'sawtooth', 41, 88, .15 * a, { a: .5 }); this.tone(1.6, 'sine', 55, 110, .5 * a, { a: .6 }); this.noise(1.55, 'bandpass', 260, 2600, .30 * a, { q: 1.4, a: 1.1 }); for (const f of [466, 699, 1047]) this.tone(1.5, 'sine', f * .94, f, .03 * a, { a: 1.1, rv: 1 }); }
-    else if (n === 'gerhana2') { this.noise(.7, 'bandpass', 420, 5200, .8 * a, { q: .8, a: .03, rv: 1 }); this.tone(1.5, 'sine', 96, 22, 1.1 * a, { rv: 1 }); this.tone(.9, 'sawtooth', 240, 36, .15 * a); this.noise(1.9, 'lowpass', 900, 70, .7 * a, { at: .06, rv: 1 }); }
     else if (n === 'putar') { if (this.lim(n, .05)) return; for (let i = 0; i < 7; i++) this.noise(.13, 'bandpass', 700 + i * 330, 1500 + i * 420, .19 * a, { q: 4, a: .03, at: i * .05 }); this.tone(.5, 'sine', 240, 720, .09 * a, { a: .1 }); }
-    else if (n === 'lesus') { if (this.lim(n, .3)) return; this.noise(2.6, 'bandpass', 300, 900, .5 * a, { q: 1.2, a: .5, rv: 1 }); this.noise(2.2, 'lowpass', 300, 120, .7 * a, { a: .4 }); this.tone(2, 'sine', 48, 62, .4 * a, { a: .4 }); }
-    else if (n === 'puf') { if (this.lim(n, .03)) return; this.noise(.26, 'lowpass', 2400, 420, .5 * a, { a: .015 }); this.tone(.16, 'sine', 190, 90, .25 * a); }
     else if (n === 'dash') { this.noise(.8, 'lowpass', 2600, 240, .5 * a, { a: .03 }); this.tone(.5, 'sawtooth', 70, 190, .1 * a); }
   }
   /** klakson kapal: dua nada rendah yang panjang; nada kecil = kapal besar, d = jarak ke kamera */

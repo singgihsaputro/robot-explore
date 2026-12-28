@@ -18,14 +18,10 @@ Kecepatan dalam meter per detik (kalikan 3,6 untuk km/jam). Sumber: `SPEC` dan `
 | 6 | KALAGENI | 10,8 m | 6,2 / 21 / 52 | 50 / 125 | `V` menjadi mobil balap |
 | 7 | Manusia | 1,75 m | 1,45 / 3,6 / 6,8 | tidak | `F` naik kendaraan apa pun di jalan, `E` merekam |
 | 8 | GUNTUR | 1,85 m | lari 44 | 46 / 372 | Ksatria badai berpalu |
-| 9 | TOKEK | 1,85 m | lari 31 | tidak | Memanjat dinding, berayun dengan getah |
-| 0 | BAJRA | 1,85 m | lari 30 | 52 / 300 | Berzirah porselen |
-| - | SURYA | 1,85 m | lari 70 | 60 / 640 | Pembawa tenaga matahari |
-| = | WALUKU | kapal | | 190 / 900 | Kapal antarbintang, bisa ke luar angkasa |
-| [ | CANDRASA | 1,85 m | lari 50 | 40 / 250 | Pendekar pedang rembulan |
-| ] | LESUS | 1,8 m | lari 60 | 42 / 210 | Ninja penunggang angin |
+| 9 | LINTANG | 1,85 m | lari 262 | tidak | Pelari komet; lari di air, menembus dinding, `Spasi` menaiki gedung |
+| 0 | WALUKU | kapal | | 190 / 900 | Kapal antarbintang, bisa ke luar angkasa |
 
-GUNTUR, TOKEK, BAJRA, SURYA, CANDRASA, dan LESUS mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka lari di tabel berlaku untuk wujud pahlawan.
+GUNTUR dan LINTANG mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka larinya berlaku untuk wujud pahlawan.
 
 Robot bisa dibongkar pasang di hangar (`G`): bagian badan, warna, dan set jadi. Manusia bisa berganti sosok, rambut, dan baju.
 
@@ -46,16 +42,25 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 | KALAGENI | Gerinda | Lahar | Roda api | Meriam |
 | KALAGENI, mobil | Tabrak | Tembak | Donat | Nitro |
 | GUNTUR | Palu | Lempar | Badai | Petir |
-| TOKEK | Tendang | Ayun | Getah | Tarik |
-| BAJRA | Tinju | Telapak | Roket | Kubah |
-| SURYA | Hantam | Bola api | Suar | Sinar |
-| CANDRASA | Tebas | Sabit candra | Kelebat | Gerhana |
-| LESUS | Pukul | Pusaran | Bayangan | Angin lesus |
+| LINTANG | Rentetan | Lempar kilat | Waktu lambat | Terjang; `F` Pusaran |
 | WALUKU | Plasma | Torpedo | Gravitasi | Ke angkasa |
 
-CANDRASA: tebasan ketiga membelah tanah; sabit candra membesar sambil melaju dan menembus rumah; gerhana meredupkan langit beberapa detik (`redup` di `src/candrasa.js`, dipulihkan `badai` di `src/guntur.js`). LESUS: pusaran diputar 0,4 detik di telapak lalu dibawa menerjang sampai 72 m; bayangan adalah tiga kembaran yang meniru geraknya dengan jeda 0,12 sampai 0,27 detik selama 15 detik dan ikut memukul; angin lesus berjalan 10 detik dan mengangkat mobil serta orang (yang bangun lagi).
 
 ![CAKRABAYU sebagai jet](gambar/monas-jet.jpg)
+
+Semua jurus melewati `Dahsyat` (`src/dahsyat.js`). Tingkatnya dihitung dari jari-jari dan kekuatan: makin besar jurusnya, makin lengkap bola api, kubah tekanan, tiang cahaya, tanah terbelah, dan ledakan susulannya, dan makin jauh daya rusaknya (`NAIK`, paling besar 1,42 kali jari-jari dan 1,75 kali kekuatan). Warna dan gayanya ada di `GAYA`.
+
+LINTANG, saat `Shift` ditahan: badannya bergetar menembus rumah dan gedung tanpa merusaknya, air terasa seperti jalan, dan menahan `Spasi` di dinding membuatnya berlari ke atas. Waktu lambat menahan dunia sekitar 6 detik; LINTANG sendiri tetap cepat.
+
+## Dunia bersama
+
+| Dibagi ke semua pemain | Milik masing-masing |
+| --- | --- |
+| Letak, gerak, wujud, warna, dan kendaraan pemain | Lalu lintas dan warga |
+| Rumah, gedung, menara, dan pohon yang roboh | Jam dan cuaca |
+| Ledakan jurus pemain lain | Kualitas gambar dan suara |
+
+Paling banyak 60 orang (12 per jaringan). Simulasi bencana dan tombol pulihkan kota ditolak. Kota pulih setiap tengah malam WIB. Pemain tidak bisa saling melukai, dan tidak ada obrolan. Nama panggilan 1 sampai 16 huruf; kata kasar diganti nama acak.
 
 ## Senjata warga
 
@@ -138,12 +143,13 @@ Tekan `F` dari dermaga, atau saat berenang di sampingnya.
 | Klik kiri, J / klik kanan, K | Serang / senjata jauh |
 | Q / E / V | Jurus / jurus pamungkas / berubah wujud |
 | Z / Shift + Z | Senjata warga berikutnya / sebelumnya |
-| 1 sampai 0, -, =, [, ] / C / L | Pilih karakter / karakter berikutnya / layar karakter |
+| 1 sampai 9, 0 / C / L | Pilih karakter / karakter berikutnya / layar karakter |
 | G / B / I | Hangar / teleport / simulasi |
 | M / T / R / U | Peta / waktu / hujan / menyeberang ke Jakarta satunya |
 | P / N / H / Esc | Mode foto / suara / bantuan / jeda |
+| O | Dunia bersama: masuk, daftar pemain, pulang |
 
-Di luar angkasa: `Q` daftar tujuan, `E` loncat ke tujuan berikutnya, `1` sampai `5` langsung ke tujuan, `V` pulang. Di HP semua fungsi ini muncul sebagai tombol sentuh. Huruf yang belum dipakai: O dan Y.
+Di luar angkasa: `Q` daftar tujuan, `E` loncat ke tujuan berikutnya, `1` sampai `5` langsung ke tujuan, `V` pulang. Di HP semua fungsi ini muncul sebagai tombol sentuh. Huruf yang belum dipakai: Y.
 
 ## Simulasi bencana
 

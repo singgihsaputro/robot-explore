@@ -7,9 +7,7 @@ import { Suluhan } from './suluhan.js';
 import { Orang, langkah } from './human.js';
 import { ksatria, ganti, lepasLandas } from './pahlawan.js';
 import { Guntur, badai } from './guntur.js';
-import { Candrasa } from './candrasa.js';
-import { Lesus } from './lesus.js';
-import { Tokek, Bajra, Surya } from './trio.js';
+import { Lintang } from './lintang.js';
 import { Cakrabayu } from './cakrabayu.js';
 import { Kalageni } from './kalageni.js';
 import { Waluku, bersihKapal, TINGGI } from './waluku.js';
@@ -20,6 +18,7 @@ import { UAP } from './fx.js';
 import { angin } from './angin.js';
 import { RAGAM } from './ragam.js';
 import { SAYAT } from './bekas.js';
+import { Dahsyat } from './dahsyat.js';
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0);
 export const SPEC = {
   macan: { name: 'Macan Wojo', walk: 13, run: 44, boost: 82, acc: 3.2, turn: 3.4, jump: 37, r: 4.6, h: 12.5, ujung: [6.5, -5.5], eye: 10, dist: 31, swim: 24, fly: 62, flyB: 165, hp: 1 },
@@ -30,20 +29,14 @@ export const SPEC = {
   kalageni: { name: 'KALAGENI', walk: 6.2, run: 21, boost: 52, acc: 3.2, turn: 3.6, jump: 27, r: 3.3, h: 10.8, eye: 8.4, dist: 23, swim: 13, fly: 50, flyB: 125, hp: 1.15 },
   orang: { name: 'Manusia', walk: 1.45, run: 3.6, boost: 6.8, acc: 9, turn: 11, jump: 5.4, r: .32, h: 1.75, eye: 1.55, dist: 3.4, swim: 1.5, fly: 0, flyB: 0, hp: 0 },
   guntur: { name: 'GUNTUR', walk: 1.45, run: 3.8, boost: 7.2, acc: 9, turn: 11, jump: 5.4, r: .32, h: 1.85, eye: 1.55, dist: 3.4, swim: 1.5, fly: 46, flyB: 372, hp: 1, lari: 44 },
-  tokek: { name: 'TOKEK', walk: 1.45, run: 3.8, boost: 7.2, acc: 9, turn: 11, jump: 5.4, r: .32, h: 1.85, eye: 1.55, dist: 3.4, swim: 1.5, fly: 0, flyB: 0, hp: 1, lari: 31 },
-  bajra: { name: 'BAJRA', walk: 1.45, run: 3.8, boost: 7.2, acc: 9, turn: 11, jump: 5.4, r: .32, h: 1.85, eye: 1.55, dist: 3.4, swim: 1.5, fly: 52, flyB: 300, hp: 1, lari: 30 },
-  surya: { name: 'SURYA', walk: 1.45, run: 3.8, boost: 7.2, acc: 9, turn: 11, jump: 5.4, r: .32, h: 1.85, eye: 1.55, dist: 3.4, swim: 1.5, fly: 60, flyB: 640, hp: 1, lari: 70 },
-  candrasa: { name: 'CANDRASA', walk: 1.45, run: 3.8, boost: 7.2, acc: 9, turn: 11, jump: 5.4, r: .32, h: 1.85, eye: 1.55, dist: 3.4, swim: 1.5, fly: 40, flyB: 250, hp: 1, lari: 50 },
-  lesus: { name: 'LESUS', walk: 1.45, run: 3.8, boost: 7.2, acc: 9, turn: 11, jump: 5.4, r: .32, h: 1.8, eye: 1.55, dist: 3.4, swim: 1.5, fly: 42, flyB: 210, hp: 1, lari: 60 },
+  lintang: { name: 'LINTANG', walk: 1.45, run: 3.8, boost: 7.2, acc: 9, turn: 11, jump: 5.4, r: .32, h: 1.85, eye: 1.55, dist: 3.4, swim: 1.5, fly: 0, flyB: 0, hp: 1, lari: 262 },
   waluku: { name: 'WALUKU', walk: 0, run: 0, boost: 0, acc: 1, turn: 1, jump: 0, r: 12, h: 11, eye: 8, dist: 46, swim: 0, fly: 190, flyB: 900, hp: 1.6 },
 };
 /** tombol papan ketik untuk memilih karakter, sesuai urutan URUT */
-export const TOMBOL = '1234567890-=[]';
+export const TOMBOL = '1234567890';
 /** karakter seukuran manusia */
-export const WARGA = { orang: 1, guntur: 1, tokek: 1, bajra: 1, surya: 1, candrasa: 1, lesus: 1 };
-export const URUT = ['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'tokek', 'bajra', 'surya', 'waluku', 'candrasa', 'lesus'], EMPAT = { macan: 1, karvanth: 1 };
-/** karakter yang baru dirakit saat pertama dipakai, supaya gim cepat terbuka */
-const NANTI = { candrasa: Candrasa, lesus: Lesus };
+export const WARGA = { orang: 1, guntur: 1, lintang: 1 };
+export const URUT = ['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku'], EMPAT = { macan: 1, karvanth: 1 };
 /** nama aksi per karakter, dipakai HUD dan tombol sentuh */
 export const AKSI = {
   macan: { lmb: 'Cakar', rmb: 'Sabit', q: 'Auman', e: 'Terkam', f: 'Terbang' }, gatot: { lmb: 'Pukul', rmb: 'Tinju emas', q: 'Rekah', e: 'Hujan tinju', f: 'Terbang' },
@@ -52,11 +45,7 @@ export const AKSI = {
   kalageni: { lmb: 'Gerinda', rmb: 'Lahar', q: 'Roda api', e: 'Meriam', f: 'Terbang', v: 'Jadi mobil' }, 'kalageni.k': { lmb: 'Tabrak', rmb: 'Tembak', q: 'Donat', e: 'Nitro', f: '', x: '', v: 'Jadi robot', shift: 'Ngebut', space: 'Rem' },
   orang: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Ke robot' },
   guntur: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'guntur.k': { lmb: 'Palu', rmb: 'Lempar', q: 'Badai', e: 'Petir', f: 'Terbang', v: 'Jadi warga', shift: 'Melesat' },
-  tokek: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'tokek.k': { lmb: 'Tendang', rmb: 'Ayun', q: 'Getah', e: 'Tarik', f: 'Lompat', v: 'Jadi warga', shift: 'Lari' },
-  bajra: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'bajra.k': { lmb: 'Tinju', rmb: 'Telapak', q: 'Roket', e: 'Kubah', f: 'Terbang', v: 'Jadi warga', shift: 'Melesat' },
-  surya: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'surya.k': { lmb: 'Hantam', rmb: 'Bola api', q: 'Suar', e: 'Sinar', f: 'Terbang', v: 'Jadi warga', shift: 'Melesat' },
-  candrasa: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi pendekar' }, 'candrasa.k': { lmb: 'Tebas', rmb: 'Sabit candra', q: 'Kelebat', e: 'Gerhana', f: 'Terbang', v: 'Jadi warga', shift: 'Melesat' },
-  lesus: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi ninja' }, 'lesus.k': { lmb: 'Pukul', rmb: 'Pusaran', q: 'Bayangan', e: 'Angin lesus', f: 'Terbang', v: 'Jadi warga', shift: 'Melesat' },
+  lintang: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'lintang.k': { lmb: 'Rentetan', rmb: 'Lempar kilat', q: 'Waktu lambat', e: 'Terjang', f: 'Pusaran', v: 'Jadi warga', shift: 'Secepat kilat' },
   'sj.senapan': { lmb: 'Tembak', rmb: 'Bidik', q: 'Granat', e: 'Isi peluru' }, 'sj.laser': { lmb: 'Sinar', rmb: 'Bidik', q: 'Granat', e: 'Sinar penuh' }, 'sj.basoka': { lmb: 'Roket', rmb: 'Bidik', q: 'Granat', e: 'Pelacak' }, 'sj.pedang': { lmb: 'Tebas', rmb: 'Tusuk', q: 'Putar', e: 'Belah tanah' },
   stir: { lmb: 'Klakson', rmb: '', q: 'Klakson', e: 'Kamera', f: 'Turun', v: 'Ke robot', shift: 'Ngebut', space: 'Rem', x: '' },
   laut: { lmb: 'Klakson', rmb: '', q: 'Klakson', e: 'Kamera', f: 'Turun', v: 'Ke robot', shift: 'Ngebut', space: 'Rem', x: '' }, jetski: { lmb: 'Klakson', rmb: '', q: 'Klakson', e: 'Kamera', f: 'Turun', v: 'Ke robot', shift: 'Ngebut', space: 'Rem', x: '' },
@@ -69,7 +58,7 @@ const LANGKAH = 3.3;
 const BACK = { palung: 'baling', pasang: 'baling', kabut: 'roket' }, DIAM = { v: 0, vy: 0, mode: 'ground', turn: 0, look: { yaw: 0, pitch: 0 }, boost: false, jet: 0, aim: new V3(0, 0, 1), ground: null };
 export class Player {
   constructor(env, city, fx, bots, sfx, traffic, sea) {
-    Object.assign(this, { env, city, fx, bots, sfx, traffic, sea }); this.mechs = { macan: new Mech(bots, 'macan', env.scene), gatot: new Mech(bots, 'gatot', env.scene), karvanth: new Karvanth(bots, env.scene), suluhan: new Suluhan(bots, env.scene), cakrabayu: new Cakrabayu(bots, env.scene), kalageni: new Kalageni(bots, env.scene), orang: new Orang(bots, env.scene, traffic.mat), guntur: new Guntur(bots, env.scene, traffic.mat), tokek: new Tokek(bots, env.scene, traffic.mat), bajra: new Bajra(bots, env.scene, traffic.mat), surya: new Surya(bots, env.scene, traffic.mat), waluku: new Waluku(bots, env.scene) }; for (const k in NANTI) Object.defineProperty(this.mechs, k, { configurable: true, enumerable: false, get: () => { const m = new NANTI[k](bots, env.scene, traffic.mat); m.root.visible = false; Object.defineProperty(this.mechs, k, { value: m, enumerable: true, writable: true, configurable: true }); this.lahir?.(k, m); return m; } }); this.kend = null; for (const k of ['cakrabayu', 'kalageni']) this.mechs[k].kunci = (p) => { fx.sparks(p.x, p.y, p.z, 7, 7, [1, .8, .5]); sfx.play('kunci'); }; this.type = 'macan'; for (const k in this.mechs) this.mechs[k].root.visible = k === 'macan'; for (const k of ['karvanth', 'suluhan', 'cakrabayu', 'kalageni']) this.mechs[k].spark = (p) => { fx.sparks(p.x, p.y, p.z, 16, 9, this.gc); };
+    Object.assign(this, { env, city, fx, bots, sfx, traffic, sea }); this.dy = new Dahsyat(env, fx); this.mechs = { macan: new Mech(bots, 'macan', env.scene), gatot: new Mech(bots, 'gatot', env.scene), karvanth: new Karvanth(bots, env.scene), suluhan: new Suluhan(bots, env.scene), cakrabayu: new Cakrabayu(bots, env.scene), kalageni: new Kalageni(bots, env.scene), orang: new Orang(bots, env.scene, traffic.mat), guntur: new Guntur(bots, env.scene, traffic.mat), lintang: new Lintang(bots, env.scene, traffic.mat), waluku: new Waluku(bots, env.scene) }; this.kend = null; for (const k of ['cakrabayu', 'kalageni']) this.mechs[k].kunci = (p) => { fx.sparks(p.x, p.y, p.z, 7, 7, [1, .8, .5]); sfx.play('kunci'); }; this.type = 'macan'; for (const k in this.mechs) this.mechs[k].root.visible = k === 'macan'; for (const k of ['karvanth', 'suluhan', 'cakrabayu', 'kalageni']) this.mechs[k].spark = (p) => { fx.sparks(p.x, p.y, p.z, 16, 9, this.gc); };
     this.pos = new V3(0, 0, 0); this.vel = new V3(); this.yaw = 0; this.mode = 'ground'; this.cam = { yaw: .5, pitch: .16, dist: 31, z: 1, cur: 31, fov: 58, p: new V3() }; this.en = 100; this.key = {}; this.tm = { x: 0, y: 0 }; this.shake = 0; this.cd = {}; this.side = 1; this.crT = 0; this.beamT = 0; this.sinceHit = 9; this.combo = 0; this.stop = 0; this.on = {}; this.tr = [fx.trail(22), fx.trail(22), fx.trail(22), fx.trail(22)]; this.warp(0, 0); this.floor = 0; this.airT = 0;
   }
   get m() { return this.mechs[this.type]; }
@@ -128,10 +117,10 @@ export class Player {
   /** kekuatan pahlawan super: k = l, r, q, e */
   kuasa(k) { if (!this.m.ub && this.m.hero) this.m.o.aksi(this, k); }
   /** ledakan ke segala hal: kota, lalu lintas, kapal */
-  hit(p, r, k, dir, o) { const a = this.city.blast(p, r, k, dir, o), c = this.traffic.hit(p, r, k), s = this.sea.hitShips(p, r, k, this.fx); if (a.holy) this.on.holy?.(); a.n = a.h + a.pan + c + s + a.fall.length; if (c) { this.city.stat.rp += c * 2.3e8; this.city.stat.mobil = (this.city.stat.mobil || 0) + c; } return a; }
+  hit(p, r, k, dir, o) { if (!(o?.dmg < 1) && (!this.manusia || this.sakti) && !this.on.show?.()) { this.G?.bersama?.ledak(p, r, k); const [a, b] = this.dy.kena(p, r, k, this.type, this); r *= a; k *= b; } else if (r > 2.5) this.G?.bersama?.ledak(p, r, k * .5); const a = this.city.blast(p, r, k, dir, o), c = this.traffic.hit(p, r, k), s = this.sea.hitShips(p, r, k, this.fx); if (a.holy) this.on.holy?.(); a.n = a.h + a.pan + c + s + a.fall.length; if (c) { this.city.stat.rp += c * 2.3e8; this.city.stat.mobil = (this.city.stat.mobil || 0) + c; } return a; }
 
   // ---------- serangan ----------
-  can(n, cd, en = 0) { if ((this.cd[n] || 0) > 0 || this.en < en) { if (this.en < en) this.on.low?.(); return false; } this.cd[n] = cd; this.en -= en; return true; }
+  can(n, cd, en = 0) { if ((this.cd[n] || 0) > 0 || this.en < en) { if (this.en < en) this.on.low?.(); return false; } this.cd[n] = cd; this.en -= en; if (n === 'q' || n === 'e') this.dy.siap(this, n === 'e'); return true; }
   melee() {
     if (this.manusia) return this.kuasa('l'); if (this.kend) return senjata(this, 'l'); const m = this.m, c = m.cfg; if (m.act && m.act.t / m.act.dur < .62 || this.beamT > 0 || m.kk > .3) return; const D = this.sinceHit < 1.1 ? ++this.combo : (this.combo = 0); this.side = -this.side; this.sinceHit = 0; const f = new V3(Math.sin(this.yaw), 0, Math.cos(this.yaw)), at = (d, y) => this.pos.clone().addScaledVector(f, d).setY(this.pos.y + y);
     if (m.bentuk) pukul(this, D, f, at);

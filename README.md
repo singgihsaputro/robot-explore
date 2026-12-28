@@ -6,7 +6,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
 - **KARVANTH**: robot harimau Sumatra berloreng rapat, dengan surai pipi, cakar, dan ekor bercincin.
 - **SULUHAN**: kesatria suar bersayap cahaya. Sepuluh bulu sayap terlipat seperti jubah saat berjalan dan mengembang saat terbang. Ia membawa dua pedang cahaya, dan lensa di dadanya menyorot seperti mercusuar pada malam hari.
-- **CAKRABAYU**: kesatria bermahkota Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
+- **CAKRABAYU**: kesatria berparuh Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
 - **KALAGENI**: raksasa bertanduk yang terilhami Batara Kala dan berubah menjadi hypercar. Ia bisa menyelip, menabrak gedung, dan memakai nitro.
 - **WALUKU**: kapal antarplanet sepanjang 33 m, dinamai dari rasi bajak (Orion) penanda musim tanam di Jawa. Haluannya terbelah seperti mata bajak dan tiga lengkung cahaya berputar di buritan.
 - **Manusia**: warga setinggi 1,7 m yang bisa berjalan, berenang, dan mengambil alih mobil, motor, bus, atau bajaj mana pun di jalan. Badannya punya 22 tulang, tangan berjari, kain berlipat, dan rambut berhelai. Warga di jalan memakai tubuh yang sama dengan tiga tingkat detail.
@@ -19,14 +19,21 @@ Setiap part robot bisa dibongkar pasang di hangar: kepala, badan, lengan, cakar,
 
 ## Pahlawan super
 
-Enam karakter seukuran manusia yang mulai sebagai warga biasa lalu berubah dengan tombol **V**. Semuanya rancangan asli.
+Dua karakter seukuran manusia yang mulai sebagai warga biasa lalu berubah dengan tombol **V**. Rancangan asli.
 
 - **GUNTUR**, ksatria badai: palu yang bisa dilempar dan kembali, sambaran petir, badai, terbang supersonik.
-- **TOKEK**, pemanjat gedung: merayap di dinding, berayun dengan tali lentur (tahan klik kanan), tembakan getah.
-- **BAJRA**, zirah porselen berpendorong: tembakan telapak tangan, kawanan roket mini, kubah pendorong.
-- **SURYA**, tenaga matahari: bola api, sinar panas, ledakan suar, terbang paling cepat.
-- **CANDRASA**, pendekar pedang rembulan: tebasan beruntun, sabit cahaya gelap yang melesat dari pedang besarnya, dan gerhana yang membelah gedung.
-- **LESUS**, ninja penunggang angin: pusaran di telapak tangan yang dihantamkan ke lawan, memecah diri jadi empat, dan angin lesus yang mengangkat mobil.
+- **LINTANG**, pelari secepat komet: berlari 940 km/jam di atas air dan menembus dinding, menaiki gedung, memperlambat waktu, menerjang lurus, dan berlari melingkar sampai jadi pusaran.
+
+## Dunia bersama
+
+Pilih **Dunia bersama** di layar awal (atau tekan `O` saat bermain), tulis nama panggilan, lalu masuk ke Jakarta yang sama dengan pemain lain.
+
+- Kota dan kerusakannya sama untuk semua orang. Gedung yang kamu robohkan juga roboh di layar mereka.
+- Bencana tidak bisa dipanggil di sini. Simulasi bencana hanya ada saat **Main sendiri**.
+- Kota pulih sendiri setiap jam 12 malam WIB.
+- Pemain lain punya label nama dan titik di peta. Tombol `O` membuka daftar pemain dan bisa membawamu ke dekat mereka.
+- Paling banyak 60 orang sekaligus. Tidak ada obrolan, dan pemain tidak bisa saling melukai.
+- Lalu lintas, warga, jam, dan cuaca tetap milik layar masing-masing.
 
 ## Senjata
 
@@ -44,7 +51,7 @@ Setiap robot punya tiga jurus sendiri di klik kanan, `Q`, dan `E`.
 
 ## Luar angkasa
 
-Pilih WALUKU (tombol `=`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. Di sana `Q` membuka daftar tujuan: Bulan, Mars, Jupiter, Saturnus, atau pulang.
+Pilih WALUKU (tombol `0`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. Di sana `Q` membuka daftar tujuan: Bulan, Mars, Jupiter, Saturnus, atau pulang.
 
 - Jarak, arah, dan ukuran planet mengikuti Tata Surya sebenarnya pada tanggal hari itu (unsur orbit rata-rata JPL).
 - Kapal tidak pernah melampaui cahaya. Loncatan ke Saturnus mencapai 99,999% kecepatan cahaya: di Bumi lewat lebih dari satu jam, di kapal sekitar sepuluh detik. Kedua jam dihitung dengan rumus relativitas khusus, lalu ditampilkan di atas layar.
@@ -113,11 +120,12 @@ Lalu buka http://localhost:8000. Butuh browser dengan WebGL2.
 | Q / E | Jurus / jurus pamungkas |
 | V | Berubah wujud, naik atau keluar |
 | Z | Ganti senjata saat menjadi manusia |
-| 1 sampai 9, 0, -, =, [, ] atau C | Ganti karakter |
+| 1 sampai 9, 0, atau C | Ganti karakter |
 | G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |
 | U | Menyeberang ke Jakarta satunya (simulasi Incursion) |
+| O | Dunia bersama: masuk, daftar pemain, pulang |
 
 Saat menjadi manusia: F naik kendaraan terdekat (atau motor sendiri), E merekam dengan ponsel, Q melambai, Z memilih senapan, laser, basoka, atau pedang. Saat menyetir: W S gas dan rem, A D belok, Shift ngebut, Spasi rem tangan, Q klakson, E jarak kamera, F turun. Di pesawat: W S gas, mouse mengarahkan, Spasi dan X naik turun, E sampai kamera kokpit, F melompat dengan parasut. Di kapal: W S maju mundur, A D kemudi, Shift tenaga penuh, Q klakson, E sampai ruang kemudi, F turun.
 
@@ -148,6 +156,7 @@ Membuat ulang aset: `fetch_overture.py` mengunduh data, `build_world.py` menyusu
 Halaman `/analytics` menampilkan jumlah pengunjung, lama main, karakter dan simulasi favorit, asal kunjungan, perangkat, dan kelancaran game. Halaman ini hanya bisa dibuka dengan username dan password.
 
 - `src/catat.js` mengirim catatan pemakaian dari game: tanpa cookie, dengan id acak yang baru setiap halaman dibuka.
+- Dunia bersama menyimpan bangunan yang roboh hari itu saja. Nama panggilan dan letak pemain tidak disimpan setelah mereka keluar.
 - `worker/index.js` menerima catatan itu, menyimpannya di Durable Object (SQLite), dan menyajikan dasbornya. Berkas game tidak melewati Worker.
 - Alamat IP dan user agent tidak disimpan. Pengunjung unik dihitung dengan sidik acak yang garamnya diganti setiap hari, dan rincian per kunjungan terhapus setelah 90 hari.
 - Password hanya tersimpan sebagai hash di Durable Object, tidak di repo ini. Gantinya lewat tombol **Ganti password** di dasbor.

@@ -1,10 +1,12 @@
 // Worker kecil di depan game: menerima catatan anonim dari game dan menyajikan dasbor /analytics.
+// /api/dunia meneruskan sambungan WebSocket ke dunia bersama (dunia.js).
 // Berkas game sendiri tetap disajikan langsung sebagai aset statis tanpa melewati kode ini.
 import { DurableObject } from 'cloudflare:workers';
 import HAL_MASUK from './masuk.html';
 import HAL_DASBOR from './dasbor.html';
+export { Dunia } from './dunia.js';
 
-const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'tokek', 'bajra', 'surya', 'waluku', 'candrasa', 'lesus']);
+const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku']);
 const SIMULASI = new Set(['gempa', 'tornado', 'meteor', 'nuklir', 'tsunami', 'gunung', 'kiamat', 'incursion']);
 const RENTANG = { 1: 1, 7: 7, 30: 30, 90: 90, semua: 0 };
 const HARI = 864e5, WIB = 7 * 36e5, SESI_LAMA = 30 * HARI, SIMPAN_SESI = 90 * HARI;
@@ -119,8 +121,13 @@ const kue = (v, umur) => ({ 'set-cookie': `rj_an=${v}; Path=/analytics; Max-Age=
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', POST = req.method === 'POST', ip = req.headers.get('cf-connecting-ip') || '-', DB = () => env.CATATAN.get(env.CATATAN.idFromName('utama'), { locationHint: 'apac' });
-    if (p !== '/api/catat' && p !== '/api/masukan' && p !== '/analytics' && !p.startsWith('/analytics/')) return env.ASSETS.fetch(req);
+    if (p !== '/api/catat' && p !== '/api/masukan' && p !== '/api/dunia' && p !== '/analytics' && !p.startsWith('/analytics/')) return env.ASSETS.fetch(req);
     if (POST && req.headers.get('origin') !== u.origin) return json({ e: 'Asal permintaan tidak dikenal' }, 403);
+    if (p === '/api/dunia') {
+      if (req.headers.get('upgrade')?.toLowerCase() !== 'websocket') return json({ e: 'Gunakan WebSocket.' }, 426);
+      if (req.headers.get('origin') !== u.origin) return json({ e: 'Asal permintaan tidak dikenal' }, 403);
+      return env.DUNIA.get(env.DUNIA.idFromName('jakarta'), { locationHint: 'apac' }).fetch(req);
+    }
     if (p === '/api/masukan') {
       if (!POST) return json({ e: 'Gunakan POST.' }, 405);
       if (req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return json({ e: 'Format tidak sesuai.' }, 415);

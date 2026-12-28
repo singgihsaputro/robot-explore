@@ -1,0 +1,89 @@
+// Aturan dunia bersama: siapa yang ada, siapa melihat siapa, dan bangunan apa saja yang roboh hari ini.
+// Tidak bergantung pada Cloudflare, jadi bisa diuji langsung dengan Node. Pembungkusnya: dunia.js.
+//
+// Pesan berupa larik JSON, huruf pertama jenisnya.
+//   dari pemain  masuk [versi, nama, tipe, warna, part] | g [keadaan] | t [tipe, warna, part] | a [gerakan] | l [ledakan] | r [petak, daftar roboh] | p [daftar petak]
+//   dari server  halo | + pemain datang | - pergi | g gerak yang dekat | m letak semua orang | t a l r p | pulih | tolak
+// Daftar roboh: angka berurutan [jenis 0 rumah 1 gedung 2 pohon, nomor, arah jatuh, cara jatuh, ...]. Petak 'M' berisi menara.
+export const ATUR = { maks: 60, perIp: 12, dekat: 2600, jeda: 110, jedaPeta: 3000, jedaSimpan: 15000, senyap: 90000, isiPetak: 6000, petak: 6000, cache: 900 };
+const HARI = 864e5, WIB = 7 * 36e5, TIPE = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku']);
+/** tanggal di Jakarta, dan saat tengah malam berikutnya */
+export const hariIni = (t) => new Date(t + WIB).toISOString().slice(0, 10), tengahMalam = (t) => (Math.floor((t + WIB) / HARI) + 1) * HARI - WIB;
+
+const KASAR = ['anjing', 'anjeng', 'bangsat', 'kontol', 'memek', 'ngentot', 'entot', 'jancok', 'jancuk', 'goblok', 'tolol', 'bajingan', 'pepek', 'lonte', 'pelacur', 'perek', 'jembut', 'kimak', 'puki', 'peler', 'fuck', 'shit', 'bitch', 'nigger', 'nigga', 'faggot', 'cunt', 'porn', 'bokep', 'admin', 'moderator', 'pengembang', 'singdev'];
+/** nama yang tampil ke pemain lain: pendek, tanpa tanda aneh, tanpa kata kasar, tanpa menyamar jadi pengelola */
+export function namaBersih(s, acak = Math.random) {
+  const n = String(s ?? '').normalize('NFKC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim(), k = n.toLowerCase().replace(/[013457@$]/g, (c) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's' })[c]).replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1');
+  return !n || KASAR.some((q) => k.includes(q.replace(/(.)\1+/g, '$1'))) ? 'Warga ' + (100 + Math.floor(acak() * 900)) : n;
+}
+const angka = (v, a, b, d = 100) => (Number.isFinite(v) ? Math.round(Math.min(b, Math.max(a, v)) * d) / d : 0), bulat = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const PETAK = /^(?:M|-?\d{1,3}_-?\d{1,3})$/, VERSI = /^[\w.-]{1,24}$/;
+const tipe = (v) => (TIPE.has(v) ? v : 'macan'), warna = (v) => (Array.isArray(v) && v.length === 4 && v.every((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? v : null);
+const part = (v) => { const o = {}; if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, n] of Object.entries(v).slice(0, 10)) if (/^\w{1,14}$/.test(k) && typeof n === 'string' && /^\w{1,16}$/.test(n)) o[k] = n; return o; };
+/** keadaan gerak: x y z arah vx vy vz ragam tanda belok lihat dongak jet guling angguk setir, lalu nama kendaraan */
+const BATAS = [[-9e4, 9e4], [-200, 2e4], [-9e4, 9e4], [-7, 7], [-1200, 1200], [-1200, 1200], [-1200, 1200], [0, 3], [0, 4095], [-4, 4], [-4, 4], [-2, 2], [0, 2], [-7, 7], [-7, 7], [-2, 2]];
+const gerak = (a) => { const s = BATAS.map(([lo, hi], i) => angka(a[i + 1], lo, hi, i === 7 || i === 8 ? 1 : 100)); const k = a[BATAS.length + 1]; s.push(typeof k === 'string' && /^\w{1,16}$/.test(k) ? k : 0); return s; };
+export const HILANG = 128;
+
+export class Ruang {
+  /** o.simpan { baca(k), tulis(k, isi), kosongkan(), hari(), setHari(h) }; o.kini() waktu; o.nanti(f, ms); o.segar(soket) kapan terakhir terdengar.
+   *  soket: { kirim(teks), tutup(kode, alasan), ingat(data) } */
+  constructor(o) { this.o = { kini: Date.now, nanti: (f, ms) => setTimeout(f, ms), segar: () => 0, ...o }; this.P = new Map(); this.R = new Map(); this.no = 0; this.kotor = new Set(); this.ubah = new Set(); this.tm = 0; this.tSimpan = 0; this.tPeta = 0; this.tSapu = 0; this.n = 0; }
+  get jumlah() { return this.P.size; }
+  // ---------- keluar masuk ----------
+  baru(d) { return { ...d, tahu: new Set(), nd: -1, isi: 1600, pesan: 90, t: this.o.kini(), ti: this.o.kini(), ta: 0 }; }
+  /** pemain yang masih tersambung setelah objek server dibangunkan lagi */
+  sambungLagi(soket, d) { if (!d?.id) return; this.no = Math.max(this.no, d.id); this.P.set(soket, this.baru(d)); }
+  info(p) { return [p.id, p.nama, p.tipe, p.warna, p.part]; }
+  masuk(soket, a, ip) {
+    if (this.P.has(soket)) return; const t = this.o.kini(); this.sapu(t); const [, versi, nama, tp, w, pt] = a; if (typeof versi !== 'string' || !VERSI.test(versi)) return this.tolak(soket, 'versi'); if (this.P.size >= ATUR.maks) return this.tolak(soket, 'penuh'); let sama = 0; for (const q of this.P.values()) if (ip && q.ip === ip) sama++; if (sama >= ATUR.perIp) return this.tolak(soket, 'penuh');
+    this.cekHari(t); const p = this.baru({ id: ++this.no, v: versi, ip, nama: namaBersih(nama), tipe: tipe(tp), warna: warna(w), part: part(pt), s: null }); this.P.set(soket, p); this.ingat(soket, p);
+    soket.kirim(JSON.stringify(['halo', p.id, tengahMalam(t) - t, hariIni(t), p.nama, this.larik(this.petak(p.v, 'M')), [...this.P.values()].filter((q) => q !== p).map((q) => this.info(q))])); this.semua(JSON.stringify(['+', this.info(p)]), soket); this.tPeta = 0; return p;
+  }
+  tolak(soket, sebab) { soket.kirim(JSON.stringify(['tolak', sebab])); soket.tutup(1008, sebab); }
+  keluar(soket) { const p = this.P.get(soket); if (!p) return; this.P.delete(soket); this.kotor.delete(p); for (const q of this.P.values()) q.tahu.delete(p.id); this.semua(JSON.stringify(['-', p.id])); if (!this.P.size) this.simpan(); }
+  ingat(soket, p) { p.ta = this.o.kini(); soket.ingat({ id: p.id, v: p.v, ip: p.ip, nama: p.nama, tipe: p.tipe, warna: p.warna, part: p.part, s: p.s }); }
+  semua(teks, kecuali) { for (const [s] of this.P) if (s !== kecuali) s.kirim(teks); }
+  /** sambungan yang sudah lama tidak terdengar ditutup */
+  sapu(t) { if (t - this.tSapu < 20000) return; this.tSapu = t; for (const [s, p] of [...this.P]) if (t - Math.max(p.t, this.o.segar(s)) > ATUR.senyap) { this.keluar(s); s.tutup(1001, 'senyap'); } }
+
+  // ---------- pesan ----------
+  terima(soket, teks, ip) {
+    if (typeof teks !== 'string' || teks.length > 60000) return soket.tutup(1009, 'besar'); let a; try { a = JSON.parse(teks); } catch { return; } if (!Array.isArray(a)) return; const p = this.P.get(soket), t = this.o.kini(); if (!p) { if (a[0] === 'masuk') this.masuk(soket, a, ip); return; }
+    // jatah pesan dan jatah bangunan terisi kembali seiring waktu; pengirim yang membanjiri diabaikan, lalu diputus
+    const d = (t - p.t) / 1000; p.t = t; p.pesan = Math.min(90, p.pesan + d * 26) - 1; if (p.pesan < 0) { if (p.pesan < -400) { this.keluar(soket); soket.tutup(1008, 'banjir'); } return; }
+    if (a[0] === 'g') { p.s = gerak(a); this.kotor.add(p); if (t - p.ta > 6000) this.ingat(soket, p); this.denyut(); }
+    else if (a[0] === 't') { p.tipe = tipe(a[1]); p.warna = warna(a[2]); p.part = part(a[3]); this.ingat(soket, p); this.semua(JSON.stringify(['t', p.id, p.tipe, p.warna, p.part]), soket); }
+    else if (a[0] === 'a') { if (typeof a[1] === 'string' && /^\w{1,16}$/.test(a[1])) this.sekitar(soket, p, JSON.stringify(['a', p.id, a[1], angka(a[2], .05, 12), a[3] < 0 ? -1 : 1])); }
+    else if (a[0] === 'l') this.sekitar(soket, p, JSON.stringify(['l', p.id, angka(a[1], -9e4, 9e4, 10), angka(a[2], -200, 2e4, 10), angka(a[3], -9e4, 9e4, 10), angka(a[4], 0, 60, 10), angka(a[5], 0, 4, 10)]));
+    else if (a[0] === 'r') this.roboh(soket, p, a[1], a[2], t);
+    else if (a[0] === 'p' && Array.isArray(a[1])) { this.cekHari(t); for (const k of a[1].slice(0, 24)) if (typeof k === 'string' && PETAK.test(k)) { const L = this.larik(this.petak(p.v, k)); if (L.length) soket.kirim(JSON.stringify(['p', k, L])); } }
+  }
+  /** kirim ke pemain di dekat p */
+  sekitar(soket, p, teks) { if (!p.s) return; for (const [s, q] of this.P) if (s !== soket && q.s && this.lihat(q, p)) s.kirim(teks); }
+  lihat(a, b) { return !((a.s[8] | b.s[8]) & HILANG) && Math.hypot(a.s[0] - b.s[0], a.s[2] - b.s[2]) < ATUR.dekat; }
+
+  // ---------- gerak ----------
+  denyut() { if (this.tm) return; this.tm = 1; this.o.nanti(() => { this.tm = 0; this.sebar(); }, ATUR.jeda); }
+  /** kirim gerak terbaru; tiap pemain hanya menerima yang dekat dengannya */
+  sebar() {
+    const t = this.o.kini(), teks = new Map(), isi = (q) => { let s = teks.get(q); if (!s) teks.set(q, s = JSON.stringify([q.id, ...q.s])); return s; };
+    for (const [s, p] of this.P) { if (!p.s) continue; const L = [], pergi = []; let nd = 0; for (const q of this.P.values()) { if (q === p || !q.s) continue; if (this.lihat(p, q)) { nd++; const kenal = p.tahu.has(q.id); if (!kenal) p.tahu.add(q.id); if (!kenal || this.kotor.has(q)) L.push(isi(q)); } else if (p.tahu.delete(q.id)) pergi.push(q.id); } if (L.length || pergi.length || nd !== p.nd) { p.nd = nd; s.kirim(`["g",[${L.join()}],${nd},[${pergi.join()}]]`); } }
+    this.kotor.clear(); if (t - this.tPeta > ATUR.jedaPeta) { this.tPeta = t; this.semua(JSON.stringify(['m', [...this.P.values()].filter((q) => q.s && !(q.s[8] & HILANG)).map((q) => [q.id, Math.round(q.s[0]), Math.round(q.s[2])])])); } this.sapu(t);
+  }
+
+  // ---------- kerusakan ----------
+  petak(v, k) {
+    const n = v + '/' + k; let e = this.R.get(n); if (e) { this.R.delete(n); this.R.set(n, e); return e; } e = new Map(); const s = this.o.simpan?.baca(n); if (s) { const L = JSON.parse(s); for (let i = 0; i < L.length; i += 4) e.set(L[i] * 65536 + L[i + 1], [L[i + 2], L[i + 3]]); } this.R.set(n, e);
+    if (this.R.size > ATUR.cache) for (const q of this.R.keys()) { if (this.R.size <= ATUR.cache * .8) break; if (!this.ubah.has(q)) this.R.delete(q); } return e;
+  }
+  larik(e) { const L = []; for (const [n, [a, c]] of e) L.push(Math.floor(n / 65536), n % 65536, a, c); return L; }
+  roboh(soket, p, k, L, t) {
+    if (typeof k !== 'string' || !PETAK.test(k) || !Array.isArray(L) || L.length % 4) return; this.cekHari(t); p.isi = Math.min(1600, p.isi + (t - p.ti) / 1000 * 160); p.ti = t; const n = p.v + '/' + k, e = this.petak(p.v, k), B = []; if (!e.size && !this.ubah.has(n)) { if (this.n >= ATUR.petak) return; this.n++; }
+    for (let i = 0; i < L.length && p.isi >= 1; i += 4) { const [j, q, a, c] = L.slice(i, i + 4); if (!bulat(j, 0, 2) || !bulat(q, 0, 65535) || e.size >= ATUR.isiPetak) continue; p.isi--; const id = j * 65536 + q; if (e.has(id)) continue; const v = [angka(a, -7, 7, 10), c === 2 ? 2 : 1]; e.set(id, v); B.push(j, q, ...v); }
+    if (!B.length) return; this.ubah.add(n); const teks = JSON.stringify(['r', k, B]); for (const [s, q] of this.P) if (s !== soket && q.v === p.v) s.kirim(teks); if (!this.tSimpan) { this.tSimpan = 1; this.o.nanti(() => { this.tSimpan = 0; this.simpan(); }, ATUR.jedaSimpan); }
+  }
+  simpan() { for (const n of this.ubah) { const e = this.R.get(n); if (e) this.o.simpan?.tulis(n, JSON.stringify(this.larik(e))); } this.ubah.clear(); }
+  /** dipanggil alarm tengah malam, dan diperiksa lagi setiap ada yang masuk atau meminta petak */
+  cekHari(t = this.o.kini()) { const h = hariIni(t), S = this.o.simpan; this.hari ??= S?.hari() || null; if (this.hari === h) return false; const lama = this.hari; this.hari = h; S?.kosongkan(); S?.setHari(h); this.R.clear(); this.ubah.clear(); this.n = 0; if (lama) this.semua(JSON.stringify(['pulih', h, tengahMalam(t) - t])); return true; }
+}
