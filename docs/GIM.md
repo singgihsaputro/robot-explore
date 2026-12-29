@@ -84,6 +84,42 @@ Hanya ada di dunia bersama. Angkanya di `NYAWA` (`src/nyawa.js`), dipakai pemain
 | Kebal | 5 detik setelah masuk atau muncul lagi (badan bersinar biru), habis bila ikut menyerang. Yang membuka menu lebih dari 4 detik dan yang di angkasa juga tidak bisa dilukai |
 | Bundas | Mulai tampak di bawah 90. Robot: baret, gosong, berasap, lalu membara dan tersengat listrik. Orang: kotor dan lecet, tanpa darah |
 
+### Kiriman langit
+
+Hanya ada di dunia bersama. Angkanya di `KIRIMAN` dan `LANGIT` (`src/kiriman.js`).
+
+| Hal | Aturan |
+| --- | --- |
+| Jadwal | Tiap 10 menit tepat (menit 00, 10, 20, dan seterusnya). Kapal terlihat 26 detik sebelumnya, kapsul bisa diambil 9 detik sesudahnya |
+| Tempat | 20 tempat di `TITIK`, tidak berulang dalam 20 kiriman, minimal 6 m dari jalan raya |
+| Isi | Dua kapsul: jingga untuk robot (juga WALUKU), biru untuk orang (Manusia, GUNTUR, LINTANG) |
+| Bertahan | 1 jam, atau sampai diambil. Yang pertama menyentuh yang dapat |
+| Memakai | Robot dan pahlawan: melayang di bahu, tombol tembak kanan. Manusia: dipegang, klik kiri; `Z` berganti senjata |
+| Habis | Setelah pelurunya habis, atau saat tumbang. Mengambil kapsul baru mengganti yang lama |
+
+| Robot | Peluru | Luka | Orang | Peluru | Luka |
+| --- | --- | --- | --- | --- | --- |
+| Meriam Surya | 14 | 22 | Karabin Plasma | 60 | 7 |
+| Sarang Tawon | 9 × 6 rudal | 7 tiap rudal | Busur Kilat | 26 | 13, melompat ke 2 orang |
+| Sinar Pembelah | 8 | 6 tiap 0,13 detik | Peluncur Kunang | 14 × 3 | 9 tiap butir |
+| Badai Kilat | 14 | 19, melompat ke 3 pemain | Senapan Tembus | 12 | 32 |
+| Panggil Meteor | 5 | 36 | Pelontar Nova | 9 | 28 |
+
+Luka tetap dibatasi aturan nyawa di atas.
+
+### Kunci bidikan
+
+Hanya ada di dunia bersama. Angkanya di `PANDANG` (`src/kunci.js`).
+
+| Hal | Aturan |
+| --- | --- |
+| Mengunci | `Y` atau tombol Kunci: pemain yang terlihat dan paling dekat ke tengah bidikan. Bisa juga menyentuh namanya di atas kepala, di jajaran nama, atau di daftar pemain (`O`) |
+| Berpindah | `Tab` ke kanan, `Shift` dan `Tab` ke kiri; atau sentakan mouse, atau usapan cepat ke samping |
+| Jarak pandang | 1.100 m antar robot; 380 m bila salah satunya sebesar orang |
+| Terlihat | Garis dari mata ke badan tidak terhalang gedung, rumah, atau tanah. Pohon tidak menghalangi |
+| Yang ikut | Kamera, garis bidik, dan peluru biasa (membelok selama 2,5 detik). Tembakan tetap bisa terhalang gedung |
+| Lepas sendiri | Sasaran tumbang, keluar, terlalu jauh, atau terhalang lebih dari 2,5 detik; juga saat naik kendaraan, ke angkasa, atau tumbang sendiri |
+
 ## Senjata warga
 
 Manusia biasa (dan pahlawan yang sedang menjadi warga) bisa memegang empat senjata. `Z` menggilir senapan, laser, basoka, pedang, lalu tangan kosong. Semua bentuknya rancangan sendiri tanpa merek.

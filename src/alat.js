@@ -6,27 +6,27 @@ import { Bag } from './rakit.js';
 import { kotak } from './ubah.js';
 const V3 = THREE.Vector3, V2 = THREE.Vector2, M4 = THREE.Matrix4, PI = Math.PI;
 /** kode bahan. Angka kedua tiap titik: 0 bersudut (tepinya aus), 1 bulat dan memanas saat dipakai, 2 bulat */
-const POLIMER = 0, BAJA = 1, TERANG = 2, ZAITUN = 3, PASIR = 4, KARET = 5, NYALA = 6, LENSA = 7, KUNINGAN = 8, LILIT = 9, KERAMIK = 10, BILAH = 11, TEMBAGA = 12, KUNING = 13, ORANYE = 14, LUBANG = 15;
+export const POLIMER = 0, BAJA = 1, TERANG = 2, ZAITUN = 3, PASIR = 4, KARET = 5, NYALA = 6, LENSA = 7, KUNINGAN = 8, LILIT = 9, KERAMIK = 10, BILAH = 11, TEMBAGA = 12, KUNING = 13, ORANYE = 14, LUBANG = 15;
 const PUTAR = new M4().set(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
 /** siluet samping P = [[z, y], ...] setebal w di x, bertepi miring b */
-function sisi(B, m, P, w, b = .004, x = 0, lubang) {
+export function sisi(B, m, P, w, b = .004, x = 0, lubang) {
   const S = new THREE.Shape(P.map((q) => new V2(...q))); for (const L of lubang || []) S.holes.push(new THREE.Path(L.map((q) => new V2(...q))));
   const g = new THREE.ExtrudeGeometry(S, { depth: Math.max(.0005, w - b * 2), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, steps: 1, curveSegments: 6 });
   return B.add(g, m, new M4().makeTranslation(x + w / 2 - b, 0, 0).multiply(PUTAR));
 }
-const balok = (B, m, c, s, ex = 0) => B.add(new THREE.BoxGeometry(...s), m, new M4().makeTranslation(...c), ex);
+export const balok = (B, m, c, s, ex = 0) => B.add(new THREE.BoxGeometry(...s), m, new M4().makeTranslation(...c), ex);
 /** kepala baut kecil menghadap d */
 const baut = (B, c, d, r) => B.prof(TERANG, c, d, [[-.001, r * 1.25], [r * .15, r * 1.2], [r * .16, r], [r * .5, r * .88], [r * .5, 0]], 6, 1, 0);
-const tabung = (B, m, z0, z1, y, r, r1 = r, n = 18, ex = 2, x = 0) => B.cyl(m, [x, y, z0], [x, y, z1], r, r1, n, .002, 1, ex);
+export const tabung = (B, m, z0, z1, y, r, r1 = r, n = 18, ex = 2, x = 0) => B.cyl(m, [x, y, z0], [x, y, z1], r, r1, n, .002, 1, ex);
 /** rel bergigi untuk pembidik */
 function rel(B, z0, z1, y, x = 0) { balok(B, BAJA, [x, y, (z0 + z1) / 2], [.013, .006, z1 - z0]); for (let z = z0 + .005; z < z1; z += .0105) balok(B, BAJA, [x, y + .0052, z], [.021, .005, .0056]); }
 /** pegangan pistol, picu, dan pelindungnya */
-function gagang(B, m) {
+export function gagang(B, m) {
   sisi(B, m, [[.024, -.004], [-.030, -.004], [-.044, -.052], [-.062, -.108], [-.055, -.121], [-.020, -.118], [-.010, -.070], [.004, -.040]], .031, .009);
   for (const s of [1, -1]) sisi(B, KARET, [[.004, -.022], [-.030, -.022], [-.052, -.104], [-.024, -.106], [-.012, -.060]], .004, .0015, s * .0158);
   B.hose(BAJA, [[0, -.008, .082], [0, -.036, .080], [0, -.049, .060], [0, -.050, .030], [0, -.046, .008]], .0032, 18, 6); B.hose(TERANG, [[0, -.006, .040], [0, -.020, .043], [0, -.034, .038]], .0032, 8, 6);
 }
-function pembidik(B, y, z) {
+export function pembidik(B, y, z) {
   B.prof(BAJA, [0, y, z], [0, 0, 1], [[0, .015], [0, .020], [.028, .021], [.031, .0155], [.088, .0155], [.094, .023], [.138, .024], [.138, .019], [.122, .018]], 22, 1, 2);
   B.prof(LENSA, [0, y, z + .124], [0, 0, 1], [[0, .0185], [.003, .012], [.0045, 0]], 22, 1, 2); B.prof(LENSA, [0, y, z + .004], [0, 0, -1], [[0, .0145], [.001, .009], [.002, 0]], 18, 1, 2);
   B.cyl(BAJA, [0, y + .012, z + .060], [0, y + .031, z + .060], .0095, .0095, 12, .002, 1, 2); B.cyl(BAJA, [-.012, y, z + .060], [-.031, y, z + .060], .0095, .0095, 12, .002, 1, 2);
@@ -128,6 +128,8 @@ export function bahanAlat() {
   m.u = u; return m;
 }
 const BENTUK = { senapan, laser, basoka, pedang, roket, granat, selongsong }, jala = {};
+/** menambah bentuk dan ukuran alat dari modul lain (pusaka.js) */
+export function daftarAlat(B, U) { Object.assign(BENTUK, B); Object.assign(UKUR, U); }
 /** jala satu alat; dibuat sekali saat pertama dibutuhkan */
 export function jalaAlat(k) { if (!jala[k]) { const B = new Bag([0, 0, 0], 1, { bolt: TERANG, edge: BAJA, dark: LUBANG }); BENTUK[k](B); jala[k] = B.geo(); } return jala[k]; }
 /** titik penting di ruang alat: mulut laras, popor, pegangan tangan kiri, dan lubang buang selongsong */

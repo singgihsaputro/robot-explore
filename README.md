@@ -38,6 +38,9 @@ Pilih **Dunia bersama** di layar awal (atau tekan `O` saat bermain), tulis nama 
 - Pemain bisa saling serang. Semua jurus dan senjata berlaku, dan tiap orang punya bar nyawa (di kiri bawah layarmu, dan di bawah nama pemain lain).
 - Yang kena tersentak dan memercik. Makin sedikit nyawanya, makin bundas badannya: robot penuh baret, gosong, lalu berasap; orang jadi kotor dan lecet. Tidak ada darah.
 - Nyawa pulih sendiri setelah 8 detik tidak kena serangan. Kalau habis, kamu tumbang lalu muncul lagi dengan nyawa penuh di tempat ikonik acak, misalnya Bundaran HI, Monas, atau GBK, dan kebal selama 5 detik.
+- **Kiriman senjata tiap 10 menit.** Kapal Caping, UFO berbentuk caping raksasa, datang ke satu tempat ikonik dan menurunkan dua kapsul: satu untuk robot, satu untuk orang. Tiang cahayanya terlihat dari jauh dan letaknya ada di peta. Siapa cepat dia dapat; yang tidak diambil hilang setelah 1 jam.
+- **Kunci bidikan.** Tekan `Y` (atau tombol Kunci di HP) untuk mengunci pemain yang terlihat; kamera dan tembakanmu mengikutinya. `Tab` atau usapan ke samping berpindah ke pemain lain, `Y` lagi melepas.
+- Ada 10 senjata kiriman. Robot: Meriam Surya, Sarang Tawon, Sinar Pembelah, Badai Kilat, Panggil Meteor. Orang: Karabin Plasma, Busur Kilat, Peluncur Kunang, Senapan Tembus, Pelontar Nova. Pelurunya terbatas, dan senjatanya hilang kalau kamu tumbang.
 - Lalu lintas, warga, jam, dan cuaca tetap milik layar masing-masing.
 
 ## Senjata

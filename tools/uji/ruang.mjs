@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { Ruang, namaBersih, hariIni, tengahMalam, ATUR } from '../../worker/ruang.js';
 import { NYAWA } from '../../src/nyawa.js';
+import { KIRIMAN, TITIK, LANGIT, kiriman, nomorAktif } from '../../src/kiriman.js';
 let t = Date.UTC(2026, 11, 28, 10, 0, 0); const antre = [], isi = new Map(); let hari = null;
 const simpan = { baca: (k) => isi.get(k), tulis: (k, v) => isi.set(k, v), kosongkan: () => isi.clear(), hari: () => hari, setHari: (h) => { hari = h; } };
 const buat = () => new Ruang({ kini: () => t, nanti: (f, ms) => antre.push([t + ms, f]), simpan });
@@ -44,8 +45,16 @@ R.cekHari(); for (const s of [a, b, c]) s.kosong(); t = tengahMalam(t) + 5; asse
   maju(NYAWA.kebal); k(u, 'k', [[2, 30, 0, 0, 0]]); const W2 = buat(); W2.sambungLagi(v, JSON.parse(JSON.stringify(v.d))); assert.equal(W2.info([...W2.P.values()][0])[5][0], 70, 'nyawa tetap diingat saat server dibangunkan lagi');
   for (let i = 0; i < 12 && hp() > 0; i++) { maju(1000); k(u, 'k', [[2, 40, 0, 0, 0]]); } m = v.ambil('h').length; maju(NYAWA.lupa + 100); k(v, ...g(5, 0)); assert.equal(v.ambil('h').length, m + 1, 'yang lupa memberi kabar dibangunkan server');
 }
+// kiriman senjata: jadwal sama untuk semua, siapa cepat dia dapat, dan kapsul yang salah atau jauh ditolak
+{
+  const A = []; let ambilan = []; const S2 = { ...simpan, ambil: () => ambilan, setAmbil: (L) => { ambilan = JSON.parse(JSON.stringify(L)); } }, W = new Ruang({ kini: () => t, nanti: () => { }, segar: () => t, simpan: S2 }), k = (x, ...m) => W.terima(x, JSON.stringify(m), x.ip), baru = (nama, tipe) => { const x = soket(); x.ip = nama; k(x, 'masuk', 'v1', nama, tipe, null, {}); return x; };
+  assert.equal(new Set([...Array(TITIK.length)].map((_, i) => kiriman(2979000 + i).nama)).size, TITIK.length, 'tempat tidak berulang dalam satu putaran'); const isi = new Set(); for (let i = 0; i < 400; i++) for (const j of [0, 1]) { const w = kiriman(2979000 + i).isi[j]; assert.equal(LANGIT[w].untuk, j); isi.add(w); } assert.equal(isi.size, Object.keys(LANGIT).length, 'semua senjata pernah dikirim');
+  t = Math.ceil(t / KIRIMAN.tiap) * KIRIMAN.tiap + 1000; const n = t / KIRIMAN.tiap | 0, K = kiriman(n), [[x, z], [a, b]] = K.p, r = baru('Robi', 'macan'), o = baru('Ola', 'orang'), u = baru('Udin', 'gatot'); for (const s of [r, u]) k(s, ...g(x + 5, z)); k(o, ...g(a, b)); assert.equal(nomorAktif(t).length, 6); assert.equal(r.ambil('halo')[0][8], t, 'jam server dikirim');
+  k(r, 'd', n, 0); assert.equal(r.ambil('d').length, 0, 'masih melayang turun'); t += KIRIMAN.turun; for (const m of [['d', n, 1], ['d', n + 1, 0], ['d', n - 7, 0], ['d', 'x', 0], ['d', n, 5], ['d', n - 1, 0]]) k(r, ...m); assert.equal(r.ambil('d').length, 0, 'salah ukuran, belum datang, kedaluwarsa, atau jauh'); k(r, 'd', n, 0); assert.deepEqual(u.ambil('d'), [['d', n, 0, 1]]); k(u, 'd', n, 0); assert.deepEqual(u.ambil('d').at(-1), ['d', n, 0, 1]); assert.equal(o.ambil('d').length, 1, 'yang kalah cepat hanya memberi tahu dirinya'); k(o, 'd', n, 1); assert.deepEqual(r.ambil('d').at(-1), ['d', n, 1, 2]);
+  assert.deepEqual(baru('Baru', 'macan').ambil('halo')[0][7].sort(), [n + '|0', n + '|1']); assert.equal(new Ruang({ kini: () => t, simpan: S2 }).A.size, 2, 'diingat saat server dibangunkan lagi'); k(r, 'w', 'surya'); assert.deepEqual(o.ambil('w').at(-1), ['w', 1, 'surya']); k(r, 'w', '<b>'); assert.deepEqual(o.ambil('w').at(-1), ['w', 1, 0]); k(r, 's', 'surya', x, 9, z, x + 1e9, 5, 'a'); assert.deepEqual(o.ambil('s').at(-1), ['s', 1, 'surya', x, 9, z, 9e4, 5, 0]); k(r, 's', 'bom', 0, 0, 0, 0, 0, 0); assert.equal(o.ambil('s').length, 1); t += KIRIMAN.umur; k(u, ...g(...kiriman(n + 5).p[0])); k(u, 'd', n + 5, 0); assert.deepEqual([...W.A.keys()], [n + 5 + '|0'], 'yang kedaluwarsa dibuang'); assert.ok(A);
+}
 // sambungan mati disapu, dunia penuh menolak, satu alamat dibatasi, pembanjir diputus
 kirim(a, ...g(0, 0)); t += ATUR.senyap + 30000; kirim(a, ...g(1, 0)); maju(300); assert.equal(R.jumlah, 1); assert.equal(b.tutupan, 'senyap');
 for (let i = 0; i < ATUR.perIp + 3; i++) masuk('S' + i, 'v1', 'sekolah'); assert.equal(R.jumlah, 1 + ATUR.perIp); for (let i = 0; i < 90; i++) masuk('P' + i); assert.equal(R.jumlah, ATUR.maks); assert.equal(masuk('Telat').ambil('tolak')[0][1], 'penuh');
 for (let i = 0; i < 700; i++) kirim(a, ...g(i, 0)); assert.equal(a.tutupan, 'banjir');
-console.log('LULUS dunia bersama: nama, jarak pandang, kerusakan bersama, jatah, nyawa, bangun tidur, dan pemulihan tengah malam WIB');
+console.log('LULUS dunia bersama: nama, jarak pandang, kerusakan bersama, jatah, nyawa, kiriman senjata, bangun tidur, dan pemulihan tengah malam WIB');

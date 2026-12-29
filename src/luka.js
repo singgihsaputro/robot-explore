@@ -81,7 +81,7 @@ export class Luka {
 
   // ---------- tumbang dan muncul lagi ----------
   tumbang(o) {
-    const G = this.G, P = G.P; if (P.stir) G.ambil.lepas(); P.pay = null; P.q = null; P.beamT = 0; bersihJurus(P); P.m.act = null; if (P.kend && P.kend !== 'kapal') batal(P, P.m); if (P.mode === 'fly' && P.kend !== 'kapal') { P.mode = 'air'; P.airT = 1; } this.L.clear(); this.lay = 1; this.jatuh = 0; this.hancur(P.pos, P.type, 0);
+    const G = this.G, P = G.P; G.langit.tumbang(); if (P.stir) G.ambil.lepas(); P.pay = null; P.q = null; P.beamT = 0; bersihJurus(P); P.m.act = null; if (P.kend && P.kend !== 'kapal') batal(P, P.m); if (P.mode === 'fly' && P.kend !== 'kapal') { P.mode = 'air'; P.airT = 1; } this.L.clear(); this.lay = 1; this.jatuh = 0; this.hancur(P.pos, P.type, 0);
     G.ui.toast(o ? `Kamu tumbang oleh ${o.nama}` : 'Kamu tumbang', 'Sebentar lagi muncul di tempat lain', 1); navigator.vibrate?.(180);
   }
   /** badan rebah: robot berkaki empat dan kapal ke samping, yang lain telentang. t = detik sejak tumbang */

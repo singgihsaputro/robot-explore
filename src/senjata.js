@@ -5,6 +5,7 @@ import { U, clamp, damp, sstep, angd, rnd, lerp } from './shared.js';
 import { RAGAM } from './ragam.js';
 import { jalaAlat, bahanAlat, UKUR } from './alat.js';
 import { genggam, kepalan } from './tubuh.js';
+import { LANGIT } from './kiriman.js';
 import { Bekas, PELURU, KACA, JELAGA, SAYAT, LELEH } from './bekas.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, E3 = THREE.Euler, PI = Math.PI;
 const [DEBU, API, BUNGA, , , ASAP, KILAT, UAP] = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -21,6 +22,8 @@ const DATA = {
   basoka: { bahu: [-.176, 1.462, -.010], serong: .32, zum: .34, fov: 48, laju: 2.4, tunduk: .04, miring: -.05, turun: [null, putar(-.46, .05, 0)], lari: [null, putar(-.30, .05, 0)], jeda: .3, isi: 1, muat: 1.75 },
   pedang: { bilah: 1, zum: .12, fov: 54, laju: 4.2 },
 };
+// senjata kiriman langit memakai sikap yang sama: dipegang seperti laser, atau dipanggul seperti basoka
+for (const [k, w] of Object.entries(LANGIT)) if (w.untuk) { NAMA[k] = w.nama; DATA[k] = { ...DATA[k === 'kunang' ? 'basoka' : 'laser'], langit: 1, pundak: k === 'kunang', jeda: w.jeda, muat: 1, isi: 1 }; }
 
 // ---------- tangan ----------
 const bX = new V3(), bM = new M4(), bI = new Q4(), bW = new V3(), bT = new V3();
@@ -58,12 +61,14 @@ export class Persenjataan {
     const b = this.benda = new THREE.Object3D(); this.mat = bahanAlat(); this.jl = {}; b.visible = false; this.gp = new V3(); this.gq = new Q4(); this.F = [...SIAGA]; this.roket = []; this.granat = []; this.asap = []; this.kn = new Set();
   }
   get D() { return DATA[this.kini]; }
+  /** urutan tombol Z, termasuk senjata langit yang sedang dimiliki */
+  get pilihan() { return this.milik ? [...TANGAN, this.milik] : TANGAN; }
   /** senjata sedang di tangan dan bisa dipakai */
   get pegang() { const P = this.P; return !!this.kini && P.manusia && !P.sakti && !P.m.ub && !P.stir && !P.pay && P.mode !== 'swim' && !(P.mode === 'air' && P.vel.y < -15) && !this.G.ang?.on; }
   get bekas() { return this.bk ||= new Bekas(this.env); }
   get kilas() { return this.kl ||= new Kilas(this.env); }
   /** teks di pojok kiri bawah */
-  get ket() { const k = this.kini; return k === 'senapan' ? this.mt > 0 ? 'Mengisi peluru' : `Senapan, ${this.pl} peluru` : k === 'laser' ? this.panas ? 'Laser terlalu panas' : `Laser, panas ${Math.round(this.pn * 100)}%` : k === 'basoka' ? this.mt > 0 ? 'Memasang roket' : 'Basoka, siap' : 'Pedang'; }
+  get ket() { const k = this.kini; return k === 'senapan' ? this.mt > 0 ? 'Mengisi peluru' : `Senapan, ${this.pl} peluru` : k === 'laser' ? this.panas ? 'Laser terlalu panas' : `Laser, panas ${Math.round(this.pn * 100)}%` : k === 'basoka' ? this.mt > 0 ? 'Memasang roket' : 'Basoka, siap' : this.D?.langit ? 'Senjata langit' : 'Pedang'; }
 
   /** sisa jeda tombol Q dan E (0 = siap) */
   sisa(k) { const c = this.P.cd, b = this.kini; return clamp(k === 'q' ? (c.q || 0) / (b === 'pedang' ? 2.2 : 3) : b === 'laser' ? (c.e || 0) / 6 : b === 'pedang' ? (c.e || 0) / 4 : this.mt / this.D.muat, 0, 1); }
@@ -74,7 +79,7 @@ export class Persenjataan {
 
   /** ganti senjata; tanpa nama = berikutnya, arah -1 = sebelumnya */
   ganti(k, arah = 1) {
-    if (k === undefined) k = TANGAN[(TANGAN.indexOf(this.kini) + arah + TANGAN.length) % TANGAN.length]; if (!(k in NAMA)) return; if (k && this.titip !== undefined) { this.G.once('titip', 3, () => this.G.ui.toast('Senjata disimpan selama konser', 'Dikembalikan saat kamu keluar dari area stadion')); return; } const lama = this.kini; this.kini = k; this.lepasBidik = 0; this.mt = this.gt = this.cd = 0; this.srg = null; this.sinarT = 0; this.ab = 0; this.an = 0; this.sg = 0; if (k === 'basoka' && this.kosong) this.mt = DATA.basoka.muat * .6;
+    const T = this.pilihan; if (k === undefined) k = T[(T.indexOf(this.kini) + arah + T.length) % T.length]; if (!T.includes(k)) return; if (k && this.titip !== undefined) { this.G.once('titip', 3, () => this.G.ui.toast('Senjata disimpan selama konser', 'Dikembalikan saat kamu keluar dari area stadion')); return; } const lama = this.kini; this.kini = k; this.lepasBidik = 0; this.mt = this.gt = this.cd = 0; this.srg = null; this.sinarT = 0; this.ab = 0; this.an = 0; this.sg = 0; if (k === 'basoka' && this.kosong) this.mt = DATA.basoka.muat * .6;
     if (k !== lama) this.sfx.play(k === 'pedang' ? 'hunus' : k ? 'magasin' : 'kain', 0, k ? .8 : .5); if (k) this.P.filmT = this.P.waveT = 0; this.G.ui?.senjata(k); this.G.ui?.char();
   }
   jala(k) { let m = this.jl[k]; if (!m) { m = this.jl[k] = new THREE.Mesh(jalaAlat(k), this.mat); m.castShadow = m.receiveShadow = true; this.benda.add(m); } return m; }
@@ -82,7 +87,7 @@ export class Persenjataan {
   tombol(k) {
     if (k === 'z') { this.ganti(undefined, this.P.key.shift ? -1 : 1); return true; } if (!this.pegang) return false; const b = this.kini === 'pedang';
     if (k === 'q') { b ? this.jurus('putar') : this.lemparGranat(); return true; }
-    if (k === 'e') { if (b) this.jurus('belah'); else if (this.kini === 'senapan') this.isiUlang(); else if (this.kini === 'laser') this.sinarPenuh(); else this.luncur(1); return true; }
+    if (k === 'e') { if (b) this.jurus('belah'); else if (this.kini === 'senapan') this.isiUlang(); else if (this.kini === 'laser') this.sinarPenuh(); else if (!this.D.langit) this.luncur(1); return true; }
     if (k === 'rmb') { if (b) this.jurus('tusuk'); else this.lepasBidik ^= 1; return true; } if (k === 'k') { if (b) this.jurus('tusuk'); return true; } if (k === 'j') return true; return false;
   }
 
@@ -144,7 +149,7 @@ export class Persenjataan {
   /** kepala menghadap arah q di ruang badan, k kadar; tunduk = leher maju ke popor */
   kepala(R, q, k, tunduk, geser) { const g = new Q4().copy(R.g[2]).slerp(q, .5).multiply(putar(tunduk, 0, geser)); R.q[3].slerp(bI.copy(R.g[2]).invert().multiply(g), k); R.hitung(3, 4); R.q[4].slerp(bI.copy(R.g[3]).invert().multiply(q), k); R.hitung(4, 5); }
   poseSenapan(R, o, dt, D) {
-    const u = UKUR[this.kini], bz = this.kini === 'basoka', e = halus(this.an), yl = this.yl, pa = this.pa, tw = clamp(yl - D.serong, -1.3, 1.3) * e, am = halus(clamp(this.ab, 0, 1)); R.put(1, 0, tw * .45); R.put(2, -pa * .26 * e, tw * .55); R.hitung(1, 13);
+    const u = UKUR[this.kini], bz = this.kini === 'basoka' || !!D.pundak, e = halus(this.an), yl = this.yl, pa = this.pa, tw = clamp(yl - D.serong, -1.3, 1.3) * e, am = halus(clamp(this.ab, 0, 1)); R.put(1, 0, tw * .45); R.put(2, -pa * .26 * e, tw * .55); R.hitung(1, 13);
     this.kepala(R, putar(-pa * .86, yl, D.miring), e, D.tunduk * e, D.miring * .6);
     // letak alat: santai mengikuti dada, membidik mengikuti bidikan
     const Qa = putar(-pa, yl), ql = D.turun[1].clone().slerp(D.lari[1], this.lr), Qc = R.g[2].clone().multiply(ql), Ps = R.titik(2, ...D.bahu), pp = new V3(...u.popor), Ga = Ps.clone().sub(pp.clone().applyQuaternion(Qa)), g0 = D.turun[0], g1 = D.lari[0], Gc = g0 ? R.titik(2, lerp(g0[0], g1[0], this.lr), lerp(g0[1], g1[1], this.lr), lerp(g0[2], g1[2], this.lr)) : Ps.clone().sub(pp.clone().applyQuaternion(Qc));
@@ -178,7 +183,7 @@ export class Persenjataan {
     if (this.mt > 0) { const D = this.D, a = 1 - this.mt / D.muat; this.mt -= dt; const b = 1 - this.mt / D.muat; for (const [w, n] of k === 'basoka' ? [[.30, 'kain'], [.60, 'magasin'], [.74, 'kunci']] : [[.18, 'magasin'], [.72, 'magasin'], [.86, 'kunci']]) if (a < w && b >= w) this.sfx.play(n, 0, .8); if (this.mt <= 0) { this.mt = 0; this.kosong = 0; if (k === 'senapan') this.pl = D.isi; } }
     if (this.gt > 0) { const a = this.gt; this.gt -= dt; if (a > .335 && this.gt <= .335) this.lepasGranat(); }
     if (k === 'senapan') { if (this.tekan && siap && this.cd <= 0) { if (this.pl > 0) this.letus(); else this.isiUlang(); } if (this.pl <= 0 && !this.mt && this.cd < -.12) this.isiUlang(); }
-    else if (k === 'laser') this.sorot(dt, siap); else if (this.tekan && siap && this.cd <= 0) this.luncur(0);
+    else if (k === 'laser') this.sorot(dt, siap); else if (this.D.langit) { this.mat.u.uNyala.value.setRGB(...LANGIT[k].w).multiplyScalar(1.9); if (this.tekan && siap && this.cd <= 0) { this.cd = this.D.jeda; const M = this.titik(UKUR[k].mulut), h = this.bidikan(this.bidik ? .0012 : .005, M, 700); this.hentak(k === 'karabin' ? .7 : 1.5, k === 'karabin' ? .004 : .016); this.gentar(M, 42); this.G.langit.tembakTangan(M, h.p.clone()); } } else if (this.tekan && siap && this.cd <= 0) this.luncur(0);
   }
   isiUlang() { if (this.mt > 0 || this.pl >= DATA.senapan.isi) return; this.mt = DATA.senapan.muat; this.lepasBidik = 0; }
   hentak(k, putaran) { this.tl = Math.min(1.6, this.tl + k); const c = this.P.cam, q = this.bidik ? .62 : 1; c.pitch = clamp(c.pitch - putaran * q, -1.25, 1.35); c.yaw += rnd(-.45, .45) * putaran * q; }
@@ -206,7 +211,7 @@ export class Persenjataan {
   // ---------- laser ----------
   sorot(dt, siap) {
     const P = this.P, fx = this.fx; if (this.sinarT > 0) this.sinarT -= dt; const penuh = this.sinarT > 0 && this.sinarT < .95, on = siap && !this.panas && (this.tekan || penuh); this.pn = clamp(this.pn + dt * (on ? penuh ? .1 : .21 : -.34), 0, 1); if (this.pn >= 1) { this.panas = 1; this.sfx.play('uap'); } if (this.panas && this.pn < .32) this.panas = 0; this.mat.u.uPanas.value = damp(this.mat.u.uPanas.value, on ? Math.max(.35, this.pn) : this.pn * .8, 6, dt); if (this.panas && Math.random() < dt * 14) { const q = this.titik([rnd(-.02, .02), .09, rnd(.35, .5)]); fx.add(UAP, q.x, q.y, q.z, 0, .8, 0, .9, .03, .3, .9, .9, .92, .3); }
-    if (!on) { this.garis(null); return; } const M = this.titik(UKUR.laser.mulut), h = this.bidikan(0, M, 700), k = penuh ? 1 : 0; this.garis(M, h.p, h.t, k); this.hentak(dt * (penuh ? 3 : 1.4), dt * (penuh ? .05 : .010)); if ((this.lt = (this.lt || 0) - dt) < 0) { this.lt = .09; this.sfx.play('laras', 0, k ? 1.5 : 1); } this.env.boom(M, .0005, [.25, .8, 1]); this.gentar(M, 30); if (!h.j) return;
+    this.mat.u.uNyala.value.setRGB(.10, 1.5, 2.1); if (!on) { this.garis(null); return; } const M = this.titik(UKUR.laser.mulut), h = this.bidikan(0, M, 700), k = penuh ? 1 : 0; this.garis(M, h.p, h.t, k); this.hentak(dt * (penuh ? 3 : 1.4), dt * (penuh ? .05 : .010)); if ((this.lt = (this.lt || 0) - dt) < 0) { this.lt = .09; this.sfx.play('laras', 0, k ? 1.5 : 1); } this.env.boom(M, .0005, [.25, .8, 1]); this.gentar(M, 30); if (!h.j) return;
     const { p, n, j } = h; this.env.boom(h.p.clone().addScaledVector(h.n, .8), .0007 + k * .003, [1, .55, .25]); if ((this.st = (this.st || 0) - dt) > 0) return; this.st = .06; const dk = this.env.cam.position.distanceTo(p);
     if (j === 2) { fx.uap(p, 1, 2 + k * 5); return; } fx.add(KILAT, p.x + n.x * .05, p.y + n.y * .05, p.z + n.z * .05, 0, 0, 0, .09, .22 + k, .5 + k * 2, .55, .85, 1, .9); this.bunga(p, n, 2 + k * 6, [1, .62, .28]); fx.add(ASAP, p.x, p.y, p.z, n.x * .8, .9, n.z * .8, rnd(.8, 1.8), .08 + k * .4, .6 + k * 1.6, .22, .21, .2, .45);
     if (j === 8) this.G.luka.serang(h.o, k ? 2.6 : .95, p); else if (j === 7) this.lukaMobil(h.c, p, n, k ? 6 : .55); else { if (j !== 5 && j !== 6 && (!this.lp || this.lp.distanceTo(p) > .10 + k * .3)) { this.lp = p.clone(); this.bekas.tempel(p, n, LELEH, k ? rnd(1.2, 1.7) : rnd(.20, .30)); } if ((this.lh = (this.lh || 0) - .06) <= 0) { this.lh = k ? .06 : .18; if (j !== 1 || k) P.hit(p, k ? 2.6 : 1.15, k ? .55 : .24, h.d, { low: k ? 1 : 0 }); if (j === 4) fx.fire(p.x, p.y, p.z, .5 + k, .3); } } if (Math.random() < .2) this.sfx.play('crumble', dk, .25 + k * .5);

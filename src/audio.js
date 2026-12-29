@@ -21,6 +21,7 @@ export class Sfx {
   }
   bunyi(n, a) {
     if (n === 'step') { if (this.lim(n, .07)) return; this.tone(.28, 'sine', 78, 28, .75 * a); this.noise(.16, 'lowpass', 900, 120, .32 * a); this.noise(.07, 'bandpass', 2600, 1700, .06 * a, { q: 5, at: .02 }); }
+    else if (n === 'gong') { if (this.lim(n, 2)) return; for (const [f, k, d] of [[62, 1, 5.5], [93.6, .55, 4.4], [147, .40, 3.4], [221, .22, 2.4], [318, .12, 1.6]]) { this.tone(d, 'sine', f, f * .985, k * .8 * a, { a: .015 }); this.tone(d * .8, 'sine', f * 1.012, f, k * .4 * a, { a: .02 }); } this.noise(.25, 'lowpass', 900, 120, .5 * a, { rv: 1 }); }
     else if (n === 'servo') { if (this.lim(n, .12)) return; this.tone(.2, 'sawtooth', rnd(190, 260), rnd(320, 420), .025 * a); }
     else if (n === 'whoosh') this.noise(.32, 'bandpass', 420, 2400, .4 * a, { q: 1.2, a: .09 });
     else if (n === 'kain') { this.noise(.5, 'lowpass', 1100, 160, .8 * a, { a: .03 }); this.noise(.34, 'bandpass', 1700, 520, .4 * a, { q: .8, at: .09 }); this.tone(.2, 'sine', 90, 50, .3 * a, { at: .02 }); }

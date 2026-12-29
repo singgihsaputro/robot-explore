@@ -102,6 +102,9 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Zoom halaman (sengaja dimatikan) dan ketukan ganda di HP | `src/zoom.js`, `touch-action` di `src/style.css` |
 | Dunia bersama di sisi pemain: sambungan, badan orang lain, label nama, kerusakan bersama | `src/bersama.js`; layar masuk dan daftar pemain `ajak`, `ajakan`, `dunia` di `src/ui.js` |
 | Nyawa di dunia bersama: angka aturan, siapa yang kena, efek kena, badan bundas, tumbang, tempat muncul lagi | `src/nyawa.js` (`NYAWA`), `src/luka.js` (`Luka`, `MUNCUL`), `serang` di `worker/ruang.js`; gambar bundasnya `LUKA_C` di `src/shared.js` |
+| Kiriman senjata tiap 10 menit: jadwal, tempat mendarat, daftar senjata dan angkanya | `src/kiriman.js` (`KIRIMAN`, `TITIK`, `LANGIT`), dipakai juga server (`ambil` di `worker/ruang.js`) |
+| Kapal Caping, kapsul, senjata yang melayang, efek tembakannya | `src/langit.js` (`Langit`, `letus`); bentuk senjata dan alas kapsul `src/pusaka.js`; yang dipegang orang lewat `DATA` di `src/senjata.js` |
+| Kunci bidikan ke pemain lain: siapa yang terlihat, berpindah sasaran, kamera, penandanya | `src/kunci.js` (`Kunci`, `PANDANG`); garis bidiknya `aimRay` di `src/player.js`, peluru yang membelok `shoot` di `src/fx.js` |
 | Dunia bersama di sisi server: jatah, jarak pandang, bangunan roboh, pemulihan tengah malam | `worker/ruang.js` (aturan, `ATUR`), `worker/dunia.js` (Durable Object) |
 | Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan), halamannya `worker/dasbor.html` |
 | Analytics dunia bersama: siapa yang masuk, lamanya, penolakan, masa simpan nama | `worker/kunjungan.js` (`Kunjungan`, `SIMPAN_NAMA`), dipanggil dari `worker/ruang.js`; sebab gagal menyambung `selidik` dan `GAGAL` di `src/bersama.js`; nama masalahnya `MASALAH` di `worker/dasbor.html` |
@@ -128,6 +131,8 @@ Karakter baru juga harus masuk `TIPE` di `worker/ruang.js` (kalau tidak, pemain 
 **Mengubah dunia bersama.** Pesan baru ditambahkan di dua tempat: `terima` di `worker/ruang.js` dan `terima` di `src/bersama.js`. Jangan percaya isi pesan pemain: batasi panjang, angka, dan jumlahnya di server. Hal yang mengubah kota untuk semua orang (bencana, pulihkan) ditolak lewat `larang`. Uji: `node tools/uji/ruang.mjs` dan `node tools/uji/semua.js bersama nyawa`.
 
 **Jurus baru dan pemain lain.** Semua yang lewat `P.hit` otomatis melukai pemain lain. Peluru yang bergerak sendiri harus berhenti di badan mereka: periksa dengan `padat(P, q)` (`src/jurus.js`) atau `P.G?.luka?.di(x, y, z)`, bukan hanya `city.solid`. Garis bidik `city.ray` sudah berhenti sendiri.
+
+**Menambah senjata kiriman.** Satu baris di `LANGIT` (`src/kiriman.js`), satu fungsi bentuk dan titik `mulut` di `src/pusaka.js` (yang untuk orang juga `popor` dan `depan`), lalu ikonnya di `IKA`. `cara` memilih perilakunya di `letus` (`src/langit.js`): plasma, rudal, sinar, tembus, petir, meteor, atau nova. Tempat mendarat baru harus lapang: `node tools/uji/semua.js langit`.
 
 **Menambah senjata warga.** Bentuknya satu fungsi di `src/alat.js` (titik nol di pegangan, laras ke +z), daftarkan di `jalaAlat` dan isi `UKUR` (letak mulut laras, popor, pegangan tangan kiri). Lalu di `src/senjata.js`: nama di `TANGAN` dan `NAMA`, pose dan jeda di `DATA`, cara menembak di `tembak`. Label tombol ada di `AKSI` (`sj.<nama>`) pada `src/player.js`, ikon di `IKA` pada `src/ikon.js`, bantuan di tab Senjata pada `src/ui.js`. Senjata warga tidak pernah melukai warga kota (`gentar` membuat mereka lari); pemain lain di dunia bersama dilukai lewat `G.luka.serang` saat `sinar` mengembalikan j = 8 dan pelurunya tidak memanggil `city.blast`. Uji: `node tools/uji/semua.js senjata`.
 
