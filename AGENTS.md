@@ -103,7 +103,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Dunia bersama di sisi pemain: sambungan, badan orang lain, label nama, kerusakan bersama | `src/bersama.js`; layar masuk dan daftar pemain `ajak`, `ajakan`, `dunia` di `src/ui.js` |
 | Nyawa di dunia bersama: angka aturan, siapa yang kena, efek kena, badan bundas, tumbang, tempat muncul lagi | `src/nyawa.js` (`NYAWA`), `src/luka.js` (`Luka`, `MUNCUL`), `serang` di `worker/ruang.js`; gambar bundasnya `LUKA_C` di `src/shared.js` |
 | Dunia bersama di sisi server: jatah, jarak pandang, bangunan roboh, pemulihan tengah malam | `worker/ruang.js` (aturan, `ATUR`), `worker/dunia.js` (Durable Object) |
-| Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan) |
+| Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan), halamannya `worker/dasbor.html` |
+| Analytics dunia bersama: siapa yang masuk, lamanya, penolakan, masa simpan nama | `worker/kunjungan.js` (`Kunjungan`, `SIMPAN_NAMA`), dipanggil dari `worker/ruang.js`; sebab gagal menyambung `selidik` dan `GAGAL` di `src/bersama.js`; nama masalahnya `MASALAH` di `worker/dasbor.html` |
 
 ## Resep
 

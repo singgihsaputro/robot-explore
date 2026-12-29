@@ -48,6 +48,14 @@ footer{color:var(--dim);font-size:14.5px;margin-top:22px;max-width:72ch}
 #idaftar article {border-top:1px solid var(--line);padding:14px 0}
 #idaftar b {font-weight:600;color:var(--ak);margin-right:12px}
 #idaftar article p {margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--bone);font-size:16px}
+#dunia>div {min-width:0}
+#dunia header {display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:0}
+#donline {display:flex;align-items:center;gap:8px;font-weight:500}#donline i,#dstat i {flex:none;width:10px;height:10px;border-radius:50%;background:#6b736d}#donline.ada i,#dstat.aman i {background:var(--naik)}#dstat.awas i {background:var(--turun)}
+#dkpi {display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:14px 0 4px}#dkpi div {padding-right:14px}#dkpi div+div {border-left:1px solid var(--line);padding-left:16px}#dkpi span {display:block;color:var(--dim);font-size:14.5px}#dkpi b {display:block;font-size:26px;font-weight:600;line-height:1.2}
+#dtamu {max-height:460px;overflow:auto}#dtamu th {position:sticky;top:0;background:var(--card)}#dtamu td:first-child {font-weight:600}
+#dstat {display:flex;align-items:baseline;gap:9px;margin-top:8px}#dstat i {transform:translateY(-1px)}
+.ol {color:var(--naik)}
+@media(max-width:680px){#dkpi {grid-template-columns:repeat(2,1fr);gap:14px 0}#dkpi div:nth-child(odd) {border-left:0;padding-left:0}}
 #ipager {margin-top:10px}#ipager button:disabled {opacity:.45;cursor:default}
 </style>
 </head>
@@ -58,6 +66,12 @@ footer{color:var(--dim);font-size:14.5px;margin-top:22px;max-width:72ch}
 <div id="isi" class="muat">
   <section class="kpi" id="kpi" aria-label="Ringkasan"></section>
   <section class="c g"><div><h2 id="ht"></h2><div class="kol" id="kh" tabindex="0" role="img"></div><details><summary>Lihat sebagai tabel</summary><div class="gs" id="th"></div></details></div></section>
+  <section class="c g" id="dunia">
+    <div><header><h2>Dunia bersama</h2><span id="donline"><i></i><span></span></span></header>
+    <div id="dkpi"></div>
+    <h3>Siapa yang masuk</h3><div class="gs" id="dtamu" tabindex="0" aria-label="Riwayat pemain dunia bersama"></div><p class="ksg" id="dket"></p>
+    <h3>Masalah sambungan</h3><p id="dstat"><i></i><span></span></p><div class="gs" id="dgl"></div></div>
+  </section>
   <section class="c" id="ide">
     <header><h2>Masukan pemain</h2><span id="ijumlah"></span></header>
     <div id="idaftar" tabindex="0" aria-label="Pesan pemain"></div>
@@ -69,7 +83,7 @@ footer{color:var(--dim);font-size:14.5px;margin-top:22px;max-width:72ch}
   <div class="g g2"><section class="c"><h2>Kelancaran</h2><p>Nilai tengah per jenis perangkat</p><div class="gs" id="pf"></div></section><section class="c"><h2>Kesalahan di game</h2><p>Pesan error dari browser pemain</p><div class="gs" id="gl"></div></section></div>
   <section class="c"><h2>Kunjungan terakhir</h2><div class="gs" id="ak"></div></section>
 </div>
-<footer>Satu orang dihitung satu pengunjung per hari. Alamat IP dan identitas pemain tidak disimpan, dan rincian per kunjungan terhapus sendiri setelah 90 hari.</footer>
+<footer>Satu orang dihitung satu pengunjung per hari. Alamat IP tidak disimpan, dan rincian per kunjungan terhapus sendiri setelah 90 hari. Satu-satunya nama yang disimpan adalah nama panggilan di dunia bersama, selama 30 hari.</footer>
 </div>
 <div id="tip" hidden></div>
 <dialog id="dp" aria-labelledby="dph"><h2 id="dph">Ganti password</h2><form id="fp"><label>Password lama<input name="lama" type="password" autocomplete="current-password" required></label><label>Password baru<input name="baru" type="password" autocomplete="new-password" minlength="8" required></label><p id="pe" role="alert"></p><div class="rw"><button type="button" id="bt">Batal</button><button class="pri">Simpan password</button></div></form></dialog>
@@ -111,8 +125,24 @@ function pesanPemain({ jumlah, nomor, banyak, daftar }) {
   $('ihal').textContent = (nomor + 1) + ' / ' + Math.ceil(jumlah / banyak);
   $('ibaru').disabled = !nomor; $('ilama').disabled = (nomor + 1) * banyak >= jumlah;
 }
+/** nama masalah sambungan; 1 = termasuk "terlalu banyak" */
+const MASALAH = {
+  penuh: ['Ditolak: dunia penuh', 1], jaringan: ['Ditolak: terlalu banyak pemain dari satu jaringan', 1], banjir: ['Diputus: pemain mengirim terlalu banyak pesan', 1], kuota: ['Jatah harian server Cloudflare habis (too many requests)', 1], sibuk: ['Server kewalahan (overloaded, too many requests)', 1], banyak: ['Cloudflare menolak: terlalu banyak permintaan (429)', 1],
+  versi: ['Diminta memuat ulang: versi gimnya lama'], besar: ['Diputus: pesan terlalu besar'], server: ['Server dunia bersama galat'], gagal: ['Tidak bisa menyambung, padahal server hidup'], net: ['Internet pemain putus atau sangat lambat'], putus: ['Terputus di tengah main'], menyerah: ['Tidak berhasil menyambung lagi'], terputus: ['Sambungan hilang mendadak, tercatat server'], senyap: ['Pemain menghilang tanpa pamit'],
+}, AKHIR = { pamit: 'Keluar sendiri', terputus: 'Terputus', senyap: 'Menghilang', banjir: 'Diputus: terlalu banyak pesan', besar: 'Diputus: pesan terlalu besar' };
+const wktu = (t, o = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) => new Date(t).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', ...o }), sehari = (t) => wktu(t, { dateStyle: 'short' });
+/** dunia bersama: W dari server dunia, C jumlah masalah yang dilaporkan gim dan worker */
+function duniaBersama(W, C) {
+  const o = $('donline'), mati = !W || W.e; o.classList.toggle('ada', !mati && W.kini > 0); o.lastChild.textContent = mati ? 'Server dunia tidak menjawab' : W.kini ? `${n0(W.kini)} dari ${n0(W.maks)} orang sedang online` : 'Tidak ada yang online'; const J = W?.jml || {};
+  $('dkpi').replaceChildren(...[['Masuk', mati ? '-' : n0(J.masuk)], ['Total lama main', mati ? '-' : lama(J.detik)], ['Rata-rata sekali masuk', J.masuk ? lama(J.detik / J.masuk) : '-'], ['Paling ramai bersamaan', mati ? '-' : `${n0(J.puncak)} dari ${n0(W.maks)}`]].map(([n, v]) => { const x = el('div'); x.append(el('span', '', n), el('b', '', v)); return x; }));
+  const L = W?.daftar || []; tabel('dtamu', [['Nama'], ['Masuk'], ['Keluar'], ['Lama', 'n'], ['Karakter'], ['Perangkat'], ['Berakhir']], L.map((k) => [k.nama, wktu(k.a), k.hidup ? 'Masih main' : sehari(k.a) === sehari(k.z) ? wktu(k.z, { hour: '2-digit', minute: '2-digit' }) : wktu(k.z), lama(((k.hidup ? W.t : k.z) - k.a) / 1000), KAR[k.tipe] || k.tipe || '-', k.alat || '-', (k.hidup ? 'Online' : AKHIR[k.sebab] || '-') + (k.sambung ? `, sempat putus ${n0(k.sambung)} kali` : '')]), mati ? 'Data dunia bersama belum bisa dimuat.' : 'Belum ada yang masuk pada rentang ini.');
+  if (L.length) $('dtamu').querySelectorAll('tbody tr').forEach((r, i) => { if (L[i].hidup) r.children[2].className = r.children[6].className = 'ol'; }); $('dket').textContent = mati ? '' : `${W.jumlah > L.length ? `Menampilkan ${n0(L.length)} dari ${n0(W.jumlah)} kunjungan. ` : ''}Jam WIB. Nama terhapus sendiri setelah ${W.simpan} hari.`;
+  const G = new Map(); for (const [k, n, t] of [...W?.galat || [], ...C]) { const g = G.get(k) || [0, 0]; G.set(k, [g[0] + n, Math.max(g[1], t || 0)]); } const M = [...G].filter(([k]) => MASALAH[k]).sort((a, b) => (MASALAH[b[0]][1] || 0) - (MASALAH[a[0]][1] || 0) || b[1][0] - a[1][0]), bn = M.reduce((a, [k, [n]]) => a + (MASALAH[k][1] ? n : 0), 0) + (W?.e === 'kuota' || W?.e === 'sibuk' ? 1 : 0), s = $('dstat');
+  s.className = bn ? 'awas' : mati ? '' : 'aman'; s.lastChild.textContent = W?.e === 'kuota' ? 'Jatah harian server Cloudflare sedang habis. Pemain baru tidak bisa masuk sampai jatahnya terisi lagi.' : W?.e === 'sibuk' ? 'Server sedang kewalahan (too many requests).' : bn ? `${n0(bn)} kali pemain ditolak atau diputus karena terlalu banyak.` : mati ? 'Belum bisa diperiksa karena server dunia tidak menjawab.' : 'Tidak ada penolakan karena terlalu banyak (too many) pada rentang ini.';
+  tabel('dgl', [['Masalah', 'p'], ['Jumlah', 'n'], ['Terakhir']], M.map(([k, [n, t]]) => [MASALAH[k][0], n0(n), t ? wktu(t) : '-']), 'Tidak ada masalah sambungan yang tercatat.');
+}
 function gambar(D) {
-  pesanPemain(D.masukan);
+  pesanPemain(D.masukan); duniaBersama(D.ruang, D.dunia || []);
   const J = D.jml, A = D.lalu, K = J.kunjungan || 0, k = $('kini'); k.classList.toggle('ada', D.kini > 0); k.lastChild.textContent = D.kini ? `${n0(D.kini)} orang sedang membuka game` : 'Belum ada yang online sekarang'; $('upd').textContent = 'Diperbarui ' + new Date(D.t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   const rata = (x) => (x?.main ? (x.detik || 0) / x.main : 0), rt = Object.fromEntries(D.runtuh), beda = (b, a, f = n0) => { if (!A || !a) return null; if (D.r === '1') return [`Kemarin ${f(a)}`]; const p = Math.round((b / a - 1) * 100); return p ? [`${p > 0 ? '▲' : '▼'} ${n0(Math.abs(p))}% dari ${NR[D.r]}`, p > 0 ? 'naik' : 'turun'] : [`Sama dengan ${NR[D.r]}`, '']; };
   $('kpi').replaceChildren(...[['Pengunjung', n0(J.unik), beda(J.unik || 0, A?.unik)], ['Kunjungan', n0(K), beda(K, A?.kunjungan)], ['Mulai main', K ? persen(J.main || 0, K) : '0%', [`${n0(J.main)} dari ${n0(K)} kunjungan`]], ['Rata-rata lama main', lama(rata(J)), beda(rata(J), rata(A), lama) || [`Total ${lama(J.detik)}`]], ['Gedung dirobohkan', n0((rt.gedung || 0) + (rt.menara || 0)), [`${n0(rt.menara)} di antaranya pencakar langit`]]].map(([n, v, d]) => { const x = el('div'); x.append(el('span', '', n), el('b', '', v)); if (d) x.append(el('span', d[1] || '', d[0])); return x; }));

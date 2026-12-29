@@ -2,12 +2,17 @@
 // /api/dunia meneruskan sambungan WebSocket ke dunia bersama (dunia.js).
 // Berkas game sendiri tetap disajikan langsung sebagai aset statis tanpa melewati kode ini.
 import { DurableObject } from 'cloudflare:workers';
+import { kenali } from './kenali.js';
 import HAL_MASUK from './masuk.html';
 import HAL_DASBOR from './dasbor.html';
 export { Dunia } from './dunia.js';
 
 const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku']);
 const SIMULASI = new Set(['gempa', 'tornado', 'meteor', 'nuklir', 'tsunami', 'gunung', 'kiamat', 'incursion']);
+/** masalah sambungan dunia bersama yang dilaporkan gim atau dialami worker ini */
+const DUNIA = new Set(['gagal', 'net', 'banyak', 'server', 'putus', 'menyerah', 'kuota', 'sibuk']);
+/** galat Durable Object -> jenisnya: jatah harian habis, kewalahan, atau lainnya */
+const jenisGalat = (e) => { const m = String(e?.message || e); return /exceeded|free tier|quota/i.test(m) ? 'kuota' : e?.overloaded || /overloaded|too many/i.test(m) ? 'sibuk' : 'server'; };
 const RENTANG = { 1: 1, 7: 7, 30: 30, 90: 90, semua: 0 };
 const HARI = 864e5, WIB = 7 * 36e5, SESI_LAMA = 30 * HARI, SIMPAN_SESI = 90 * HARI;
 const hariKe = (t) => new Date(t + WIB).toISOString().slice(0, 10), jamKe = (t) => new Date(t + WIB).toISOString().slice(11, 13);
@@ -18,13 +23,6 @@ const angka = (v, a, b) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : 0
 const sama = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i % (b.length || 1)); return d === 0; };
 async function olah(sandi, garam) { const k = await crypto.subtle.importKey('raw', enc.encode(sandi), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(garam), iterations: 60000 }, k, 256)); }
 
-/** jenis perangkat, browser, dan sistem operasi dari user agent; user agent-nya sendiri tidak disimpan */
-function kenali(ua) {
-  const alat = /iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(ua) ? 'Tablet' : /Mobi|iPhone|iPod|Android/i.test(ua) ? 'HP' : 'Komputer';
-  const brw = /Instagram/i.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'Facebook' : /TikTok|musical_ly|BytedanceWebview/i.test(ua) ? 'TikTok' : /Barcelona/i.test(ua) ? 'Threads' : /EdgA?\/|EdgiOS/i.test(ua) ? 'Edge' : /OPR\/|Opera/i.test(ua) ? 'Opera' : /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/i.test(ua) ? 'Firefox' : /Chrome|CriOS/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Lainnya';
-  const os = /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Android/i.test(ua) ? 'Android' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X/i.test(ua) ? 'macOS' : /CrOS/i.test(ua) ? 'ChromeOS' : /Linux/i.test(ua) ? 'Linux' : 'Lainnya';
-  return { alat, brw, os };
-}
 const BOT = /bot|crawl|spider|slurp|headless|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|lighthouse|pingdom|uptime/i;
 
 export class Catatan extends DurableObject {
@@ -57,6 +55,7 @@ export class Catatan extends DurableObject {
     this.q.exec('INSERT OR REPLACE INTO jeda_ide VALUES(?, ?)', k, t + 30000);
     return true;
   }
+  galatDunia(k) { this.tambah(hariKe(Date.now()), 'dunia', k); }
   async catat(p, o) {
     const t = Date.now(), h = hariKe(t), x = (await sha(this.garam(h) + o.ip + o.ua)).slice(0, 20);
     const m = Math.floor(t / 6e4); if (this.lm !== m) { this.lm = m; this.laju.clear(); } const c = (this.laju.get(x) || 0) + 1; this.laju.set(x, c); if (c > 40) return;
@@ -70,7 +69,7 @@ export class Catatan extends DurableObject {
     const det = Math.min(p.d, (t - s.z) / 1000 + 5), kar = new Set(s.kar.split(',').filter(Boolean)); if (p.t && s.muat == null) T('jumlah', 'muat'); if (p.m && !s.main) T('jumlah', 'main'); T('jumlah', 'detik', det); if (s.det < 60 && s.det + det >= 60) T('jumlah', 'semenit');
     const jd = p.k.reduce((a, [, n]) => a + n, 0), sk = jd > det ? det / jd : 1; for (const [k, n] of p.k) { T('karakter', k, n * sk); if (!kar.has(k)) { kar.add(k); T('pakai', k); } }
     for (const k of p.sim) T('simulasi', k); for (const k of p.tp) { const ada = this.satu("SELECT 1 AS a FROM hit WHERE h = ? AND d = 'tempat' AND k = ?", h, k) || this.satu("SELECT count(*) AS n FROM hit WHERE h = ? AND d = 'tempat'", h).n < 200; T('tempat', ada ? k : 'Lainnya'); }
-    for (const [k, n] of p.wj) T('wujud', k, n); p.rb.forEach((n, i) => T('runtuh', ['rumah', 'gedung', 'menara'][i], n)); if (p.q) T('kualitas', p.q); for (const e of p.e) { const n = this.satu("SELECT count(*) AS n FROM hit WHERE h = ? AND d = 'galat'", h).n; if (n < 50) T('galat', e); }
+    for (const [k, n] of p.wj) T('wujud', k, n); p.rb.forEach((n, i) => T('runtuh', ['rumah', 'gedung', 'menara'][i], n)); if (p.q) T('kualitas', p.q); for (const e of p.e) { const n = this.satu("SELECT count(*) AS n FROM hit WHERE h = ? AND d = 'galat'", h).n; if (n < 50) T('galat', e); } for (const [k, n] of p.dn) T('dunia', k, n);
     this.q.exec('UPDATE sesi SET z = ?, det = det + ?, main = max(main, ?), kar = ?, sim = sim + ?, muat = coalesce(muat, ?), fps = coalesce(?, fps) WHERE s = ?', t, det, p.m ? 1 : 0, [...kar].join(), p.sim.length, p.t || null, p.f || null, p.s);
   }
   // ---------- akun dan sesi masuk ----------
@@ -101,7 +100,7 @@ export class Catatan extends DurableObject {
     const top = (d, k = 8) => (G[d] || []).slice(0, k); return {
       masukan: { jumlah, nomor, banyak, daftar },
       t, r, awal, kini: this.satu('SELECT count(*) AS n FROM sesi WHERE z > ?', t - 1e5).n, jml: jml(awal, '9'), lalu: lalu && this.satu('SELECT 1 AS a FROM hit WHERE h < ? LIMIT 1', awal) ? jml(lalu, awal) : null, hari, jam,
-      karakter: top('karakter'), pakai: G.pakai || [], simulasi: G.simulasi || [], tempat: top('tempat', 10), wujud: top('wujud'), runtuh: G.runtuh || [], asal: top('asal'), negara: top('negara'), kota: top('kota'), alat: top('alat'), browser: top('browser'), os: top('os'), kualitas: top('kualitas'), galat: top('galat', 6), perf,
+      karakter: top('karakter'), pakai: G.pakai || [], simulasi: G.simulasi || [], tempat: top('tempat', 10), wujud: top('wujud'), runtuh: G.runtuh || [], asal: top('asal'), negara: top('negara'), kota: top('kota'), alat: top('alat'), browser: top('browser'), os: top('os'), kualitas: top('kualitas'), galat: top('galat', 6), dunia: G.dunia || [], perf,
       akhir: this.q.exec('SELECT a, z, det, neg, kota, alat, brw, os, asal, main, kar, sim, muat, fps FROM sesi WHERE z >= ? ORDER BY z DESC LIMIT 30', a0).toArray() };
   }
 }
@@ -111,7 +110,8 @@ function saring(j, tuan) {
   if (!j || !/^[0-9a-f]{24}$/.test(j.s)) return null; const L = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []); let r = 'Langsung'; const rr = teks(j.r, 80).toLowerCase(); if (/^[a-z0-9.-]+\.[a-z]{2,}$/.test(rr) && rr !== tuan) r = rr.replace(/^(www|m|l|lm|out)\./, '');
   return {
     s: j.s, b: !!j.b, r, t: j.t ? angka(j.t, 1, 180000) : 0, m: !!j.m, d: angka(j.d, 0, 150), k: L(j.k, 7).filter((e) => Array.isArray(e) && KARAKTER.has(e[0])).map((e) => [e[0], angka(e[1], 0, 150)]), sim: L(j.sim, 6).filter((e) => typeof e === 'string' && SIMULASI.has(e.split(':')[0]) && /^[a-z]+:[0-3]$/.test(e)), tp: L(j.tp, 8).map((e) => teks(e, 48)).filter(Boolean),
-    wj: L(j.wj, 3).filter((e) => Array.isArray(e) && (e[0] === 'jet' || e[0] === 'mobil' || e[0] === 'kapal')).map((e) => [e[0], Math.round(angka(e[1], 0, 60))]), rb: [0, 1, 2].map((i) => Math.round(angka(j.rb?.[i], 0, 60000))), f: angka(j.f, 0, 240), q: ['ringan', 'rendah', 'sedang', 'tinggi', 'ultra'].includes(j.q) ? j.q : '', e: L(j.e, 3).map((e) => teks(e, 140)).filter(Boolean) };
+    wj: L(j.wj, 3).filter((e) => Array.isArray(e) && (e[0] === 'jet' || e[0] === 'mobil' || e[0] === 'kapal')).map((e) => [e[0], Math.round(angka(e[1], 0, 60))]), rb: [0, 1, 2].map((i) => Math.round(angka(j.rb?.[i], 0, 60000))), f: angka(j.f, 0, 240), q: ['ringan', 'rendah', 'sedang', 'tinggi', 'ultra'].includes(j.q) ? j.q : '', e: L(j.e, 3).map((e) => teks(e, 140)).filter(Boolean),
+    dn: L(j.dn, 8).filter((e) => Array.isArray(e) && DUNIA.has(e[0]) && e[1] > 0).map((e) => [e[0], Math.round(angka(e[1], 1, 50))]) };
 }
 const KEPALA = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' };
 const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { ...KEPALA, 'content-type': 'application/json; charset=utf-8', ...h } });
@@ -119,14 +119,14 @@ function halaman(isi, s = 200) { const n = acak(12); return new Response(isi.rep
 const kue = (v, umur) => ({ 'set-cookie': `rj_an=${v}; Path=/analytics; Max-Age=${umur}; HttpOnly; Secure; SameSite=Lax` });
 
 export default {
-  async fetch(req, env) {
-    const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', POST = req.method === 'POST', ip = req.headers.get('cf-connecting-ip') || '-', DB = () => env.CATATAN.get(env.CATATAN.idFromName('utama'), { locationHint: 'apac' });
+  async fetch(req, env, ctx) {
+    const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', POST = req.method === 'POST', ip = req.headers.get('cf-connecting-ip') || '-', DB = () => env.CATATAN.get(env.CATATAN.idFromName('utama'), { locationHint: 'apac' }), RUANG = () => env.DUNIA.get(env.DUNIA.idFromName('jakarta'), { locationHint: 'apac' });
     if (p !== '/api/catat' && p !== '/api/masukan' && p !== '/api/dunia' && p !== '/analytics' && !p.startsWith('/analytics/')) return env.ASSETS.fetch(req);
     if (POST && req.headers.get('origin') !== u.origin) return json({ e: 'Asal permintaan tidak dikenal' }, 403);
     if (p === '/api/dunia') {
       if (req.headers.get('upgrade')?.toLowerCase() !== 'websocket') return json({ e: 'Gunakan WebSocket.' }, 426);
       if (req.headers.get('origin') !== u.origin) return json({ e: 'Asal permintaan tidak dikenal' }, 403);
-      return env.DUNIA.get(env.DUNIA.idFromName('jakarta'), { locationHint: 'apac' }).fetch(req);
+      try { return await RUANG().fetch(req); } catch (e) { const k = jenisGalat(e), c = (async () => DB().galatDunia(k))().catch(() => { }); ctx?.waitUntil ? ctx.waitUntil(c) : await c; return json({ e: 'Dunia bersama sedang tidak bisa dihubungi.' }, k === 'server' ? 503 : 429); }
     }
     if (p === '/api/masukan') {
       if (!POST) return json({ e: 'Gunakan POST.' }, 405);
@@ -149,7 +149,7 @@ export default {
     if (p === '/analytics' && !POST) return await db.sah(k) ? halaman(HAL_DASBOR) : halaman(HAL_MASUK);
     if (p === '/analytics/masuk' && POST) { const j = await isi(); if (typeof j.user !== 'string' || typeof j.sandi !== 'string' || !j.user || !j.sandi) return json({ e: 'Isi username dan password.' }, 400); const r = await db.masuk(j.user.trim().slice(0, 60), j.sandi.slice(0, 200), ip); return r.t ? json({ ok: 1 }, 200, kue(r.t, SESI_LAMA / 1000)) : r.kunci ? json({ e: `Terlalu banyak percobaan. Coba lagi ${r.kunci} menit lagi.` }, 429) : json({ e: 'Username atau password salah.' }, 401); }
     if (!await db.sah(k)) return json({ e: 'Belum masuk' }, 401);
-    if (p === '/analytics/data' && !POST) { const r = u.searchParams.get('r') || '7'; const hal = Number(u.searchParams.get('hal')); return Object.hasOwn(RENTANG, r) && Number.isSafeInteger(hal) && hal >= 0 ? json(await db.data(r, hal)) : json({ e: 'Rentang tidak dikenal' }, 400); }
+    if (p === '/analytics/data' && !POST) { const r = u.searchParams.get('r') || '7'; const hal = Number(u.searchParams.get('hal')); if (!Object.hasOwn(RENTANG, r) || !Number.isSafeInteger(hal) || hal < 0) return json({ e: 'Rentang tidak dikenal' }, 400); const [d, ruang] = await Promise.all([db.data(r, hal), (async () => RUANG().laporan(RENTANG[r]))().catch((e) => ({ e: jenisGalat(e) }))]); return json({ ...d, ruang }); }
     if (p === '/analytics/keluar' && POST) { await db.keluar(k); return json({ ok: 1 }, 200, kue('', 0)); }
     if (p === '/analytics/sandi' && POST) { const j = await isi(); if (typeof j.baru !== 'string' || j.baru.length < 8 || j.baru.length > 200 || typeof j.lama !== 'string') return json({ e: 'Password baru minimal 8 karakter.' }, 400); const r = await db.ganti(k, j.lama.slice(0, 200), j.baru, ip); return r.t ? json({ ok: 1 }, 200, kue(r.t, SESI_LAMA / 1000)) : json({ e: r.e || 'Gagal mengganti password.' }, 400); }
     return json({ e: 'Tidak ada' }, 404);

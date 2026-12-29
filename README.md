@@ -169,10 +169,10 @@ Membuat ulang aset: `fetch_overture.py` mengunduh data, `build_world.py` menyusu
 
 **Dukung pengembang** tersedia di layar awal dan menu jeda. Pemain bisa menyimpan QRIS, mengusulkan fitur, melaporkan masalah, atau memberi saran tanpa berdonasi. Kiriman muncul di **Masukan pemain** pada dasbor sesuai rentang tanggal.
 
-Halaman `/analytics` menampilkan jumlah pengunjung, lama main, karakter dan simulasi favorit, asal kunjungan, perangkat, dan kelancaran game. Halaman ini hanya bisa dibuka dengan username dan password.
+Halaman `/analytics` menampilkan jumlah pengunjung, lama main, karakter dan simulasi favorit, asal kunjungan, perangkat, dan kelancaran game. Bagian **Dunia bersama** menampilkan siapa yang masuk (nama panggilan), jam masuk dan keluar, lama main, cara berakhirnya, serta masalah sambungan: ditolak karena terlalu banyak, terputus, server bermasalah, atau internet pemain yang lambat. Halaman ini hanya bisa dibuka dengan username dan password.
 
 - `src/catat.js` mengirim catatan pemakaian dari game: tanpa cookie, dengan id acak yang baru setiap halaman dibuka.
-- Dunia bersama menyimpan bangunan yang roboh hari itu saja. Nama panggilan dan letak pemain tidak disimpan setelah mereka keluar.
+- Dunia bersama menyimpan bangunan yang roboh hari itu saja. Letak pemain tidak disimpan. Nama panggilan, jam masuk dan keluar, karakter, dan jenis perangkatnya dicatat untuk pengelola selama 30 hari (`worker/kunjungan.js`), dan pemain diberi tahu di layar masuk.
 - `worker/index.js` menerima catatan itu, menyimpannya di Durable Object (SQLite), dan menyajikan dasbornya. Berkas game tidak melewati Worker.
 - Alamat IP dan user agent tidak disimpan. Pengunjung unik dihitung dengan sidik acak yang garamnya diganti setiap hari, dan rincian per kunjungan terhapus setelah 90 hari.
 - Password hanya tersimpan sebagai hash di Durable Object, tidak di repo ini. Gantinya lewat tombol **Ganti password** di dasbor.

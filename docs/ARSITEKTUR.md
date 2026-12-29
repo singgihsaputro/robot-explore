@@ -399,6 +399,8 @@ Satu Durable Object `Dunia` (`worker/dunia.js`) memegang semua sambungan WebSock
 - **Badan bundas.** Bahan yang punya seragam `uLuka` mendapat sisipan `LUKA_C` di `std()`: gosong, baret, bara di tepinya, kilat saat kena, dan perisai. Seragamnya milik tiap badan, jadi pemain lain dengan robot yang sama bisa berbeda kerusakannya. Saat main sendiri nilainya 0 dan sisipannya dilewati.
 - **Pemulihan.** Alarm Durable Object menghapus catatan setiap tengah malam WIB, dan semua layar menerima `pulih`.
 - **Jatah.** Pesan per pemain dan jumlah bangunan per detik dibatasi. Pengirim yang membanjiri diputus. Alamat IP hanya disimpan sebagai sidik harian untuk membatasi jumlah sambungan per jaringan.
+- **Buku tamu.** `Kunjungan` di `worker/kunjungan.js` mencatat tiap kunjungan dan penolakan di SQLite milik `Dunia`. Yang terputus lalu masuk lagi dalam 2 menit dihitung satu kunjungan. Tanda masih ada ditulis tiap 2 menit, jadi lamanya tetap benar kalau server mati mendadak. Pencatatan yang gagal tidak pernah menghalangi pemain (`aman` di `dunia.js`). Nama dibuang setelah `SIMPAN_NAMA` hari; angka hariannya tetap ada.
+- **Galat sambungan** datang dari tiga tempat: penolakan oleh aturan server (`tolak`), galat Durable Object seperti jatah harian habis (`jenisGalat` di `worker/index.js`), dan laporan gim (`selidik` di `bersama.js`) yang ditunda di `localStorage` bila jaringannya sedang putus. Dasbor menggabungkannya di `/analytics/data`.
 - **Biaya.** Sambungannya memakai mode tidur, jadi dunia yang kosong tidak memakai waktu server.
 
 Mencoba di komputer sendiri: `npx wrangler dev`, lalu buka gim dengan `?dunia=ws://localhost:8787/api/dunia`. Alamat ini hanya diterima untuk localhost.
@@ -426,6 +428,8 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `bersama.js` | Dunia bersama dengan tiga pemain sungguhan di browser: badan, gerak, kendaraan, kerusakan yang sama, larangan bencana, sambung ulang, tengah malam |
 | `rias.js` | Kustom Manusia: semua pilihan membentuk badan yang sehat, geser wajah, syarat gender, acak, simpan, dan tampak sama di layar pemain lain |
 | `nyawa.js` | Dua pemain saling serang: perisai, pukulan, peluru jauh, senapan warga, badan bundas, tumbang, tombol terkunci, muncul lagi di tempat ikonik |
+| `sambungan.js` | Gagal menyambung: pesan menurut sebabnya, sabar di jaringan lambat, laporan yang menyusul |
+| `kunjungan.mjs` | Buku tamu dunia bersama dan galatnya di dasbor, dengan SQLite di memori |
 | `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
 | `mutu.mjs` | Pemilihan tingkat kualitas otomatis, tanpa browser |
 | `masukan.mjs` | Penyimpanan masukan pemain dan akses dasbor, tanpa browser |

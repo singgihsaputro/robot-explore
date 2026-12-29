@@ -106,11 +106,11 @@ Bendera merah putih: kainnya berkibar menurut angin di titik itu, terkulai saat 
 
 ## src/bersama.js
 
-Dunia bersama: sambungan ke server, badan pemain lain, dan kerusakan kota yang sama untuk semua orang. Aturan servernya di worker/ruang.js. (139 baris, 20 KB)
+Dunia bersama: sambungan ke server, badan pemain lain, dan kerusakan kota yang sama untuk semua orang. Aturan servernya di worker/ruang.js. (144 baris, 21 KB)
 
 - `PETA` 18
 
-**class Bersama** (21): `jumlah` 23, `sisa` 25, `larang(a)` 27, `waktu()` 28, `alamat()` 31, `masuk(nama)` 33, `sambung()` 34, `selesai(s)` 39, `putus()` 40, `keluar(pesan = 'Kamu sekarang main sendiri')` 45, `kosongkan()` 46, `kirim(...a)` 47, `terima(d)` 50, `ledakan([, id, x, y, z, r, k])` 71, `datang([id, nama, tipe, warna, part, n])` 74, `pergi(id)` 75, `pinjam(o)` 77, `lepas(o)` 81, `baca(o, t)` 83, `update(dt)` 87, `gerak(o, dt)` 92, `kendara(o, kd, s, dt)` 101, `label(o, cam)` 106, `titik()` 111, `temui(id)` 113, `rupa()` 117, `keadaan(menu)` 118, `lapor(dt, menu)` 123, `diam()` 132, `rusak(k, j, i, a, m)` 133, `petak(k)` 135, `kirimRusak()` 136, `ledak(p, r, k)` 137
+**class Bersama** (24): `jumlah` 26, `sisa` 28, `larang(a)` 30, `waktu()` 31, `alamat()` 34, `masuk(nama)` 36, `sambung()` 37, `selesai(s)` 42, `putus()` 43, `selidik()` 48, `keluar(pesan = 'Kamu sekarang main sendiri')` 50, `kosongkan()` 51, `kirim(...a)` 52, `terima(d)` 55, `ledakan([, id, x, y, z, r, k])` 76, `datang([id, nama, tipe, warna, part, n])` 79, `pergi(id)` 80, `pinjam(o)` 82, `lepas(o)` 86, `baca(o, t)` 88, `update(dt)` 92, `gerak(o, dt)` 97, `kendara(o, kd, s, dt)` 106, `label(o, cam)` 111, `titik()` 116, `temui(id)` 118, `rupa()` 122, `keadaan(menu)` 123, `lapor(dt, menu)` 128, `diam()` 137, `rusak(k, j, i, a, m)` 138, `petak(k)` 140, `kirimRusak()` 141, `ledak(p, r, k)` 142
 
 ## src/cakrabayu.js
 
@@ -122,9 +122,9 @@ CAKRABAYU: kesatria merah putih bermahkota Garuda yang berubah menjadi jet tempu
 
 ## src/catat.js
 
-Catatan pemakaian anonim untuk dasbor /analytics: tanpa cookie, tanpa identitas, id acak baru tiap halaman dibuka. (21 baris, 3 KB)
+Catatan pemakaian anonim untuk dasbor /analytics: tanpa cookie, tanpa identitas, id acak baru tiap halaman dibuka. (25 baris, 4 KB)
 
-- `pantau()` 3
+- `pantau()` 4
 
 ## src/cetak.js
 
@@ -748,6 +748,6 @@ Halaman tidak pernah membesar: ketuk dua kali, cubit, Ctrl + gulir, dan Ctrl + t
 
 Worker kecil di depan game: menerima catatan anonim dari game dan menyajikan dasbor /analytics. (158 baris, 19 KB)
 
-- `olah()` 19 (dalam), `kenali()` 22 (dalam), `saring()` 110 (dalam), `halaman()` 118 (dalam), `fetch()` 122
+- `olah()` 24 (dalam), `saring()` 109 (dalam), `halaman()` 118 (dalam), `fetch()` 122
 
-**class Catatan extends DurableObject** (30): `satu(s, ...a)` 44, `tambah(h, d, k, n = 1)` 45, `garam(h)` 47, `simpanMasukan({ id, jenis, pesan }, ip)` 52, `catat(p, o)` 60, `akun()` 77, `pasang(user, sandi)` 78, `awal()` 80, `masuk(user, sandi, ip)` 82, `sah(k)` 87, `keluar(k)` 88, `ganti(k, lama, baru, ip)` 89, `data(r, halaman = 0)` 91
+**class Catatan extends DurableObject** (28): `satu(s, ...a)` 42, `tambah(h, d, k, n = 1)` 43, `garam(h)` 45, `simpanMasukan({ id, jenis, pesan }, ip)` 50, `galatDunia(k)` 58, `catat(p, o)` 59, `akun()` 76, `pasang(user, sandi)` 77, `awal()` 79, `masuk(user, sandi, ip)` 81, `sah(k)` 86, `keluar(k)` 87, `ganti(k, lama, baru, ip)` 88, `data(r, halaman = 0)` 90

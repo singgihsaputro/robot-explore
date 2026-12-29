@@ -152,7 +152,7 @@ export class UI {
   ajakan() {
     const D = $('#ajak'), f = $('#ajf'), b = $('button', f), g = $('#ajg');
     D.addEventListener('click', (e) => { const r = D.getBoundingClientRect(); if (e.target === D && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) D.close(); });
-    f.onsubmit = async (e) => { e.preventDefault(); if (b.disabled) return; b.disabled = true; b.textContent = 'Menghubungkan…'; g.hidden = true; const s = await this.G.bersama.masuk($('#ajn').value.trim()); b.disabled = false; b.textContent = 'Masuk'; if (s) { g.textContent = s; g.hidden = false; return; } D.close(); this.G.act('back'); };
+    f.onsubmit = async (e) => { e.preventDefault(); if (b.disabled) return; b.disabled = true; b.textContent = 'Menghubungkan…'; g.hidden = true; const lt = setTimeout(() => { b.textContent = 'Internet lambat, masih mencoba…'; }, 5000), s = await this.G.bersama.masuk($('#ajn').value.trim()); clearTimeout(lt); b.disabled = false; b.textContent = 'Masuk'; if (s) { g.textContent = s; g.hidden = false; return; } D.close(); this.G.act('back'); };
   }
   /** lembar dan lencana dunia bersama; dipanggil saat isinya berubah, lencananya juga tiap beberapa detik */
   dunia() {

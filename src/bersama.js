@@ -16,6 +16,9 @@ const TUNDA = .24;
 const BADAN = { rendah: 5, sedang: 9, tinggi: 16, ultra: 20 };
 /** bangunan dinomori menurut data peta. Naikkan angka ini setiap kali assets/tiles, world.json, kawasan.js, pencakar.js, atau landmarks.js berubah */
 export const PETA = 'peta1';
+/** lama menunggu sambungan (milidetik); jaringan seluler yang lambat bisa butuh belasan detik */
+const BATAS = 25000;
+const GAGAL = { net: 'Internetmu sedang putus atau sangat lambat. Coba pindah jaringan atau matikan VPN, lalu masuk lagi.', banyak: 'Server sedang terlalu ramai. Coba lagi beberapa menit lagi, atau main sendiri dulu.', server: 'Server dunia bersama sedang bermasalah. Coba lagi sebentar, atau main sendiri dulu.', gagal: 'Dunia bersama belum bisa dihubungi. Coba lagi sebentar, atau main sendiri dulu.' };
 const bul = (v, d = 100) => Math.round(v * d) / d;
 
 export class Bersama {
@@ -33,14 +36,16 @@ export class Bersama {
   masuk(nama) { if (this.on) return Promise.resolve(''); this.namaku = nama; this.G.simpan.set('nama', nama); return new Promise((r) => { this.jawab = r; this.sambung(); }); }
   sambung() {
     const a = this.alamat(); if (!a) { this.selesai('Dunia bersama hanya ada di situs gim ini.'); return; } let ws; try { ws = this.ws = new WebSocket(a); } catch { this.selesai('Dunia bersama belum bisa dihubungi.'); return; }
-    const batas = setTimeout(() => ws.close(), 9000); ws.onopen = () => { const P = this.G.P; this.wj = this.rupa(); ws.send(JSON.stringify(['masuk', PETA, this.namaku, ...this.wj.a])); }; ws.onmessage = (e) => { if (ws !== this.ws || e.data === ',') return; let d; try { d = JSON.parse(e.data); } catch { return; } if (d[0] === 'halo') clearTimeout(batas); this.terima(d); };
+    const batas = setTimeout(() => ws.close(), BATAS); ws.onopen = () => { const P = this.G.P; this.wj = this.rupa(); ws.send(JSON.stringify(['masuk', PETA, this.namaku, ...this.wj.a])); }; ws.onmessage = (e) => { if (ws !== this.ws || e.data === ',') return; let d; try { d = JSON.parse(e.data); } catch { return; } if (d[0] === 'halo') clearTimeout(batas); this.terima(d); };
     ws.onclose = () => { clearTimeout(batas); if (ws === this.ws) this.putus(); };
   }
   selesai(s) { const f = this.jawab; this.jawab = null; f?.(s); }
   putus() {
-    const pernah = this.ws?.siap; this.ws = null; clearInterval(this.ping); this.kosongkan(); if (!this.on) { this.selesai(this.sebab || 'Dunia bersama belum bisa dihubungi. Coba lagi sebentar, atau main sendiri dulu.'); this.sebab = null; return; }
-    if (pernah) this.G.ui.toast('Sambungan terputus', 'Mencoba masuk lagi'); if (++this.coba > 9) { this.keluar('Dunia bersama tidak terjangkau. Kamu sekarang main sendiri.'); return; } this.ulang = setTimeout(() => this.sambung(), Math.min(20000, 800 * 1.7 ** this.coba)); this.G.ui.dunia();
+    const pernah = this.ws?.siap; this.ws = null; clearInterval(this.ping); this.kosongkan(); if (!this.on) { const s = this.sebab; this.sebab = null; if (s) this.selesai(s); else this.selidik().then((k) => { this.G.catatDunia?.(k); this.selesai(GAGAL[k]); }); return; }
+    if (pernah) this.G.catatDunia?.('putus'); if (pernah) this.G.ui.toast('Sambungan terputus', 'Mencoba masuk lagi'); if (++this.coba > 9) { this.G.catatDunia?.('menyerah'); this.keluar('Dunia bersama tidak terjangkau. Kamu sekarang main sendiri.'); return; } this.ulang = setTimeout(() => this.sambung(), Math.min(20000, 800 * 1.7 ** this.coba)); this.G.ui.dunia();
   }
+  /** kenapa sambungan tidak jadi: net = internet pemain putus atau sangat lambat, banyak = server menolak karena terlalu ramai, server = server galat, gagal = server hidup tetapi WebSocket-nya tidak jadi */
+  async selidik() { const t = performance.now(); try { const r = await fetch('/api/dunia', { cache: 'no-store', signal: AbortSignal.timeout(8000) }); return r.status === 429 ? 'banyak' : r.status >= 500 ? 'server' : performance.now() - t > 2500 ? 'net' : 'gagal'; } catch { return 'net'; } }
   /** kembali main sendiri; kotanya utuh lagi */
   keluar(pesan = 'Kamu sekarang main sendiri') { if (!this.on) return; this.on = false; clearTimeout(this.ulang); clearInterval(this.ping); const w = this.ws; this.ws = null; w?.close(); this.kosongkan(); document.body.classList.remove('bersama'); this.rb.clear(); this.G.kotaBaru(); this.G.ui.toast('Keluar dari dunia bersama', pesan, 1); this.G.ui.dunia(); }
   kosongkan() { for (const id of [...this.L.keys()]) this.pergi(id); this.jauh = []; this.nd = 0; this.s0 = null; }
