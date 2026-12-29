@@ -92,7 +92,7 @@ Hanya ada di dunia bersama. Angkanya di `KIRIMAN` dan `LANGIT` (`src/kiriman.js`
 | --- | --- |
 | Jadwal | Tiap 10 menit tepat (menit 00, 10, 20, dan seterusnya). Kapal terlihat 26 detik sebelumnya, kapsul bisa diambil 9 detik sesudahnya |
 | Tempat | 20 tempat di `TITIK`, tidak berulang dalam 20 kiriman, minimal 6 m dari jalan raya |
-| Isi | Dua kapsul: jingga untuk robot (juga WALUKU), biru untuk orang (Manusia, GUNTUR, LINTANG) |
+| Isi | Dua kapsul: jingga untuk robot (juga WALUKU), biru untuk orang (Manusia, GUNTUR, LINTANG). Kira-kira satu dari enam kiriman, kapsul robotnya diganti Pemulih Kota (hijau) |
 | Bertahan | 1 jam, atau sampai diambil. Yang pertama menyentuh yang dapat |
 | Memakai | Robot dan pahlawan: melayang di bahu, tombol tembak kanan. Manusia: dipegang, klik kiri; `Z` berganti senjata |
 | Habis | Setelah pelurunya habis, atau saat tumbang. Mengambil kapsul baru mengganti yang lama |
@@ -106,6 +106,18 @@ Hanya ada di dunia bersama. Angkanya di `KIRIMAN` dan `LANGIT` (`src/kiriman.js`
 | Panggil Meteor | 5 | 36 | Pelontar Nova | 9 | 28 |
 
 Luka tetap dibatasi aturan nyawa di atas.
+
+### Pemulih Kota
+
+Isi kapsul yang bukan senjata: gunungan bercahaya. Angkanya di `PEMULIH` (`src/kiriman.js`) dan `BANGKIT` (`src/pemulih.js`).
+
+| Hal | Aturan |
+| --- | --- |
+| Kapan | Peluang 1/6 tiap kiriman, rata-rata sekali sejam; sudah ditentukan dari nomor kirimannya |
+| Untuk | Siapa saja, robot maupun orang. Paling banyak satu dibawa tiap pemain, di samping senjata |
+| Memakai | `R` atau tombol Pulihkan kota, kapan saja. Sekali pakai |
+| Akibat | Semua kerusakan hari ini hilang untuk semua pemain. Gedung di dekatmu bangkit dari puing mengikuti gelombang cahaya |
+| Batal | Pembawanya tumbang atau keluar: kekuatannya kembali ke kapsulnya selama belum lewat 1 jam |
 
 ### Kunci bidikan
 

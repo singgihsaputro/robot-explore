@@ -104,6 +104,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Nyawa di dunia bersama: angka aturan, siapa yang kena, efek kena, badan bundas, tumbang, tempat muncul lagi | `src/nyawa.js` (`NYAWA`), `src/luka.js` (`Luka`, `MUNCUL`), `serang` di `worker/ruang.js`; gambar bundasnya `LUKA_C` di `src/shared.js` |
 | Kiriman senjata tiap 10 menit: jadwal, tempat mendarat, daftar senjata dan angkanya | `src/kiriman.js` (`KIRIMAN`, `TITIK`, `LANGIT`), dipakai juga server (`ambil` di `worker/ruang.js`) |
 | Kapal Caping, kapsul, senjata yang melayang, efek tembakannya | `src/langit.js` (`Langit`, `letus`); bentuk senjata dan alas kapsul `src/pusaka.js`; yang dipegang orang lewat `DATA` di `src/senjata.js` |
+| Pemulih Kota: peluangnya, gunungan di kepala, gelombang, gedung bangkit dari puing | `src/pemulih.js` (`Pemulih`, `BANGKIT`), `PEMULIH` di `src/kiriman.js`, bentuknya `pulih` di `src/pusaka.js`; servernya `pulihkan` dan `lepasDaya` di `worker/ruang.js` |
 | Kunci bidikan ke pemain lain: siapa yang terlihat, berpindah sasaran, kamera, penandanya | `src/kunci.js` (`Kunci`, `PANDANG`); garis bidiknya `aimRay` di `src/player.js`, peluru yang membelok `shoot` di `src/fx.js` |
 | Dunia bersama di sisi server: jatah, jarak pandang, bangunan roboh, pemulihan tengah malam | `worker/ruang.js` (aturan, `ATUR`), `worker/dunia.js` (Durable Object) |
 | Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan), halamannya `worker/dasbor.html` |

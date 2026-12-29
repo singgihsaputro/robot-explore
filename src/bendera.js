@@ -31,6 +31,6 @@ export class Bendera {
   tegak() { for (const b of this.L) b.w = 0; this.t = 0; }
   isi() { this.pilih.forEach((b, i) => { this.iA.array.set([b.x, b.y || 0, b.z, b.T], i * 4); this.iB.array.set([b.H, b.s ??= Math.random(), b.gd ? 1 : 0, b.w || 0], i * 4); }); this.iA.needsUpdate = this.iB.needsUpdate = true; this.g.instanceCount = this.pilih.length; this.m.visible = this.pilih.length > 0; }
   update(dt, cam) {
-    if ((this.t -= dt) < 0) { this.t = .5; const R = 520, L = []; for (const b of this.L) { const d = (b.x - cam.x) ** 2 + (b.z - cam.z) ** 2; if (d < R * R) L.push([d, b]); } for (const t of this.city.det || []) if (t.mesh && t.bdr && !t.dead) for (const b of t.bdr) L.push([(b.x - cam.x) ** 2 + (b.z - cam.z) ** 2, b]); L.sort((a, b) => a[0] - b[0]); this.pilih = L.slice(0, MAKS).map((e) => e[1]); this.isi(); }
+    if ((this.t -= dt) < 0) { this.t = .5; const R = 520, L = []; for (const b of this.L) { const d = (b.x - cam.x) ** 2 + (b.z - cam.z) ** 2; if (d < R * R) L.push([d, b]); } for (const t of this.city.det || []) if (t.mesh && t.bdr && !t.dead && !t.puing) for (const b of t.bdr) L.push([(b.x - cam.x) ** 2 + (b.z - cam.z) ** 2, b]); L.sort((a, b) => a[0] - b[0]); this.pilih = L.slice(0, MAKS).map((e) => e[1]); this.isi(); }
   }
 }

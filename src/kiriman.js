@@ -22,11 +22,15 @@ export const LANGIT = {
   tembus: { untuk: 1, nama: 'Senapan Tembus', ket: 'Satu garis cahaya, sangat kuat', cara: 'tembus', n: 12, jeda: 1.35, luka: 32, r: 2.6, k: .9, w: [1, .30, .78] },
   nova: { untuk: 1, nama: 'Pelontar Nova', ket: 'Bola melambung yang meledak lebar', cara: 'nova', n: 9, jeda: 1.5, luka: 28, r: 6.5, k: 1.2, w: [.66, .38, 1.5] },
 };
+/** isi kapsul yang bukan senjata. Kira-kira satu dari enam kiriman, menggantikan senjata robot, dan boleh diambil siapa saja. Dipakai sekali untuk memulihkan seluruh kota (src/pemulih.js) */
+export const PEMULIH = { nama: 'Pemulih Kota', ket: 'Semua gedung yang roboh berdiri lagi', peluang: 1 / 6, w: [.62, 1, .30] };
+/** keterangan isi kapsul menurut namanya, senjata ataupun 'pulih' */
+export const isiKapsul = (j) => LANGIT[j] || PEMULIH;
 const JR = Object.keys(LANGIT).filter((k) => !LANGIT[k].untuk), JO = Object.keys(LANGIT).filter((k) => LANGIT[k].untuk);
 /** angka acak tetap 0..1 dari nomor kiriman */
 const acak = (k, s) => { let x = Math.imul(k ^ (s * 0x9e3779b9), 0x85ebca6b); x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
 /** satu kiriman: k nomor (menit ke-10 sejak 1970), t waktu kapal tiba, tempat, dan isi [robot, orang]. Tempatnya tidak berulang dalam 20 kiriman */
-export function kiriman(k) { const T = TITIK[(k * 7 + Math.floor(k / TITIK.length) * 3) % TITIK.length], [nama, x, z, a, b] = T; return { k, t: k * KIRIMAN.tiap, nama, p: [[x, z], [a, b]], isi: [JR[Math.floor(acak(k, 1) * JR.length)], JO[Math.floor(acak(k, 2) * JO.length)]], arah: acak(k, 3) * 6.283, pulang: acak(k, 4) * 6.283 }; }
+export function kiriman(k) { const T = TITIK[(k * 7 + Math.floor(k / TITIK.length) * 3) % TITIK.length], [nama, x, z, a, b] = T; return { k, t: k * KIRIMAN.tiap, nama, p: [[x, z], [a, b]], isi: [acak(k, 5) < PEMULIH.peluang ? 'pulih' : JR[Math.floor(acak(k, 1) * JR.length)], JO[Math.floor(acak(k, 2) * JO.length)]], arah: acak(k, 3) * 6.283, pulang: acak(k, 4) * 6.283 }; }
 /** nomor kiriman yang kapsulnya masih ada pada waktu t, termasuk kapal yang sedang datang; yang terbaru dulu */
 export function nomorAktif(t) { const L = []; for (let k = Math.floor((t + KIRIMAN.datang) / KIRIMAN.tiap); k * KIRIMAN.tiap + KIRIMAN.umur > t; k--) L.push(k); return L; }
 export const sudahMendarat = (k, t) => t >= k * KIRIMAN.tiap + KIRIMAN.turun && t < k * KIRIMAN.tiap + KIRIMAN.umur;

@@ -43,7 +43,7 @@ export class Ruang {
   baru(d) { const t = this.o.kini(); return { ny: nyawaBaru(t), jk: NYAWA.kantong, js: NYAWA.kuat, tj: t, ts: t, menu: 0, ...d, tahu: new Set(), nd: -1, isi: 1600, pesan: 90, t: this.o.kini(), ti: this.o.kini(), ta: 0 }; }
   /** pemain yang masih tersambung setelah objek server dibangunkan lagi */
   sambungLagi(soket, d) { if (!d?.id) return; this.no = Math.max(this.no, d.id); this.P.set(soket, this.baru(d)); }
-  info(p) { const t = this.o.kini(), n = p.ny; return [p.id, p.nama, p.tipe, p.warna, p.part, [Math.round(nyawaKini(n, t) * 10) / 10, Math.min(1e6, t - n.th), n.mati ? 1 : 0, Math.max(0, n.kebal - t)], p.w || 0]; }
+  info(p) { const t = this.o.kini(), n = p.ny; return [p.id, p.nama, p.tipe, p.warna, p.part, [Math.round(nyawaKini(n, t) * 10) / 10, Math.min(1e6, t - n.th), n.mati ? 1 : 0, Math.max(0, n.kebal - t)], p.w || 0, p.daya ? 1 : 0]; }
   masuk(soket, a, ip) {
     if (this.P.has(soket)) return; const t = this.o.kini(); this.sapu(t); const [, versi, nama, tp, w, pt] = a; if (typeof versi !== 'string' || !VERSI.test(versi)) return this.tolak(soket, 'versi'); if (this.P.size >= ATUR.maks) return this.tolak(soket, 'penuh', 'penuh'); let sama = 0; for (const q of this.P.values()) if (ip && q.ip === ip) sama++; if (sama >= ATUR.perIp) return this.tolak(soket, 'penuh', 'jaringan');
     this.cekHari(t); const p = this.baru({ id: ++this.no, v: versi, ip, nama: namaBersih(nama), tipe: tipe(tp), warna: warna(w), part: part(pt), s: null }); this.P.set(soket, p); p.kv = this.o.tamu?.masuk({ nama: p.nama, tipe: p.tipe, alat: soket.alat, ip }, this.P.size, t); p.tz = t; this.ingat(soket, p);
@@ -51,8 +51,8 @@ export class Ruang {
   }
   tolak(soket, sebab, rinci = sebab) { this.o.tamu?.galat(rinci, this.o.kini()); soket.kirim(JSON.stringify(['tolak', sebab])); soket.tutup(1008, sebab); }
   /** sebab: pamit, terputus, senyap, banjir, besar */
-  keluar(soket, sebab = 'pamit', t = this.o.kini()) { const p = this.P.get(soket); if (!p) return; this.P.delete(soket); if (p.kv) this.o.tamu?.keluar(p, sebab, t); this.kotor.delete(p); for (const q of this.P.values()) q.tahu.delete(p.id); this.semua(JSON.stringify(['-', p.id])); if (!this.P.size) this.simpan(); }
-  ingat(soket, p) { p.ta = this.o.kini(); if (p.kv && p.ta - (p.tz || 0) > 120000) { p.tz = p.ta; this.o.tamu?.denyut(p.kv, p.ta); } soket.ingat({ id: p.id, v: p.v, ip: p.ip, nama: p.nama, tipe: p.tipe, warna: p.warna, part: p.part, s: p.s, ny: p.ny, kv: p.kv, tz: p.tz, w: p.w }); }
+  keluar(soket, sebab = 'pamit', t = this.o.kini()) { const p = this.P.get(soket); if (!p) return; this.P.delete(soket); this.lepasDaya(p, t); if (p.kv) this.o.tamu?.keluar(p, sebab, t); this.kotor.delete(p); for (const q of this.P.values()) q.tahu.delete(p.id); this.semua(JSON.stringify(['-', p.id])); if (!this.P.size) this.simpan(); }
+  ingat(soket, p) { p.ta = this.o.kini(); if (p.kv && p.ta - (p.tz || 0) > 120000) { p.tz = p.ta; this.o.tamu?.denyut(p.kv, p.ta); } soket.ingat({ id: p.id, v: p.v, ip: p.ip, nama: p.nama, tipe: p.tipe, warna: p.warna, part: p.part, s: p.s, ny: p.ny, kv: p.kv, tz: p.tz, w: p.w, daya: p.daya }); }
   semua(teks, kecuali) { for (const [s] of this.P) if (s !== kecuali) s.kirim(teks); }
   /** sambungan yang sudah lama tidak terdengar ditutup */
   sapu(t) { if (t - this.tSapu < 20000) return; this.tSapu = t; for (const [s, p] of [...this.P]) { const akhir = Math.max(p.t, this.o.segar(s)); if (t - akhir <= ATUR.senyap) continue; this.keluar(s, 'senyap', akhir); s.tutup(1001, 'senyap'); } }
@@ -69,6 +69,7 @@ export class Ruang {
     else if (a[0] === 'k') this.serang(p, a[1], t);
     else if (a[0] === 'h') { if (p.ny.mati && t - p.ny.mati > NYAWA.tumbang - 800) this.hidup(soket, p, t); }
     else if (a[0] === 'd') this.ambil(soket, p, a[1], a[2], t);
+    else if (a[0] === 'u') this.pulihkan(soket, p, t);
     else if (a[0] === 'w') { p.w = Object.hasOwn(LANGIT, a[1]) ? a[1] : 0; this.ingat(soket, p); this.semua(JSON.stringify(['w', p.id, p.w]), soket); }
     else if (a[0] === 's') { if (Object.hasOwn(LANGIT, a[1]) && !p.ny.mati) this.sekitar(soket, p, JSON.stringify(['s', p.id, a[1], ...[2, 3, 4, 5, 6, 7].map((i) => angka(a[i], i % 3 === 0 ? -200 : -9e4, i % 3 === 0 ? 2e4 : 9e4, 10))])); }
     else if (a[0] === 'r') this.roboh(soket, p, a[1], a[2], t);
@@ -90,9 +91,13 @@ export class Ruang {
   // ---------- kiriman senjata ----------
   /** siapa cepat dia dapat: kapsul k yang sudah mendarat, sesuai ukuran badan, dan pemainnya memang di sana */
   ambil(soket, p, k, j, t) {
-    if (!Number.isInteger(k) || j !== 0 && j !== 1 || !p.s || p.ny.mati || p.s[8] & HILANG || !sudahMendarat(k, t) || kelas(p.tipe) !== j) return; const n = k + '|' + j, siapa = this.A.get(n); if (siapa !== undefined) return soket.kirim(JSON.stringify(['d', k, j, siapa]));
-    const [x, z] = kiriman(k).p[j]; if (Math.hypot(p.s[0] - x, p.s[2] - z) > (j ? 45 : 90)) return; const hidup = new Set(nomorAktif(t)); for (const q of this.A.keys()) if (!hidup.has(+q.split('|')[0])) this.A.delete(q); this.A.set(n, p.id); this.o.simpan?.setAmbil?.([...this.A]); this.semua(JSON.stringify(['d', k, j, p.id]));
+    if (!Number.isInteger(k) || j !== 0 && j !== 1 || !p.s || p.ny.mati || p.s[8] & HILANG || !sudahMendarat(k, t)) return; const pulih = kiriman(k).isi[j] === 'pulih'; if (pulih ? p.daya : kelas(p.tipe) !== j) return; const n = k + '|' + j, siapa = this.A.get(n); if (siapa !== undefined) return soket.kirim(JSON.stringify(['d', k, j, siapa]));
+    const [x, z] = kiriman(k).p[j]; if (Math.hypot(p.s[0] - x, p.s[2] - z) > (j ? 45 : 90)) return; const hidup = new Set(nomorAktif(t)); for (const q of this.A.keys()) if (!hidup.has(+q.split('|')[0])) this.A.delete(q); this.A.set(n, p.id); this.o.simpan?.setAmbil?.([...this.A]); if (pulih) { p.daya = k; this.ingat(soket, p); } this.semua(JSON.stringify(['d', k, j, p.id]));
   }
+  /** pembawa Pemulih Kota memakainya: semua kerusakan hari ini dihapus, sekali pakai */
+  pulihkan(soket, p, t) { if (!p.daya || p.ny.mati || !p.s || p.s[8] & HILANG) return; p.daya = 0; this.ingat(soket, p); if (!this.cekHari(t)) { this.o.simpan?.kosongkan(); this.R.clear(); this.ubah.clear(); this.n = 0; } this.semua(JSON.stringify(['pulih', this.hari, tengahMalam(t) - t, p.id, Math.round(p.s[0]), Math.round(p.s[2])])); }
+  /** pembawanya keluar atau tumbang sebelum memakainya: kapsulnya terisi lagi */
+  lepasDaya(p, t) { const k = p.daya; if (!k) return; p.daya = 0; if (nomorAktif(t).includes(k) && this.A.delete(k + '|0')) this.o.simpan?.setAmbil?.([...this.A]); this.semua(JSON.stringify(['b', k, p.id])); }
 
   // ---------- nyawa ----------
   serang(p, L, t) {
@@ -100,7 +105,7 @@ export class Ruang {
     for (const a of L.slice(0, 8)) {
       if (!Array.isArray(a)) continue; const [s, q] = [...this.P].find(([, r]) => r.id === a[0]) || []; if (!q || q === p || !q.s) continue; const n = q.ny; if (lepas) { lepas = false; p.ny.kebal = 0; this.semua(JSON.stringify(['h', p.id, 0])); }
       if (n.mati || t < n.kebal || q.s[8] & HILANG || q.menu && t - q.menu > NYAWA.menu || Math.hypot(p.s[0] - q.s[0], p.s[2] - q.s[2]) > NYAWA.jarak) continue; q.jk = Math.min(NYAWA.kantong, q.jk + (t - q.tj) / 1000 * NYAWA.isi); q.tj = t;
-      const d = Math.min(angka(a[1], 0, 40, 10), q.jk, p.js); if (d < .1) continue; q.jk -= d; p.js -= d; n.hp = Math.max(0, nyawaKini(n, t) - d); n.th = t; if (n.hp < .5) { n.hp = 0; n.mati = t; }
+      const d = Math.min(angka(a[1], 0, 40, 10), q.jk, p.js); if (d < .1) continue; q.jk -= d; p.js -= d; n.hp = Math.max(0, nyawaKini(n, t) - d); n.th = t; if (n.hp < .5) { n.hp = 0; n.mati = t; this.lepasDaya(q, t); }
       this.semua(JSON.stringify(['n', q.id, Math.round(n.hp * 10) / 10, Math.round(d * 10) / 10, p.id, angka(a[2], -9e4, 9e4, 10), angka(a[3], -200, 2e4, 10), angka(a[4], -9e4, 9e4, 10)])); if (n.mati || t - q.ta > 1500) this.ingat(s, q);
     }
   }

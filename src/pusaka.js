@@ -63,11 +63,22 @@ function meteor(B) {
   // piring pemanggil: gong besar yang menengadah ke depan
   B.prof(KUNINGAN, [0, .030, .020], [0, .35, 1], [[0, .050], [.020, .120], [.080, .260], [.150, .340], [.160, .336], [.095, .245], [.045, .110], [.040, 0]], 40, 1, 2); B.ball(NYALA, [0, .100, .270], .074, 22); keliling(3, (c, s) => B.hose(TEMBAGA, [[c * .300, .080 + s * .300, .150], [c * .200, .095 + s * .200, .260], [c * .070, .100 + s * .070, .280]], .014, 16, 8), PI / 6); for (const z of [-.250, -.190, -.130]) cincin(B, TEMBAGA, z, 0, .172, .013, 34); for (const s of [1, -1]) sisi(B, TERANG, [[-.260, .10], [-.420, .30], [-.340, .32], [-.160, .16]], .020, .005, s * .130);
 }
+// ---------- untuk siapa saja ----------
+/** gunungan wayang, lambang pembuka dan penutup cerita: pohon hayat bercahaya di antara dua keping kuningan. Berdiri tegak, tinggi sekitar 1,4 */
+function pulih(B) {
+  const daun = (k) => { const L = [[0, .78], [.045, .66], [.120, .53], [.225, .38], [.310, .20], [.335, .03], [.300, -.13], [.215, -.25], [.135, -.33], [.120, -.41], [.160, -.50], [.175, -.60]].map(([z, y]) => [z * k, (y - .06) * k + .06]); return [...L, ...L.slice(1).reverse().map(([z, y]) => [-z, y])]; };
+  sisi(B, KUNINGAN, daun(1), .050, .012); sisi(B, NYALA, daun(.885), .066, .004); sisi(B, KERAMIK, daun(.845), .082, .010);
+  for (const s of [1, -1]) {
+    const x = s * .046; B.hose(NYALA, [[x, -.46, 0], [x, -.10, .008], [x, .22, -.006], [x, .56, 0]], .0150, 26, 10); for (const [y, l, n] of [[-.16, .19, .05], [-.02, .235, .13], [.13, .200, .22], [.28, .130, .27]]) for (const q of [1, -1]) { B.hose(NYALA, [[x, y, 0], [x, y + n * .30, q * l * .55], [x, y + n * .78, q * l]], .0095, 18, 8); B.ball(TEMBAGA, [x, y + n * .78, q * l], .0240, 14); }
+    B.ring(TEMBAGA, [x, -.02, 0], [1, 0, 0], .060, .0120, 26, 8, 2); B.ball(NYALA, [x, -.02, 0], .040, 18); for (const q of [1, -1]) sisi(B, TEMBAGA, [[q * .030, -.47], [q * .118, -.47], [q * .118, -.38], [q * .074, -.32], [q * .030, -.38]], .008, .002, s * .044);
+  }
+  B.ball(NYALA, [0, .80, 0], .034, 16);
+}
 /** mulut: tempat tembakan keluar; popor dan depan hanya untuk yang dipegang */
 export const UKUR_LANGIT = {
   karabin: { mulut: [0, .058, .530], popor: [0, .030, -.305], depan: [0, -.018, .200] }, busur: { mulut: [0, .058, .560], popor: [0, .030, -.305], depan: [0, -.026, .172] }, tembus: { mulut: [0, .059, .790], popor: [0, .030, -.305], depan: [0, -.022, .222] }, nova: { mulut: [0, .062, .430], popor: [0, .030, -.305], depan: [0, -.050, .182] }, kunang: { mulut: [0, .125, .460], popor: [0, .046, -.205], depan: [0, -.034, .194] },
-  surya: { mulut: [0, 0, .600] }, tawon: { mulut: [0, 0, .360] }, belah: { mulut: [0, 0, .780] }, kilat: { mulut: [0, 0, .580] }, meteor: { mulut: [0, .110, .320] },
+  surya: { mulut: [0, 0, .600] }, tawon: { mulut: [0, 0, .360] }, belah: { mulut: [0, 0, .780] }, kilat: { mulut: [0, 0, .580] }, meteor: { mulut: [0, .110, .320] }, pulih: { mulut: [0, 0, 0] },
 };
-daftarAlat({ karabin, busur, tembus, kunang, nova, surya, tawon, belah, kilat, meteor }, UKUR_LANGIT);
+daftarAlat({ karabin, busur, tembus, kunang, nova, surya, tawon, belah, kilat, meteor, pulih }, UKUR_LANGIT);
 /** alas kapsul: cincin bercahaya di tanah, jari-jari 1 */
 export function alas(B) { B.prof(KERAMIK, [0, 0, 0], [0, 1, 0], [[0, .98], [.050, 1], [.100, .93], [.110, .74], [.070, .70], [.060, 0]], 48, 1, 2); B.ring(NYALA, [0, .108, 0], [0, 1, 0], .840, .030, 48, 8, 2); B.ring(TEMBAGA, [0, .060, 0], [0, 1, 0], .985, .032, 48, 8, 2); keliling(6, (c, s, a) => { B.add(new THREE.BoxGeometry(.16, .16, .10), KUNINGAN, new M4().makeRotationY(-a).setPosition(c * .98, .07, s * .98)); B.ball(NYALA, [c * 1.03, .11, s * 1.03], .034, 10); }); return B; }

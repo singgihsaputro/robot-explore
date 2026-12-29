@@ -396,6 +396,8 @@ export class City {
   }
 
   // ---------- kerusakan ----------
+  /** paling banyak n bangunan roboh dalam jarak R dari titik c, yang besar dan dekat dulu; dibangunkan lagi oleh pemulih.js */
+  rebah(c, R, n) { const L = [], A = this.btA, isi = (q, T, slot, x, z, H) => { const i = slot * 8, d = Math.hypot(x - c.x, z - c.z); if (q.dead && A[i] > 0 && d < R) L.push({ q, T, slot, x, z, H, R: q.R, a: A[i + 1], m: A[i + 2], b: H / (d + 150) }); }; for (const q of this.tw) if (!q.sem) isi(q, null, q.slot, q.cx, q.cz, q.H); for (const T of this.tiles.values()) if (T?.slot) T.polys.forEach((q, i) => isi(q, T, T.slot[0] + i, T.x + q.cx, T.z + q.cz, q.h)); return L.sort((a, b) => b.b - a.b).slice(0, n); }
   /** pulihkan semua bangunan, pohon, dan lampu jalan; kembalikan jumlah bangunan yang dipulihkan */
   reset() {
     this.bdr?.tegak(); const S = this.stat, n = S.rumah + S.gedung + S.menara, nol = (a) => { a.array.fill(0); a.clearUpdateRanges(); a.needsUpdate = true; }; this.saved.clear(); this.savedL.clear(); this.statL = null; for (let i = 0; i < this.blA.length; i += 8) this.blA[i] = this.blA[i + 1] = this.blA[i + 2] = 0; this.events.length = 0; this.stat = { rumah: 0, gedung: 0, menara: 0, rp: 0, mobil: 0 };

@@ -23,7 +23,7 @@ export class Luka {
 
   // ---------- siapa yang kena ----------
   /** tabung badan pemain lain: [jari-jari, bawah, atas] terhadap letaknya */
-  badan(o) { const S = SPEC[o.tipe], f = o.s[8]; return o.s[16] ? [2.4, -.4, 2.6] : S.r > 10 ? [10, -5, 6] : WARGA[o.tipe] ? [.55, 0, S.h] : f & WUJUD ? o.tipe === 'kalageni' ? [4, 0, 4] : [7, -2.5, 4.5] : [S.r + (EMPAT[o.tipe] ? 1.6 : .4), 0, S.h]; }
+  badan(o) { const S = SPEC[o.tipe], f = o.s[8]; return o.s[16] ? [2.4, -.4, 2.6] : S.r > 10 ? [10, -5, 6] : WARGA[o.tipe] ? [.55, 0, S.h] : f & WUJUD ? o.tipe === 'kalageni' ? [4, 0, 4] : [7, 6.6, 12.8] : [S.r + (EMPAT[o.tipe] ? 1.6 : .4), 0, S.h]; }
   /** pemain lain yang bisa dikenai sekarang */
   *sasaran() { const B = this.G.bersama; if (!B?.on || this.ny.mati) return; for (const o of B.L.values()) if (o.s && o.dekat && !o.ny.mati && !(o.s[8] & HILANG)) yield o; }
   /** titik di permukaan badan o yang terdekat dari p, dan jaraknya */

@@ -88,7 +88,8 @@ export class Hiasan {
     const m = new THREE.ShaderMaterial({ uniforms: { ...U, uM: this.mati }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: 2, vertexShader: 'attribute vec4 aB;uniform float uTime;uniform float uM[5];varying vec3 vN,vP;varying float vK;void main(){float j=aB.w,s=uTime*(.16+.03*mod(j,3.))+j*1.7;vec3 d=normalize(vec3(cos(s)*.42,1.,sin(s*1.27)*.42)),x=normalize(cross(d,vec3(0.,0.,1.))),z=cross(x,d);float r=mix(1.4,26.,position.y);vN=x*position.x+z*position.z;vec3 p=aB.xyz+d*position.y*720.+vN*r;vP=p;vK=position.y+uM[int(j*.5)]*9.;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec3 vN,vP;varying float vK;uniform float uNight;void main(){if(vK>1.01)discard;vec3 V=normalize(cameraPosition-vP);float e=pow(abs(dot(normalize(vN),V)),2.2);gl_FragColor=vec4(vec3(.62,.78,1.)*e*(1.-vK)*(1.-vK)*.085*uNight,1.);}' }); const q = this.ms = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 9; this.g.add(q);
   }
   update(cam) {
-    this.air.visible = !this.tugu.dead && Math.hypot(cam.x - this.tugu.cx, cam.z - this.tugu.cz) < 1300; this.ms.visible = U.uNight.value > .25 && U.uUnder.value < .5 && cam.z > -9000; this.B.forEach((t, i) => { this.mati.value[i] = t.dead ? 1 : 0; });
-    let n = 0; for (const q of this.L) if (q.t.dead) n++; if (n !== this.t) { this.t = n; const I = []; for (const q of this.L) if (!q.t.dead) I.push(q.o, q.o + 1, q.o + 2, q.o, q.o + 2, q.o + 3); this.gp.setIndex(I); }
+    const jatuh = (t) => t.dead || t.puing; // puing: sedang bangkit lagi (pemulih.js)
+    this.air.visible = !jatuh(this.tugu) && Math.hypot(cam.x - this.tugu.cx, cam.z - this.tugu.cz) < 1300; this.ms.visible = U.uNight.value > .25 && U.uUnder.value < .5 && cam.z > -9000; this.B.forEach((t, i) => { this.mati.value[i] = jatuh(t) ? 1 : 0; });
+    let n = 0; for (const q of this.L) if (jatuh(q.t)) n++; if (n !== this.t) { this.t = n; const I = []; for (const q of this.L) if (!jatuh(q.t)) I.push(q.o, q.o + 1, q.o + 2, q.o, q.o + 2, q.o + 3); this.gp.setIndex(I); }
   }
 }

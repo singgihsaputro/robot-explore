@@ -71,15 +71,16 @@ export class Bersama {
     else if (j === 'd') G.langit.ambil(d);
     else if (j === 's') G.langit.kabarTembak(d);
     else if (j === 'w') { const o = this.L.get(d[1]); if (o) o.w = d[2]; }
+    else if (j === 'b') G.langit.balik(d);
     else if (j === 'r') { if (d[1] === 'M' || G.city.tiles.get(d[1])) G.city.terapkan(d[1], d[2], true); }
     else if (j === 'p') G.city.terapkan(d[1], d[2], false);
-    else if (j === 'pulih') { this.hari = d[1]; this.pulihPada = performance.now() + d[2]; this.ingat = 1; this.rb.clear(); G.kotaBaru(); G.ui.toast('Hari baru di Jakarta', 'Semua yang roboh berdiri lagi', 1); G.sfx.play('emas', 0, .8); G.ui.dunia(); }
+    else if (j === 'pulih') { this.hari = d[1]; this.pulihPada = performance.now() + d[2]; this.ingat = 1; this.rb.clear(); const o = this.L.get(d[3]), aku = d[3] === this.id; G.pemulih.pulih(...d.slice(3)); G.ui.toast(aku ? 'Kamu memulihkan Jakarta' : o ? `${o.nama} memulihkan Jakarta` : 'Hari baru di Jakarta', 'Semua yang roboh berdiri lagi', 1); G.ui.dunia(); }
   }
   /** ledakan milik pemain lain: cahaya, debu, dan bekas di dinding. Yang roboh diputuskan oleh pembuatnya */
   ledakan([, id, x, y, z, r, k]) { const G = this.G, p = new V3(x, y, z), d = p.distanceTo(G.env.cam.position); if (d > 2200 || r < .6) return; if (d < 900) G.city.blast(p, r, k, null, { bekas: 1, low: 0 }); if (r > 4) { G.P.dy.kena(p, r, k, this.L.get(id)?.tipe || 'orang'); if (d < 420) G.P.shake = Math.max(G.P.shake, Math.min(.7, r * .03) / (1 + d / 90)); } else G.fx.sparks(x, y, z, 8, 9); G.sfx.play(r > 4 ? 'boom' : 'hit', d, clamp(r / 12, .25, 1)); }
 
   // ---------- pemain lain ----------
-  datang([id, nama, tipe, warna, part, n, w]) { if (id === this.id) return; this.pergi(id); const e = document.createElement('div'); const tn = document.createElement('span'), bn = document.createElement('i'); tn.textContent = nama; e.append(tn, bn); e.addEventListener('pointerdown', (v) => { v.preventDefault(); v.stopPropagation(); this.G.kunci.pilih(id); }); e.hidden = true; this.nama.append(e); const t = performance.now(), ny = nyawaBaru(t, n?.[3] || 0); if (n) { ny.hp = n[0]; ny.th = t - n[1]; ny.mati = n[2] ? t - 2000 : 0; } this.L.set(id, { id, nama, tipe: SPEC[tipe] ? tipe : 'macan', warna, part, B: [], m: null, e, tn, bn, ny, w, f: 0, dekat: false, p: new V3(), v: new V3(), d: 1e9 }); }
+  datang([id, nama, tipe, warna, part, n, w, daya]) { if (id === this.id) return; this.pergi(id); const e = document.createElement('div'); const tn = document.createElement('span'), bn = document.createElement('i'); tn.textContent = nama; e.append(tn, bn); e.addEventListener('pointerdown', (v) => { v.preventDefault(); v.stopPropagation(); this.G.kunci.pilih(id); }); e.hidden = true; this.nama.append(e); const t = performance.now(), ny = nyawaBaru(t, n?.[3] || 0); if (n) { ny.hp = n[0]; ny.th = t - n[1]; ny.mati = n[2] ? t - 2000 : 0; } this.L.set(id, { id, nama, tipe: SPEC[tipe] ? tipe : 'macan', warna, part, B: [], m: null, e, tn, bn, ny, w, daya, f: 0, dekat: false, p: new V3(), v: new V3(), d: 1e9 }); }
   pergi(id) { const o = this.L.get(id); if (!o) return; this.lepas(o); o.e.remove(); this.L.delete(id); }
   /** badan dipinjam dari kolam menurut jenisnya, karena merakit robot baru butuh puluhan milidetik */
   pinjam(o) {

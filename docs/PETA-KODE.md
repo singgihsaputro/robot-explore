@@ -106,11 +106,11 @@ Bendera merah putih: kainnya berkibar menurut angin di titik itu, terkulai saat 
 
 ## src/bersama.js
 
-Dunia bersama: sambungan ke server, badan pemain lain, dan kerusakan kota yang sama untuk semua orang. Aturan servernya di worker/ruang.js. (147 baris, 22 KB)
+Dunia bersama: sambungan ke server, badan pemain lain, dan kerusakan kota yang sama untuk semua orang. Aturan servernya di worker/ruang.js. (148 baris, 22 KB)
 
 - `PETA` 18
 
-**class Bersama** (24): `jumlah` 26, `sisa` 28, `larang(a)` 30, `waktu()` 31, `alamat()` 34, `masuk(nama)` 36, `sambung()` 37, `selesai(s)` 42, `putus()` 43, `selidik()` 48, `keluar(pesan = 'Kamu sekarang main sendiri')` 50, `kosongkan()` 51, `kirim(...a)` 52, `terima(d)` 55, `ledakan([, id, x, y, z, r, k])` 79, `datang([id, nama, tipe, warna, part, n, w])` 82, `pergi(id)` 83, `pinjam(o)` 85, `lepas(o)` 89, `baca(o, t)` 91, `update(dt)` 95, `gerak(o, dt)` 100, `kendara(o, kd, s, dt)` 109, `label(o, cam)` 114, `titik()` 119, `temui(id)` 121, `rupa()` 125, `keadaan(menu)` 126, `lapor(dt, menu)` 131, `diam()` 140, `rusak(k, j, i, a, m)` 141, `petak(k)` 143, `kirimRusak()` 144, `ledak(p, r, k)` 145
+**class Bersama** (24): `jumlah` 26, `sisa` 28, `larang(a)` 30, `waktu()` 31, `alamat()` 34, `masuk(nama)` 36, `sambung()` 37, `selesai(s)` 42, `putus()` 43, `selidik()` 48, `keluar(pesan = 'Kamu sekarang main sendiri')` 50, `kosongkan()` 51, `kirim(...a)` 52, `terima(d)` 55, `ledakan([, id, x, y, z, r, k])` 80, `datang([id, nama, tipe, warna, part, n, w, daya])` 83, `pergi(id)` 84, `pinjam(o)` 86, `lepas(o)` 90, `baca(o, t)` 92, `update(dt)` 96, `gerak(o, dt)` 101, `kendara(o, kd, s, dt)` 110, `label(o, cam)` 115, `titik()` 120, `temui(id)` 122, `rupa()` 126, `keadaan(menu)` 127, `lapor(dt, menu)` 132, `diam()` 141, `rusak(k, j, i, a, m)` 142, `petak(k)` 144, `kirimRusak()` 145, `ledak(p, r, k)` 146
 
 ## src/cakrabayu.js
 
@@ -134,9 +134,9 @@ Perakit geometri kecil. Berkas ini, tubuh.js, dan wajah.js juga dimuat pekerja l
 
 ## src/city.js
 
-Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (459 baris, 81 KB)
+Kota: memuat petak 2 km bertahap, level detail, tabrakan, kerusakan, gedung tumbang. (461 baris, 81 KB)
 
-**class City** (26): `noWorker()` 35, `job(m, cb)` 36, `local(j)` 37, `done(d, w)` 38, `init(url)` 40, `wb(slot, off, a, b, c, d)` 59, `alloc(n)` 60, `pmesh(P, base, mat, dep, rel = true, relA)` 61, `bayangKaki(m)` 68, `mGround()` 79, `mTrees()` 179, `dist(k, x, z)` 277, `siap(x, z, r, menara)` 279, `stream(x, z, force)` 283, `drop(k, T)` 290, `make(r)` 291, `lampuDekat(cam)` 304, `unitHouse()` 312, `sekat(p, R)` 315, `update(dt, cam, P, frame)` 321, `near(x, z, r, f)` 336, `towers(x, z)` 337, `hide(t, v)` 342, `sample(x, z)` 345, `kali(x, z)` 347, `ground(x, z)` 348, `muka(x, z)` 350, `inP(p, x, z)` 351, `polysNear(x, z, r, f)` 353, `sisi(x, z, r, f)` 355, `batal(p, x0, z0, y0, y1)` 357, `penuh(t)` 358, `roof(x, z, y, st = 3)` 359, `solid(x, y, z)` 360, `push(pos, r, y0, y1, st = 2.5)` 362, `ray(o, d, max)` 363, `houses(x, z, r, f)` 364, `bahan(x, z, r)` 366, `kotak(x, z, r, f)` 378, `houseAt(x, z, y, r = 0)` 379, `benda(o, r, py)` 381, `pijak(x, z, y, st = .8)` 389, `tebang(x, z, r, D, y = 0)` 391, `reset()` 400, `semesta(k)` 407, `save(T)` 415, `terapkan(k, L, baru)` 417, `blast(p, r, k = 1, dir = null, o = {})` 428, `kaca(q, x, y, z)` 437, `hitPan(m, org, p, r, k, D, polys, only)` 442, `fall(q, T, D, p, paksa)` 450
+**class City** (26): `noWorker()` 35, `job(m, cb)` 36, `local(j)` 37, `done(d, w)` 38, `init(url)` 40, `wb(slot, off, a, b, c, d)` 59, `alloc(n)` 60, `pmesh(P, base, mat, dep, rel = true, relA)` 61, `bayangKaki(m)` 68, `mGround()` 79, `mTrees()` 179, `dist(k, x, z)` 277, `siap(x, z, r, menara)` 279, `stream(x, z, force)` 283, `drop(k, T)` 290, `make(r)` 291, `lampuDekat(cam)` 304, `unitHouse()` 312, `sekat(p, R)` 315, `update(dt, cam, P, frame)` 321, `near(x, z, r, f)` 336, `towers(x, z)` 337, `hide(t, v)` 342, `sample(x, z)` 345, `kali(x, z)` 347, `ground(x, z)` 348, `muka(x, z)` 350, `inP(p, x, z)` 351, `polysNear(x, z, r, f)` 353, `sisi(x, z, r, f)` 355, `batal(p, x0, z0, y0, y1)` 357, `penuh(t)` 358, `roof(x, z, y, st = 3)` 359, `solid(x, y, z)` 360, `push(pos, r, y0, y1, st = 2.5)` 362, `ray(o, d, max)` 363, `houses(x, z, r, f)` 364, `bahan(x, z, r)` 366, `kotak(x, z, r, f)` 378, `houseAt(x, z, y, r = 0)` 379, `benda(o, r, py)` 381, `pijak(x, z, y, st = .8)` 389, `tebang(x, z, r, D, y = 0)` 391, `rebah(c, R, n)` 400, `reset()` 402, `semesta(k)` 409, `save(T)` 417, `terapkan(k, L, baru)` 419, `blast(p, r, k = 1, dir = null, o = {})` 430, `kaca(q, x, y, z)` 439, `hitPan(m, org, p, r, k, D, polys, only)` 444, `fall(q, T, D, p, paksa)` 452
 
 ## src/cityshader.js
 
@@ -180,7 +180,7 @@ Efek: partikel (debu, asap, api, percik, air, gelembung), puing, jejak tanah, ge
 
 **class Ring** (9): `push(o)` 11, `flush()` 12, `geo(b)` 13
 
-**class FX** (26): `trail(n = 26)` 55, `upTrail(t, dt)` 56, `add(ty, x, y, z, vx, vy, vz, life, s0, s1, r = 1, g = 1, b = 1, a = 1, delay = 0)` 64, `n(k)` 65, `tanah(x, y, z, r)` 67, `dasar(x, z)` 72, `chunks(x, y, z, n, v, s = 1, delay = 0)` 73, `beling(x, y, z, n, v, s = .3, R = 0, d)` 75, `bentur(p, n, k, s, h)` 77, `sparks(x, y, z, n, v, c = [1, .6, .25])` 84, `fire(x, y, z, r, k = 1)` 85, `boom(p, r, k = 1, col, terang = 1)` 87, `lontar(x, y, z, v, w)` 95, `awan(x, y, z, R, n, o = {})` 99, `uap(p, n, v = 4)` 100, `moncong(p, d, w, c)` 102, `petir(a, b, c = [.6, .5, 1], w = 5)` 104, `jalur(q)` 107, `wave(x, y, z, r, col = [1, .8, .5], T = .7)` 108, `splash(x, z, r, k = 1, y = -1)` 109, `bubbles(x, y, z, n, r)` 110, `bersih()` 112, `lempeng(x, y, z, a, s, m, bahan, t = 0)` 116, `retakan(x, y, z, s, o = {})` 118, `belah(x, z, a, L, o = {})` 123, `shoot(p, d, v, o)` 132, `update(dt, city)` 133
+**class FX** (26): `trail(n = 26)` 55, `upTrail(t, dt)` 56, `add(ty, x, y, z, vx, vy, vz, life, s0, s1, r = 1, g = 1, b = 1, a = 1, delay = 0)` 64, `n(k)` 65, `tanah(x, y, z, r)` 67, `dasar(x, z)` 72, `chunks(x, y, z, n, v, s = 1, delay = 0)` 73, `beling(x, y, z, n, v, s = .3, R = 0, d)` 75, `bentur(p, n, k, s, h)` 77, `sparks(x, y, z, n, v, c = [1, .6, .25])` 84, `fire(x, y, z, r, k = 1)` 85, `boom(p, r, k = 1, col, terang = 1)` 87, `lontar(x, y, z, v, w)` 95, `awan(x, y, z, R, n, o = {})` 99, `uap(p, n, v = 4)` 100, `moncong(p, d, w, c)` 102, `petir(a, b, c = [.6, .5, 1], w = 5, liuk = 1)` 104, `jalur(q)` 107, `wave(x, y, z, r, col = [1, .8, .5], T = .7)` 108, `splash(x, z, r, k = 1, y = -1)` 109, `bubbles(x, y, z, n, r)` 110, `bersih()` 112, `lempeng(x, y, z, a, s, m, bahan, t = 0)` 116, `retakan(x, y, z, s, o = {})` 118, `belah(x, z, a, L, o = {})` 123, `shoot(p, d, v, o)` 132, `update(dt, city)` 133
 
 ## src/garang.js
 
@@ -222,7 +222,7 @@ Menyiapkan shader sebelum bendanya tampak, supaya gim tidak tersendat saat puing
 
 ## src/hiasan.js
 
-Hiasan kota yang bukan panel gedung: air mancur bundaran, papan nama, dan lampu sorot langit malam. (95 baris, 13 KB)
+Hiasan kota yang bukan panel gedung: air mancur bundaran, papan nama, dan lampu sorot langit malam. (96 baris, 13 KB)
 
 - `airMancur()` 8 (dalam)
 
@@ -312,9 +312,9 @@ Wujud kendaraan: terbang sebagai jet, menyetir sebagai hypercar, senjata masing-
 
 ## src/kiriman.js
 
-Kiriman senjata di dunia bersama: tiap 10 menit Kapal Caping menurunkan dua kapsul, satu untuk robot dan satu untuk orang. (35 baris, 5 KB)
+Kiriman senjata di dunia bersama: tiap 10 menit Kapal Caping menurunkan dua kapsul, satu untuk robot dan satu untuk orang. (39 baris, 5 KB)
 
-- `KIRIMAN` 4, `TITIK` 6, `LANGIT` 13, `kiriman()` 29, `nomorAktif()` 31, `sudahMendarat` 32, `kelas` 34
+- `KIRIMAN` 4, `TITIK` 6, `LANGIT` 13, `PEMULIH` 26, `isiKapsul` 28, `kiriman()` 33, `nomorAktif()` 35, `sudahMendarat` 36, `kelas` 38
 
 ## src/kokpit.js
 
@@ -370,11 +370,11 @@ Bangunan ikonik bentuk khusus: Monas, Tugu Selamat Datang, kubah + menara Istiql
 
 ## src/langit.js
 
-Kiriman langit di dunia bersama: Kapal Caping datang tiap 10 menit, menurunkan kapsul senjata, dan senjatanya dipakai robot (melayang di bahu) atau orang (dipegang lewat senjata.js). (157 baris, 26 KB)
+Kiriman langit di dunia bersama: Kapal Caping datang tiap 10 menit, menurunkan kapsul senjata, dan senjatanya dipakai robot (melayang di bahu) atau orang (dipegang lewat senjata.js). (159 baris, 27 KB)
 
 - `bentukCaping()` 15 (dalam)
 
-**class Langit** (27): `bahan(j)` 33, `benda(j)` 34, `sinar(w)` 36, `kapsul(j)` 37, `kini` 40, `mulai(L, t)` 42, `satu(k)` 43, `daftar()` 45, `berikut` 47, `milik` 49, `melayang` 51, `label` 53, `ambil([, k, j, id])` 57, `habis(j, pesan)` 63, `tumbang()` 64, `sentuh(t)` 66, `jalur(q, s, o)` 72, `gambarKapal(t, dt)` 76, `gambarKapsul(t)` 85, `gantung(m, tipe, p, yaw, ay, ap, hentak)` 96, `gambarBahu(dt)` 99, `tembak()` 106, `tembakTangan(M, T)` 110, `lepas(w, M, T)` 111, `kabarTembak([, id, j, ...a])` 113, `letus(j, M, T, asli)` 114, `terdekat(a, r, sudah)` 125, `incar(M, d, n, jauh)` 127, `meledak(q, W, d, asli, kali = 1)` 128, `terbang(dt)` 133, `update(dt)` 149, `papan()` 154, `bersih()` 155
+**class Langit** (27): `bahan(j)` 33, `benda(j)` 34, `sinar(w)` 36, `kapsul(j)` 37, `kini` 40, `mulai(L, t)` 42, `satu(k)` 43, `daftar()` 45, `berikut` 47, `milik` 49, `melayang` 51, `label` 53, `ambil([, k, j, id])` 57, `balik([, k, id])` 63, `habis(j, pesan)` 65, `tumbang()` 66, `sentuh(t)` 68, `jalur(q, s, o)` 74, `gambarKapal(t, dt)` 78, `gambarKapsul(t)` 87, `gantung(m, tipe, p, yaw, ay, ap, hentak)` 98, `gambarBahu(dt)` 101, `tembak()` 108, `tembakTangan(M, T)` 112, `lepas(w, M, T)` 113, `kabarTembak([, id, j, ...a])` 115, `letus(j, M, T, asli)` 116, `terdekat(a, r, sudah)` 127, `incar(M, d, n, jauh)` 129, `meledak(q, W, d, asli, kali = 1)` 130, `terbang(dt)` 135, `update(dt)` 151, `papan()` 156, `bersih()` 157
 
 ## src/lantai.js
 
@@ -408,9 +408,9 @@ Nyawa pemain di dunia bersama: siapa yang kena serangan, percikan dan sentakanny
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (162 baris, 36 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (164 baris, 36 KB)
 
-**class Game** (42): `boot()` 43, `simpan` 53, `simpanJam()` 54, `pernah(k)` 55, `once(k, s, f)` 56, `hooks()` 57, `events()` 76, `key(k)` 84, `pulih()` 89, `kotaBaru()` 91, `press(k, v)` 92, `act(a, v)` 93, `go(s)` 107, `lihat(p)` 108, `travel(x, z, n, yaw, o = {})` 109, `save()` 110, `rakit(k, m)` 112, `load()` 113, `slotOk(k, q, v)` 114, `tick(dt)` 116, `memuat()` 131, `petakAda()` 135, `petir(dt)` 137, `perf()` 139, `kurangi()` 156
+**class Game** (43): `boot()` 44, `simpan` 54, `simpanJam()` 55, `pernah(k)` 56, `once(k, s, f)` 57, `hooks()` 58, `events()` 77, `key(k)` 85, `pulih()` 90, `kotaBaru()` 92, `press(k, v)` 93, `act(a, v)` 94, `go(s)` 109, `lihat(p)` 110, `travel(x, z, n, yaw, o = {})` 111, `save()` 112, `rakit(k, m)` 114, `load()` 115, `slotOk(k, q, v)` 116, `tick(dt)` 118, `memuat()` 133, `petakAda()` 137, `petir(dt)` 139, `perf()` 141, `kurangi()` 158
 
 ## src/mata.js
 
@@ -510,6 +510,14 @@ Lalu lintas laut: feri, speedboat, kapal peti kemas, pinisi, kapal nelayan, kapa
 
 **class Buih** (274): `susun(L, S)` 288
 
+## src/pemulih.js
+
+Pemulih Kota: isi kapsul yang bukan senjata. Yang membawanya bisa membangunkan lagi semua yang roboh, sekali pakai, dan terlihat di layar semua pemain. (61 baris, 7 KB)
+
+- `BANGKIT` 11
+
+**class Pemulih** (13): `dapat(k, id)` 17, `pegang(k)` 20, `balik(k, id)` 22, `pakai()` 24, `pulih(id, x, z)` 28, `tulis(q, t)` 34, `bangkit(dt)` 35, `gambar(id, tipe, p, badan)` 52, `update(dt)` 55, `usai()` 58, `bersih()` 59
+
 ## src/penampil.js
 
 Grup penampil konser: tujuh orang karangan sendiri beserta tariannya. Pose dihitung dari ketukan lagu, jadi selalu serempak dan bisa dimulai dari bagian mana pun. (162 baris, 25 KB)
@@ -548,9 +556,9 @@ Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (257 baris
 
 ## src/pusaka.js
 
-Bentuk senjata kiriman langit. Lima untuk robot (melayang di samping bahu) dan lima untuk orang (dipegang). Rancangan sendiri: keramik putih, cincin tembaga dan kuningan seperti gamelan, inti yang menyala. (74 baris, 12 KB)
+Bentuk senjata kiriman langit. Lima untuk robot (melayang di samping bahu) dan lima untuk orang (dipegang). Rancangan sendiri: keramik putih, cincin tembaga dan kuningan seperti gamelan, inti yang menyala. (85 baris, 13 KB)
 
-- `karabin()` 11 (dalam), `busur()` 16 (dalam), `tembus()` 22 (dalam), `kunang()` 26 (dalam), `nova()` 30 (dalam), `surya()` 40 (dalam), `tawon()` 46 (dalam), `belah()` 51 (dalam), `kilat()` 56 (dalam), `meteor()` 61 (dalam), `UKUR_LANGIT` 67, `alas()` 73
+- `karabin()` 11 (dalam), `busur()` 16 (dalam), `tembus()` 22 (dalam), `kunang()` 26 (dalam), `nova()` 30 (dalam), `surya()` 40 (dalam), `tawon()` 46 (dalam), `belah()` 51 (dalam), `kilat()` 56 (dalam), `meteor()` 61 (dalam), `pulih()` 68 (dalam), `UKUR_LANGIT` 78, `alas()` 84
 
 ## src/ragam.js
 
@@ -730,11 +738,11 @@ Lalu lintas udara: pesawat yang parkir, meluncur, lepas landas, melintasi kota, 
 
 ## src/ui.js
 
-Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (273 baris, 63 KB)
+Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (274 baris, 63 KB)
 
-- `QRIS` 23, `KET` 30, `MODE` 58
+- `QRIS` 23, `KET` 30, `MODE` 59
 
-**class UI** (59): `toast(a, b = '', big)` 61, `bind()` 62, `opsi(k, q)` 73, `bilah()` 75, `slot(k)` 76, `char()` 78, `rias(B, m)` 85, `senjata(k)` 100, `profil(t)` 102, `pilih(box)` 103, `dukung()` 106, `masukan()` 117, `ajak()` 154, `ajakan()` 155, `dunia()` 161, `rail(s)` 169, `kual()` 170, `atur1()` 172, `geser(i)` 173, `atur()` 174, `bantu()` 175, `ajar(dt)` 180, `sim()` 187, `simbar()` 192, `seberang()` 194, `simisi()` 195, `akibat()` 196, `fade(tunggu)` 201, `waktu()` 203, `jamT()` 207, `tele()` 209, `daftar()` 216, `simpanSini()` 222, `base(city)` 224, `openMap(P)` 225, `drawMap()` 226, `wajik(x, a, b, r, j)` 235, `arrow(x, a, b, yaw, r)` 236, `minimap()` 237, `local(p, R)` 244, `megah()` 246, `street()` 247, `angkasa()` 249, `angk()` 250, `tuju()` 253, `ajakNaik()` 255, `update(dt)` 259, `hangar()` 264
+**class UI** (60): `toast(a, b = '', big)` 62, `bind()` 63, `opsi(k, q)` 74, `bilah()` 76, `slot(k)` 77, `char()` 79, `rias(B, m)` 86, `senjata(k)` 101, `profil(t)` 103, `pilih(box)` 104, `dukung()` 107, `masukan()` 118, `ajak()` 155, `ajakan()` 156, `dunia()` 162, `rail(s)` 170, `kual()` 171, `atur1()` 173, `geser(i)` 174, `atur()` 175, `bantu()` 176, `ajar(dt)` 181, `sim()` 188, `simbar()` 193, `seberang()` 195, `simisi()` 196, `akibat()` 197, `fade(tunggu)` 202, `waktu()` 204, `jamT()` 208, `tele()` 210, `daftar()` 217, `simpanSini()` 223, `base(city)` 225, `openMap(P)` 226, `drawMap()` 227, `wajik(x, a, b, r, j)` 236, `arrow(x, a, b, yaw, r)` 237, `minimap()` 238, `local(p, R)` 245, `megah()` 247, `street()` 248, `angkasa()` 250, `angk()` 251, `tuju()` 254, `ajakNaik()` 256, `update(dt)` 260, `hangar()` 265
 
 ## src/videotron.js
 

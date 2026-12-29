@@ -88,6 +88,6 @@ export class Videotron {
   }
   update(dt) {
     const e = this.env, a = this.u.uAda.value; this.m.visible = U.uShow.value < .5; this.c.visible = this.m.visible && U.uNight.value > .05; this.u.uPx.value = 2 * Math.tan(e.cam.fov * Math.PI / 360) / e.rt.height; if ((this.t -= dt) > 0) return; this.t = .12; if (!this.ft && e.cam.position.y < 400) { this.ft = 1; this.lb.potret(); }
-    this.T.forEach((t, i) => { const r = (t.hp ?? 1) / (t.max ?? t.hp ?? 1); a[i] = t.dead ? 0 : r < .35 ? .3 : r < .8 ? .5 : 1; });
+    this.T.forEach((t, i) => { const r = (t.hp ?? 1) / (t.max ?? t.hp ?? 1); a[i] = t.dead || t.puing ? 0 : r < .35 ? .3 : r < .8 ? .5 : 1; });
   }
 }
