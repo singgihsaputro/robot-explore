@@ -15,7 +15,7 @@ export function pantau(G) {
   const catat = () => {
     const t = performance.now(), dt = Math.min(5, (t - tl) / 1000); tl = t; if (!muat && document.body.dataset.s === 'ready') { muat = t; q.ada = 1; kirim(); } if (document.hidden || !G.P || !G.bc) return; if (!siap) { siap = 1; st = { ...G.city.stat }; } const P = G.P, s = G.state;
     if (!main && s === 'play') { main = 1; if (!muat) muat = t; q.ada = 1; } if (main && !B[s]) { q.d += dt; q.k[P.type] = (q.k[P.type] || 0) + dt; q.ada = 1; if (s === 'play' && G.ms) { q.fs += Math.min(240, 1000 / G.ms); q.fn++; } }
-    if (G.bc.s !== bs) { bs = G.bc.s; if (bs && q.sim.length < 6) { q.sim.push(`${bs.j}:${bs.i}`); q.ada = 1; } } if (P.kend !== kd) { kd = P.kend; if (kd) q.wj[kd] = (q.wj[kd] || 0) + 1; }
+    if (G.bc.s !== bs) { bs = G.bc.s; if (bs && !bs.w && q.sim.length < 6) { q.sim.push(`${bs.j}:${bs.i}`); q.ada = 1; } } if (P.kend !== kd) { kd = P.kend; if (kd) q.wj[kd] = (q.wj[kd] || 0) + 1; }
     ['rumah', 'gedung', 'menara'].forEach((k, i) => { const n = G.city.stat[k] - (st[k] || 0); if (n > 0) q.rb[i] += n; }); st = { ...G.city.stat }; if (t - tk > JEDA * 1000 || main === 1) kirim();
   };
   const tr = G.travel; G.travel = function (x, z, n, y) { if (n && q.tp.length < 8) { q.tp.push(String(n)); q.ada = 1; } return tr.call(this, x, z, n, y); };

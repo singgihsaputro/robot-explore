@@ -13,13 +13,14 @@ Kecepatan dalam meter per detik (kalikan 3,6 untuk km/jam). Sumber: `SPEC` dan `
 | 1 | Macan Wojo | 12,5 m | 13 / 44 / 82 | 62 / 165 | Harimau baja, paling cepat di darat |
 | 2 | Gatot Wesi | 17,5 m | 9,5 / 29 / 62 | 72 / 185 | Kesatria baja bergaya wayang |
 | 3 | KARVANTH | 9,4 m | 8 / 37 / 72 | 52 / 130 | Harimau Sumatra, lompatannya paling tinggi |
-| 4 | SULUHAN | 17,5 m | 6,5 / 23 / 62 | 66 / 190 | Kesatria suar bersayap cahaya |
+| 4 | SULUHAN | 17,5 m | 6,5 / 23 / 62 | 66 / 190 | Kesatria Garuda bersayap bilah |
 | 5 | CAKRABAYU | 17 m | 9 / 30 / 66 | 76 / 190 | `V` menjadi jet tempur |
 | 6 | KALAGENI | 10,8 m | 6,2 / 21 / 52 | 50 / 125 | `V` menjadi mobil balap |
 | 7 | Manusia | 1,75 m | 1,45 / 3,6 / 6,8 | tidak | `F` naik kendaraan apa pun di jalan, `E` merekam |
 | 8 | GUNTUR | 1,85 m | lari 44 | 46 / 372 | Ksatria badai berpalu |
 | 9 | LINTANG | 1,85 m | lari 262 | tidak | Pelari komet; lari di air, menembus dinding, `Spasi` menaiki gedung |
 | 0 | WALUKU | kapal | | 190 / 900 | Kapal antarbintang, bisa ke luar angkasa |
+| - | NAWASENA | 18,6 m | 5,4 / 18 / 44 | 44 / 120 | Benteng candi bersembilan laras, paling tahan; `V` menjadi tank |
 
 GUNTUR dan LINTANG mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka larinya berlaku untuk wujud pahlawan.
 
@@ -44,7 +45,7 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 | Macan Wojo | Cakar | Sabit | Auman | Terkam |
 | Gatot Wesi | Pukul | Tinju emas | Rekah | Hujan tinju |
 | KARVANTH | Cakar | Sembur | Auman | Napas api |
-| SULUHAN | Tebas | Bulu suar | Kepak | Mercusuar |
+| SULUHAN | Tebas | Senapan | Kepak | Mercusuar |
 | CAKRABAYU | Tebas | Cakra | Beliung | Belah |
 | CAKRABAYU, jet | Kanon | Rudal | Sonik | Bom |
 | KALAGENI | Gerinda | Lahar | Roda api | Meriam |
@@ -52,6 +53,10 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 | GUNTUR | Palu | Lempar | Badai | Petir |
 | LINTANG | Rentetan | Lempar kilat | Waktu lambat | Terjang; `F` Pusaran |
 | WALUKU | Plasma | Torpedo | Gravitasi | Ke angkasa |
+| NAWASENA | Hantam | Laras | Gempur | Salvo |
+| NAWASENA, tank | Meriam | Beruntun | Terjang | Hujan meriam |
+
+Wujud tank (`src/tank.js`, angkanya `TANK`): 79 km/jam, 137 km/jam saat ngebut, 187 km/jam saat Terjang. Badannya bisa berputar di tempat karena kedua rantai bergerak berlawanan, kubahnya mengikuti bidikan, dan rumah serta kendaraan di depannya terlindas. Gedung baru didobrak kalau lajunya di atas 29 km/jam.
 
 
 ![CAKRABAYU sebagai jet](gambar/monas-jet.jpg)
@@ -70,7 +75,24 @@ LINTANG, saat `Shift` ditahan: badannya bergetar menembus rumah dan gedung tanpa
 | Rumah, gedung, menara, dan pohon yang roboh | Jam dan cuaca |
 | Ledakan jurus pemain lain | Kualitas gambar dan suara |
 
-Paling banyak 60 orang (12 per jaringan). Simulasi bencana dan tombol pulihkan kota ditolak. Kota pulih setiap tengah malam WIB. Tidak ada obrolan. Nama panggilan 1 sampai 16 huruf; kata kasar diganti nama acak.
+Paling banyak 60 orang (12 per jaringan). Simulasi bencana dan tombol pulihkan kota ditolak. Kota pulih tiap bencana berkala selesai, dan tiap tengah malam WIB. Nama panggilan 1 sampai 16 huruf; kata kasar diganti nama acak.
+
+### Bencana tiap 30 menit
+
+Hanya ada di dunia bersama. Jadwalnya di `BALA` dan `SUSUN` (`src/bala.js`).
+
+- Mulai tepat di menit 00 dan 30, berlangsung 10 menit, lalu kota dipulihkan. Semenit sebelumnya ada peringatan.
+- Jenisnya diacak, tetapi semua mendapat giliran sekali dalam delapan kali dan tidak pernah berulang berturut-turut: gempa, tornado, meteor, nuklir, tsunami, gunung meletus, kiamat, incursion.
+- Tiap bencana datang dalam 2 sampai 5 gelombang. Tornado, meteor, dan nuklir berpindah tempat tiap gelombang; tombol **Datangi** ada di panel dunia bersama (`O`).
+- Bangunan yang roboh sama di semua layar. Yang baru masuk di tengah bencana langsung melihat kerusakan yang sama.
+- Pemain tidak dipindahkan, kameranya tidak diputar, dan bencananya tidak bisa dihentikan. Pemulih Kota tetap bisa dipakai di tengah bencana.
+
+### Obrolan dan catatan menang kalah
+
+- `Enter` membuka kotak pesan tanpa menghentikan permainan; di HP lewat ikon pesan. Paling panjang 120 huruf, dan semua pemain membacanya.
+- Server menutup kata kasar, tautan, surel, dan nomor telepon dengan `***`, menolak pesan yang sama dalam 15 detik, dan membatasi kira-kira satu pesan tiap 2,5 detik. Pesan tidak disimpan; yang baru masuk hanya melihat obrolan 10 menit terakhir.
+- **Bisukan** di daftar pemain menyembunyikan pesan satu orang. **Tampilkan obrolan** mematikan semuanya.
+- Angka **Menang** dan **Kalah** di layar dihitung sejak masuk dan terlihat oleh pemain lain. Jumlah seumur main ada di panel dunia bersama dan hanya tersimpan di perangkat itu.
 
 ### Nyawa
 
@@ -85,6 +107,8 @@ Hanya ada di dunia bersama. Angkanya di `NYAWA` (`src/nyawa.js`), dipakai pemain
 | Tumbang | Terbaring 3,6 detik, semua tombol terkunci, lalu muncul lagi di salah satu tempat `MUNCUL` (`src/luka.js`) yang jauhnya lebih dari 600 m |
 | Kebal | 5 detik setelah masuk atau muncul lagi (badan bersinar biru), habis bila ikut menyerang. Yang membuka menu lebih dari 4 detik dan yang di angkasa juga tidak bisa dilukai |
 | Bundas | Mulai tampak di bawah 90. Robot: baret, gosong, berasap, lalu membara dan tersengat listrik. Orang: kotor dan lecet, tanpa darah |
+
+Yang nyawanya habis terbaring dan tidak bisa bergerak. Kapal Caping kecil datang, menyorot, mengangkat badannya, lalu pergi, dan pemainnya muncul lagi di tempat ikonik lain setelah 4,8 detik (`URUTAN` di `src/jemput.js`).
 
 ### Kiriman langit
 
@@ -227,11 +251,12 @@ Tekan `F` dari dermaga, atau saat berenang di sampingnya.
 | Klik kiri, J / klik kanan, K | Serang / senjata jauh |
 | Q / E / V | Jurus / jurus pamungkas / berubah wujud |
 | Z / Shift + Z | Senjata warga berikutnya / sebelumnya |
-| 1 sampai 9, 0 / C / L | Pilih karakter / karakter berikutnya / layar karakter |
+| 1 sampai 9, 0, - / C / L | Pilih karakter / karakter berikutnya / layar karakter |
 | G / B / I | Hangar / teleport / simulasi |
 | M / T / R / U | Peta / waktu / hujan / menyeberang ke Jakarta satunya |
 | P / N / H / Esc | Mode foto / suara / bantuan / jeda |
 | O | Dunia bersama: masuk, daftar pemain, pulang |
+| Enter | Menulis obrolan di dunia bersama; Esc membatalkan |
 
 Di luar angkasa: `Q` daftar tujuan, `E` loncat ke tujuan berikutnya, `1` sampai `5` langsung ke tujuan, `V` pulang. Di HP semua fungsi ini muncul sebagai tombol sentuh. Huruf yang belum dipakai: Y.
 
@@ -277,6 +302,8 @@ Pada Incursion, Bumi lain turun dan di sana ada Jakarta yang lain, lengkap denga
 ![Jakarta di seberang](gambar/seberang.jpg)
 
 ## Tempat
+
+Berpindah tempat memakan sekitar satu detik, dan tiap karakter punya caranya sendiri (`KHAS` di `src/pindah.js`): Macan Wojo jadi petir, Gatot Wesi lewat gunungan, KARVANTH lewat lingkaran api, SULUHAN naik dalam sinar suar, CAKRABAYU dibawa angin, KALAGENI tenggelam ke lahar, Manusia lewat gerbang percik, GUNTUR disambar petir, LINTANG melesat, WALUKU lewat pusaran, NAWASENA lewat candi bentar. Pemain lain yang berpindah juga tampak begitu.
 
 Menu teleport (`B`) memuat 47 tempat ikonik dan 13 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
 

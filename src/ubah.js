@@ -72,7 +72,7 @@ export function anggota(J, C, g = 1) {
 }
 const t1 = new V3(), t2 = new V3(), t3 = new V3(), s1 = new V3(), s2 = new V3(), q1 = new Q4(), q2 = new Q4(), m1 = new M4(), m2 = new M4(), m3 = new M4(), IN = new M4(), E1 = new THREE.Euler();
 export class Ubah extends Modular {
-  /** o tambahan: J sendi, T lama berubah (detik), hc tinggi pusat kendaraan (satuan model), wujud 'jet' | 'mobil' */
+  /** o tambahan: J sendi, T lama berubah (detik), hc tinggi pusat kendaraan (satuan model), wujud 'jet' | 'mobil' | 'tank' */
   constructor(scene, o) { super(scene, o); this.J = o.J; this.bentuk = o.wujud; this.K = []; this.kk = 0; this.kT = 0; this.mk = new M4(); this.mk0 = new M4(); this.att = { p: 0, r: 0, y: 0, st: 0, sp: 0 }; this.muzz = []; }
   mesh(...a) { Bag.def = this.o.alat; return super.mesh(...a); }
   node(p, at, from, n) { const g = super.node(p, at, from, n); g.abs = at; return g; }
@@ -127,7 +127,7 @@ export class Ubah extends Modular {
   tata(dt, s) {
     this.sikap(this.att); const k = this.kk, inv = IN.copy(this.rig.matrixWorld).invert(), ex = this.exT, T = this.o.T, at = this.att; for (const q of this.K) {
       const e0 = q.e, x = clamp((k * T - q.t) / (T - .42 - this.o.geser), 0, 1), e = q.e = k >= 1 ? 1 : halus(x); if ((e0 < 1 && e >= 1 || e0 > 0 && e <= 0) && this.kunci && Math.random() < .5) this.kunci(q.g.getWorldPosition(new V3())); if (q.sp) { q.st.rotation.y = q.setir ? at.st * e : 0; q.sp.rotation.z = -(at.sp || 0) * (e > .5 ? 1 : 0) - (this.gerinda || 0) * (1 - e) * (q.saw || 0); }
-      m2.multiplyMatrices(q.roda ? this.mk0 : this.mk, q.v); if (e >= 1) { q.g.matrix.copy(m2); continue; } m1.compose(t1.copy(q.p).addScaledVector(t2.copy(q.p).normalize(), ex * 1.25), q.q, s1.setScalar(q.k)).premultiply(m3.multiplyMatrices(inv, q.b.matrixWorld)); if (e <= 0) { q.g.matrix.copy(m1); continue; }
+      m2.multiplyMatrices(q.roda ? this.mk0 : q.menara ? this.mkM : this.mk, q.v); if (e >= 1) { q.g.matrix.copy(m2); continue; } m1.compose(t1.copy(q.p).addScaledVector(t2.copy(q.p).normalize(), ex * 1.25), q.q, s1.setScalar(q.k)).premultiply(m3.multiplyMatrices(inv, q.b.matrixWorld)); if (e <= 0) { q.g.matrix.copy(m1); continue; }
       m1.decompose(t1, q1, s1); m2.decompose(t2, q2, s2); t3.copy(t1).lerp(t2, e); const c = t2.setFromMatrixPosition(this.mk).setY(lerp(6, t2.y, e)), d = c.sub(t3).negate(); if (d.lengthSq() < .01) d.set(0, 1, 0); t3.addScaledVector(d.normalize(), Math.sin(PI * e) * q.a); q.g.matrix.compose(t3, q1.slerp(q2, e), s1.lerp(s2, e));
     }
   }

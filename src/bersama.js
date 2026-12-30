@@ -27,7 +27,7 @@ export class Bersama {
   /** milidetik sampai kota pulih */
   get sisa() { return Math.max(0, (this.pulihPada || 0) - performance.now()); }
   /** hal yang hanya boleh saat main sendiri; true berarti ditolak */
-  larang(a) { if (!this.on) return false; this.G.once('larang', 1.5, () => this.G.ui.toast(a === 'pulih' ? 'Kota pulih sendiri tiap jam 12 malam' : 'Bencana hanya ada saat main sendiri', a === 'pulih' ? `Tinggal ${this.waktu()} lagi` : 'Di dunia bersama, kotanya dipakai semua orang')); return true; }
+  larang(a) { if (!this.on) return false; this.G.once('larang', 1.5, () => this.G.ui.toast(a === 'pulih' ? 'Kota pulih sendiri tiap bencana selesai' : 'Di sini bencana datang sendiri tiap 30 menit', a === 'pulih' ? `Tinggal ${this.waktu()} lagi` : 'Di dunia bersama, kotanya dipakai semua orang')); return true; }
   waktu() { const m = Math.ceil(this.sisa / 6e4); return m >= 60 ? `${Math.floor(m / 60)} jam ${m % 60} menit` : `${m} menit`; }
 
   // ---------- sambungan ----------
@@ -47,7 +47,7 @@ export class Bersama {
   /** kenapa sambungan tidak jadi: net = internet pemain putus atau sangat lambat, banyak = server menolak karena terlalu ramai, server = server galat, gagal = server hidup tetapi WebSocket-nya tidak jadi */
   async selidik() { const t = performance.now(); try { const r = await fetch('/api/dunia', { cache: 'no-store', signal: AbortSignal.timeout(8000) }); return r.status === 429 ? 'banyak' : r.status >= 500 ? 'server' : performance.now() - t > 2500 ? 'net' : 'gagal'; } catch { return 'net'; } }
   /** kembali main sendiri; kotanya utuh lagi */
-  keluar(pesan = 'Kamu sekarang main sendiri') { if (!this.on) return; this.on = false; clearTimeout(this.ulang); clearInterval(this.ping); const w = this.ws; this.ws = null; w?.close(); this.kosongkan(); document.body.classList.remove('bersama'); this.rb.clear(); this.G.kotaBaru(); this.G.ui.toast('Keluar dari dunia bersama', pesan, 1); this.G.ui.dunia(); }
+  keluar(pesan = 'Kamu sekarang main sendiri') { if (!this.on) return; this.on = false; clearTimeout(this.ulang); clearInterval(this.ping); const w = this.ws; this.ws = null; w?.close(); this.kosongkan(); document.body.classList.remove('bersama'); this.rb.clear(); this.G.obrolan.tutup(); this.G.kotaBaru(); this.G.ui.toast('Keluar dari dunia bersama', pesan, 1); this.G.ui.dunia(); }
   kosongkan() { for (const id of [...this.L.keys()]) this.pergi(id); this.jauh = []; this.nd = 0; this.s0 = null; }
   kirim(...a) { if (this.ws?.siap && this.ws.readyState === 1) this.ws.send(JSON.stringify(a)); }
 
@@ -55,8 +55,8 @@ export class Bersama {
   terima(d) {
     const G = this.G, [j] = d;
     if (j === 'halo') {
-      const [, id, sisa, hari, nama, menara, orang, ambil, jam] = d, baru = !this.on; this.id = id; this.coba = 0; this.pulihPada = performance.now() + sisa; this.ingat = sisa > 6e4 ? 1 : 0; if (baru || hari !== this.hari) { if (G.bc.s || G.bc.sisa) G.bc.pulihkan(); G.kotaBaru(); } this.hari = hari; this.namaku = nama; this.on = true; this.ws.siap = true; document.body.classList.add('bersama'); this.ping = setInterval(() => { if (this.ws?.readyState === 1) this.ws.send('.'); }, 30000);
-      for (const o of orang) this.datang(o); G.city.terapkan('M', menara, false); this.minta.clear(); for (const [k, T] of G.city.tiles) if (T) this.minta.add(k); this.kirimRusak(); G.luka.mulai(); G.langit.mulai(ambil, jam); this.selesai(''); G.ui.toast(baru ? `Selamat datang, ${nama}` : 'Tersambung lagi', orang.length ? `${orang.length} pemain lain ada di Jakarta` : 'Belum ada pemain lain. Ajak temanmu!', 1); G.ui.dunia();
+      const [, id, sisa, hari, nama, menara, orang, ambil, jam, obrol] = d, baru = !this.on; this.id = id; this.coba = 0; this.pulihPada = performance.now() + sisa; this.ingat = sisa > 9e4 ? 1 : 0; if (baru || hari !== this.hari) { G.kotaBaru(); } this.hari = hari; this.namaku = nama; this.on = true; this.ws.siap = true; document.body.classList.add('bersama'); this.ping = setInterval(() => { if (this.ws?.readyState === 1) this.ws.send('.'); }, 30000);
+      for (const o of orang) this.datang(o); G.city.terapkan('M', menara, false); this.minta.clear(); for (const [k, T] of G.city.tiles) if (T) this.minta.add(k); this.kirimRusak(); G.luka.mulai(); G.langit.mulai(ambil, jam); G.obrolan.mulai(obrol); this.selesai(''); G.ui.toast(baru ? `Selamat datang, ${nama}` : 'Tersambung lagi', orang.length ? `${orang.length} pemain lain ada di Jakarta` : 'Belum ada pemain lain. Ajak temanmu!', 1); G.ui.dunia();
     } else if (j === 'tolak') this.sebab = { penuh: 'Dunia bersama sedang penuh. Coba lagi sebentar.', versi: 'Versi gim ini sudah lama. Muat ulang halaman dulu.' }[d[1]] || 'Belum bisa masuk.';
     else if (!this.on) return;
     else if (j === 'g') { const t = this.t; for (const [id, ...s] of d[1]) { const o = this.L.get(id); if (!o) continue; const a = o.B.at(-1); o.B.push({ t: a ? Math.max(t, a.t + .02) : t, s }); if (o.B.length > 12) o.B.shift(); o.dekat = true; } this.nd = d[2]; for (const id of d[3] || []) { const o = this.L.get(id); if (o) { o.dekat = false; o.B.length = 0; this.lepas(o); } } }
@@ -66,6 +66,8 @@ export class Bersama {
     else if (j === 't') { const o = this.L.get(d[1]); if (o) { [o.tipe, o.warna, o.part] = [SPEC[d[2]] ? d[2] : 'macan', d[3], d[4]]; this.lepas(o); } G.ui.dunia(); }
     else if (j === 'a') { const o = this.L.get(d[1]); if (o?.m && !(o.f & WUJUD)) o.m.start?.(d[2], d[3], { side: d[4] }); }
     else if (j === 'l') this.ledakan(d);
+    else if (j === 'c') G.obrolan.terima(d);
+    else if (j === 'x') G.obrolan.tumbang(d);
     else if (j === 'n') G.luka.kena(d);
     else if (j === 'h') G.luka.hidup(d);
     else if (j === 'd') G.langit.ambil(d);
@@ -74,13 +76,13 @@ export class Bersama {
     else if (j === 'b') G.langit.balik(d);
     else if (j === 'r') { if (d[1] === 'M' || G.city.tiles.get(d[1])) G.city.terapkan(d[1], d[2], true); }
     else if (j === 'p') G.city.terapkan(d[1], d[2], false);
-    else if (j === 'pulih') { this.hari = d[1]; this.pulihPada = performance.now() + d[2]; this.ingat = 1; this.rb.clear(); const o = this.L.get(d[3]), aku = d[3] === this.id; G.pemulih.pulih(...d.slice(3)); G.ui.toast(aku ? 'Kamu memulihkan Jakarta' : o ? `${o.nama} memulihkan Jakarta` : 'Hari baru di Jakarta', 'Semua yang roboh berdiri lagi', 1); G.ui.dunia(); }
+    else if (j === 'pulih') { this.hari = d[1]; this.pulihPada = performance.now() + d[2]; this.ingat = 1; this.rb.clear(); const o = this.L.get(d[3]), aku = d[3] === this.id; G.pemulih.pulih(...d.slice(3, 6)); G.ui.toast(aku ? 'Kamu memulihkan Jakarta' : o ? `${o.nama} memulihkan Jakarta` : d[6] === 'bala' ? 'Bencana berlalu, Jakarta pulih' : 'Hari baru di Jakarta', 'Semua yang roboh berdiri lagi', 1); G.ui.dunia(); }
   }
   /** ledakan milik pemain lain: cahaya, debu, dan bekas di dinding. Yang roboh diputuskan oleh pembuatnya */
   ledakan([, id, x, y, z, r, k]) { const G = this.G, p = new V3(x, y, z), d = p.distanceTo(G.env.cam.position); if (d > 2200 || r < .6) return; if (d < 900) G.city.blast(p, r, k, null, { bekas: 1, low: 0 }); if (r > 4) { G.P.dy.kena(p, r, k, this.L.get(id)?.tipe || 'orang'); if (d < 420) G.P.shake = Math.max(G.P.shake, Math.min(.7, r * .03) / (1 + d / 90)); } else G.fx.sparks(x, y, z, 8, 9); G.sfx.play(r > 4 ? 'boom' : 'hit', d, clamp(r / 12, .25, 1)); }
 
   // ---------- pemain lain ----------
-  datang([id, nama, tipe, warna, part, n, w, daya]) { if (id === this.id) return; this.pergi(id); const e = document.createElement('div'); const tn = document.createElement('span'), bn = document.createElement('i'); tn.textContent = nama; e.append(tn, bn); e.addEventListener('pointerdown', (v) => { v.preventDefault(); v.stopPropagation(); this.G.kunci.pilih(id); }); e.hidden = true; this.nama.append(e); const t = performance.now(), ny = nyawaBaru(t, n?.[3] || 0); if (n) { ny.hp = n[0]; ny.th = t - n[1]; ny.mati = n[2] ? t - 2000 : 0; } this.L.set(id, { id, nama, tipe: SPEC[tipe] ? tipe : 'macan', warna, part, B: [], m: null, e, tn, bn, ny, w, daya, f: 0, dekat: false, p: new V3(), v: new V3(), d: 1e9 }); }
+  datang([id, nama, tipe, warna, part, n, w, daya, rek]) { if (id === this.id) return; this.pergi(id); const e = document.createElement('div'); const tn = document.createElement('span'), bn = document.createElement('i'); tn.textContent = nama; e.append(tn, bn); e.addEventListener('pointerdown', (v) => { v.preventDefault(); v.stopPropagation(); this.G.kunci.pilih(id); }); e.hidden = true; this.nama.append(e); const t = performance.now(), ny = nyawaBaru(t, n?.[3] || 0); if (n) { ny.hp = n[0]; ny.th = t - n[1]; ny.mati = n[2] ? t - 2000 : 0; } this.L.set(id, { id, nama, tipe: SPEC[tipe] ? tipe : 'macan', warna, part, B: [], m: null, e, tn, bn, ny, w, daya, mn: rek?.[0] || 0, kh: rek?.[1] || 0, f: 0, dekat: false, p: new V3(), v: new V3(), d: 1e9 }); }
   pergi(id) { const o = this.L.get(id); if (!o) return; this.lepas(o); o.e.remove(); this.L.delete(id); }
   /** badan dipinjam dari kolam menurut jenisnya, karena merakit robot baru butuh puluhan milidetik */
   pinjam(o) {
@@ -94,8 +96,8 @@ export class Bersama {
     const k = clamp((t - a.t) / (b.t - a.t), 0, 1.25), s = b.s.slice(); if (Math.hypot(b.s[0] - a.s[0], b.s[2] - a.s[2]) > 260 + 3 * Math.hypot(b.s[4], b.s[6])) return s; for (const i of [0, 1, 2, 4, 5, 6, 9, 10, 11, 12, 15]) s[i] = lerp(a.s[i], b.s[i], k); for (const i of [3, 13, 14]) s[i] = a.s[i] + angd(a.s[i], b.s[i]) * k; return s;
   }
   update(dt) {
-    this.t += dt; if (!this.on) return; const G = this.G, P = G.P; this.lapor(dt); if (this.ingat && this.sisa < 3e5) { this.ingat = 0; G.ui.toast('Kota segera pulih', 'Lima menit lagi semua bangunan berdiri lagi'); }
-    const cam = G.env.cam, c = cam.position, D = []; for (const o of this.L.values()) { const s = this.baca(o, this.t - TUNDA); o.s = s; if (!s || G.ang.on || s[8] & HILANG) { if (o.m || o.c) this.lepas(o); o.e.hidden = true; continue; } o.p.set(s[0], s[1], s[2]); o.d = o.p.distanceTo(c); D.push(o); } D.sort((a, b) => a.d - b.d); const N = BADAN[G.qn] || 9; let rakit = 0;
+    this.t += dt; if (!this.on) return; const G = this.G, P = G.P; this.lapor(dt); if (this.ingat && this.sisa < 6e4) { this.ingat = 0; G.ui.toast('Kota segera pulih', 'Satu menit lagi semua bangunan berdiri lagi'); }
+    const cam = G.env.cam, c = cam.position, D = []; for (const o of this.L.values()) { const s = this.baca(o, this.t - TUNDA); o.s = s; if (!s || G.ang.on || s[8] & HILANG) { if (o.m || o.c) this.lepas(o); o.e.hidden = true; continue; } if (o.ada && !s[16] && Math.hypot(s[0] - o.p.x, s[2] - o.p.z) > 260 + Math.hypot(s[4], s[6]) * .5) G.pindah.orang(o.tipe, o.p, this.V.set(s[0], s[1], s[2]).clone(), s[3]); o.ada = true; o.p.set(s[0], s[1], s[2]); o.d = o.p.distanceTo(c); D.push(o); } D.sort((a, b) => a.d - b.d); const N = BADAN[G.qn] || 9; let rakit = 0;
     D.forEach((o, i) => { const kecil = WARGA[o.tipe], R = kecil ? 420 : 1900; if (i >= N || o.d > R * (o.m ? 1.1 : 1)) { if (o.m || o.c) this.lepas(o); } else { if (!o.m && !rakit) { rakit = 1; o.f = o.s[8]; this.pinjam(o); } if (o.m) this.gerak(o, dt); } this.label(o, cam); });
   }
   gerak(o, dt) {
@@ -139,7 +141,7 @@ export class Bersama {
   }
   /** saat menu terbuka gimnya berhenti, tetapi sambungannya tetap diurus */
   diam() { const t = performance.now(), dt = Math.min(1, (t - (this.td || t)) / 1000); this.td = t; if (!this.on) return; this.t += dt; this.lapor(dt, true); if (this.nama.firstChild) for (const o of this.L.values()) o.e.hidden = true; }
-  rusak(k, j, i, a, m) { if (!this.on) return; let L = this.rb.get(k); if (!L) this.rb.set(k, L = []); if (L.length < 8000) L.push(j, i, bul(angd(0, a), 10), m); }
+  rusak(k, j, i, a, m) { if (!this.on || this.sunyi) return; let L = this.rb.get(k); if (!L) this.rb.set(k, L = []); if (L.length < 8000) L.push(j, i, bul(angd(0, a), 10), m); }
   /** petak yang baru dirakit: tanyakan apa yang sudah roboh di sana */
   petak(k) { if (this.on) this.minta.add(k); }
   kirimRusak() { if (!this.ws?.siap) return; for (const [k, L] of this.rb) this.kirim('r', k, L); this.rb.clear(); if (this.minta.size) { const L = [...this.minta]; this.minta.clear(); for (let i = 0; i < L.length; i += 24) this.kirim('p', L.slice(i, i + 24)); } }

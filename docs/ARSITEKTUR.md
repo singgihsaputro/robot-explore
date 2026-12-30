@@ -323,6 +323,7 @@ Tanda hidup semua karakter berasal dari `src/hidup.js`. Kelas `Nyawa` menghitung
 | Macan Wojo / Gatot Wesi | 81 ribu / 53 ribu |
 | KARVANTH / SULUHAN | 77 ribu / 90 ribu |
 | CAKRABAYU / KALAGENI | 82 ribu / 102 ribu |
+| NAWASENA robot / tank | 64 ribu / 81 ribu |
 | Manusia / pahlawan | 173 ribu / 166 ribu |
 | WALUKU | 43 ribu |
 
@@ -424,7 +425,10 @@ Satu Durable Object `Dunia` (`worker/dunia.js`) memegang semua sambungan WebSock
 - **Pemulih Kota.** Pembawanya mengirim `u`; server menghapus kerusakan hari ini dan mengabarkan `pulih` dengan nomor serta letak pembawanya. Di layar, `kotaBaru()` langsung mengutuhkan semuanya, lalu gedung yang dekat (`City.rebah`) ditulis roboh lagi di tekstur keadaan bangunan dan waktunya diputar mundur. Fisikanya sudah utuh sejak awal. Yang batal dipakai dikabarkan dengan `b`.
 - **Kunci bidikan.** Seluruhnya di layar sendiri (`src/kunci.js`), server tidak tahu siapa mengunci siapa. Saat terkunci `aimRay()` mengarah ke badan sasaran, kamera diputar halus ke sana, dan peluru `fx.shoot` membelok lewat `fx.kejar`. Peluru yang hanya gambar dari pemain lain bertanda `semu`, jadi tidak ikut mengejar.
 - **Badan bundas.** Bahan yang punya seragam `uLuka` mendapat sisipan `LUKA_C` di `std()`: gosong, baret, bara di tepinya, kilat saat kena, dan perisai. Seragamnya milik tiap badan, jadi pemain lain dengan robot yang sama bisa berbeda kerusakannya. Saat main sendiri nilainya 0 dan sisipannya dilewati.
-- **Pemulihan.** Alarm Durable Object menghapus catatan setiap tengah malam WIB, dan semua layar menerima `pulih`.
+- **Pemulihan.** Alarm Durable Object menghapus catatan tiap bencana berkala selesai (`cekBala`) dan tiap tengah malam WIB (`cekHari`), dan semua layar menerima `pulih`.
+- **Bencana berkala.** Server tidak mengirim apa pun soal bencananya: `bala(n)` di `src/bala.js` menghitung jenis, tempat, dan gelombang dari nomor urut waktunya. `serempak` menjalankan `m_<jenis>` dari titik acuan yang sama, bukan dari letak pemain, dan `Math.random` diganti sebentar dengan angka acak tetap. Nasib tiap bangunan (`nasib`) memulai angka acaknya dari benih gelombang, nama petak, dan nomor bangunan, jadi hasilnya sama walau petaknya dimuat pada waktu berbeda. Aturan semua gelombang disimpan di `GL` supaya petak yang baru dimuat ikut menyusul.
+- **Kerusakan bencana tidak dilaporkan** ke server (`sunyi`), karena semua layar menghitung hasil yang sama. Kecualinya tornado, yang jejaknya mengikuti waktu tiap layar.
+- **Obrolan** (`c`) dan kabar tumbang (`x`) dikirim ke semua orang. Isinya selalu dicetak dengan `textContent`.
 - **Jatah.** Pesan per pemain dan jumlah bangunan per detik dibatasi. Pengirim yang membanjiri diputus. Alamat IP hanya disimpan sebagai sidik harian untuk membatasi jumlah sambungan per jaringan.
 - **Buku tamu.** `Kunjungan` di `worker/kunjungan.js` mencatat tiap kunjungan dan penolakan di SQLite milik `Dunia`. Yang terputus lalu masuk lagi dalam 2 menit dihitung satu kunjungan. Tanda masih ada ditulis tiap 2 menit, jadi lamanya tetap benar kalau server mati mendadak. Pencatatan yang gagal tidak pernah menghalangi pemain (`aman` di `dunia.js`). Nama dibuang setelah `SIMPAN_NAMA` hari; angka hariannya tetap ada.
 - **Galat sambungan** datang dari tiga tempat: penolakan oleh aturan server (`tolak`), galat Durable Object seperti jatah harian habis (`jenisGalat` di `worker/index.js`), dan laporan gim (`selidik` di `bersama.js`) yang ditunda di `localStorage` bila jaringannya sedang putus. Dasbor menggabungkannya di `/analytics/data`.
@@ -463,6 +467,10 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `nyawa.js` | Dua pemain saling serang: perisai, pukulan, peluru jauh, senapan warga, badan bundas, tumbang, tombol terkunci, muncul lagi di tempat ikonik |
 | `sambungan.js` | Gagal menyambung: pesan menurut sebabnya, sabar di jaringan lambat, laporan yang menyusul |
 | `kunjungan.mjs` | Buku tamu dunia bersama dan galatnya di dasbor, dengan SQLite di memori |
+| `musibah.js` | Bencana berkala dengan dua pemain dan satu yang datang terlambat: `J=nuklir,gempa,...`; yang roboh harus sama persis, lalu pulih |
+| `tank.js` | NAWASENA berubah jadi tank dan kembali, melaju, berputar di tempat, membidik, ketiga senjatanya, dan Terjang |
+| `pindah.js` | Yang tumbang terkunci dan dijemput di dua layar, lalu efek teleport semua karakter mengembalikan badan ke ukuran semula |
+| `obrolan.js` | Mengetik tanpa menggerakkan robot, saringan, jatah, bisukan, catatan menang kalah |
 | `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
 | `mutu.mjs` | Pemilihan tingkat kualitas otomatis, tanpa browser |
 | `masukan.mjs` | Penyimpanan masukan pemain dan akses dasbor, tanpa browser |

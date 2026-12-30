@@ -9,7 +9,7 @@ function sambungan(s, pesan, putus) {
 }
 /** o.waktu menggeser jam server, supaya tengah malam bisa diuji */
 exports.pasang = (srv) => {
-  const D = { ruang: null, geser: 0, isi: new Map(), hari: null }; const muat = import(pt.join(__dirname, '../../worker/ruang.js')).then(({ Ruang }) => { D.ruang = new Ruang({ kini: () => Date.now() + D.geser, simpan: { baca: (k) => D.isi.get(k), tulis: (k, v) => D.isi.set(k, v), kosongkan: () => D.isi.clear(), hari: () => D.hari, setHari: (h) => { D.hari = h; } } }); });
+  const D = { ruang: null, geser: 0, isi: new Map(), hari: null }; const muat = import(pt.join(__dirname, '../../worker/ruang.js')).then(({ Ruang }) => { D.ruang = new Ruang({ kini: () => Date.now() + D.geser, simpan: { baca: (k) => D.isi.get(k), tulis: (k, v) => D.isi.set(k, v), kosongkan: () => D.isi.clear(), hari: () => D.hari, setHari: (h) => { D.hari = h; } } }); /* bencana berkala tidur kecuali uji memintanya: dunia.bala = true */ const cek = D.ruang.cekBala.bind(D.ruang); D.ruang.cekBala = (t) => (D.bala ? cek(t) : false); });
   srv.on('upgrade', async (q, s) => { if (!q.url.startsWith('/api/dunia')) return s.destroy(); await muat; s.setNoDelay(true); s.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${createHash('sha1').update(q.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')}\r\n\r\n`); sambungan(s, (o, t) => D.ruang.terima(o, t, 'uji'), (o) => D.ruang.keluar(o)); });
   return D;
 };

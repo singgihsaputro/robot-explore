@@ -5,7 +5,8 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **Macan Wojo**: harimau baja dengan ekor keris dan loreng menyala.
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
 - **KARVANTH**: robot harimau Sumatra berloreng rapat, dengan surai pipi, cakar, dan ekor bercincin.
-- **SULUHAN**: kesatria suar bersayap cahaya. Sepuluh bulu sayap terlipat seperti jubah saat berjalan dan mengembang saat terbang. Ia membawa dua pedang cahaya, dan lensa di dadanya menyorot seperti mercusuar pada malam hari.
+- **NAWASENA**: benteng berjalan bergaya candi bata dengan wajah Kala di dada. Paling lambat dan paling tahan. Sembilan larasnya terlipat di badan, lalu terbuka dan menyala serentak lewat jurus Salvo. Ia juga berubah menjadi tank: larasnya pindah ke kubah berwajah Kala, rantainya memutar badan di tempat, dan ia bisa menerobos gedung.
+- **SULUHAN**: kesatria Garuda berzirah putih, biru, dan hitam. Sepuluh bilah sayapnya menguncup ke bawah saat berjalan dan mengembang saat terbang. Ia membawa senapan suar, tameng berbentuk gunungan, dan dua pedang cahaya di pinggul. Lensa di dadanya menyorot seperti mercusuar pada malam hari.
 - **CAKRABAYU**: kesatria berparuh Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
 - **KALAGENI**: raksasa bertanduk yang terilhami Batara Kala dan berubah menjadi hypercar. Ia bisa menyelip, menabrak gedung, dan memakai nitro.
 - **WALUKU**: kapal antarplanet sepanjang 33 m, dinamai dari rasi bajak (Orion) penanda musim tanam di Jawa. Haluannya terbelah seperti mata bajak dan tiga lengkung cahaya berputar di buritan.
@@ -32,12 +33,14 @@ Pilih **Dunia bersama** di layar awal (atau tekan `O` saat bermain), tulis nama 
 
 - Kota dan kerusakannya sama untuk semua orang. Gedung yang kamu robohkan juga roboh di layar mereka.
 - Bencana tidak bisa dipanggil di sini. Simulasi bencana hanya ada saat **Main sendiri**.
-- Kota pulih sendiri setiap jam 12 malam WIB.
+- **Tiap 30 menit datang satu bencana acak** (gempa, tornado, meteor, nuklir, tsunami, gunung meletus, kiamat, atau incursion). Berlangsung 10 menit dalam beberapa gelombang dan terlihat sama di semua layar, lalu kota dipulihkan.
+- **Obrolan sambil main.** Tekan `Enter`, tulis, kirim. Kata kasar, tautan, dan nomor telepon disaring, pesan tidak disimpan, dan pemain yang mengganggu bisa dibisukan.
+- **Catatan menang dan kalah** tampil di layar dan di daftar pemain.
 - Pemain lain punya label nama dan titik di peta. Tombol `O` membuka daftar pemain dan bisa membawamu ke dekat mereka.
 - Paling banyak 60 orang sekaligus. Tidak ada obrolan.
 - Pemain bisa saling serang. Semua jurus dan senjata berlaku, dan tiap orang punya bar nyawa (di kiri bawah layarmu, dan di bawah nama pemain lain).
 - Yang kena tersentak dan memercik. Makin sedikit nyawanya, makin bundas badannya: robot penuh baret, gosong, lalu berasap; orang jadi kotor dan lecet. Tidak ada darah.
-- Nyawa pulih sendiri setelah 8 detik tidak kena serangan. Kalau habis, kamu tumbang lalu muncul lagi dengan nyawa penuh di tempat ikonik acak, misalnya Bundaran HI, Monas, atau GBK, dan kebal selama 5 detik.
+- Nyawa pulih sendiri setelah 8 detik tidak kena serangan. Kalau habis, kamu tumbang, dijemput Kapal Caping, lalu muncul lagi dengan nyawa penuh di tempat ikonik acak, misalnya Bundaran HI, Monas, atau GBK, dan kebal selama 5 detik.
 - **Kiriman senjata tiap 10 menit.** Kapal Caping, UFO berbentuk caping raksasa, datang ke satu tempat ikonik dan menurunkan dua kapsul: satu untuk robot, satu untuk orang. Tiang cahayanya terlihat dari jauh dan letaknya ada di peta. Siapa cepat dia dapat; yang tidak diambil hilang setelah 1 jam.
 - **Pemulih Kota.** Kadang isi kapsulnya bukan senjata, melainkan gunungan bercahaya. Siapa pun boleh mengambilnya, lalu menekan `R` kapan saja untuk membangunkan lagi semua gedung yang roboh, di layar semua pemain.
 - **Kunci bidikan.** Tekan `Y` (atau tombol Kunci di HP) untuk mengunci pemain yang terlihat; kamera dan tembakanmu mengikutinya. `Tab` atau usapan ke samping berpindah ke pemain lain, `Y` lagi melepas.
@@ -53,9 +56,11 @@ Setiap robot punya tiga jurus sendiri di klik kanan, `Q`, dan `E`.
 | Macan Wojo | Tiga sabit angin | Auman | Terkaman dari udara |
 | Gatot Wesi | Tinju emas terbang | Paku bumi | Hujan tinju |
 | KARVANTH | Semburan api | Auman | Napas api menyapu |
-| SULUHAN | Delapan bulu suar | Kepak sayap | Sinar mercusuar |
+| SULUHAN | Senapan dan delapan bulu suar | Kepak sayap | Sinar mercusuar |
 | CAKRABAYU | Cakram memantul | Angin beliung | Bilah raksasa |
 | KALAGENI | Bola lahar | Roda gergaji api | Meriam tembus |
+| NAWASENA | Laras lengan bergantian | Hentakan ke tanah | Sembilan laras serentak |
+| NAWASENA, tank | Empat laras kecil beruntun | Terjang menembus gedung | Hujan enam belas peluru |
 | WALUKU | Torpedo berpandu | Inti gravitasi | Meluncur ke angkasa |
 
 ## Luar angkasa
@@ -143,7 +148,7 @@ Gim memilih kualitas gambar sendiri sesuai kemampuan perangkat, lalu menyesuaika
 | Q / E | Jurus / jurus pamungkas |
 | V | Berubah wujud, naik atau keluar |
 | Z | Ganti senjata saat menjadi manusia |
-| 1 sampai 9, 0, atau C | Ganti karakter |
+| 1 sampai 9, 0, -, atau C | Ganti karakter |
 | G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |

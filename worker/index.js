@@ -7,7 +7,7 @@ import HAL_MASUK from './masuk.html';
 import HAL_DASBOR from './dasbor.html';
 export { Dunia } from './dunia.js';
 
-const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku']);
+const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku', 'nawasena']);
 const SIMULASI = new Set(['gempa', 'tornado', 'meteor', 'nuklir', 'tsunami', 'gunung', 'kiamat', 'incursion']);
 /** masalah sambungan dunia bersama yang dilaporkan gim atau dialami worker ini */
 const DUNIA = new Set(['gagal', 'net', 'banyak', 'server', 'putus', 'menyerah', 'kuota', 'sibuk']);
@@ -110,7 +110,7 @@ function saring(j, tuan) {
   if (!j || !/^[0-9a-f]{24}$/.test(j.s)) return null; const L = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []); let r = 'Langsung'; const rr = teks(j.r, 80).toLowerCase(); if (/^[a-z0-9.-]+\.[a-z]{2,}$/.test(rr) && rr !== tuan) r = rr.replace(/^(www|m|l|lm|out)\./, '');
   return {
     s: j.s, b: !!j.b, r, t: j.t ? angka(j.t, 1, 180000) : 0, m: !!j.m, d: angka(j.d, 0, 150), k: L(j.k, 7).filter((e) => Array.isArray(e) && KARAKTER.has(e[0])).map((e) => [e[0], angka(e[1], 0, 150)]), sim: L(j.sim, 6).filter((e) => typeof e === 'string' && SIMULASI.has(e.split(':')[0]) && /^[a-z]+:[0-3]$/.test(e)), tp: L(j.tp, 8).map((e) => teks(e, 48)).filter(Boolean),
-    wj: L(j.wj, 3).filter((e) => Array.isArray(e) && (e[0] === 'jet' || e[0] === 'mobil' || e[0] === 'kapal')).map((e) => [e[0], Math.round(angka(e[1], 0, 60))]), rb: [0, 1, 2].map((i) => Math.round(angka(j.rb?.[i], 0, 60000))), f: angka(j.f, 0, 240), q: ['ringan', 'rendah', 'sedang', 'tinggi', 'ultra'].includes(j.q) ? j.q : '', e: L(j.e, 3).map((e) => teks(e, 140)).filter(Boolean),
+    wj: L(j.wj, 3).filter((e) => Array.isArray(e) && (e[0] === 'jet' || e[0] === 'mobil' || e[0] === 'tank' || e[0] === 'kapal')).map((e) => [e[0], Math.round(angka(e[1], 0, 60))]), rb: [0, 1, 2].map((i) => Math.round(angka(j.rb?.[i], 0, 60000))), f: angka(j.f, 0, 240), q: ['ringan', 'rendah', 'sedang', 'tinggi', 'ultra'].includes(j.q) ? j.q : '', e: L(j.e, 3).map((e) => teks(e, 140)).filter(Boolean),
     dn: L(j.dn, 8).filter((e) => Array.isArray(e) && DUNIA.has(e[0]) && e[1] > 0).map((e) => [e[0], Math.round(angka(e[1], 1, 50))]) };
 }
 const KEPALA = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY' };

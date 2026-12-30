@@ -46,11 +46,12 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Kekuatan pahlawan | `aksi` dan `tiap` di `src/guntur.js` dan `src/lintang.js` (di sana juga `kendali`, `tembus`, dan `pose` lari) |
 | Ledakan besar semua jurus: bola api, kubah, tiang cahaya, warna dan gaya tiap karakter, pengali daya rusak | `src/dahsyat.js` (`GAYA`, `kena`, `puncak`, `NAIK`); dipanggil dari `hit` dan `can` di `src/player.js` |
 | Jet dan mobil (wujud kendaraan) | `src/kendara.js` |
+| Tank NAWASENA | gerak dan senjata `src/tank.js` (`TANK`); bentuk, kubah, dan rantai `T0`, `PL` di `src/nawasena.js`; kameranya `kamera` di `src/kendara.js` |
 | Efek ledakan, debu, api, petir | `src/fx.js`, `src/awan.js` (awan volumetrik); cara debu dan asap digambar dan diterangi: `src/asap.js`; warna debu tiap permukaan: `DEBU` di `src/fx.js` |
 | Pecahan kaca, bongkahan beton, bekas benturan di dinding | `beling`, `chunks`, `bentur` di `src/fx.js`; gambar bekasnya `src/bekas.js`; robot yang menyerempet: `senggol` di `src/player.js` |
 | Retakan tanah, lempeng yang terangkat, jejak kaki | `src/retak.js`; pemicunya `retakan`, `belah`, `decal` di `src/fx.js` |
 | Wajah robot: mata menyala, mulut bertaring, pelat pipi, sayatan cahaya | alat bersama `src/garang.js`; susunannya `kepala` di modul tiap robot, GATOT di `src/topeng.js` |
-| Bentuk robot | `src/mech.js`, `karvanth.js`, `suluhan.js`, `cakrabayu.js`, `kalageni.js`, `waluku.js`; alat bentuknya `rakit.js` dan `ubah.js` |
+| Bentuk robot | `src/mech.js`, `karvanth.js`, `suluhan.js`, `cakrabayu.js`, `kalageni.js`, `nawasena.js`, `waluku.js`; alat bentuknya `rakit.js` dan `ubah.js` |
 | Tubuh, wajah, rambut, baju manusia | bentuk: `src/tubuh.js`, `wajah.js`; bahan kulit dan kain: `BAHAN` dan `KAIN` di `src/human.js`; dipahat di pekerja latar lewat `pahat.js` |
 | Kustom Manusia: daftar pilihan, contoh jadi, bentuk wajah, warna kulit dan rambut, motif | `SLOT_ORANG`, `SET_ORANG`, `CIRI`, `rias` di `src/human.js`; bentuk wajahnya `wajahP` di `src/wajah.js`; rambut, hijab, janggut `rambut` dan `janggut` di `src/wajah.js`; baju, tas, kacamata `baju`, `kainBawah`, `tas`, `kacamata` di `src/tubuh.js`; menunya `rias` di `src/ui.js` |
 | Pahlawan super | `src/pahlawan.js` (dasar, bahan kain dan logamnya), `guntur.js`, `lintang.js` |
@@ -110,6 +111,10 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Kapal Caping, kapsul, senjata yang melayang, efek tembakannya | `src/langit.js` (`Langit`, `letus`); bentuk senjata dan alas kapsul `src/pusaka.js`; yang dipegang orang lewat `DATA` di `src/senjata.js` |
 | Pemulih Kota: peluangnya, gunungan di kepala, gelombang, gedung bangkit dari puing | `src/pemulih.js` (`Pemulih`, `BANGKIT`), `PEMULIH` di `src/kiriman.js`, bentuknya `pulih` di `src/pusaka.js`; servernya `pulihkan` dan `lepasDaya` di `worker/ruang.js` |
 | Kunci bidikan ke pemain lain: siapa yang terlihat, berpindah sasaran, kamera, penandanya | `src/kunci.js` (`Kunci`, `PANDANG`); garis bidiknya `aimRay` di `src/player.js`, peluru yang membelok `shoot` di `src/fx.js` |
+| Bencana tiap 30 menit di dunia bersama: jadwal, gelombang, tempat, pemulihan | jadwal `src/bala.js` (dipakai juga server), sisi pemain `src/musibah.js`, hasil yang sama di semua layar `serempak` dan `terlewat` di `src/bencana.js`, pemulihannya `cekBala` di `worker/ruang.js` |
+| Yang tumbang dijemput Kapal Caping | `src/jemput.js` (`URUTAN`), dipanggil `src/luka.js`; lamanya `tumbang` di `src/nyawa.js` |
+| Efek teleport tiap karakter | `src/pindah.js` (`KHAS`); tempat tujuannya `travel` di `src/main.js` |
+| Obrolan, bisukan, catatan menang kalah | `src/obrolan.js`; saringan `pesanBersih` dan jatahnya `obrol` di `worker/ruang.js` |
 | Dunia bersama di sisi server: jatah, jarak pandang, bangunan roboh, pemulihan tengah malam | `worker/ruang.js` (aturan, `ATUR`), `worker/dunia.js` (Durable Object) |
 | Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan), halamannya `worker/dasbor.html` |
 | Analytics dunia bersama: siapa yang masuk, lamanya, penolakan, masa simpan nama | `worker/kunjungan.js` (`Kunjungan`, `SIMPAN_NAMA`), dipanggil dari `worker/ruang.js`; sebab gagal menyambung `selidik` dan `GAGAL` di `src/bersama.js`; nama masalahnya `MASALAH` di `worker/dasbor.html` |

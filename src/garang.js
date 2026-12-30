@@ -21,3 +21,11 @@ export function sayatan(B, C, P, g, n, N, d = .03, k = .86) { for (let i = 0; i 
 export const cakram = (B, C, c, s, r) => B.prof(C.gelap, c, [0, 0, s], [[-.12 * r, r * 1.12], [.30 * r, r * 1.12], [.42 * r, r * .98], [.42 * r, r * .8]], 28).prof(C.logam, [c[0], c[1], c[2] + s * r * .30], [0, 0, s], [[0, r * .92], [.20 * r, r * .92], [.28 * r, r * .78], [.12 * r, r * .62]], 28).prof(C.gelap, [c[0], c[1], c[2] + s * r * .30], [0, 0, s], [[0, r * .64], [.10 * r, r * .60], [.10 * r, r * .4]], 24).prof(5, [c[0], c[1], c[2] + s * r * .34], [0, 0, s], [[0, r * .42], [.16 * r, r * .32], [.24 * r, r * .14], [.26 * r, 0]], 20, 1, C.ex ?? 2);
 /** memperbesar bagian yang sudah dibuat sejak titik ke-i0 terhadap pusat c */
 export function besarkan(B, i0, k, c) { for (let i = i0; i < B.p.length; i += 3) for (let j = 0; j < 3; j++) { const o = c[j] - B.o[j]; B.p[i + j] = o + (B.p[i + j] - o) * k; } return B; }
+/** zirah bersudut di antara dua segi banyak cembung Q0 dan Q1 yang jumlah titiknya sama; sudut tutupnya dipapas. mat = angka atau [sisi, tutup Q0, tutup Q1] */
+export function baji(B, mat, Q0, Q1, o = {}) {
+  const [ms, m0, m1] = Array.isArray(mat) ? mat : [mat, mat, mat], a = Q0.map(A), b = Q1.map(A), n = a.length, pus = (L) => L.reduce((s, q) => s.add(q), new V3()).divideScalar(n), ca = pus(a), cb = pus(b), c = ca.clone().lerp(cb, .5), t = o.b ?? .10, e = o.e ?? .07;
+  const R = [a.map((q) => q.clone().lerp(ca, t)), a.map((q, i) => q.clone().lerp(b[i], e)), b.map((q, i) => q.clone().lerp(a[i], e)), b.map((q) => q.clone().lerp(cb, t))], u = new V3(), v = new V3();
+  const muka = (L, m) => { const p = []; u.subVectors(L[1], L[0]); v.subVectors(L[2], L[0]); const N = u.clone().cross(v), k = pus3(L).sub(c), M = N.dot(k) < 0 ? [...L].reverse() : L; for (let i = 1; i < M.length - 1; i++) for (const q of [M[0], M[i], M[i + 1]]) p.push(q.x, q.y, q.z); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); B.add(g, m, null, o.ex || 0); };
+  muka(R[0], m0); muka(R[3], m1); for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) { const j = (i + 1) % n; muka([R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]], ms); } return B;
+}
+export const pus3 = (L) => L.reduce((s, q) => s.add(q), new V3()).divideScalar(L.length);

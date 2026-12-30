@@ -23,7 +23,7 @@ export class Luka {
 
   // ---------- siapa yang kena ----------
   /** tabung badan pemain lain: [jari-jari, bawah, atas] terhadap letaknya */
-  badan(o) { const S = SPEC[o.tipe], f = o.s[8]; return o.s[16] ? [2.4, -.4, 2.6] : S.r > 10 ? [10, -5, 6] : WARGA[o.tipe] ? [.55, 0, S.h] : f & WUJUD ? o.tipe === 'kalageni' ? [4, 0, 4] : [7, 6.6, 12.8] : [S.r + (EMPAT[o.tipe] ? 1.6 : .4), 0, S.h]; }
+  badan(o) { const S = SPEC[o.tipe], f = o.s[8]; return o.s[16] ? [2.4, -.4, 2.6] : S.r > 10 ? [10, -5, 6] : WARGA[o.tipe] ? [.55, 0, S.h] : f & WUJUD ? o.tipe === 'kalageni' ? [4, 0, 4] : o.tipe === 'nawasena' ? [6.2, 0, 7.6] : [7, 6.6, 12.8] : [S.r + (EMPAT[o.tipe] ? 1.6 : .4), 0, S.h]; }
   /** pemain lain yang bisa dikenai sekarang */
   *sasaran() { const B = this.G.bersama; if (!B?.on || this.ny.mati) return; for (const o of B.L.values()) if (o.s && o.dekat && !o.ny.mati && !(o.s[8] & HILANG)) yield o; }
   /** titik di permukaan badan o yang terdekat dari p, dan jaraknya */
@@ -82,7 +82,7 @@ export class Luka {
   // ---------- tumbang dan muncul lagi ----------
   tumbang(o) {
     const G = this.G, P = G.P; G.langit.tumbang(); if (P.stir) G.ambil.lepas(); P.pay = null; P.q = null; P.beamT = 0; bersihJurus(P); P.m.act = null; if (P.kend && P.kend !== 'kapal') batal(P, P.m); if (P.mode === 'fly' && P.kend !== 'kapal') { P.mode = 'air'; P.airT = 1; } this.L.clear(); this.lay = 1; this.jatuh = 0; this.hancur(P.pos, P.type, 0);
-    G.ui.toast(o ? `Kamu tumbang oleh ${o.nama}` : 'Kamu tumbang', 'Sebentar lagi muncul di tempat lain', 1); navigator.vibrate?.(180);
+    G.ui.toast(o ? `Kamu tumbang oleh ${o.nama}` : 'Kamu tumbang', 'Kapal Caping datang menjemputmu', 1); navigator.vibrate?.(180);
   }
   /** badan rebah: robot berkaki empat dan kapal ke samping, yang lain telentang. t = detik sejak tumbang */
   rebah(m, tipe, p, t) {
@@ -91,7 +91,7 @@ export class Luka {
   tegak() { const r = this.G.P.m.root; r.rotation.x = r.rotation.z = 0; }
   /** nyawa penuh lagi di salah satu tempat ikonik, bukan di dekat tempat tumbang */
   muncul(diam) {
-    const G = this.G, p = G.P.pos, L = MUNCUL.map((n) => TEMPAT.find((t) => t.n === n)).filter((t) => t && t.n !== this.lalu && Math.hypot(t.x - p.x, t.z - p.z) > 600), t = L[Math.floor(Math.random() * L.length)]; this.lalu = t.n; this.ny = nyawaBaru(kini()); this.kl = this.lay = 0; this.tegak(); if (!diam) G.bersama.kirim('h'); G.travel(t.x, t.z, `Muncul lagi di ${t.n}`, Math.atan2(t.tx - t.x, t.tz - t.z), { robot: t.robot, tx: t.tx, tz: t.tz }); G.sfx.play('emas', 0, .7);
+    const G = this.G, p = G.P.pos, L = MUNCUL.map((n) => TEMPAT.find((t) => t.n === n)).filter((t) => t && t.n !== this.lalu && Math.hypot(t.x - p.x, t.z - p.z) > 600), t = L[Math.floor(Math.random() * L.length)]; this.lalu = t.n; this.ny = nyawaBaru(kini()); this.kl = this.lay = 0; this.tegak(); if (!diam) G.bersama.kirim('h'); G.travel(t.x, t.z, `Muncul lagi di ${t.n}`, Math.atan2(t.tx - t.x, t.tz - t.z), { robot: t.robot, tx: t.tx, tz: t.tz, jemputan: 1 }); G.sfx.play('emas', 0, .7);
   }
 
   // ---------- tiap bingkai, sesudah semua badan ditempatkan ----------
@@ -102,8 +102,8 @@ export class Luka {
     const G = this.G, B = G.bersama, P = G.P, t = kini(); if (!B.on) { if (this.on) this.bersih(); return; } this.on = 1; this.kl = Math.max(0, this.kl - dt * 4.5); this.lay = damp(this.lay, 0, 3.2, dt);
     if (this.L.size && (this.tk -= dt) < 0) { this.tk = .12; B.kirim('k', [...this.L.values()].slice(0, 8).map((q) => [q[0], bul(q[1]), q[2], q[3], q[4]])); this.L.clear(); }
     const hp = nyawaKini(this.ny, t), b = bundas(hp), k = this.kilat(this.ny, this.kl, t); for (const m of Object.values(P.mechs)) this.cat(m, b, m === P.m ? k : 0); G.env.hurt = Math.max(this.lay * (P.still ? .35 : .9), hp < 30 ? (1 - hp / 30) * (P.still ? .25 : .32 + .12 * Math.sin(t * .006)) : 0); if (!P.stir) this.bocor(P.pos, P.type, b, dt, 0);
-    if (this.ny.mati) { const s = (t - this.ny.mati) / 1000; for (const q in P.key) P.key[q] = false; G.lmb = G.rmb = 0; P.tm.x = P.tm.y = 0; if (s > NYAWA.tumbang / 1000) this.muncul(); else { this.rebah(P.m, P.type, P.pos, s); if (s > .85 && !this.jatuh) { this.jatuh = 1; const w = P.manusia; G.fx.dust(P.pos.x, P.pos.y + .3, P.pos.z, w ? 1 : 8, 1); G.sfx.play('land', 0, w ? .4 : 1); P.shake = Math.max(P.shake, w ? .1 : .7); } } }
-    for (const o of B.L.values()) { o.kl = Math.max(0, (o.kl || 0) - dt * 4.5); o.diam = o.s && o.s[8] & MENU ? (o.diam || 0) + dt : 0; if (!o.m || !o.s) continue; const c = bundas(nyawaKini(o.ny, t)); this.cat(o.m, c, this.kilat(o.ny, o.kl, t)); if (o.s[16]) continue; this.bocor(o.p, o.tipe, c, dt, o.d); if (o.ny.mati) this.rebah(o.m, o.tipe, o.p, (t - o.ny.mati) / 1000); else if (o.rb) o.m.root.rotation.x = 0; o.rb = o.ny.mati; }
+    if (this.ny.mati) { const s = (t - this.ny.mati) / 1000; for (const q in P.key) P.key[q] = false; G.lmb = G.rmb = 0; P.tm.x = P.tm.y = 0; if (s > NYAWA.tumbang / 1000) this.muncul(); else { this.rebah(P.m, P.type, P.pos, s); G.jemput.angkat('aku', P.type, P.pos, P.m, s, true); if (s > .85 && !this.jatuh) { this.jatuh = 1; const w = P.manusia; G.fx.dust(P.pos.x, P.pos.y + .3, P.pos.z, w ? 1 : 8, 1); G.sfx.play('land', 0, w ? .4 : 1); P.shake = Math.max(P.shake, w ? .1 : .7); } } }
+    for (const o of B.L.values()) { o.kl = Math.max(0, (o.kl || 0) - dt * 4.5); o.diam = o.s && o.s[8] & MENU ? (o.diam || 0) + dt : 0; if (!o.m || !o.s) continue; const c = bundas(nyawaKini(o.ny, t)); this.cat(o.m, c, this.kilat(o.ny, o.kl, t)); if (o.s[16]) continue; this.bocor(o.p, o.tipe, c, dt, o.d); if (o.ny.mati) { const s = (t - o.ny.mati) / 1000; this.rebah(o.m, o.tipe, o.p, s); G.jemput.angkat(o.id, o.tipe, o.p, o.m, s); } else if (o.rb) o.m.root.rotation.x = 0; o.rb = o.ny.mati; }
     if ((this.tanda || 0) > 0) this.tanda -= dt; const T = (this.tanda || 0) > 0; if (T !== this.tl) { this.tl = T; (this.ret ||= document.getElementById('ret')).classList.toggle('kena', T); } this.papan(hp);
   }
   /** bar nyawa di layar */
