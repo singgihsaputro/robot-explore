@@ -112,11 +112,11 @@ Bendera merah putih: kainnya berkibar menurut angin di titik itu, terkulai saat 
 
 ## src/bersama.js
 
-Dunia bersama: sambungan ke server, badan pemain lain, dan kerusakan kota yang sama untuk semua orang. Aturan servernya di worker/ruang.js. (151 baris, 22 KB)
+Dunia bersama: sambungan ke server, badan pemain lain, dan kerusakan kota yang sama untuk semua orang. Aturan servernya di worker/ruang.js. (152 baris, 22 KB)
 
 - `PETA` 18
 
-**class Bersama** (24): `jumlah` 26, `sisa` 28, `larang(a)` 30, `waktu()` 31, `alamat()` 34, `masuk(nama)` 36, `sambung()` 37, `selesai(s)` 42, `putus()` 43, `selidik()` 48, `keluar(pesan = 'Kamu sekarang main sendiri')` 50, `kosongkan()` 51, `kirim(...a)` 52, `terima(d)` 55, `ledakan([, id, x, y, z, r, k])` 82, `datang([id, nama, tipe, warna, part, n, w, daya, rek])` 85, `pergi(id)` 86, `pinjam(o)` 88, `lepas(o)` 92, `baca(o, t)` 94, `update(dt)` 98, `gerak(o, dt)` 103, `kendara(o, kd, s, dt)` 113, `label(o, cam)` 118, `titik()` 123, `temui(id)` 125, `rupa()` 129, `keadaan(menu)` 130, `lapor(dt, menu)` 135, `diam()` 144, `rusak(k, j, i, a, m)` 145, `petak(k)` 147, `kirimRusak()` 148, `ledak(p, r, k)` 149
+**class Bersama** (24): `jumlah` 26, `sisa` 28, `larang(a)` 30, `waktu()` 31, `alamat()` 34, `masuk(nama)` 36, `sambung()` 37, `selesai(s)` 42, `putus()` 43, `selidik()` 48, `keluar(pesan = 'Kamu sekarang main sendiri')` 50, `kosongkan()` 51, `kirim(...a)` 52, `terima(d)` 55, `ledakan([, id, x, y, z, r, k])` 83, `datang([id, nama, tipe, warna, part, n, w, daya, rek])` 86, `pergi(id)` 87, `pinjam(o)` 89, `lepas(o)` 93, `baca(o, t)` 95, `update(dt)` 99, `gerak(o, dt)` 104, `kendara(o, kd, s, dt)` 114, `label(o, cam)` 119, `titik()` 124, `temui(id)` 126, `rupa()` 130, `keadaan(menu)` 131, `lapor(dt, menu)` 136, `diam()` 145, `rusak(k, j, i, a, m)` 146, `petak(k)` 148, `kirimRusak()` 149, `ledak(p, r, k)` 150
 
 ## src/cakrabayu.js
 
@@ -438,9 +438,9 @@ Nyawa pemain di dunia bersama: siapa yang kena serangan, percikan dan sentakanny
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (183 baris, 38 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (184 baris, 38 KB)
 
-**class Game** (50): `boot()` 51, `simpan` 61, `simpanJam()` 62, `pernah(k)` 63, `once(k, s, f)` 64, `hooks()` 65, `events()` 84, `key(k)` 92, `pulih()` 98, `kotaBaru()` 100, `press(k, v)` 101, `act(a, v)` 110, `go(s)` 126, `lihat(p)` 127, `travel(x, z, n, yaw, o = {})` 129, `tiba(x, z, n, yaw, o)` 130, `save()` 131, `rakit(k, m)` 133, `load()` 134, `slotOk(k, q, v)` 135, `tick(dt)` 137, `memuat()` 152, `petakAda()` 156, `petir(dt)` 158, `perf()` 160, `kurangi()` 177
+**class Game** (50): `boot()` 51, `simpan` 61, `simpanJam()` 62, `pernah(k)` 63, `once(k, s, f)` 64, `hooks()` 65, `events()` 84, `key(k)` 92, `pulih()` 98, `kotaBaru()` 100, `press(k, v)` 101, `act(a, v)` 110, `go(s)` 127, `lihat(p)` 128, `travel(x, z, n, yaw, o = {})` 130, `tiba(x, z, n, yaw, o)` 131, `save()` 132, `rakit(k, m)` 134, `load()` 135, `slotOk(k, q, v)` 136, `tick(dt)` 138, `memuat()` 153, `petakAda()` 157, `petir(dt)` 159, `perf()` 161, `kurangi()` 178
 
 ## src/mata.js
 
@@ -510,9 +510,9 @@ Aturan nyawa di dunia bersama. Dipakai server (worker/ruang.js) dan pemain (src/
 
 ## src/obrolan.js
 
-Obrolan dunia bersama sambil main, kabar siapa mengalahkan siapa, serta catatan menang dan kalah. (36 baris, 5 KB)
+Obrolan dunia bersama sambil main, kabar siapa mengalahkan siapa, serta catatan menang dan kalah. (58 baris, 9 KB)
 
-**class Obrolan** (7): `sapa(jeda = 3900, sisa = 12)` 16, `mulai(L)` 18, `buka()` 19, `tutup()` 20, `kirim()` 21, `saklar()` 22, `bisukan(id)` 23, `terima([, id, nama, isi])` 25, `baris(id, nama, isi)` 26, `kabar(teks)` 27, `tambah(e, dari)` 28, `tumbang([, a, m, b, k])` 30, `gambarRekor()` 34
+**class Obrolan** (9): `sapa(jeda = 3900, sisa = 12)` 23, `mulai(L)` 25, `lanjutan([, L, masih])` 30, `gulir()` 33, `sekat()` 35, `buka()` 36, `tutup()` 37, `rapikan()` 39, `kirim()` 40, `saklar()` 41, `bisukan(id)` 42, `terima([, id, nama, isi, no, t])` 44, `buat(id, nama, isi, no = 0, t = 0)` 45, `baris(id, nama, isi, no, t)` 46, `kabar(teks)` 47, `tambah(e)` 48, `tumbang([, a, m, b, k])` 52, `gambarRekor()` 56
 
 ## src/padat.js
 
@@ -838,11 +838,11 @@ Lalu lintas udara: pesawat yang parkir, meluncur, lepas landas, melintasi kota, 
 
 ## src/ui.js
 
-Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (289 baris, 69 KB)
+Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (296 baris, 70 KB)
 
 - `QRIS` 28, `KET` 37, `MODE` 68
 
-**class UI** (69): `toast(a, b = '', big)` 71, `bind()` 72, `opsi(k, q)` 83, `bilah()` 85, `slot(k)` 86, `char()` 88, `rias(B, m)` 95, `senjata(k)` 110, `profil(t)` 112, `pilih(box)` 113, `dukung()` 116, `masukan()` 127, `ajak()` 164, `ajakan()` 165, `dunia()` 171, `rail(s)` 180, `kual()` 181, `atur1()` 183, `geser(i)` 184, `atur()` 185, `bantu()` 186, `ajar(dt)` 191, `sim()` 198, `simbar()` 203, `seberang()` 205, `simisi()` 206, `akibat()` 207, `fade(tunggu)` 212, `waktu()` 214, `jamT()` 218, `tele()` 220, `daftar()` 227, `simpanSini()` 233, `base(city)` 235, `openMap(P)` 236, `drawMap()` 237, `wajik(x, a, b, r, j)` 249, `arrow(x, a, b, yaw, r)` 250, `minimap()` 251, `local(p, R)` 260, `megah()` 262, `street()` 263, `angkasa()` 265, `angk()` 266, `tuju()` 269, `ajakNaik()` 271, `update(dt)` 275, `hangar()` 280
+**class UI** (69): `toast(a, b = '', big)` 71, `bind()` 72, `opsi(k, q)` 83, `bilah()` 85, `slot(k)` 86, `char()` 88, `rias(B, m)` 95, `senjata(k)` 110, `profil(t)` 112, `pilih(box)` 113, `dukung()` 116, `masukan()` 127, `ajak()` 164, `ajakan()` 165, `dunia()` 171, `rail(s)` 180, `kual()` 181, `atur1()` 183, `geser(i)` 184, `atur()` 185, `bantu()` 186, `ajar(dt)` 191, `sim()` 198, `simbar()` 203, `kecilkan(v, simpan)` 205, `siapPanel(s)` 207, `seberang()` 212, `simisi()` 213, `akibat()` 214, `fade(tunggu)` 219, `waktu()` 221, `jamT()` 225, `tele()` 227, `daftar()` 234, `simpanSini()` 240, `base(city)` 242, `openMap(P)` 243, `drawMap()` 244, `wajik(x, a, b, r, j)` 256, `arrow(x, a, b, yaw, r)` 257, `minimap()` 258, `local(p, R)` 267, `megah()` 269, `street()` 270, `angkasa()` 272, `angk()` 273, `tuju()` 276, `ajakNaik()` 278, `update(dt)` 282, `hangar()` 287
 
 ## src/videotron.js
 

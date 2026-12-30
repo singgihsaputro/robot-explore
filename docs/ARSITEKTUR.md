@@ -428,7 +428,7 @@ Satu Durable Object `Dunia` (`worker/dunia.js`) memegang semua sambungan WebSock
 - **Pemulihan.** Alarm Durable Object menghapus catatan tiap bencana berkala selesai (`cekBala`) dan tiap tengah malam WIB (`cekHari`), dan semua layar menerima `pulih`.
 - **Bencana berkala.** Server tidak mengirim apa pun soal bencananya: `bala(n)` di `src/bala.js` menghitung jenis, tempat, dan gelombang dari nomor urut waktunya. `serempak` menjalankan `m_<jenis>` dari titik acuan yang sama, bukan dari letak pemain, dan `Math.random` diganti sebentar dengan angka acak tetap. Nasib tiap bangunan (`nasib`) memulai angka acaknya dari benih gelombang, nama petak, dan nomor bangunan, jadi hasilnya sama walau petaknya dimuat pada waktu berbeda. Aturan semua gelombang disimpan di `GL` supaya petak yang baru dimuat ikut menyusul.
 - **Kerusakan bencana tidak dilaporkan** ke server (`sunyi`), karena semua layar menghitung hasil yang sama. Kecualinya tornado, yang jejaknya mengikuti waktu tiap layar.
-- **Obrolan** (`c`) dan kabar tumbang (`x`) dikirim ke semua orang. Isinya selalu dicetak dengan `textContent`.
+- **Obrolan** (`c`) dan kabar tumbang (`x`) dikirim ke semua orang. Isinya selalu dicetak dengan `textContent`. Pesannya disimpan di tabel `obrolan` milik Durable Object; kalau penyimpanannya menolak, pesan tetap sampai ke yang sedang ada. Halaman yang lebih lama diminta dengan `o`.
 - **Jatah.** Pesan per pemain dan jumlah bangunan per detik dibatasi. Pengirim yang membanjiri diputus. Alamat IP hanya disimpan sebagai sidik harian untuk membatasi jumlah sambungan per jaringan.
 - **Buku tamu.** `Kunjungan` di `worker/kunjungan.js` mencatat tiap kunjungan dan penolakan di SQLite milik `Dunia`. Yang terputus lalu masuk lagi dalam 2 menit dihitung satu kunjungan. Tanda masih ada ditulis tiap 2 menit, jadi lamanya tetap benar kalau server mati mendadak. Pencatatan yang gagal tidak pernah menghalangi pemain (`aman` di `dunia.js`). Nama dibuang setelah `SIMPAN_NAMA` hari; angka hariannya tetap ada.
 - **Galat sambungan** datang dari tiga tempat: penolakan oleh aturan server (`tolak`), galat Durable Object seperti jatah harian habis (`jenisGalat` di `worker/index.js`), dan laporan gim (`selidik` di `bersama.js`) yang ditunda di `localStorage` bila jaringannya sedang putus. Dasbor menggabungkannya di `/analytics/data`.
@@ -470,7 +470,8 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `musibah.js` | Bencana berkala dengan dua pemain dan satu yang datang terlambat: `J=nuklir,gempa,...`; yang roboh harus sama persis, lalu pulih |
 | `tank.js` | NAWASENA berubah jadi tank dan kembali, melaju, berputar di tempat, membidik, ketiga senjatanya, dan Terjang |
 | `pindah.js` | Yang tumbang terkunci dan dijemput di dua layar, lalu efek teleport semua karakter mengembalikan badan ke ukuran semula |
-| `obrolan.js` | Mengetik tanpa menggerakkan robot, saringan, jatah, bisukan, catatan menang kalah |
+| `obrolan.js` | Mengetik tanpa menggerakkan robot, saringan, jatah, bisukan, catatan menang kalah, riwayat per halaman |
+| `panel.js` | Panel bencana di HP mengecil jadi ikon dan tidak menimpa tombol, obrolan, atau peta |
 | `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
 | `mutu.mjs` | Pemilihan tingkat kualitas otomatis, tanpa browser |
 | `masukan.mjs` | Penyimpanan masukan pemain dan akses dasbor, tanpa browser |

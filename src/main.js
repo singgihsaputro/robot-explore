@@ -109,6 +109,7 @@ class Game {
     } else if (k === 'rmb') { if (!this.sj.pegang) this.rmb = v; else if (v) this.sj.tombol(k); } else { this.P.key[k] = v; if (v) this.key(k); } }
   act(a, v) {
     if (a === 'pulihkan') { this.pemulih.pakai(); return; }
+    if (a === 'sbkecil' || a === 'sbbuka') { this.ui.kecilkan(a === 'sbkecil', a === 'sbkecil'); return; }
     if (a === 'obrol') { if (this.state !== 'play') this.act('back'); if (this.obrolan.ketik) this.obrolan.tutup(); else this.obrolan.buka(); return; } if (a === 'kebala') { const s = this.musibah.keadaan(); if (s?.w.nama) this.travel(s.w.x, s.w.z, s.w.nama, s.w.a); return; } if (a === 'saklarobrol') { this.obrolan.saklar(); this.ui.dunia(); return; } if (a === 'bisukan') { this.obrolan.bisukan(+v); this.ui.dunia(); return; }
     if (a === 'kunci') { if (this.state !== 'play') this.act('back'); this.kunci.pilih(v); return; }
     // mendekat ke kapsul senjata, bukan tepat di atasnya

@@ -94,7 +94,8 @@ Hanya ada di dunia bersama. Jadwalnya di `BALA` dan `SUSUN` (`src/bala.js`).
 ### Obrolan dan catatan menang kalah
 
 - `Enter` atau tombol **Obrolan** di kiri layar membuka kotak pesan tanpa menghentikan permainan; di HP lewat ikon pesan. Tombolnya berdenyut, dan pemberitahuan muncul tiap masuk, sampai pesan pertama terkirim. Paling panjang 120 huruf, dan semua pemain membacanya.
-- Server menutup kata kasar, tautan, surel, dan nomor telepon dengan `***`, menolak pesan yang sama dalam 15 detik, dan membatasi kira-kira satu pesan tiap 2,5 detik. Pesan tidak disimpan; yang baru masuk hanya melihat obrolan 10 menit terakhir.
+- Server menutup kata kasar, tautan, surel, dan nomor telepon dengan `***`, menolak pesan yang sama dalam 15 detik, dan membatasi kira-kira satu pesan tiap 2,5 detik.
+- Pesan tersimpan tetap di server, sampai 20.000 yang terakhir (`simpanObrol` di `worker/ruang.js`), jadi riwayatnya sama untuk semua pemain. Yang baru masuk menerima 40 pesan terakhir; menggulir ke atas memuat 40 berikutnya. Tanggal dan jam ditulis menurut jam perangkat. Saat tertutup, tiga pesan terbaru tetap terlihat (satu di HP).
 - **Bisukan** di daftar pemain menyembunyikan pesan satu orang. **Tampilkan obrolan** mematikan semuanya.
 - Angka **Menang** dan **Kalah** di layar dihitung sejak masuk dan terlihat oleh pemain lain. Jumlah seumur main ada di panel dunia bersama dan hanya tersimpan di perangkat itu.
 

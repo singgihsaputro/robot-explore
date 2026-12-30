@@ -114,7 +114,8 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Bencana tiap 30 menit di dunia bersama: jadwal, gelombang, tempat, pemulihan | jadwal `src/bala.js` (dipakai juga server), sisi pemain `src/musibah.js`, hasil yang sama di semua layar `serempak` dan `terlewat` di `src/bencana.js`, pemulihannya `cekBala` di `worker/ruang.js` |
 | Yang tumbang dijemput Kapal Caping | `src/jemput.js` (`URUTAN`), dipanggil `src/luka.js`; lamanya `tumbang` di `src/nyawa.js` |
 | Efek teleport tiap karakter | `src/pindah.js` (`KHAS`); tempat tujuannya `travel` di `src/main.js` |
-| Obrolan, bisukan, catatan menang kalah | `src/obrolan.js`; saringan `pesanBersih` dan jatahnya `obrol` di `worker/ruang.js` |
+| Obrolan, riwayatnya, bisukan, catatan menang kalah | `src/obrolan.js`; saringan `pesanBersih` dan jatahnya `obrol` di `worker/ruang.js`, simpanannya tabel `obrolan` di `worker/dunia.js` |
+| Panel bencana dan bentuk kecilnya di HP | `simbar`, `siapPanel`, `kecilkan` di `src/ui.js`; `#sb` di `src/style.css` |
 | Dunia bersama di sisi server: jatah, jarak pandang, bangunan roboh, pemulihan tengah malam | `worker/ruang.js` (aturan, `ATUR`), `worker/dunia.js` (Durable Object) |
 | Analytics | `src/catat.js` (kirim), `worker/index.js` (terima dan tampilkan), halamannya `worker/dasbor.html` |
 | Analytics dunia bersama: siapa yang masuk, lamanya, penolakan, masa simpan nama | `worker/kunjungan.js` (`Kunjungan`, `SIMPAN_NAMA`), dipanggil dari `worker/ruang.js`; sebab gagal menyambung `selidik` dan `GAGAL` di `src/bersama.js`; nama masalahnya `MASALAH` di `worker/dasbor.html` |

@@ -200,7 +200,14 @@ export class UI {
     const [j, i] = this.sp, J = JENIS[j]; for (const b of B.children) { b.classList.toggle('on', b.dataset.k === j); b.setAttribute('aria-pressed', b.dataset.k === j); } $('#sd p').textContent = J.d; const S = $('#sd div'); S.innerHTML = ''; J.s.forEach(([n, k], q) => { const b = el('button', 'kar' + (q === i ? ' on' : '')); b.setAttribute('aria-pressed', q === i); b.append(el('b', '', n), el('span', '', k)); b.onclick = () => { this.sp = [j, q]; this.G.sfx.play('klik'); this.sim(); }; S.append(b); }); $('#sgo').textContent = J.go || `Mulai ${J.n.toLowerCase()}`;
   }
   /** bilah status di atas layar selama simulasi */
-  simbar() { const s = this.G.bc?.s, E = $('#sb'); E.hidden = !s || !!s.w && (s.selesai || !!s.susulan); if (!s) return; $('#sb [data-do=henti]').hidden = !!s.w; $('#sb>div b').textContent = s.n; $('#sb [data-do=henti]').textContent = s.selesai ? 'Tutup' : 'Hentikan'; $('#sb [data-do=akibat]').classList.toggle('pri', !!s.selesai); $('#sb .nyala').hidden = !!s.selesai; this.simisi(); }
+  simbar() { const s = this.G.bc?.s, E = $('#sb'); E.hidden = !s || !!s.w && (s.selesai || !!s.susulan); if (!s) return; this.siapPanel(s); $('#sb [data-do=henti]').hidden = !!s.w; $('#sb>div b').textContent = s.n; $('#sb [data-do=henti]').textContent = s.selesai ? 'Tutup' : 'Hentikan'; $('#sb [data-do=akibat]').classList.toggle('pri', !!s.selesai); $('#sb .nyala').hidden = !!s.selesai; this.simisi(); }
+  /** panel bencana di HP: bisa diperkecil jadi ikon. simpan: pilihan pemain sendiri, dipakai lagi untuk bencana berikutnya */
+  kecilkan(v, simpan) { clearTimeout(this.tK); $('#sb').classList.toggle('kecil', v); if (simpan) this.G.simpan.set('bencanakecil', 1); }
+  /** bencana baru di dunia bersama tampil sebentar lalu mengecil sendiri; gelombang berikutnya tidak membukanya lagi */
+  siapPanel(s) {
+    const k = s.w ? 'w' + s.j + Math.floor(this.G.langit.kini / 18e5) : 's' + s.t0; if (this.sbK === k) return; this.sbK = k; if (!this.touch) return this.kecilkan(false);
+    const sudah = !!s.w && this.G.simpan.get('bencanakecil') === 1; $('#sb .bk').replaceChildren(ikon(s.j)); this.kecilkan(sudah); if (s.w && !sudah) this.tK = setTimeout(() => this.kecilkan(true), 5500);
+  }
   /** tombol menyeberang: hanya saat kota di seberang sudah cukup dekat */
   seberang() { const b = $('#sb [data-do=seberang]'), S = this.G.sb, on = !!(S.dekat && !S.lf); if (b.hidden === on) b.hidden = !on; const t = S.sem ? 'Pulang' : 'Ke seberang'; if (b.firstChild.textContent !== t) b.firstChild.textContent = t; }
   simisi() { const s = this.G.bc.s; if (!s) return; this.seberang(); $('#sb>div>span').textContent = s.berhenti ? 'Dihentikan' : s.fase.replace(/\(.+\)$/, (q) => q.replace(/ /g, '\u00a0').replace(/-/g, '\u2011')); const D = $('#sb dl'), I = s.selesai ? [] : s.info, key = I.map((q) => q[0]).join(); if (D.dataset.k !== key) { D.innerHTML = ''; for (const [n] of I) { const w = el('div'); w.append(el('dt', '', n), el('dd')); D.append(w); } D.dataset.k = key; } I.forEach((q, i) => { D.children[i].lastChild.textContent = q[1]; }); }

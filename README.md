@@ -35,7 +35,7 @@ Pilih **Dunia bersama** di layar awal (atau tekan `O` saat bermain), tulis nama 
 - Kota dan kerusakannya sama untuk semua orang. Gedung yang kamu robohkan juga roboh di layar mereka.
 - Bencana tidak bisa dipanggil di sini. Simulasi bencana hanya ada saat **Main sendiri**.
 - **Tiap 30 menit datang satu bencana acak** (gempa, tornado, meteor, nuklir, tsunami, gunung meletus, kiamat, atau incursion). Berlangsung 10 menit dalam beberapa gelombang dan terlihat sama di semua layar, lalu kota dipulihkan.
-- **Obrolan sambil main.** Klik tombol Obrolan atau tekan `Enter`, tulis, kirim. Di HP, sentuh ikon obrolan di deretan atas. Kata kasar, tautan, dan nomor telepon disaring, pesan tidak disimpan, dan pemain yang mengganggu bisa dibisukan.
+- **Obrolan sambil main.** Klik tombol Obrolan atau tekan `Enter`, tulis, kirim. Di HP, sentuh ikon obrolan di deretan atas. Kata kasar, tautan, dan nomor telepon disaring, dan pemain yang mengganggu bisa dibisukan. Riwayatnya terbuka untuk semua pemain: gulir ke atas untuk melihat pesan yang lebih lama.
 - **Catatan menang dan kalah** tampil di layar dan di daftar pemain.
 - Pemain lain punya label nama dan titik di peta. Tombol `O` membuka daftar pemain dan bisa membawamu ke dekat mereka.
 - Paling banyak 60 orang sekaligus.
@@ -186,7 +186,7 @@ Membuat ulang aset: `fetch_overture.py` mengunduh data, `build_world.py` menyusu
 Halaman `/analytics` menampilkan jumlah pengunjung, lama main, karakter dan simulasi favorit, asal kunjungan, perangkat, dan kelancaran game. Bagian **Dunia bersama** menampilkan siapa yang masuk (nama panggilan), jam masuk dan keluar, lama main, cara berakhirnya, serta masalah sambungan: ditolak karena terlalu banyak, terputus, server bermasalah, atau internet pemain yang lambat. Halaman ini hanya bisa dibuka dengan username dan password.
 
 - `src/catat.js` mengirim catatan pemakaian dari game: tanpa cookie, dengan id acak yang baru setiap halaman dibuka.
-- Dunia bersama menyimpan bangunan yang roboh hari itu saja. Letak pemain tidak disimpan. Nama panggilan, jam masuk dan keluar, karakter, dan jenis perangkatnya dicatat untuk pengelola selama 30 hari (`worker/kunjungan.js`), dan pemain diberi tahu di layar masuk.
+- Dunia bersama menyimpan bangunan yang roboh hari itu saja. Letak pemain tidak disimpan. Obrolan tersimpan beserta nama panggilannya dan bisa dibaca semua pemain, sampai 20.000 pesan terakhir. Nama panggilan, jam masuk dan keluar, karakter, dan jenis perangkatnya dicatat untuk pengelola selama 30 hari (`worker/kunjungan.js`), dan pemain diberi tahu di layar masuk.
 - `worker/index.js` menerima catatan itu, menyimpannya di Durable Object (SQLite), dan menyajikan dasbornya. Berkas game tidak melewati Worker.
 - Alamat IP dan user agent tidak disimpan. Pengunjung unik dihitung dengan sidik acak yang garamnya diganti setiap hari, dan rincian per kunjungan terhapus setelah 90 hari.
 - Password hanya tersimpan sebagai hash di Durable Object, tidak di repo ini. Gantinya lewat tombol **Ganti password** di dasbor.

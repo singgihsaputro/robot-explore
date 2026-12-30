@@ -67,6 +67,7 @@ export class Bersama {
     else if (j === 'a') { const o = this.L.get(d[1]); if (o?.m && !(o.f & WUJUD)) o.m.start?.(d[2], d[3], { side: d[4] }); }
     else if (j === 'l') this.ledakan(d);
     else if (j === 'c') G.obrolan.terima(d);
+    else if (j === 'o') G.obrolan.lanjutan(d);
     else if (j === 'x') G.obrolan.tumbang(d);
     else if (j === 'n') G.luka.kena(d);
     else if (j === 'h') G.luka.hidup(d);
