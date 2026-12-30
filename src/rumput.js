@@ -115,7 +115,7 @@ export class Rumput {
     if (penuh) {
       L.push(this.dasar); const tukar = (m, b) => { ganti.push([m, m.material, m.frustumCulled]); m.material = b; m.frustumCulled = false; L.push(m); }, ts = this.city.ts, dekat = (x, z, w) => Math.abs(x - c.x) < S + w && Math.abs(z - c.y) < S + w;
       for (const t of this.city.tiles.values()) if (t && dekat(t.x + ts / 2, t.z + ts / 2, ts * .8)) for (const m of t.g.children) if (m.material === this.city.mA) tukar(m, this.mAr); else if (m.material === this.city.mG) tukar(m, this.mNol);
-      for (const t of this.city.det || []) if (t.mesh && !t.dead && dekat(t.cx, t.cz, t.R + 40)) tukar(t.mesh, this.mLt);
+      for (const t of this.city.det || []) if (t.mesh && !t.dead && dekat(t.cx, t.cz, t.R + 40)) tukar(t.mesh, this.mLt); for (const q of this.lain || []) if (q.m.visible && dekat(q.x, q.z, q.w)) tukar(q.m, q.b);
     }
     this.tulis(penuh ? this.cap : this.baru); this.baru.length = 0; if (this.gc.instanceCount) L.push(...this.bekas);
     this.ad.children = L; r.autoClear = false; r.setRenderTarget(this.rt); if (penuh) r.clear(); r.render(this.ad, k); for (const [m, b, f] of ganti) { m.material = b; m.frustumCulled = f; }

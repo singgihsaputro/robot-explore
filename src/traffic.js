@@ -80,7 +80,7 @@ export class Traffic {
       const diam = b.st > 1 && (b.st !== 6 || Math.abs(b.v) < .6); if (!diam && dot < -.3) { if (c.e === b.e || lat > (wa + wb) * .6) continue; } if (!diam && dot < .55 && c.nk > 0) continue;
       const silang = !diam && dot < .55; if (silang && b.hd === c && c.seed > b.seed && gap > .2) continue; // yang lain sudah mengalah
       const vt = silang || diam ? 0 : b.v * dot, aman = Math.sqrt(vt * vt + 11 * Math.max(0, gap - (c.k === 5 ? .7 : 1.4))); if (aman < go) { go = aman; c.hd = b; c.sl2 = silang ? 1 : diam ? 2 : 0; } if (gap < .35 && !(silang && c.nk > 0)) { go = 0; c.hd = b; c.sl2 = silang ? 1 : diam ? 2 : 0; if (c.v > vt) c.v = vt; if (gap < .15 && !silang && c.v < .1) c.md = 1; }
-    } return go;
+    } return this.palang ? this.palang(c, fx, fz, la, go) : go;
   }
   /** robot menendang bangkai dan mobil yang ditinggal */
   tendang(p, r, v) { const sp = Math.hypot(v.x, v.z); if (sp < 1.5) return; this.sekitar(p.x, p.z, r + 4, (c) => { if (c.st !== 2 || c.y > p.y + 4 || c.y < p.y - 3) return; const dx = c.x - p.x, dz = c.z - p.z, d = Math.hypot(dx, dz) || 1; if (d > r + 1) return; const k = Math.min(1, sp / 30); c.st = 1; c.t = 0; c.at = null; c.mt = 0; c.vx = v.x * .75 + dx / d * (4 + 7 * k); c.vz = v.z * .75 + dz / d * (4 + 7 * k); c.vy = 2.5 + 6 * k; c.rx = rnd(-4, 4) * (.4 + k); c.rz = rnd(-4, 4) * (.4 + k); this.fx.sparks(c.x, c.y + .6, c.z, 5, 9); this.on?.tabrak?.(d); }); }

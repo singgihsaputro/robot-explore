@@ -1,4 +1,5 @@
 // Hiasan kota yang bukan panel gedung: air mancur bundaran, papan nama, dan lampu sorot langit malam.
+import { KOLAM } from './parlemen.js';
 import * as THREE from 'three';
 import { U, UNI, NOISE, FOG, std } from './shared.js';
 import { ANGIN } from './angin.js';
@@ -19,7 +20,7 @@ function airMancur() {
 /** [nama gedung, sisi poligon, posisi 0..1 di sisi, tinggi pangkal, tinggi huruf, teks, warna] */
 const PAPAN = [
   ['Hotel Indonesia Kempinski', -1, 49.6, 3.6, 'HOTEL INDONESIA', '#fff1cf', [-7, 0, Math.PI / 2 * 0]], ['Grand Hyatt Jakarta', 0, 27.4, 3.2, 'PLAZA INDONESIA', '#ffe6b0'], ['Jembatan Grand Indonesia', 0, 20, 3, 'GRAND INDONESIA', '#ffffff'], ['Halte Bundaran HI', 0, 6.0, 1.3, 'BUNDARAN HI', '#bfe6ff', null, 1], ['Wisma Nusantara', 0, 107, 3.4, 'WISMA NUSANTARA', '#e8f2ff'], ['Wisma 46', 0, 187, 5, 'WISMA 46', '#ffffff'],
-  ['Plaza Blok M', 0, 25.4, 4, 'BLOK M PLAZA', '#ffd9a0', null, 3], ['Blok M Square', 0, 27.6, 3.6, 'BLOK M SQUARE', '#ffb45a', null, 3], ['Stasiun MRT Blok M', 0, 12.8, 1.7, 'STASIUN BLOK M', '#ffffff', null, 2], ['Taman Literasi', 0, 5.6, 1.5, 'TAMAN LITERASI', '#ffffff', null, 6], ['One Belpark Mall', 0, 19.8, 3.4, 'ONE BELPARK', '#d8f0ff', null, 3],
+  ['Plaza Blok M', 0, 25.4, 4, 'BLOK M PLAZA', '#ffd9a0', null, 3], ['Blok M Square', 0, 27.6, 3.6, 'BLOK M SQUARE', '#ffb45a', null, 3], ['Stasiun MRT Blok M', 0, 12.8, 1.7, 'STASIUN BLOK M', '#ffffff', null, 2], ...['1A', '1B', '1C', '2D', '2E', '2F'].map((n) => ['Terminal ' + n, 0, 6.3, 2.2, 'TERMINAL ' + n, '#ffd9a0', null, 2]), ['Terminal 3', 0, 7.35, 3, 'TERMINAL 3', '#ffffff', null, 2], ['Taman Literasi', 0, 5.6, 1.5, 'TAMAN LITERASI', '#ffffff', null, 6], ['One Belpark Mall', 0, 19.8, 3.4, 'ONE BELPARK', '#d8f0ff', null, 3],
   ['Treasury Tower', 0, 262, 5, 'TREASURY TOWER', '#ffffff'],
   ['Equity Tower', 0, 206, 4.6, 'EQUITY TOWER', '#cfe6ff'],
   ['The Energy', 0, 203, 4.6, 'THE ENERGY', '#ffffff'],
@@ -70,7 +71,7 @@ const PAPAN = [
 
 export class Hiasan {
   constructor(city) {
-    this.city = city; const g = this.g = new THREE.Group(); city.root.add(g); this.tugu = city.tw.find((t) => t.name === 'Tugu Selamat Datang'); this.air = airMancur(); this.air.position.set(this.tugu.cx, 0, this.tugu.cz); g.add(this.air); this.papan(); this.sorot(); this.t = 0;
+    this.city = city; const g = this.g = new THREE.Group(); city.root.add(g); this.tugu = city.tw.find((t) => t.name === 'Tugu Selamat Datang'); this.air = airMancur(); this.air.position.set(this.tugu.cx, 0, this.tugu.cz); g.add(this.air); this.air2 = new THREE.Mesh(this.air.geometry, this.air.material); this.air2.position.set(KOLAM[0], .3, KOLAM[1]); this.air2.scale.set(.52, .62, .34); this.air2.rotation.y = -.904; this.air2.frustumCulled = false; g.add(this.air2); this.papan(); this.sorot(); this.t = 0;
   }
   papan() {
     const cv = document.createElement('canvas'), W = 1024, R = 80; const L = []; const by = (n) => this.city.tw.find((t) => t.name === n);
@@ -89,7 +90,7 @@ export class Hiasan {
   }
   update(cam) {
     const jatuh = (t) => t.dead || t.puing; // puing: sedang bangkit lagi (pemulih.js)
-    this.air.visible = !jatuh(this.tugu) && Math.hypot(cam.x - this.tugu.cx, cam.z - this.tugu.cz) < 1300; this.ms.visible = U.uNight.value > .25 && U.uUnder.value < .5 && cam.z > -9000; this.B.forEach((t, i) => { this.mati.value[i] = jatuh(t) ? 1 : 0; });
+    this.air2.visible = Math.hypot(cam.x - KOLAM[0], cam.z - KOLAM[1]) < 900; this.air.visible = !jatuh(this.tugu) && Math.hypot(cam.x - this.tugu.cx, cam.z - this.tugu.cz) < 1300; this.ms.visible = U.uNight.value > .25 && U.uUnder.value < .5 && cam.z > -9000; this.B.forEach((t, i) => { this.mati.value[i] = jatuh(t) ? 1 : 0; });
     let n = 0; for (const q of this.L) if (jatuh(q.t)) n++; if (n !== this.t) { this.t = n; const I = []; for (const q of this.L) if (!jatuh(q.t)) I.push(q.o, q.o + 1, q.o + 2, q.o, q.o + 2, q.o + 3); this.gp.setIndex(I); }
   }
 }

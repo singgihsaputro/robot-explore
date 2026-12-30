@@ -56,6 +56,8 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 
 ![CAKRABAYU sebagai jet](gambar/monas-jet.jpg)
 
+Pukulan biasa (klik kiri) sengaja tenang: percikan, debu, dan sentakan kecil. Yang heboh adalah jurus Q dan E serta senjata dari kiriman langit.
+
 Semua jurus melewati `Dahsyat` (`src/dahsyat.js`). Tingkatnya dihitung dari jari-jari dan kekuatan: makin besar jurusnya, makin lengkap bola api, kubah tekanan, tiang cahaya, tanah terbelah, dan ledakan susulannya, dan makin jauh daya rusaknya (`NAIK`, paling besar 1,42 kali jari-jari dan 1,75 kali kekuatan). Warna dan gayanya ada di `GAYA`.
 
 LINTANG, saat `Shift` ditahan: badannya bergetar menembus rumah dan gedung tanpa merusaknya, air terasa seperti jalan, dan menahan `Spasi` di dinding membuatnya berlari ke atas. Waktu lambat menahan dunia sekitar 6 detik; LINTANG sendiri tetap cepat.
@@ -169,7 +171,9 @@ Sambil menyetir: `W` `S` gas, rem, mundur; `A` `D` belok; `Shift` ngebut; `Spasi
 
 Bandara Halim punya lalu lintas sendiri: jet didorong mundur truk kecil, taksi, menunggu landasan kosong, lepas landas, melintas di atas kota, lalu mendarat lagi. Pesawat baling-baling, pesawat latih, dan helikopter yang berpindah antar-helipad (Monas, GBK, Ancol, Halim, Blok M, PIK) ikut meramaikan. Semua pesawat terbang tanpa penumpang.
 
-Pesawat yang parkir bisa dipakai: tekan `F` di dekatnya. Yang selalu siap ada di apron selatan Halim, helipad Monas, dan landasan Pulau Panjang.
+Pesawat yang parkir bisa dipakai: tekan `F` di dekatnya. Yang selalu siap ada di apron selatan Halim, apron timur Soekarno-Hatta, helipad Monas, dan landasan Pulau Panjang.
+
+Bandara Soekarno-Hatta ada di barat laut kota, di letak aslinya. Terminal 1 dan 2 beratap joglo dengan ruang tunggu yang menyebar, Terminal 3 panjang melengkung, dan lebih dari 140 pesawat parkir di garbarata dan apron. Enam di antaranya mendarat, parkir, lalu berangkat lagi menurut jam. Warna pesawatnya rancangan sendiri, tanpa nama maskapai. Di Halim juga ada tiga pesawat angkut berbaling-baling empat.
 
 | Pesawat | Laju penuh | Lepas landas |
 | --- | --- | --- |
@@ -182,6 +186,16 @@ Pesawat yang parkir bisa dipakai: tekan `F` di dekatnya. Yang selalu siap ada di
 - `E` berganti kamera: dekat, jauh, lalu kokpit dengan layar sikap terbang dan peta yang hidup.
 - `F` di udara melompat keluar. `Spasi` membuka parasut merah putih, dan terbuka sendiri dekat tanah. Pesawatnya pulang sendiri.
 - Menabrak gedung membuat pesawat pecah menjadi asap dan pemain keluar dengan parasut. Gedungnya tidak rusak. Mendarat di laut membuat pesawat mengapung sebentar lalu tenggelam.
+
+## MRT, KRL, dan LRT
+
+Delapan lin berjalan di jalur aslinya: MRT, lima ruas KRL, LRT Jabodebek, dan LRT Jakarta. Jalur dan 48 stasiunnya tampak di peta besar.
+
+- Kereta berhenti di tiap stasiun, dan jadwalnya mengikuti jam. Di dunia bersama semua pemain melihat kereta yang sama.
+- Kereta mengerem dan membunyikan klakson kalau ada pemain di relnya, lalu mengejar keterlambatannya.
+- Palang pintu turun dengan lampu dan lonceng, dan mobil menunggu di belakangnya.
+- Jurus yang kuat membuat gerbong anjlok dan berasap. Penumpangnya sudah turun duluan, jadi gerbong yang anjlok selalu kosong. Kereta berikutnya datang seperti biasa.
+- MRT masuk terowongan di Senayan dan LRT melintas di jalur layang.
 
 ## Kapal
 
@@ -264,12 +278,13 @@ Pada Incursion, Bumi lain turun dan di sana ada Jakarta yang lain, lengkap denga
 
 ## Tempat
 
-Menu teleport (`B`) memuat 41 tempat ikonik dan 13 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
+Menu teleport (`B`) memuat 47 tempat ikonik dan 13 pulau, lebih dari 1.200 gedung, dan 1.898 jalan, lengkap dengan pencarian dan favorit. Tempat yang digarap paling rinci:
 
 - **Pusat**: Bundaran HI, Hotel Indonesia, Grand Indonesia, Plaza Indonesia, Dukuh Atas, Monas, Istiqlal, Katedral
 - **Selatan**: SCBD, Blok M (Plaza, Pasaraya, Square, Taman Literasi), GBK (stadion yang bisa dimasuki, dengan konser malam), DPR/MPR, Pancoran, One Belpark
 - **Utara**: Kota Tua, PIK (gerbang pecinan dan pantai), JIS
 - **Timur**: Bandara Halim dengan landasan, taxiway, dan dua apron
+- **Barat**: Bandara Soekarno-Hatta dengan tiga landasan dan tiga terminal
 - **Kepulauan Seribu**: Tidung, Pramuka, Untung Jawa, Pari, Bidadari, Harapan, Sepa, Sebira
 
 ![Kota Tua](gambar/kota-tua.jpg)

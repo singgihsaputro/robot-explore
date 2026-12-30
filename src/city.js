@@ -103,7 +103,7 @@ export class City {
         gR=.62;
         if(wr<.23)discard;}
       else if(t<5.5){float al;c=paving(vU,px*.7,n,n2,al);}
-      else if(t<6.5){float ac=abs(abs(vU.y)-.72);float ri=1.-smoothstep(.05,.05+px,ac);c=vec3(.26,.23,.2)*(.5+.9*h21(floor(w*6.)));float sl=step(fract(vU.x/.65),.38)*(1.-step(1.25,abs(vU.y)))*(1.-smoothstep(.1,.4,px));c=mix(c,vec3(.4,.38,.36),sl);c=mix(c,vec3(.5),ri);}
+      else if(t<6.5){float ac=abs(abs(vU.y)-.567);float ri=(1.-smoothstep(.05,.05+px,ac))*smoothstep(.03,.07,px);c=vec3(.26,.23,.2)*(.5+.9*h21(floor(w*6.)));float sl=step(fract(vU.x/.65),.38)*(1.-step(1.25,abs(vU.y)))*(1.-smoothstep(.1,.4,px));c=mix(c,vec3(.4,.38,.36),sl);c=mix(c,vec3(.5),ri);}
       else{if(fract(vU.y/1.)>.5)discard;c=vec3(.76,.75,.72)*(.75+.3*n);if(n2<.2)discard;}
       if(uSem>.5&&t<2.5){c=mix(c,vec3(.10,.115,.13)*(.7+.5*n),.6);}if(uWet>.02){
         gN=genangan(uNoise,w);

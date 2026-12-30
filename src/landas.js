@@ -4,6 +4,8 @@ const buat = (n, a, b, w, o) => { const dx = b[0] - a[0], dz = b[1] - a[1], p = 
 export const LANDAS = [
   buat('Halim', [6180.5, 8538], [8900.5, 7293], 22.5, { taxi: 92, temu: [[110, 1], [410, 1], [690, 1], [960, 1], [1220, 1], [1505, 2], [1690, 2], [2075, 2], [813, -1], [1215, -1]], buang: [[2627, -7, 70], [1215, -130, 45]] }),
   buat('Pulau Panjang', [-29262, -60759.5], [-28659, -60936], 19, { taxi: 0, temu: [], buang: [] }),
+  // Soekarno-Hatta: catnya digambar cengkareng.js; di sini hanya untuk penunjuk arah di kokpit
+  buat('Soekarno-Hatta', [-19843, -5805], [-16446, -7154], 30, { taxi: 0, temu: [], buang: [] }), buat('Soekarno-Hatta utara', [-20385, -8182], [-17043, -9509], 30, { taxi: 0, temu: [], buang: [] }),
 ];
 /** titik dunia dari koordinat landasan */
 export const dariLandas = (L, s, l, o = [0, 0]) => { o[0] = L.a[0] + L.ux * s - L.uz * l; o[1] = L.a[1] + L.uz * s + L.ux * l; return o; };

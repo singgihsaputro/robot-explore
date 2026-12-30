@@ -4,7 +4,7 @@ import { U, std, depthOf } from './shared.js';
 import { ANGIN } from './angin.js';
 const MAKS = 200, TAU = Math.PI * 2;
 /** tiang tetap: [x, z, tinggi tiang, tinggi kain] dan lingkaran tiang [x, z, jari-jari, jumlah, tinggi, kain, sudut awal] */
-const TIANG = [[143, -2722, 17, 2.6], [-1050, -6655, 13, 1.9], [-2430, 1610, 15, 2.2], [-2150, 2440, 15, 2.2]];
+const TIANG = [[143, -2722, 17, 2.6], [-1050, -6655, 13, 1.9], [-2469.1, 1614.5, 28, 4], [-2150, 2440, 15, 2.2]];
 const LINGKAR = [[4, 0, 47.5, 20, 9, 1.35, .157], [457, -2167, 64, 28, 10, 1.5, .11]];
 const VP = ANGIN + `attribute float aF;attribute vec4 iA,iB;varying vec2 vU;varying float vF;
 void bendera(inout vec3 P,inout vec3 N){vU=P.xy;vF=aF;float T=iA.w,H=iB.x,t=iB.w>0.?uTime-iB.w:-1.;

@@ -76,6 +76,9 @@ Pilih WALUKU (tombol `0`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. 
 - Waktu bisa diatur dari pagi sampai malam, lengkap dengan hujan dan lampu kota.
 - Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
 - Lalu lintas berisi 16 ragam kendaraan rancangan sendiri tanpa merek: mobil keluarga, SUV, pikap, angkot, taksi, sedan, mobil sport, bus, truk, bajaj, motor bebek, matic, sport, dan trail. Semuanya bisa dikemudikan pemain, bisa penyok, dan rodanya benar-benar berputar.
+- **MRT, KRL, dan LRT** berjalan di jalur aslinya: delapan lin dan 48 stasiun, dengan peron, tiang listrik, terowongan, dan palang pintu yang menahan mobil. Jadwalnya mengikuti jam, jadi semua pemain melihat kereta yang sama.
+- **Bandara Soekarno-Hatta** ada di letak aslinya: tiga landasan, Terminal 1 dan 2 beratap joglo, Terminal 3 yang panjang melengkung, menara, dan lebih dari 140 pesawat. Sebagian mendarat, parkir di garbarata, lalu berangkat lagi.
+- **Gedung DPR/MPR** dimodelkan rinci: kubah hijau berbelah dua, busur beton, tangga besar, menara Nusantara I, kolam dan pancurannya.
 - Bandara Halim hidup: jet, pesawat baling-baling, pesawat kecil, dan helikopter terbang sendiri di atas kota dan bisa dikemudikan, lengkap dengan kokpit dan parasut.
 - Laut juga hidup: feri dan kapal cepat melayani Kepulauan Seribu, pinisi berjajar di Sunda Kelapa, dan kapal peti kemas bersandar di bawah derek Tanjung Priok. Semuanya bisa dikemudikan, begitu juga jetski.
 - 665 gedung tinggi di Jakarta Pusat dan Selatan punya fasad, mahkota, dan lobi sendiri. Pasaraya, kantor Gojek di Blok M, dan kawasan SCBD dimodelkan lebih rinci.

@@ -77,6 +77,7 @@ Sesudah data dibaca, `detailMacan()` di `src/detail-macan.js` menyatukan rotor, 
 | Aset | Sumber | Lisensi |
 | --- | --- | --- |
 | Petak kota, jalan, nama | OpenStreetMap (ODbL), Overture Maps Foundation, Google Open Buildings (CC BY 4.0), Microsoft | Berkas turunannya di `assets/` mengikuti ODbL; atribusi harus tetap ada |
+| Jalur kereta, stasiun, perlintasan (`src/petarel.js`) | Turunan OpenStreetMap | ODbL, atribusi harus tetap ada |
 | Tekstur Bumi, lampu malam, Bulan | NASA, lewat paket three-globe dan globe.gl | Paketnya MIT |
 | Katalog bintang | XHIP, lewat d3-celestial | BSD-3 |
 | Three.js | three.js | MIT, `vendor/three.LICENSE` |
@@ -90,6 +91,7 @@ Teks lisensi aset angkasa ada di `assets/angkasa/LISENSI.txt`. Huruf Barlow dan 
 | --- | --- |
 | Kota | `python3 tools/fetch_overture.py <folder>` mengunduh data, lalu `python3 tools/build_world.py <folder> assets` (butuh `requests pyarrow shapely mapbox_earcut numpy pillow`) |
 | Jembatan di perbatasan petak | `node tools/lintas.js` menulis ulang `assets/lintas.json` dari petak kota, jalankan sesudah kota dibuat ulang |
+| Jalur MRT, KRL, dan LRT | `node tools/rel.js` menulis ulang `src/petarel.js`, jalankan sesudah kota dibuat ulang |
 | Robot dan kendaraan | `python3 tools/robots.py assets/robots.json` (butuh `bpy`; pembantunya `meshlib.py`; argumen kedua berupa folder membuat gambar pratinjau) |
 | Potret karakter | `K=gatot node tools/uji/jalan.js potret`, lalu salin dari `tools/uji/hasil/` ke `assets/wajah/` |
 | Foto dokumen | `node tools/uji/jalan.js foto 1280 720`, contoh perintahnya di awal `tools/uji/foto.js` |

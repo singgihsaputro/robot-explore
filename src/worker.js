@@ -4,6 +4,7 @@ export const S = { GLASS: 0, OFFICE: 1, APT: 2, HOUSE: 3, RUKO: 4, MALL: 5, CIVI
 
 import { tepian, airDi, Kisi } from './tepian.js';
 import { bersihLandas, lajurLandas, padLandas, gorong } from './landas.js';
+import { LIN, BUANG_REL } from './petarel.js';
 export async function unpack(j) {
   const s = atob(j.data), n = s.length, b = new Uint8Array(n); for (let i = 0; i < n; i++) b[i] = s.charCodeAt(i);
   const buf = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), T = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, u4: Uint32Array, f4: Float32Array }, o = {};
@@ -176,15 +177,15 @@ export const muat = async (m) => { const [j, l] = await Promise.all([loadTile(m.
 export async function buildTile(j, key, ts, q, skip = [], tanam = [], tamu = [], menara = []) {
   const D = await unpack(j), jln = [], sdt = [], zebra = [], bid = [], [tx, tz] = key.split('_').map(Number), out = { key }, sd = tx * 131 + tz * 17, SK = skip.map(([x, z, r, jl]) => [x - tx * ts, z - tz * ts, r * r, jl]), lajur = lajurLandas(tx, tz, ts), pad = padLandas(tx, tz, ts), kena = (x, z, jl) => SK.some((s) => (!jl || s[3]) && (x - s[0]) ** 2 + (z - s[1]) ** 2 < s[2]) || lajur.length + pad.length > 0 && !jl && bersihLandas(x + tx * ts, z + tz * ts);
   { // rumah
-    let n = D.Hx ? D.Hx.length : 0; const C = ts / 4, cells = Array.from({ length: 16 }, () => []), X = new Float32Array(n), Z = new Float32Array(n); let x = 0, z = 0;
-    for (let i = 0; i < n; i++) { x += D.Hx[i]; z += D.Hz[i]; X[i] = x / q; Z[i] = z / q; if (kena(X[i], Z[i])) continue; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); }
+    let n = D.Hx ? D.Hx.length : 0; const buangH = new Set(BUANG_REL[key]?.[1]), C = ts / 4, cells = Array.from({ length: 16 }, () => []), X = new Float32Array(n), Z = new Float32Array(n); let x = 0, z = 0;
+    for (let i = 0; i < n; i++) { x += D.Hx[i]; z += D.Hz[i]; X[i] = x / q; Z[i] = z / q; if (kena(X[i], Z[i]) || buangH.has(i)) continue; cells[Math.min(3, X[i] / C | 0) + 4 * Math.min(3, Z[i] / C | 0)].push(i); }
     const A = new Float32Array(n * 4), B = new Float32Array(n * 4), cs = new Uint32Array(17); let o = 0;
     cells.forEach((c, k) => { cs[k] = o; c.sort((a, b) => D.Hw[b] * D.Hd[b] - D.Hw[a] * D.Hd[a]); for (const i of c) { A[o * 4] = X[i]; A[o * 4 + 1] = Z[i]; A[o * 4 + 2] = D.Hw[i] / 4; A[o * 4 + 3] = D.Hd[i] / 4; B[o * 4] = D.Ha[i] / 255 * Math.PI / 2; B[o * 4 + 1] = D.Hh[i] / 8; B[o * 4 + 2] = D.Hs[i]; B[o * 4 + 3] = hash(i + sd); o++; } }); cs[16] = n = o;
     const G = 40, gs = ts / G, cnt = new Uint32Array(G * G + 1), gi = (i) => Math.min(G - 1, A[i * 4] / gs | 0) + G * Math.min(G - 1, A[i * 4 + 1] / gs | 0); for (let i = 0; i < n; i++) cnt[gi(i) + 1]++; for (let i = 0; i < G * G; i++) cnt[i + 1] += cnt[i]; const li = new Uint32Array(n), w = cnt.slice(); for (let i = 0; i < n; i++) li[w[gi(i)]++] = i;
     out.H = { n, A, B, cs, grid: cnt, list: li };
   }
-  const B = new Panels(8192), polys = [];
-  if (D.Bn) { let o = 0; for (let i = 0; i < D.Bn.length; i++) { const p = []; let x = 0, z = 0; for (let k = 0; k < D.Bn[i]; k++) { x += D.Bxy[o++]; z += D.Bxy[o++]; p.push([x / q, z / q]); } if (SK.length || lajur.length) { let cx = 0, cz = 0; for (const e of p) { cx += e[0] / p.length; cz += e[1] / p.length; } if (kena(cx, cz)) { polys.push({ p, h: -9, b: -9, s: S.RUKO }); continue; } } const h = D.Bh[i] / 10, b = D.Bb[i] / 10; building(B, p, b, h, D.Bs[i], hash(i * 1.7 + sd) * 255 | 0, i, 1); polys.push({ p, h, b, s: D.Bs[i] }); } }
+  const B = new Panels(8192), polys = [], buangB = new Set(BUANG_REL[key]?.[0]);
+  if (D.Bn) { let o = 0; for (let i = 0; i < D.Bn.length; i++) { const p = []; let x = 0, z = 0; for (let k = 0; k < D.Bn[i]; k++) { x += D.Bxy[o++]; z += D.Bxy[o++]; p.push([x / q, z / q]); } if (buangB.has(i)) { polys.push({ p, h: -9, b: -9, s: S.RUKO }); continue; } if (SK.length || lajur.length) { let cx = 0, cz = 0; for (const e of p) { cx += e[0] / p.length; cz += e[1] / p.length; } if (kena(cx, cz)) { polys.push({ p, h: -9, b: -9, s: S.RUKO }); continue; } } const h = D.Bh[i] / 10, b = D.Bb[i] / 10; building(B, p, b, h, D.Bs[i], hash(i * 1.7 + sd) * 255 | 0, i, 1); polys.push({ p, h, b, s: D.Bs[i] }); } }
   const bidL = [];
   const G = new Rib(), R = [], road = { n: [], w: [], c: [], f: [], a: [], b: [], m: [], xy: [], y: [] };
   if (D.Rn) {
@@ -199,6 +200,8 @@ export async function buildTile(j, key, ts, q, skip = [], tanam = [], tamu = [],
     for (const r of R) if (r.hi >= .3) { let al = 0; for (let k = 1; k < r.P.length; k++) if (r.Y[k] >= .3 || r.Y[k - 1] >= .3) al = deck(B, r.P[k - 1], r.P[k], Math.max(.05, r.Y[k - 1]), Math.max(.05, r.Y[k]), r.w + .8, S.DECKTOP, al, (r.c <= 2 ? 128 : 0) + Math.round(r.w / 3.4)); }
   }
   if (D.Ln) { let o = 0, yo = 0; for (let i = 0; i < D.Ln.length; i++) { const P = [], Y = []; let x = 0, z = 0; for (let k = 0; k < D.Ln[i]; k++) { x += D.Lxy[o++]; z += D.Lxy[o++]; P.push([x / q, z / q]); Y.push(D.Ly[yo++] / 8); } if (Math.max(...Y) < .3) { G.strip(P, 4.2, 6); jln.push({ P, h: 2.1, w: 2.1, c: -1 }); } else { let al = 0; for (let k = 1; k < P.length; k++) al = deck(B, P[k - 1], P[k], Math.max(.05, Y[k - 1]), Math.max(.05, Y[k]), 5.2, S.RAIL, al, 1); } } }
+  // MRT layang, dan rel KRL di tanah yang digeser tools/rel.js, tidak ada di petak: dibuat dari jalurnya
+  for (const l of LIN) for (const P0 of l.P) { let al = 0, C = []; const X = tx * ts, Z = tz * ts, tanah = () => { if (C.length > 1) { G.strip(C, 4.2, 6); jln.push({ P: C, h: 2.1, w: 2.1, c: -1 }); } C = []; }; for (let i = 1; i < P0.length; i++) { const [a, b] = [P0[i - 1], P0[i]]; if (Math.max(a[0], b[0]) < X - 20 || Math.min(a[0], b[0]) > X + ts + 20 || Math.max(a[1], b[1]) < Z - 20 || Math.min(a[1], b[1]) > Z + ts + 20) { tanah(); continue; } const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 18)); for (let e = 0; e < n; e++) { const f = (t) => [a[0] + (b[0] - a[0]) * t - X, a[1] + (b[1] - a[1]) * t - Z], u = f(e / n), v = f((e + 1) / n), mx = (u[0] + v[0]) / 2, mz = (u[1] + v[1]) / 2, ya = a[2] + (b[2] - a[2]) * e / n, yb = a[2] + (b[2] - a[2]) * (e + 1) / n, dlm = mx >= 0 && mz >= 0 && mx < ts && mz < ts; if (dlm && Math.max(ya, yb) < .3) { if (!C.length) C.push(u); C.push(v); } else { tanah(); if (dlm && l.j === 'mrt') al = deck(B, u, v, Math.max(.05, ya), Math.max(.05, yb), 5.2, S.RAIL, al, 1); } } } tanah(); }
   if (D.Zx) for (let i = 0; i < D.Zx.length; i++) { const a = D.Za[i] / 1000, w = D.Zw[i] / 10, x = D.Zx[i] / q, z = D.Zz[i] / q, dx = Math.sin(a), dz = Math.cos(a), P = [[x - dx * 2, z - dz * 2], [x + dx * 2, z + dz * 2]]; G.strip(P, w - .8, 7); zebra.push([x, z, a, w / 2]); }
   out.G = G.out(ts); const pn = sekat(B.out(), ts); out.P = pn; out.polys = polys; out.dk = new Float32Array(B.dk || []); out.pl = new Float32Array(B.pl || []);
   out.road = { n: new Uint16Array(road.n), w: new Float32Array(road.w), c: new Uint8Array(road.c), f: new Uint8Array(road.f), a: new Uint32Array(road.a), b: new Uint32Array(road.b), m: new Uint16Array(road.m), xy: new Float32Array(road.xy), y: new Float32Array(road.y) };

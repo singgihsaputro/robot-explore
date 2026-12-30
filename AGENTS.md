@@ -40,6 +40,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | --- | --- |
 | Kecepatan, lompatan, jarak kamera karakter | `SPEC` di `src/player.js` |
 | Nama tombol aksi di layar | `AKSI` di `src/player.js`; teks bantuan `BANTU` dan `SENTUH` di `src/ui.js` |
+| Seberapa heboh efek serangan: pukulan biasa tenang, jurus Q dan E besar | `ringan` dan `kena` di `src/dahsyat.js`, tingkatnya dipilih `hit` di `src/player.js` |
 | Senjata dan jurus robot | tabel `J` di `src/jurus.js`; pukulan dan pemicunya `melee`, `shoot`, `special`, `beam` di `src/player.js` |
 | Senjata warga: laju, peluru, panas, granat, roket, jurus pedang | `DATA` dan `JURUS` di `src/senjata.js`; bentuk dan bahan `src/alat.js`; lubang, retak kaca, jelaga, sayatan di dinding `src/bekas.js` |
 | Kekuatan pahlawan | `aksi` dan `tiap` di `src/guntur.js` dan `src/lintang.js` (di sana juga `kendali`, `tembus`, dan `pose` lari) |
@@ -94,6 +95,9 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Derek dan peti kemas Tanjung Priok | `src/pelabuhan.js`; dinding peti `PETI` di `src/cityshader.js` |
 | Kokpit dan layar instrumennya | `src/kokpit.js` (`UKUR` untuk tiap jenis, `lukis` untuk layarnya) |
 | Landasan, helipad, cat taxiway | `src/landas.js` |
+| Bandara Soekarno-Hatta: denah, terminal, garbarata, pesawat parkir dan yang datang pergi menurut jam; pesawat parkir di Halim | `src/cengkareng.js` (`RW`, `UNIT`, `TX`, `PARKIRAN`, `JEDA`, `PARKIR_HALIM`); pola cat pesawat di `warna` pada `src/armada.js` |
+| MRT, KRL, LRT: jadwal, laju, rem, anjlok, palang pintu | `src/sepur.js` (`LAJU`); bentuk dan cat gerbong `src/kereta.js`; stasiun dan mulut terowongan `src/stasiun.js`; jalurnya `src/petarel.js`, dibuat `tools/rel.js` |
+| Kompleks DPR/MPR | `src/parlemen.js` |
 | Luar angkasa | `src/angkasa.js` |
 | Suara | `src/audio.js` (semua disintesis, tidak ada berkas suara) |
 | Tombol dan lembar Dukung pengembang | gambar: `QRIS` di `src/ui.js` (kosong = tombol tersembunyi), isi: `#dukung` di `index.html`. Jangan memasang QRIS yang belum disetujui pemilik repo |

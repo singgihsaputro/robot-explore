@@ -32,7 +32,7 @@ const q = (s, l, v = 9, tahan = 0) => [...dariLandas(H, s, l), v, tahan];
 export class Udara {
   constructor(G) {
     const { env, city, fx } = G; Object.assign(this, { G, env, city, fx, P: G.P, ar: G.armada }); this.L = []; this.truk = []; this.pay = new Parasut(env); this.jatuhan = []; this.kokpit = 1; this.kok = new Kokpit(env); this.su = { jet: 0, baling: 0, f: 30 };
-    for (const [n, k] of [['jet', 7], ['baling', 6], ['kecil', 6], ['heli', 7]]) this.ar.daftar(n, PESAWAT[n].buat, k, n === 'jet' ? 460 : n === 'baling' ? 400 : 260); this.ar.daftar('penarik', PESAWAT.penarik.buat, 6, 180);
+    for (const [n, k] of [['jet', 16], ['baling', 6], ['kecil', 6], ['heli', 7]]) this.ar.daftar(n, PESAWAT[n].buat, k, n === 'jet' ? 460 : n === 'baling' ? 400 : 260); this.ar.daftar('penarik', PESAWAT.penarik.buat, 6, 180);
     this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.Q = new THREE.Quaternion(); this.M = new THREE.Matrix4(); this.M2 = new THREE.Matrix4(); this.p1 = new V3(); this.s1 = new V3(1, 1, 1); this.SB = { z: new THREE.Matrix4(), y: new THREE.Matrix4().makeRotationX(-PI / 2), x: new THREE.Matrix4().makeRotationY(PI / 2) }; this.susun(); G.ambil.sumber.push(this);
   }
   /** semua pesawat di tempat awalnya */
@@ -43,7 +43,7 @@ export class Udara {
     const J1 = buat('jet', 0, T(881, -250, UTARA), { diam: 26 }), J2 = buat('jet', 1, T(1005, -250, UTARA), {}), J3 = buat('jet', 2, T(1129, -250, UTARA), {});  buat('jet', 3, T(1377, -250, SELATAN), { siaga: 1 });
     // apron selatan: pesawat siap pakai menghadap keluar, dan pesawat baling-baling yang bergantian terbang
     buat('jet', 5, T(1735, 247, UTARA), { siaga: 1 }); buat('baling', 6, T(1796, 245, UTARA), { siaga: 1 }); const B1 = buat('baling', 1, T(1870, 245, SELATAN), { diam: 70 }), B2 = buat('baling', 5, T(1950, 245, SELATAN), {}); for (const [o, ds, l, ah] of [[J1, 14, -284, SELATAN], [J2, 14, -284, SELATAN], [J3, 14, -284, SELATAN], [B1, 11, 272, UTARA], [B2, 11, 272, UTARA]]) { const [x, z] = dariLandas(H, o.asal.s + ds, l); this.truk.push({ o, x, z, a: ah, ah, x0: x, z0: z, v: 0 }); }
-    buat('kecil', 1, T(1418, 205, UTARA), { siaga: 1 }); buat('kecil', 6, T(1440, 205, UTARA), { siaga: 1 }); buat('kecil', 0, T(1466, 205, UTARA), { diam: 12 }); const K2 = buat('kecil', 2, T(1486, 205, UTARA), {}); { const A = LANDAS[1], [x, z] = dariLandas(A, 70, -27); buat('kecil', 3, { x, z, a: A.yaw + .5 }, { siaga: 1 }); }
+    buat('kecil', 1, T(1418, 205, UTARA), { siaga: 1 }); buat('kecil', 6, T(1440, 205, UTARA), { siaga: 1 }); buat('kecil', 0, T(1466, 205, UTARA), { diam: 12 }); const K2 = buat('kecil', 2, T(1486, 205, UTARA), {}); { const A = LANDAS[1], [x, z] = dariLandas(A, 70, -27); buat('kecil', 3, { x, z, a: A.yaw + .5 }, { siaga: 1 }); } { const A = LANDAS[2]; for (const [j, s, w] of [['jet', 3400, 0], ['jet', 3452, 1], ['baling', 3506, 5], ['kecil', 3550, 4], ['kecil', 3576, 2]]) { const [x, z] = dariLandas(A, s, -470); buat(j, w, { x, z, a: A.yaw - PI / 2 }, { siaga: 1 }); } }
     // helikopter
     const pad = (i) => ({ x: PAD[i].x, z: PAD[i].z, a: [.4, 2.2, 1.1, 3.6, SELATAN, 0, 2][i], pad: PAD[i] }); PAD[0].isi = buat('heli', 1, pad(0), { siaga: 1 }); PAD[2].isi = buat('heli', 0, pad(2), { diam: 8 }); const h2 = PAD[3].isi = buat('heli', 2, pad(3), { diam: 40 }), h3 = PAD[4].isi = buat('heli', 3, pad(4), { diam: 4 }); void h2; void h3;
     // sebagian sudah di udara saat permainan dimulai
@@ -223,7 +223,7 @@ export class Udara {
     this.kok.sembunyi(); kejar(P, dt, o, { l: D.l, h: D.h * .6, jauh: { jet: 38, baling: 29, kecil: 12.5, heli: 17 }[o.jn], mata: { jet: 6, baling: 4.6, kecil: 2.3, heli: 3.1 }[o.jn], cepat: W.vm, tunduk: .13 }); if (!o.darat && o.jn !== 'heli') { this.env.cam.rotateZ(-o.rl * .22); this.env.cam.updateMatrixWorld(); }
   }
   /** landasan atau helipad terdekat untuk peta kokpit: [nama, x, z, arah] */
-  tujuan(o) { if (o.jn === 'heli') { let b = PAD[0], d = 1e12; for (const p of PAD) { const e = (p.x - o.x) ** 2 + (p.z - o.z) ** 2; if (e < d && e > 900) { d = e; b = p; } } return [b.n, b.x, b.z]; } let b = null, d = 1e12; for (const L of LANDAS) { const [x, z] = dariLandas(L, L.p / 2, 0), e = (x - o.x) ** 2 + (z - o.z) ** 2; if (e < d) { d = e; b = [L === H ? 'Halim' : 'Pulau Panjang', x, z, L.yaw]; } } return b; }
+  tujuan(o) { if (o.jn === 'heli') { let b = PAD[0], d = 1e12; for (const p of PAD) { const e = (p.x - o.x) ** 2 + (p.z - o.z) ** 2; if (e < d && e > 900) { d = e; b = p; } } return [b.n, b.x, b.z]; } let b = null, d = 1e12; for (const L of LANDAS) { const [x, z] = dariLandas(L, L.p / 2, 0), e = (x - o.x) ** 2 + (z - o.z) ** 2; if (e < d) { d = e; b = [L.n, x, z, L.yaw]; } } return b; }
   /** benda padat di hidung, sayap, ekor, atau badan */
   bentur(o, tinggi = 2) { const C = this.city, D = o.D, y = o.y + tinggi, u = o.rl; for (const [x, z, h] of [[0, D.hidung, 0], [0, 0, 0], [0, -D.l * .8, 1], [D.w * .92, -1, Math.sin(u) * D.w * .92], [-D.w * .92, -1, -Math.sin(u) * D.w * .92], [D.w * .5, 0, Math.sin(u) * D.w * .5], [-D.w * .5, 0, -Math.sin(u) * D.w * .5]]) { if (o.jn === 'heli' && Math.abs(x) > 2) continue; const [a, b] = this.dunia(o, x, z), g = y + h + z * Math.sin(o.pt); if (C.solid(a, g, b) || g < 26 && C.houseAt(a, b, g, .3)) return [a, g, b]; } return null; }
   pilotSayap(P, o, dt, ix, iy, atas, bst) {

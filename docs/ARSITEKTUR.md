@@ -13,6 +13,8 @@ index.html → main.js (Game = window.RJ)
               ├─ sj       senjata warga (senjata.js, alat.js, bekas.js)
               ├─ ambil    mengemudi kendaraan orang (ambil.js, kejar() untuk kameranya)
               ├─ udara    pesawat, helikopter, parasut (udara.js, kokpit.js)
+              ├─ sepur    MRT, KRL, LRT, palang pintu (sepur.js)
+              ├─ cgk      Bandara Soekarno-Hatta     (cengkareng.js)
               ├─ laut     kapal: trayek, sandar, kemudi, tenggelam (pelayaran.js)
               ├─ armada   gambar pesawat dan kapal, lampu kelip (armada.js)
               ├─ bc       simulasi bencana          (bencana.js, akhir.js)
@@ -31,7 +33,7 @@ Layar yang sedang tampil ada di `RJ.state`: `load play pause kar tele sim akibat
 2. Bila di luar angkasa, `ang` menggambar sendiri dan frame selesai di sini
 3. `bc.update` simulasi, `sb.update` Jakarta satunya
 4. `city.update` memuat dan membuang petak, menjalankan kejadian runtuh
-5. `traffic`, `ppl`, `sea`, `fx`, `udara`, `laut`
+5. `traffic`, `ppl`, `sea`, `fx`, `udara`, `sepur`, `cgk`, `laut`
 6. `env.update` lalu `env.render` (adegan utama, bayangan sudut, lapisan debu, pantulan layar, pendar, mata, lalu gabungan akhir)
 7. `ui.update`, `sfx.update`
 
@@ -67,6 +69,28 @@ Keadaan kendaraan ada di `c.st`:
 | `src/parasut.js` | Kain dan tali parasut |
 
 Urutan `st` pesawat bersayap: `parkir`, `dorong`, `taksi`, `lepas`, `naik`, `jelajah`, `final`, `gulir`, `taksi`, `parkir`. Yang jauh dari pemain menjadi `lewat` dan muncul lagi dari jalur `DATANG`. Helikopter bergantian `diam` dan `lintas`. Selain itu ada `pemain`, `tinggal`, `jatuh`, `rongsok`, dan `tenggelam`. `sibuk()` menjaga landasan hanya dipakai satu pesawat; yang akan mendarat berputar lagi kalau landasannya belum kosong.
+
+### Soekarno-Hatta
+
+`src/cengkareng.js` memakai koordinatnya sendiri: `s` meter dari ujung landasan selatan ke arah timur, `l` ke samping (positif ke selatan). `dariCgk(s, l)` mengubahnya menjadi x, z.
+
+- **Lantai.** Landasan, taxiway, apron, dan jalan satu bidang besar. Bentuknya dipanggang sekali ke tekstur jarak saat pemain mendekat, lalu shader menggambar tepi, garis kuning, dan marka dari jarak itu. Landasannya sendiri dihitung langsung supaya markanya tajam. Rumput 3D memakai tekstur yang sama lewat `rumput.lain`.
+- **Lalu lintas.** Enam pesawat mengikuti `Babak` (mendarat, didorong mundur, berangkat) menurut `sepur.jam`. `JEDA` menggeser awal putarannya supaya yang bergerak tidak berpapasan; ubah hanya bersama uji `bandara.js`.
+- **Mobil parkir.** Ribuan mobil di pelataran berupa kotak sederhana, satu kumpulan tiap pelataran. Yang di sekitar kamera (paling banyak 90) digambar rinci oleh `mobilDekat`, dan versi kotaknya disembunyikan lewat `uDk`.
+- **Pola cat.** `taruh` menerima angka negatif di kanal hangus: `-pola * .1`. Nol berarti kawung, 1 sampai 4 pola lain. Angka positif tetap berarti hangus.
+
+## Kereta
+
+| Berkas | Isi |
+| --- | --- |
+| `tools/rel.js` | Membaca rel dari petak kota, menyambungnya menjadi lin, mencocokkan stasiun dan perlintasan, lalu menulis `src/petarel.js` |
+| `src/petarel.js` | Hasilnya: `LIN` (dua arah, titik x, z, tinggi), `STASIUN`, `PALANG`, dan `BUANG_REL` (bangunan yang tertimpa rel). Jangan disunting dengan tangan |
+| `src/sepur.js` | `Sepur`: jadwal, letak tiap gerbong, rem, anjlok, palang pintu, rel baja dan kabel di dekat kamera |
+| `src/kereta.js` | Bentuk gerbong dan catnya (`CAT_KERETA`), digambar `Armada` dengan nomor tipe di atas 29 |
+| `src/stasiun.js` | Peron, atap, tangga, dan mulut terowongan |
+
+- **Letak kereta hanya bergantung pada jam.** `depan(g, t)` memberi letak ujung depan pada detik ke-`t` perjalanannya. Di dunia bersama jamnya dari server, jadi tidak ada pesan jaringan untuk kereta. Yang berbeda antar-layar hanya keterlambatan karena dihadang (`tunda`), dan itu dikejar lagi.
+- **Palang pintu** menutup bila kereta kurang dari 15 detik lagi. `traffic` bertanya lewat `palang` seberapa cepat mobil boleh melaju.
 
 ## Kapal
 
@@ -422,6 +446,9 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `teleport.js` | Kamera tidak menempel setelah teleport |
 | `ambil.js` | Mengambil alih mobil dan motor, menabrak, tercebur |
 | `udara.js` | Lalu lintas udara, terbang, mendarat, parasut, jatuh ke laut |
+| `kereta.js` | Jadwal semua lin, berhenti di stasiun, mengerem untuk pemain, anjlok, palang pintu, rel bebas dari gedung, dua pemain dengan jam perangkat berbeda melihat kereta yang sama |
+| `bandara.js` | Satu putaran penuh lalu lintas Soekarno-Hatta tanpa tabrakan, pesawat parkir yang padat dan bisa rusak, pesawat siaga yang diterbangkan |
+| `tenang.js` | Pukulan biasa tanpa bola api, jurus tetap heboh, jet sonik tanpa ledakan |
 | `laut.js` | `B=1..3` lalu lintas laut, mengemudikan semua kapal, tenggelam, teleport, tsunami |
 | `kali.js` | Kali, kolam, jembatan, dan apa yang terjadi saat tercebur |
 | `senjata.js` | Senjata warga: genggaman, bidikan, peluru, kapan disimpan |

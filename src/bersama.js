@@ -15,7 +15,7 @@ const TUNDA = .24;
 /** badan rinci paling banyak menurut kualitas gambar; sisanya cukup nama dan titik di peta */
 const BADAN = { rendah: 5, sedang: 9, tinggi: 16, ultra: 20 };
 /** bangunan dinomori menurut data peta. Naikkan angka ini setiap kali assets/tiles, world.json, kawasan.js, pencakar.js, atau landmarks.js berubah */
-export const PETA = 'peta1';
+export const PETA = 'peta2';
 /** lama menunggu sambungan (milidetik); jaringan seluler yang lambat bisa butuh belasan detik */
 const BATAS = 25000;
 const GAGAL = { net: 'Internetmu sedang putus atau sangat lambat. Coba pindah jaringan atau matikan VPN, lalu masuk lagi.', banyak: 'Server sedang terlalu ramai. Coba lagi beberapa menit lagi, atau main sendiri dulu.', server: 'Server dunia bersama sedang bermasalah. Coba lagi sebentar, atau main sendiri dulu.', gagal: 'Dunia bersama belum bisa dihubungi. Coba lagi sebentar, atau main sendiri dulu.' };
