@@ -10,13 +10,15 @@ export class Obrolan {
     const f = this.f = $('#obf'), i = this.i = $('#obi'); this.d = $('#obl'); f.onsubmit = (e) => { e.preventDefault(); this.kirim(); };
     // tombol yang ditekan di kotak ini tidak boleh menggerakkan robot
     i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); this.tutup(); } }); i.addEventListener('keyup', (e) => e.stopPropagation()); i.addEventListener('blur', () => setTimeout(() => { if (this.ketik && document.activeElement !== i && !f.contains(document.activeElement)) this.tutup(); }, 120));
-    document.body.classList.toggle('tanpaobrol', !this.tampil); this.gambarRekor();
+    document.body.classList.toggle('tanpaobrol', !this.tampil); document.body.classList.toggle('belumobrol', !G.simpan.get('ngobrol')); this.gambarRekor(); /* mode uji: pemberitahuan tidak muncul sendiri */ this.diam = new URLSearchParams(location.search).has('manual');
   }
+  /** beri tahu bahwa di sini bisa mengobrol, sesudah sapaan selamat datang selesai, sampai pemain ini pernah mengirim pesan. Menunggu kalau sedang di menu atau tumbang */
+  sapa(jeda = 3900, sisa = 12) { if (this.diam || this.G.simpan.get('ngobrol')) return; clearTimeout(this.tS); this.tS = setTimeout(() => { const G = this.G; if (!G.bersama.on || this.ketik) return; if (G.state !== 'play' || G.luka.mati) { if (sisa) this.sapa(1500, sisa - 1); return; } G.ui.toast('Kamu bisa ngobrol di sini', G.ui.touch ? 'Sentuh ikon obrolan yang menyala di atas' : 'Tekan Enter untuk menulis ke semua pemain', innerHeight > 480); }, jeda); }
   /** masuk dunia bersama: tampilkan obrolan beberapa menit terakhir */
   mulai(L) { this.d.textContent = ''; this.bisu.clear(); this.sesi = [0, 0]; this.gambarRekor(); for (const m of Array.isArray(L) ? L.slice(-6) : []) this.baris(m[0], m[1], m[2]); }
   buka() { const G = this.G; if (!G.bersama.on || G.state !== 'play' || this.ketik) return; if (!this.tampil) this.saklar(); this.ketik = true; for (const k in G.P.key) G.P.key[k] = false; G.lmb = G.rmb = 0; this.f.hidden = false; document.body.classList.add('mengetik'); this.i.focus({ preventScroll: true }); this.d.scrollTop = 1e6; }
   tutup() { if (!this.ketik) return; this.ketik = false; this.f.hidden = true; document.body.classList.remove('mengetik'); this.i.blur(); const t = performance.now(); for (const e of this.d.children) e.classList.toggle('lama', t - e.t > TAMPIL); }
-  kirim() { const s = this.i.value.replace(/\s+/g, ' ').trim(); if (s) { this.G.bersama.kirim('c', s.slice(0, 120)); this.i.value = ''; } this.tutup(); }
+  kirim() { const s = this.i.value.replace(/\s+/g, ' ').trim(); if (s) { this.G.bersama.kirim('c', s.slice(0, 120)); this.i.value = ''; this.G.simpan.set('ngobrol', 1); document.body.classList.remove('belumobrol'); } this.tutup(); }
   saklar() { this.tampil = !this.tampil; this.G.simpan.set('obrol', this.tampil ? 1 : 0); document.body.classList.toggle('tanpaobrol', !this.tampil); }
   bisukan(id) { if (!this.bisu.delete(id)) { this.bisu.add(id); for (const e of [...this.d.children]) if (e.dari === id) e.remove(); } }
   /** ['c', id, nama, isi], atau ['c', 0, sebab] bila pesan kita ditolak */

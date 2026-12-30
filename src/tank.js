@@ -35,13 +35,13 @@ function tahan(P, h, pt) { const p = P.pos, v = P.vel; p.x += h.nx * h.d; p.z +=
 /** k: 'l' meriam besar bergantian, 'r' empat laras kecil beruntun, 'q' terjang, 'e' hujan meriam */
 export function senjataTank(P, k) {
   const m = P.m, at = m.att, F = new V3(Math.sin(P.yaw), 0, Math.cos(P.yaw)), tolak = (n) => { P.tolak = clamp((P.tolak || 0) + n * Math.cos(at.tu), -.10, .10); }, asap = (o, d, n) => { for (let i = 0; i < n; i++) { const u = rnd(4, 16); P.fx.add(SMOKE, o.x, o.y, o.z, d.x * u + rnd(-2, 2), d.y * u + rnd(-.5, 1.5), d.z * u + rnd(-2, 2), rnd(.5, 1.1), .7, rnd(2, 3.6), .70, .68, .66, .34); } };
-  if (k === 'l') { if (!P.can('t', .62, 4)) return; P.gi = 1 - (P.gi || 0); const i = P.gi ? 4 : 3, o = m.laras(i), d = bidik(P, o); P.fire(o, 460, { w: .50, l: 9, c: [1, .70, .30], r: 9.5, k: 1.2 }); asap(o, d, 5); m.hentak(i); tolak(.045); P.sfx.play('meriam', 60, .5); return; }
+  if (k === 'l') { if (!P.can('t', .62, 4)) return; P.gi = 1 - (P.gi || 0); const i = P.gi ? 4 : 3, o = m.laras(i), T = P.target(1200), d = bidik(P, o); luncur(P, o, d, 330, { T, r: 9.5, k: 1.2, s: 1.9, asap: 2, tebal: 1.2 }); P.fx.moncong(o, d, 2.2, [1, .68, .28]); P.shake = Math.max(P.shake, .2); asap(o, d, 5); m.hentak(i); tolak(.045); P.sfx.play('meriam', 60, .5); return; }
   if (k === 'r') { if (!P.can('m', .085, .8)) return; P.gj = ((P.gj || 0) + 1) % 4; const i = [7, 1, 8, 2][P.gj]; peluru(P, m.laras(i), 3.8, .42); m.hentak(i, .35); return; }
   if (k === 'q') { if (!P.can('q', 6, 26)) return; P.ram = 2.3; P.vel.addScaledVector(F, 16); P.sfx.play('dash'); P.sfx.play('horn', 0, .5); P.fx.wave(P.pos.x, P.pos.y, P.pos.z, 24, [1, .62, .30], .7); P.shake = Math.max(P.shake, .45); return; }
   if (k !== 'e' || !P.can('e', 9, 42)) return;
-  // delapan laras mendongak, lalu enam belas peluru (dua tiap laras, sebanyak cadangan model di luncur) melambung dan jatuh di sekitar bidikan
+  // delapan laras mendongak, lalu enam belas peluru (dua tiap laras) melambung dan jatuh di sekitar bidikan
   const T = P.target(620), n = 16; at.lob = 2.3; P.sfx.play('pasang'); P.sfx.play('isi', 0, .6); for (let j = 0; j < n; j++) P.later(.62 + j * .095, () => {
     if (P.kend !== 'tank') return; const i = 1 + j % 8, o = m.laras(i), a = j * 2.4, s = j ? 5 + 18 * Math.sqrt(j / n) : 0, q = new V3(T.x + Math.cos(a) * s, T.y, T.z + Math.sin(a) * s); q.y = Math.min(T.y, Math.max(P.city.ground(q.x, q.z), T.y - 30)); const G = 42 * (P.ringan ?? 1), w = 2.1 + o.distanceTo(q) / 330, d = new V3((q.x - o.x) / w, (q.y - o.y) / w + G * w / 2, (q.z - o.z) / w), L = d.length(); d.divideScalar(L);
-    luncur(P, o, d, L, { bom: 1, r: 11.5, k: 1.55, s: 1.25 }); P.fx.moncong(o, d, 2.4, [1, .66, .28]); asap(o, d, 3); m.hentak(i, .8); tolak(.02); at.vy = (at.vy || 0) - .5; P.sfx.play('meriam', 30, .7); P.shake = Math.max(P.shake, .26);
+    luncur(P, o, d, L, { bom: 1, r: 11.5, k: 1.55, s: 2 }); P.fx.moncong(o, d, 2.4, [1, .66, .28]); asap(o, d, 3); m.hentak(i, .8); tolak(.02); at.vy = (at.vy || 0) - .5; P.sfx.play('meriam', 30, .7); P.shake = Math.max(P.shake, .26);
   });
 }

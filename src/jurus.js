@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U, SEA, std, rnd, clamp, damp, sstep, lerp } from './shared.js';
 import { DUST, FIRE, SPARK, SMOKE, KILAT } from './fx.js';
+import { luncur } from './kendara.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, PI = Math.PI, NOL = new V3(), ATAS = new V3(0, 1, 0);
 // ---------- bentuk ----------
 const cahaya = (mode, c, side = 2, tambah = true) => new THREE.ShaderMaterial({ uniforms: { uTime: U.uTime, c: { value: new THREE.Color(...c) }, a: { value: 1 } }, transparent: tambah, depthWrite: !tambah, side, blending: tambah ? THREE.AdditiveBlending : THREE.NormalBlending, vertexShader: 'varying vec2 vW;varying vec3 vN,vV,vP;void main(){vW=uv;vP=position;vec4 m=modelViewMatrix*vec4(position,1.);vV=-m.xyz;vN=normalMatrix*normal;gl_Position=projectionMatrix*m;}', fragmentShader: `varying vec2 vW;varying vec3 vN,vV,vP;uniform vec3 c;uniform float uTime,a;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -233,19 +234,24 @@ const J = {
     e(P, m) { if (!P.can('e', 8, 45)) return; m.start('silang', .95, { side: 1 }); P.sfx.play('horn', 0, .45); P.later(.42, () => { const f = P.target().sub(P.pos.clone().setY(P.pos.y + 14)); f.y = 0; f.normalize(); const o = P.pos.clone().addScaledVector(f, 10); o.y += 21; P.sfx.play('belah'); P.shake = 1.2; P.stop = .05; bilah(P, o, f, { c: [.30, .66, 1], s: 27, v: 165, jarak: 400, r: 8.5, k: 1.15, tebal: 26, putar: PI / 2, titik: [-.62, -.25, .15, .55, .9], jeda: 8 }); P.fx.belah(o.x, o.z, Math.atan2(f.x, f.z), 390, { s: 8, v: 165, w: [.30, .66, 1] }); const q = o.clone(); let l = 0; gerak(P, (dt, t) => { q.addScaledVector(f, 165 * dt); l += 165 * dt; const g = P.city.ground(q.x, q.z); if (g > SEA - 1) { P.fx.dust(q.x, g + 1, q.z, 5, .5); } else P.fx.splash(q.x, q.z, 14, 1.4); return l > 390; }); }); },
   },
   nawasena: {
-    // kedua laras lengan menembak bergantian
-    r(P, m) { if (!P.can('g', .42, 7)) return; P.gi = 1 - (P.gi || 0); const i = P.gi ? 2 : 1; if (!m.act) m.start('tembak', .44, { side: P.gi ? 1 : -1 }); P.later(.10, () => { const o = m.laras(i), d = P.target(600).sub(o).normalize(); P.fx.moncong(o, d, 1.7, [1, .72, .30]); P.fire(o, 400, { w: .62, l: 12, c: [.35, 1, .82], r: 9.5, k: 1.1 }); P.sfx.play('kanon', 0, .7); }); },
-    // sembilan laras terbuka, mengisi tenaga, lalu menyala serentak sambil mengikuti bidikan
+    // rudal dari laras lengan, kiri dan kanan bergantian
+    r(P, m) { if (!P.can('g', .5, 7)) return; P.gi = 1 - (P.gi || 0); const i = P.gi ? 2 : 1; if (!m.act) m.start('tembak', .5, { side: P.gi ? 1 : -1 }); P.later(.10, () => { const o = m.laras(i), T = P.target(900), d = T.clone().sub(o).normalize(); luncur(P, o, d, 170, { T, r: 9, k: 1.1, s: 2.1, asap: 3, tebal: 1.5 }); letup(P, o, d, 1.7); P.sfx.play('rudal', 0, .8); }); },
+    // bom berderet: kedua laras pundak melontarkan dua belas bom yang jatuh makin jauh ke depan
+    q(P, m) {
+      if (!P.can('q', 6, 30)) return; if (!m.act) m.start('hentak', 1.05); P.sfx.play('pasang'); const f = new V3(Math.sin(P.cam.yaw), 0, Math.cos(P.cam.yaw)), x = kanan(f), a = P.pos.clone(); P.yaw = P.cam.yaw;
+      for (let j = 0; j < 12; j++) P.later(.30 + j * .075, () => { if (P.m !== m) return; const o = m.laras(7 + j % 2), q = a.clone().addScaledVector(f, 24 + j * 11).addScaledVector(x, (j % 2 ? 1 : -1) * (5 + j * .9)); q.y = Math.max(P.city.ground(q.x, q.z), SEA); const w = .85 + j * .055, G = 42 * (P.ringan ?? 1), d = new V3((q.x - o.x) / w, (q.y - o.y) / w + G * w / 2, (q.z - o.z) / w), L = d.length(); luncur(P, o, d.divideScalar(L), L, { bom: 1, r: 10.5 + j * .3, k: 1.3, s: 2.4 }); letup(P, o, d, 1.6); P.sfx.play('peluncur', 0, .8); });
+    },
+    // salvo: delapan laras memuntahkan rudal yang menyebar lalu menukik ke bidikan, ditutup bom besar dari mulut Kala
     e(P, m) {
-      if (!P.can('e', 9, 50)) return; m.start('salvo', 3.1); P.sfx.play('pasang'); P.sfx.play('isi'); const TL = [.30, 1, .84], EM = [1, .74, .30], MR = [1, .42, .22], W = [TL, EM, EM, MR, MR, TL, TL, EM, EM], R = [2.6, 1.3, 1.3, 1.9, 1.9, 1.6, 1.6, .9, .9]; const B = W.map((c) => { const q = sinarTetap(P, c.map((v) => v * 3.2 + .25)); q.visible = false; return q; }), H = []; let w = 0, n = 0, mulai = 0, hn = 0;
+      if (!P.can('e', 9, 50)) return; m.start('salvo', 3.1); P.sfx.play('pasang'); P.sfx.play('isi', 0, .7); const U8 = [3, 4, 1, 2, 5, 6, 7, 8], N = 26; let w = 0, n = 0, bom = 0;
       gerak(P, (dt, t) => {
         if (P.m !== m || m.act?.name !== 'salvo' && t > .1) return true; P.yaw += Math.atan2(Math.sin(P.cam.yaw - P.yaw), Math.cos(P.cam.yaw - P.yaw)) * Math.min(1, dt * 7);
-        if (t < .72) { if ((w -= dt) < 0) { w = .04; const i = n++ % 9, o = m.laras(i); P.fx.add(KILAT, o.x, o.y, o.z, 0, 0, 0, .12, 1 + 2.4 * t * R[i], .4, ...W[i], 1); for (let q = 0; q < 2; q++) P.fx.add(SPARK, o.x + rnd(-7, 7), o.y + rnd(-7, 7), o.z + rnd(-7, 7), 0, 0, 0, .25, .4, .05, ...W[i]); } return false; }
-        if (t > 2.72) return true; if (!mulai) { mulai = 1; w = hn = 0; P.sfx.play('meriam'); P.sfx.play('horn', 0, .5); P.env.shock(P.pos.clone().setY(P.pos.y + 9), 14); P.fx.wave(P.pos.x, P.pos.y, P.pos.z, 34, EM, .6); P.stop = .05; }
-        P.shake = Math.max(P.shake, .55); const nyala = sstep(.72, .80, t) * (1 - sstep(2.5, 2.7, t)); B.forEach((q, i) => { const h = H[i]; if (!h) return; const o = m.laras(i), k = R[i] * (.85 + .15 * Math.sin(t * 70 + i * 2)) * nyala; q.visible = nyala > .02; q.position.copy(o); q.lookAt(h); q.scale.set(k, k, o.distanceTo(h)); q.material.uniforms.a.value = nyala * (.80 + .20 * Math.random()); }); if ((w -= dt) > 0) return false; w = .05; const T = P.target(900), f = T.clone().sub(P.pos).normalize(), x = kanan(f), D = T.distanceTo(P.pos), kena = []; for (let i = 0; i < 9; i++) { const o = m.laras(i), s = i ? (i % 2 ? -1 : 1) * (1 + (i + 1 >> 1)) : 0, g = T.clone().addScaledVector(x, s * Math.min(5, D * .02)).setY(T.y + (i > 2 && i < 5 ? 1 : i > 4 && i < 7 ? -.6 : 0) * Math.min(5, D * .02)), d = g.sub(o).normalize(), h = P.city.ray(o, d, 900); (H[i] ||= new V3()).copy(h.p); if (Math.random() < .3) P.fx.add(KILAT, o.x, o.y, o.z, 0, 0, 0, .07, 1.4 * R[i] + 1, 3.2 * R[i] + 2, ...W[i], .9); if (!h.miss) { kena.push([h.p, d, i]); if (Math.random() < .3) P.fx.sparks(h.p.x, h.p.y, h.p.z, 6, 22, W[i]); } }
-        // daya rusaknya bergiliran antarlaras, supaya tetap ringan
-        if ((hn -= .05) <= 0 && kena.length) { hn = .12; for (let q = 0; q < 2; q++) { const [p, d, i] = kena[(n++) % kena.length]; P.hit(p, i ? 8.5 : 13, i ? .75 : 1.2, d); panas(p); P.fx.chunks(p.x, p.y, p.z, 4, 20, .9); P.sfx.play('crumble', jauh(P, p), .8); } } return false;
-      }, B);
+        if (t < .62) { if ((w -= dt) < 0) { w = .05; const o = m.laras(1 + n++ % 8); P.fx.add(SMOKE, o.x, o.y, o.z, rnd(-1, 1), rnd(1, 3), rnd(-1, 1), rnd(.5, .9), .6, 2.2, .46, .44, .42, .35); P.fx.sparks(o.x, o.y, o.z, 3, 9, [1, .66, .28]); } return false; }
+        if (!bom) { bom = 1; n = 0; w = 0; P.sfx.play('horn', 0, .5); P.fx.wave(P.pos.x, P.pos.y, P.pos.z, 30, [1, .66, .30], .6); P.fx.dust(P.pos.x, P.pos.y, P.pos.z, 12, 1); }
+        if (n < N) { P.shake = Math.max(P.shake, .38); for (w -= dt; w <= 0 && n < N; w += .062) { const i = U8[n % 8], o = m.laras(i), T = P.target(900), f = T.clone().sub(o), D = f.length(), x = kanan(f.normalize()), s = i % 2 ? -1 : 1, a = n * 2.4, R = n ? Math.min(26, 4 + D * .05) * Math.sqrt(n / N) : 0, q = T.clone().addScaledVector(x, Math.cos(a) * R); q.y += Math.sin(a) * R * .6; const d = f.clone().addScaledVector(x, s * rnd(.15, .5)); d.y += rnd(.10, .55); luncur(P, o, d.normalize(), 85, { T: q, r: 9, k: 1.1, s: 2.2, asap: 3, tebal: 1.9 }); letup(P, o, d, 1.8); P.sfx.play('rudal', n % 3 * 20, .7); n++; } }
+        else if (bom < 2 && t > 2.38) { bom = 2; const o = m.laras(0), T = P.target(900), d = T.clone().sub(o).normalize(); d.y += .12; luncur(P, o, d.normalize(), 130, { T, r: 19, k: 2.2, s: 5, asap: 4, tebal: 3.2 }); letup(P, o, d, 4.6); P.shake = Math.max(P.shake, .95); P.stop = .04; P.sfx.play('meriam', 0, 1.2); P.fx.wave(P.pos.x, P.pos.y, P.pos.z, 26, [1, .60, .24], .5); }
+        return t > 2.9;
+      });
     },
   },
   kalageni: {
@@ -260,8 +266,8 @@ const J = {
   },
 };
 /** sinar tipis sekejap di antara dua titik */
-/** tabung cahaya dari kumpulan yang sama dengan garis, tetapi diatur sendiri oleh pemanggilnya (serahkan ke gerak supaya padam saat selesai) */
-function sinarTetap(P, c) { const g = kolam.garis ||= []; let m = g.find((q) => !q.visible && !(q.dipakai > U.uTime.value)); if (!m) { m = new THREE.Mesh(P.fx.beam.geometry, P.fx.beam.material.clone()); m.material.uniforms.uTime = U.uTime; m.frustumCulled = false; m.renderOrder = 19; P.env.scene.add(m); g.push(m); } m.dipakai = U.uTime.value + 4; m.visible = true; m.material.uniforms.c.value.setRGB(...c); m.material.uniforms.a.value = 0; return m; }
-export function garis(P, a, b, w, c, T) { const g = kolam.garis ||= []; let m = g.find((q) => !q.visible && !(q.dipakai > U.uTime.value)); if (!m) { m = new THREE.Mesh(P.fx.beam.geometry, P.fx.beam.material.clone()); m.material.uniforms.uTime = U.uTime; m.frustumCulled = false; m.renderOrder = 19; P.env.scene.add(m); g.push(m); } m.visible = true; m.material.uniforms.c.value.setRGB(...c); m.position.copy(a); m.lookAt(b); const L = a.distanceTo(b); gerak(P, (dt, t) => { const k = 1 - t / T; m.scale.set(w * (.3 + .7 * k), w * (.3 + .7 * k), L); m.material.uniforms.a.value = k * k; return t >= T; }, m); }
+/** semburan api dan asap di moncong saat rudal atau bom keluar */
+function letup(P, o, d, w) { P.fx.moncong(o, d, w, [1, .64, .26]); for (let i = 0; i < 3; i++) { const u = rnd(3, 11); P.fx.add(SMOKE, o.x, o.y, o.z, d.x * u + rnd(-2, 2), d.y * u + rnd(0, 2), d.z * u + rnd(-2, 2), rnd(.5, 1.1), .6 * w ** .5, rnd(1.7, 2.8) * w ** .5, .66, .64, .62, .32); } }
+export function garis(P, a, b, w, c, T) { const g = kolam.garis ||= []; let m = g.find((q) => !q.visible); if (!m) { m = new THREE.Mesh(P.fx.beam.geometry, P.fx.beam.material.clone()); m.material.uniforms.uTime = U.uTime; m.frustumCulled = false; m.renderOrder = 19; P.env.scene.add(m); g.push(m); } m.visible = true; m.material.uniforms.c.value.setRGB(...c); m.position.copy(a); m.lookAt(b); const L = a.distanceTo(b); gerak(P, (dt, t) => { const k = 1 - t / T; m.scale.set(w * (.3 + .7 * k), w * (.3 + .7 * k), L); m.material.uniforms.a.value = k * k; return t >= T; }, m); }
 /** k: r klik kanan, q, e. Mengembalikan false bila robot ini memakai jurus umum */
 export function jurus(P, k) { const f = J[P.type]?.[k]; if (!f) return false; const e = P.en, r = f(P, P.m) !== false; if (r && P.en < e) P.fx.hemat = 5; return r; }

@@ -282,9 +282,9 @@ Jemputan bagi yang tumbang di dunia bersama: Kapal Caping kecil datang, menyorot
 
 ## src/jurus.js
 
-Jurus khas tiap robot: bentuk, gerak, suara, dan akibatnya berbeda-beda. (268 baris, 44 KB)
+Jurus khas tiap robot: bentuk, gerak, suara, dan akibatnya berbeda-beda. (274 baris, 44 KB)
 
-- `kulit` 21, `BENTUK` 26, `BAHAN` 40, `ambil()` 42, `gerak` 45, `majuJurus()` 46, `bersihJurus()` 47, `padat` 49, `jauh` 51, `guncang` 51, `hadapkan` 52, `bilah()` 58 (dalam), `tinju()` 64 (dalam), `tembakanNika()` 72 (dalam), `pitaNika()` 82 (dalam), `limaLaras()` 126 (dalam), `sinarTetap()` 264 (dalam), `garis()` 265, `jurus()` 267
+- `kulit` 22, `BENTUK` 27, `BAHAN` 41, `ambil()` 43, `gerak` 46, `majuJurus()` 47, `bersihJurus()` 48, `padat` 50, `jauh` 52, `guncang` 52, `hadapkan` 53, `bilah()` 59 (dalam), `tinju()` 65 (dalam), `tembakanNika()` 73 (dalam), `pitaNika()` 83 (dalam), `limaLaras()` 127 (dalam), `letup()` 270 (dalam), `garis()` 271, `jurus()` 273
 
 ## src/kabin.js
 
@@ -510,9 +510,9 @@ Aturan nyawa di dunia bersama. Dipakai server (worker/ruang.js) dan pemain (src/
 
 ## src/obrolan.js
 
-Obrolan dunia bersama sambil main, kabar siapa mengalahkan siapa, serta catatan menang dan kalah. (34 baris, 4 KB)
+Obrolan dunia bersama sambil main, kabar siapa mengalahkan siapa, serta catatan menang dan kalah. (36 baris, 5 KB)
 
-**class Obrolan** (7): `mulai(L)` 16, `buka()` 17, `tutup()` 18, `kirim()` 19, `saklar()` 20, `bisukan(id)` 21, `terima([, id, nama, isi])` 23, `baris(id, nama, isi)` 24, `kabar(teks)` 25, `tambah(e, dari)` 26, `tumbang([, a, m, b, k])` 28, `gambarRekor()` 32
+**class Obrolan** (7): `sapa(jeda = 3900, sisa = 12)` 16, `mulai(L)` 18, `buka()` 19, `tutup()` 20, `kirim()` 21, `saklar()` 22, `bisukan(id)` 23, `terima([, id, nama, isi])` 25, `baris(id, nama, isi)` 26, `kabar(teks)` 27, `tambah(e, dari)` 28, `tumbang([, a, m, b, k])` 30, `gambarRekor()` 34
 
 ## src/padat.js
 

@@ -18,5 +18,5 @@ module.exports = async ({ p, step, settle, open }) => {
   // simpanan dari versi lama: karakter yang sudah tidak ada diabaikan, warna GUNTUR tetap ada
   await J(() => { const [, p] = Object.values({ a: [0, ['#112233', '#445566', '#778899', '#b98563']] })[0]; RJ.P.mechs.guntur.pal = p; RJ.save(); const s = RJ.simpan.get('rakit'); s.t = 'surya'; s.o.surya = [{ sosok: 'pria' }, p]; s.o.lesus = [{}, p]; RJ.simpan.set('rakit', s); });
   await open('q=rendah&jam=14&at=4,-150,3.1'); await siap(); cek(await J(() => RJ.P.type === 'macan' && RJ.P.mechs.guntur.pal[0] === '#112233' && !RJ.P.mechs.surya), 'simpanan lama tidak merusak gim', await J(() => [RJ.P.type, RJ.P.mechs.guntur.pal[0]]));
-  cek(await J(() => document.querySelectorAll('#kb button').length) === 11, 'sebelas karakter di jajaran pilihan', await J(() => document.querySelectorAll('#kb button').length));
+  cek(await J(() => document.querySelectorAll('#kb button').length === Object.keys(RJ.P.mechs).length), 'semua karakter di jajaran pilihan', await J(() => document.querySelectorAll('#kb button').length));
 };

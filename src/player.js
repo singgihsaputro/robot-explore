@@ -48,7 +48,7 @@ export const AKSI = {
   karvanth: { lmb: 'Cakar', rmb: 'Sembur', q: 'Auman', e: 'Napas api', f: 'Terbang' }, suluhan: { lmb: 'Tebas', rmb: 'Senapan', q: 'Kepak', e: 'Mercusuar', f: 'Terbang' },
   cakrabayu: { lmb: 'Tebas', rmb: 'Cakra', q: 'Beliung', e: 'Belah', f: 'Terbang', v: 'Jadi jet' }, 'cakrabayu.k': { lmb: 'Kanon', rmb: 'Rudal', q: 'Sonik', e: 'Bom', f: '', v: 'Jadi robot', shift: 'Turbo' },
   kalageni: { lmb: 'Gerinda', rmb: 'Lahar', q: 'Roda api', e: 'Meriam', f: 'Terbang', v: 'Jadi mobil' }, 'kalageni.k': { lmb: 'Tabrak', rmb: 'Tembak', q: 'Donat', e: 'Nitro', f: '', x: '', v: 'Jadi robot', shift: 'Ngebut', space: 'Rem' },
-  nawasena: { lmb: 'Hantam', rmb: 'Laras', q: 'Gempur', e: 'Salvo', f: 'Terbang', v: 'Jadi tank' }, 'nawasena.k': { lmb: 'Meriam', rmb: 'Beruntun', q: 'Terjang', e: 'Hujan meriam', f: '', x: '', v: 'Jadi robot', shift: 'Ngebut', space: 'Rem' },
+  nawasena: { lmb: 'Hantam', rmb: 'Rudal', q: 'Bom', e: 'Salvo', f: 'Terbang', v: 'Jadi tank' }, 'nawasena.k': { lmb: 'Meriam', rmb: 'Beruntun', q: 'Terjang', e: 'Mortir', f: '', x: '', v: 'Jadi robot', shift: 'Ngebut', space: 'Rem' },
   orang: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Ke robot' },
   guntur: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'guntur.k': { lmb: 'Palu', rmb: 'Lempar', q: 'Badai', e: 'Petir', f: 'Terbang', v: 'Jadi warga', shift: 'Melesat' },
   lintang: { lmb: 'Rekam', rmb: 'Rekam', q: 'Lambai', e: 'Rekam', f: 'Motor', v: 'Jadi hero' }, 'lintang.k': { lmb: 'Rentetan', rmb: 'Lempar kilat', q: 'Waktu lambat', e: 'Terjang', f: 'Pusaran', v: 'Jadi warga', shift: 'Secepat kilat' },

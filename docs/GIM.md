@@ -55,8 +55,10 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 | LINTANG | Rentetan | Lempar kilat | Waktu lambat | Terjang; `F` Pusaran |
 | WALUKU | Plasma | Torpedo | Gravitasi | Ke angkasa |
 | NIKA | Tameng | Senapan | Rel kembar | Lima laras |
-| NAWASENA | Hantam | Laras | Gempur | Salvo |
-| NAWASENA, tank | Meriam | Beruntun | Terjang | Hujan meriam |
+| NAWASENA | Hantam | Rudal | Bom | Salvo |
+| NAWASENA, tank | Meriam | Beruntun | Terjang | Mortir |
+
+Jurus NAWASENA (`J.nawasena` di `src/jurus.js`): Bom melontarkan dua belas bom yang jatuh makin jauh ke depan, 24 sampai 145 m. Salvo memuntahkan 26 rudal dari delapan laras, lalu satu bom besar dari mulut Kala. Semuanya memakai `luncur` di `src/kendara.js`, paling banyak 30 sekaligus.
 
 Wujud tank (`src/tank.js`, angkanya `TANK`): 79 km/jam, 137 km/jam saat ngebut, 187 km/jam saat Terjang. Badannya bisa berputar di tempat karena kedua rantai bergerak berlawanan, kubahnya mengikuti bidikan, dan rumah serta kendaraan di depannya terlindas. Gedung baru didobrak kalau lajunya di atas 29 km/jam.
 
@@ -91,7 +93,7 @@ Hanya ada di dunia bersama. Jadwalnya di `BALA` dan `SUSUN` (`src/bala.js`).
 
 ### Obrolan dan catatan menang kalah
 
-- `Enter` membuka kotak pesan tanpa menghentikan permainan; di HP lewat ikon pesan. Paling panjang 120 huruf, dan semua pemain membacanya.
+- `Enter` atau tombol **Obrolan** di kiri layar membuka kotak pesan tanpa menghentikan permainan; di HP lewat ikon pesan. Tombolnya berdenyut, dan pemberitahuan muncul tiap masuk, sampai pesan pertama terkirim. Paling panjang 120 huruf, dan semua pemain membacanya.
 - Server menutup kata kasar, tautan, surel, dan nomor telepon dengan `***`, menolak pesan yang sama dalam 15 detik, dan membatasi kira-kira satu pesan tiap 2,5 detik. Pesan tidak disimpan; yang baru masuk hanya melihat obrolan 10 menit terakhir.
 - **Bisukan** di daftar pemain menyembunyikan pesan satu orang. **Tampilkan obrolan** mematikan semuanya.
 - Angka **Menang** dan **Kalah** di layar dihitung sejak masuk dan terlihat oleh pemain lain. Jumlah seumur main ada di panel dunia bersama dan hanya tersimpan di perangkat itu.
