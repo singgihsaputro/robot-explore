@@ -15,7 +15,7 @@ const TUNDA = .24;
 /** badan rinci paling banyak menurut kualitas gambar; sisanya cukup nama dan titik di peta */
 const BADAN = { rendah: 5, sedang: 9, tinggi: 16, ultra: 20 };
 /** bangunan dinomori menurut data peta. Naikkan angka ini setiap kali assets/tiles, world.json, kawasan.js, pencakar.js, atau landmarks.js berubah */
-export const PETA = 'peta2';
+export const PETA = 'peta3';
 /** lama menunggu sambungan (milidetik); jaringan seluler yang lambat bisa butuh belasan detik */
 const BATAS = 25000;
 const GAGAL = { net: 'Internetmu sedang putus atau sangat lambat. Coba pindah jaringan atau matikan VPN, lalu masuk lagi.', banyak: 'Server sedang terlalu ramai. Coba lagi beberapa menit lagi, atau main sendiri dulu.', server: 'Server dunia bersama sedang bermasalah. Coba lagi sebentar, atau main sendiri dulu.', gagal: 'Dunia bersama belum bisa dihubungi. Coba lagi sebentar, atau main sendiri dulu.' };
@@ -130,7 +130,7 @@ export class Bersama {
   rupa() { const P = this.G.P, m = P.m, a = [P.type, m.pal.map((c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888')), { ...m.cfg }]; return { a, k: JSON.stringify(a) }; }
   keadaan(menu) {
     const G = this.G, P = G.P, m = P.m, c = P.stir, r = m.root.position, T = c && c.sumber ? c.jn : c ? RAGAM[c.g].n : 0, f = (P.boost || P.key.shift ? NGEBUT : 0) | (P.kend && P.kend !== 'kapal' ? WUJUD : 0) | (P.sakti ? HERO : 0) | (P.filmT > 0 ? REKAM : 0) | (P.waveT > 0 ? LAMBAI : 0) | (P.pay ? PAYUNG : 0) | (menu ? MENU : 0) | (G.ang.on ? HILANG : 0), q = menu ? 0 : 1;
-    const [x, y, z, a] = c ? [c.x, c.y, c.z, c.a] : [r.x, r.y, r.z, P.yaw], v = c ? [c.vx || 0, c.vy || 0, c.vz || 0] : [P.vel.x, P.vel.y, P.vel.z], gul = c ? (c.sumber ? c.rl : c.pz) || 0 : m.kapal ? P.rol || 0 : m.att && P.kend ? m.att.r : m.berubah ? P.bk1 || 0 : 0, ang = c ? (c.sumber ? c.pt : c.px) || 0 : m.kapal || P.kend ? P.pit || 0 : 0;
+    const [x, y, z, a] = c ? [c.x, c.y, c.z, c.a] : [r.x, r.y, r.z, P.yaw], v = c ? [c.vx || 0, c.vy || 0, c.vz || 0] : P.tumpang ? [0, 0, 0] : [P.vel.x, P.vel.y, P.vel.z], gul = c ? (c.sumber ? c.rl : c.pz) || 0 : m.kapal ? P.rol || 0 : m.att && P.kend ? m.att.r : m.berubah ? P.bk1 || 0 : 0, ang = c ? (c.sumber ? c.pt : c.px) || 0 : m.kapal || P.kend ? P.pit || 0 : 0;
     return [bul(x), bul(y), bul(z), bul(angd(0, a)), ...v.map((n) => bul(n * q)), Math.max(0, MODE.indexOf(P.mode)), f, bul(m.turn || 0), bul(clamp(angd(P.yaw, P.cam.yaw), -3.1, 3.1)), bul(clamp(P.cam.pitch, -1.3, 1.3)), bul(clamp(m.kapal ? m.gir : P.jetV || m.jet || 0, 0, 2)), bul(angd(0, gul)), bul(angd(0, ang)), bul(c?.sr || 0), T];
   }
   lapor(dt, menu) {

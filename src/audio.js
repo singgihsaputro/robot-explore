@@ -32,6 +32,14 @@ export class Sfx {
     else if (n === 'shot') { this.tone(.26, 'sawtooth', 900, 110, .2 * a); this.noise(.3, 'bandpass', 2400, 300, .42 * a, { rv: 1 }); this.tone(.18, 'sine', 120, 40, .5 * a); }
     else if (n === 'splash') { if (this.lim(n, .15)) return; this.noise(1.1, 'bandpass', 900, 2600, .5 * a, { a: .03, q: .5 }); this.noise(.7, 'lowpass', 600, 90, .5 * a); }
     else if (n === 'land') { this.tone(.6, 'sine', 85, 22, 1.1 * a); this.noise(.9, 'lowpass', 1200, 70, .8 * a, { rv: 1 }); }
+    else if (n === 'meong') { if (this.lim(n, .5)) return; const f = rnd(520, 640); this.tone(.16, 'sawtooth', f, f * 1.45, .05 * a, { a: .04 }); this.tone(.42, 'sawtooth', f * 1.45, f * .82, .06 * a, { at: .14, a: .03 }); this.tone(.5, 'sine', f * 2.9, f * 1.7, .035 * a, { at: .1, a: .06 }); }
+    else if (n === 'embik') { if (this.lim(n, .6)) return; const f = rnd(300, 360); for (let i = 0; i < 9; i++) this.tone(.075, 'sawtooth', f * (1 + (i % 2) * .09), f, .07 * a, { at: i * .072, a: .01 }); this.noise(.6, 'bandpass', 1500, 900, .05 * a, { q: 3 }); }
+    else if (n === 'kokok') { if (this.lim(n, 2)) return; for (const [t, d, f, g] of [[0, .14, 520, 760], [.17, .13, 700, 820], [.33, .16, 780, 900], [.52, .75, 940, 560]]) { this.tone(d, 'sawtooth', f, g, .05 * a, { at: t, a: .015 }); this.tone(d, 'square', f * 2, g * 2, .012 * a, { at: t, a: .02 }); } }
+    else if (n === 'kepak') { if (this.lim(n, .5)) return; for (let i = 0; i < 12; i++) this.noise(.06, 'bandpass', rnd(900, 1700), 600, .13 * a * (1 - i / 14), { q: .9, at: i * .055 + rnd(.02) }); }
+    else if (n === 'ringkik') { if (this.lim(n, 1.5)) return; for (let i = 0; i < 12; i++) this.tone(.09, 'sawtooth', 1150 - i * 62 + (i % 2) * 130, 980 - i * 58, .05 * a, { at: i * .078, a: .012 }); this.noise(.9, 'bandpass', 2400, 900, .06 * a, { q: 1.4 }); }
+    else if (n === 'lenguh') { if (this.lim(n, 1.5)) return; this.tone(1.5, 'sawtooth', 150, 118, .13 * a, { a: .2, rv: 1 }); this.tone(1.4, 'sine', 302, 236, .06 * a, { a: .25 }); }
+    else if (n === 'trompet') { if (this.lim(n, 2)) return; this.tone(1.1, 'sawtooth', 390, 620, .11 * a, { a: .08, rv: 1 }); this.tone(1.0, 'square', 786, 1230, .035 * a, { a: .1 }); this.noise(1.0, 'bandpass', 1700, 1100, .10 * a, { q: 2, a: .06 }); }
+    else if (n === 'geram') { if (this.lim(n, 2)) return; this.noise(1.6, 'bandpass', 240, 110, .5 * a, { q: 1.1, a: .25, rv: 1 }); for (let i = 0; i < 14; i++) this.tone(.09, 'sawtooth', rnd(58, 72), 50, .11 * a, { at: .1 + i * .095 }); }
     else if (n === 'klik') { this.noise(.05, 'bandpass', 3000, 2000, .2, { q: 4 }); this.tone(.08, 'square', 420, 300, .04); }
     else if (n === 'pasang') { this.noise(.12, 'bandpass', 2600, 1500, .4, { q: 6 }); this.tone(.35, 'sawtooth', 160, 320, .06); this.tone(.3, 'sine', 95, 40, .5, { at: .34 }); this.noise(.2, 'bandpass', 3600, 1800, .35, { q: 9, at: .34, rv: 1 }); }
     else if (n === 'auman') this.roar(a);

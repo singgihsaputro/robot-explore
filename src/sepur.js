@@ -15,6 +15,8 @@ export const LAJU = {
 };
 /** warna lin di peta */
 export const WARNA_LIN = { Bogor: '#e2231a', Cikarang: '#2b9fe0', Rangkasbitung: '#7ab929', Tangerang: '#a8713a', 'Tanjung Priok': '#e874a8', Cibubur: '#c0508f', 'Kelapa Gading': '#ff8a3c', 'Utara Selatan': '#3f7be0' };
+/** tujuan akhir lin yang jalurnya keluar dari peta, bila namanya berbeda dari nama lin */
+const ARAH = { 'Utara Selatan': 'Bundaran HI' };
 /** tinggi kepala rel di atas permukaan jalur */
 const KEPALA = .20, KAWAT = 5.17;
 
@@ -31,7 +33,7 @@ const letak = (t, D, v, a, m0, m1) => { const T = lama(D, v, a, m0, m1), r = v *
 
 export class Sepur {
   constructor(G) {
-    const { env, city, fx } = G; Object.assign(this, { G, env, city, fx, P: G.P, ar: G.armada }); this.K = []; this.tunda = new Map(); this.aktif = []; this.su = 0; this.tR = 0; this.o1 = [0, 0, 0]; this.o2 = [0, 0, 0]; this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.p1 = new V3(); this.s1 = new V3(1, 1, 1); this.mul = env.q.tower;
+    const { env, city, fx } = G; Object.assign(this, { G, env, city, fx, P: G.P, ar: G.armada }); this.K = []; /* detik yang dimajukan penumpang saat main sendiri; beku: jam yang sudah dipakai penumpang pada bingkai ini; sembunyi: gerbong yang diganti bagian dalamnya */ this.geser = 0; this.beku = null; this.sembunyi = null; this.tunda = new Map(); this.aktif = []; this.su = 0; this.tR = 0; this.o1 = [0, 0, 0]; this.o2 = [0, 0, 0]; this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.p1 = new V3(); this.s1 = new V3(1, 1, 1); this.mul = env.q.tower;
     const N = { krl: [14, 70, 34], mrt: [8, 16, 12], lrt: [10, 26, 0], lrtj: [8, 0, 0] }; for (const j in N) N[j].forEach((n, i) => { if (n) this.ar.daftar(j + 'ABC'[i], KERETA[j + 'ABC'[i]], n, env.q.tower < 10 ? 70 : env.q.tower < 20 ? 110 : 190, 12); }); this.ar.daftar('palang', palang, 60, 160, 7);
     this.L = LIN.map((l) => this.siapkan(l)); this.palang = PALANG.map(([x, z, a, w, r]) => { const o = { x, z, a, w, r, k: 0, tutup: 0, L: [] }; this.L.forEach((q) => q.leg.forEach((g) => { const [d, s] = g.asli.dekat(x, z); if (d < r + 5) o.L.push([g, s]); })); return o; }); this.dekatP = []; this.kawat(); this.papanNama(); G.traffic.palang = (c, fx, fz, la, go) => this.tahan(c, fx, fz, la, go); G.sea.lain.push(this);
   }
@@ -42,16 +44,16 @@ export class Sepur {
       const lain = asli[1 - i], mulaiStasiun = !l.buka[i ? 1 : 0]; let g = R; if (mulaiStasiun) { const T = [], n = Math.ceil((pj + 160) / 10); for (let k = 0; k < n; k++) { const s = k * 10, p = R.di(s, [0, 0, 0]), [d, q] = lain.dekat(p[0], p[1]), w = d < 14 ? 1 - sstep(pj + 15, pj + 130, s) : 0, e = lain.di(q, [0, 0, 0]); T.push([p[0] + (e[0] - p[0]) * w, p[1] + (e[1] - p[1]) * w, p[2]]); } const sisa = R.P.filter((_, k) => R.C[k] > n * 10 + 4); g = new Lintasan([...T, ...sisa]); }
       const st = l.st[i].map(([n, s]) => [n, s + (g.L - R.L) * (s > pj ? 1 : 0)]), F = st.map(([, s]) => clamp(s + pj / 2, Math.min(pj, g.L), g.L)), S = []; let t = 0, f = mulaiStasiun ? F[0] : 0; const T0 = mulaiStasiun ? 1 : 0; if (T0) { S.push([0, J.henti, f, 0]); t = J.henti; }
       for (let k = T0; k < F.length; k++) { const D = F[k] - f; if (D < 1) continue; const m0 = !T0 && k === 0 ? 1 : 0, T = lama(D, J.v, J.a, m0, 0); S.push([t, T, f, D, m0, 0]); t += T; S.push([t, J.henti, F[k], 0]); t += J.henti; f = F[k]; }
-      const akhirTerbuka = l.buka[i ? 0 : 1]; if (akhirTerbuka) { const D = g.L + pj - f, T = lama(D, J.v, J.a, 0, 1); S.push([t, T, f, D, 0, 1]); t += T; } return { R: g, asli: R, S, T: t, pj, J, B, j: l.j, n: l.n, bukaA: !mulaiStasiun, bukaB: akhirTerbuka };
+      const akhirTerbuka = l.buka[i ? 0 : 1]; if (akhirTerbuka) { const D = g.L + pj - f, T = lama(D, J.v, J.a, 0, 1); S.push([t, T, f, D, 0, 1]); t += T; } /* st dan F: nama stasiun dan letak ujung depan saat berhenti; arah: tujuan akhirnya */ return { R: g, asli: R, S, T: t, pj, J, B, j: l.j, n: l.n, st, F, arah: akhirTerbuka ? ARAH[l.n] || l.n : st.at(-1)[0].replace(' LRT', ''), bukaA: !mulaiStasiun, bukaB: akhirTerbuka };
     }), H = J.jeda, [A, C] = leg; A.off = 0; if (l.buka[1]) C.off = -C.T; else { C.off = A.T; const s = H - (A.T + C.T) % H; C.T += s; C.S.at(-1)[1] += s; } return { l, J, H, leg };
   }
-  get jam() { const L = this.G.langit; return (L?.selisih != null && this.G.bersama?.on ? L.kini : Date.now()) / 1000; }
+  get jam() { const L = this.G.langit; return (L?.selisih != null && this.G.bersama?.on ? L.kini : Date.now() + this.geser * 1000) / 1000; }
   /** letak ujung depan kereta pada detik ke-t perjalanannya, dan lajunya */
   depan(g, t) { const S = g.S; let a = 0, b = S.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (S[m][0] <= t) a = m; else b = m - 1; } const q = S[a]; return q[3] ? q[2] + letak(t - q[0], q[3], g.J.v, g.J.a, q[4], q[5]) : q[2]; }
 
   // ---------- tiap bingkai ----------
   update(dt) {
-    const T = this.jam, cam = this.env.cam.position, P = this.P, o = this.o1, jauh = this.mul < 10 ? 1300 : this.mul < 20 ? 1900 : 3000; this.aktif.length = 0; let bising = 0;
+    const T = this.beku ?? this.jam, cam = this.env.cam.position, P = this.P, o = this.o1, jauh = this.mul < 10 ? 1300 : this.mul < 20 ? 1900 : 3000; this.beku = null; this.aktif.length = 0; let bising = 0;
     this.L.forEach((l, i) => l.leg.forEach((g, e) => { const k1 = Math.floor((T - g.off) / l.H); for (let k = k1; ; k--) { const t0 = T - g.off - k * l.H; if (t0 >= g.T) break; const id = i + '|' + e + '|' + k; let w = this.tunda.get(id); const t = w ? Math.max(0, t0 - w.d) : t0, f = this.depan(g, t); g.R.di(f - g.pj / 2, o); const d = hyp(o[0] - cam.x, o[1] - cam.z, o[2] - cam.y); if (d > jauh + g.pj) { if (w && !w.rusak) this.tunda.delete(id); continue; } const v = (this.depan(g, t + .1) - this.depan(g, t - .1)) / .2, q = { id, g, f, v, d, w, t }; this.aktif.push(q); this.jaga(q, dt); if (w?.hilang) continue; this.gambar(q, cam); if (d < g.pj + 260 && !w?.rusak) bising = Math.max(bising, (.10 + Math.min(1, v / 18)) / (1 + (Math.max(0, this.dekatKe(q, cam) - 8) / 42) ** 1.5)); } }));
     for (const id of this.tunda.keys()) if (!this.aktif.some((q) => q.id === id) && !this.tunda.get(id).rusak) this.tunda.delete(id); this.su = damp(this.su, bising, 5, dt); this.pintu(dt, cam); if ((this.tR -= dt) < 0) { this.tR = .35; this.dekat(cam); }
   }
@@ -60,12 +62,12 @@ export class Sepur {
   /** berhenti bila ada robot atau orang di rel di depannya, lalu mengejar keterlambatannya */
   jaga(q, dt) {
     const { g, f, v, id } = q, P = this.P, p = P.pos; let w = q.w; if (w?.rusak) { w.d += dt; w.rusak += dt; if (w.rusak > 38 && !w.hilang) { w.hilang = 1; for (let i = 0; i < g.J.n; i++) { const o = g.R.di(f - (i + .5) * g.B.pj, this.o2); this.fx.dust(o[0], o[2] + 2, o[1], 7, .7); } } if (w.rusak > 38) return; for (const i in w.k) if (Math.random() < dt * 7) { const o = g.R.di(f - (+i + .5) * g.B.pj, this.o2); this.fx.add(SMOKE, o[0] + rnd(-1, 1), o[2] + 3.4, o[1] + rnd(-1, 1), rnd(-.5, .5), rnd(2, 5), rnd(-.5, .5), rnd(2, 4), 1.4, rnd(4, 7), .12, .11, .11, .6); if (w.rusak < 26) this.fx.add(FIRE, o[0] + rnd(-1, 1), o[2] + rnd(2, 3.6), o[1] + rnd(-2, 2), 0, rnd(2, 5), 0, rnd(.4, .8), .7, 1.8, 1, .8, .6, .9); } return; }
-    let hal = false; if (hyp(p.x - this.o1[0], p.z - this.o1[1]) < g.pj + 220 && !P.stir?.sumber) { const r = P.manusia ? 1.9 : 1.6 + P.sp.r, L = 12 + v * v / 3.2; for (let s = -2; s < L && !hal; s += 3) { const o = g.R.di(f + s, this.o2); if (hyp(o[0] - p.x, o[1] - p.z) < r && p.y - o[2] < 5 && p.y - o[2] > -2) hal = true; } }
+    let hal = false; if (!P.tumpang && hyp(p.x - this.o1[0], p.z - this.o1[1]) < g.pj + 220 && !P.stir?.sumber) { const r = P.manusia ? 1.9 : 1.6 + P.sp.r, L = 12 + v * v / 3.2; for (let s = -2; s < L && !hal; s += 3) { const o = g.R.di(f + s, this.o2); if (hyp(o[0] - p.x, o[1] - p.z) < r && p.y - o[2] < 5 && p.y - o[2] > -2) hal = true; } }
     if (hal && !w) this.tunda.set(id, w = q.w = { d: 0, k: null, l: 1, kl: 0 }); if (!w) return; w.l = clamp((w.l ?? 1) + (hal ? -dt * 1.7 / Math.max(4, v) : dt * .12), 0, 1); w.d = Math.max(0, w.d + dt * (1 - w.l) - (hal ? 0 : dt * .28 * w.l)); if (hal && (w.kl -= dt) < 0) { w.kl = 3.2; this.G.sfx.play('klakson', Math.min(q.d, 60), 1.4); } if (!hal && w.d <= 0 && w.l >= 1) this.tunda.delete(id); q.v = v * w.l;
   }
   gambar(q, cam) {
     const { g, f, w } = q, { B, J, j } = g, A = this.ar, a = this.o1, b = this.o2, nt = U.uNight.value, jln = q.v > .3; for (let i = 0; i < J.n; i++) {
-      const s = f - (i + .5) * B.pj; if (g.bukaA && s < B.pj / 2 || g.bukaB && s > g.R.L - B.pj / 2 || !g.bukaA && s < -B.pj * .6) continue; g.R.di(s + B.bg, a); g.R.di(s - B.bg, b); let x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; const y = (a[2] + b[2]) / 2 + KEPALA, dx = a[0] - b[0], dz = a[1] - b[1], l = hyp(dx, dz), ek = i === J.n - 1, rs = w?.k?.[i] || 0, d = hyp(x - cam.x, z - cam.z, y - cam.y); if (d > 2600) continue;
+      const s = f - (i + .5) * B.pj; if (this.sembunyi?.id === q.id && this.sembunyi.i.has(i)) continue; if (g.bukaA && s < B.pj / 2 || g.bukaB && s > g.R.L - B.pj / 2 || !g.bukaA && s < -B.pj * .6) continue; g.R.di(s + B.bg, a); g.R.di(s - B.bg, b); let x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; const y = (a[2] + b[2]) / 2 + KEPALA, dx = a[0] - b[0], dz = a[1] - b[1], l = hyp(dx, dz), ek = i === J.n - 1, rs = w?.k?.[i] || 0, d = hyp(x - cam.x, z - cam.z, y - cam.y); if (d > 2600) continue;
       const yaw = Math.atan2(dx, dz) + (ek ? PI : 0) + rs * .10, goy = jln ? Math.sin(s * .13 + i) * .0035 : 0; if (rs) { x += Math.cos(yaw) * rs * 1.5; z -= Math.sin(yaw) * rs * 1.5; } this.M.compose(this.p1.set(x, y - Math.abs(rs) * .3, z), this.Q.setFromEuler(this.E.set(-Math.atan2(a[2] - b[2], l) * (ek ? -1 : 1), yaw, goy + rs * .34)), this.s1);
       const nama = j + (i === 0 || ek ? 'A' : (i % 3 === 1 && j !== 'lrt' && j !== 'lrtj') ? 'C' : 'B'), lampu = i === 0 ? 1 : 0; A.taruh(nama, this.M, J.w, [0, 1, 0, w?.rusak ? 0 : lampu], [0, 0, 0, w?.rusak ? Math.max(.03, Math.min(1, Math.abs(rs) * 1.2)) : 0]);
       if (d < 1500 && (i === 0 || ek) && !w?.rusak) { const k = A.kelip, u = this.p1, xl = j === 'krl' || j === 'mrt' ? .98 : .92, yl = j === 'mrt' ? 1.55 : 1.42, F = [Math.sin(yaw), 0, Math.cos(yaw)]; for (const s2 of [1, -1]) { u.set(s2 * xl, yl, B.p + .05).applyMatrix4(this.M); if (i === 0) k.tambah(u.x, u.y, u.z, .17, [1, .96, .88], 7 + nt * 24, F, 6); else k.tambah(u.x, u.y - .12, u.z, .10, [1, .05, .03], 1 + nt * 3, F, 2); } }

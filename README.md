@@ -84,6 +84,10 @@ Pilih WALUKU (tombol `0`), lalu tekan `E` untuk meluncur dari Jakarta ke orbit. 
 - Warga dan kendaraan bereaksi saat ada kerusakan. Tidak ada adegan berdarah.
 - Lalu lintas berisi 16 ragam kendaraan rancangan sendiri tanpa merek: mobil keluarga, SUV, pikap, angkot, taksi, sedan, mobil sport, bus, truk, bajaj, motor bebek, matic, sport, dan trail. Semuanya bisa dikemudikan pemain, bisa penyok, dan rodanya benar-benar berputar.
 - **MRT, KRL, dan LRT** berjalan di jalur aslinya: delapan lin dan 48 stasiun, dengan peron, tiang listrik, terowongan, dan palang pintu yang menahan mobil. Jadwalnya mengikuti jam, jadi semua pemain melihat kereta yang sama.
+- **Naik keretanya sebagai orang.** Tunggu di peron, naik saat pintunya terbuka, berjalan di dalam gerbong bersama penumpang lain, lihat kota lewat jendela, lalu turun di stasiun tujuan.
+- **Masuk ke gedung mana pun sebagai orang.** Dekati temboknya, lalu masuk: rumah, toko, warung, kedai kopi, mal, kantor, hotel, apartemen, sekolah, rumah sakit, museum, masjid, gereja, vihara, terminal, sampai ruang sidang DPR. Duduk di kursinya, naik lift, atau lihat kota dari atap.
+- **Orang di mana-mana.** Pedagang kaki lima dan pembelinya, orang mengobrol di trotoar, berfoto di plaza, dan menunggu di peron. Mereka lari kalau ada robot mendekat.
+- **Hewan.** Kucing yang bisa dielus, ayam, kambing, merpati yang beterbangan, rusa dan delman di Monas, lumba-lumba di laut, dan Kebun Binatang Ragunan dengan gajah, jerapah, zebra, dan harimau Sumatra.
 - **Bandara Soekarno-Hatta** ada di letak aslinya: tiga landasan, Terminal 1 dan 2 beratap joglo, Terminal 3 yang panjang melengkung, menara, dan lebih dari 140 pesawat. Sebagian mendarat, parkir di garbarata, lalu berangkat lagi.
 - **Gedung DPR/MPR** dimodelkan rinci: kubah hijau berbelah dua, busur beton, tangga besar, menara Nusantara I, kolam dan pancurannya.
 - Bandara Halim hidup: jet, pesawat baling-baling, pesawat kecil, dan helikopter terbang sendiri di atas kota dan bisa dikemudikan, lengkap dengan kokpit dan parasut.

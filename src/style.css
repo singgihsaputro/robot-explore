@@ -408,3 +408,36 @@ body.bersama #menu .obt {display:inline-flex}
 /* badan sedang dipahat setelah penampilan diganti; hanya tampak kalau lebih dari sepertiga detik */
 #hname::after {content:'Memasang…';margin-left:12px;font:500 15px/1 "Barlow",sans-serif;letter-spacing:0;text-transform:none;color:var(--dim);opacity:0}
 body.memahat #hname::after {opacity:1;transition:opacity .15s .35s}
+/* ---- papan kereta: jadwal di peron, dan stasiun berikutnya saat menumpang ---- */
+#kt {position:fixed;left:50%;top:calc(18px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 11px 16px;background:rgba(9,17,20,.86);clip-path:var(--cut);max-width:calc(100vw - 420px)}
+#kt[hidden] {display:none}
+#kt>.ik,#kt>i {flex:none;width:30px;height:30px;color:var(--ak)}
+#kt .ik {width:30px;height:30px}
+#kt b {display:block;font:600 20px/1.1 "Barlow Condensed",sans-serif}
+#kt p {display:flex;justify-content:space-between;gap:18px;margin:3px 0 0;font-size:15px;color:#f1dcc0;white-space:nowrap}
+#kt p i {font-style:normal;font-weight:600;color:var(--bone);font-variant-numeric:tabular-nums}
+#kt button {min-height:38px;padding:6px 13px;font-size:14.5px}
+#kt button[hidden] {display:none}
+.touch #kt {left:calc(10px + var(--sal));right:auto;transform:none;top:calc(168px + var(--sat));width:min(330px,calc(100vw - 84px));max-width:none;gap:9px;padding:8px 9px 9px 10px}
+.touch #kt>.ik,.touch #kt>i {width:24px}
+.touch #kt .ik {width:24px;height:24px}
+.touch #kt>div {flex:1;min-width:0}
+.touch #kt p {white-space:normal;gap:10px;font-size:14px;line-height:1.2}
+.touch #kt p i {white-space:nowrap}
+.touch #kt button {padding:6px 9px;font-size:13.5px}
+.touch:has(#kt:not([hidden])) #toast {top:calc(292px + var(--sat))}
+.touch.mengetik #kt,body:not([data-s=play]) #kt,body.photo #kt {display:none}
+.touch.bersama:not(.mengetik):has(#kt:not([hidden])) #ob {top:calc(278px + var(--sat))}
+@media (max-height:480px) {.touch:has(#kt:not([hidden])) #toast {top:calc(96px + var(--sat))}.touch #kt {left:50%;transform:translateX(-50%);top:calc(10px + var(--sat))}.touch.bersama:not(.mengetik):has(#kt:not([hidden])) #ob {top:calc(152px + var(--sat))}}
+#tkr {margin-bottom:8px}
+
+/* tombol lantai di lift */
+#lt {position:fixed;left:50%;bottom:calc(190px + var(--sab));transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:14px;padding:11px 13px 12px 18px;background:rgba(9,17,20,.90);clip-path:var(--cut)}
+#lt[hidden] {display:none}
+#lt>b {font:600 20px/1 "Barlow Condensed",sans-serif}
+#lt>div {display:flex;gap:8px;flex-wrap:wrap}
+#lt button {display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 15px}
+#lt button.on {background:var(--ak);color:#0b1214}
+.touch #lt {bottom:auto;top:calc(250px + var(--sat));flex-direction:column;align-items:stretch;gap:9px}
+.touch #lt .cap {display:none}
+.touch #lt>div {flex-direction:column}

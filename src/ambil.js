@@ -31,7 +31,7 @@ export class Ambil {
   /** dipanggil tiap frame saat pemain berjalan kaki sebagai warga */
   pandu(dt) { if ((this.t -= dt) > 0) return; this.t = .12; this.dekat = this.P.sakti || this.P.m.ub ? null : this.cari(); }
   /** tombol F: naik, turun, atau memanggil motor sendiri */
-  tombol() { const P = this.P; if (P.stir) return this.minta(); this.dekat = this.cari(); if (this.dekat) return this.naik(this.dekat); if (P.mode === 'swim' || P.pay || P.mode === 'air' && P.pos.y - (P.floor ?? 0) > 3) return; this.panggil(); }
+  tombol() { const P = this.P; if (P.tumpang) return this.G.naik.turun(); if (P.dalam) return this.G.ruang.tombol(); if (P.stir) return this.minta(); this.dekat = this.cari(); if (this.dekat) return this.naik(this.dekat); if (P.mode === 'swim' || P.pay || P.mode === 'air' && P.pos.y - (P.floor ?? 0) > 3) return; this.panggil(); }
   /** motor milik sendiri muncul di tempat pemain berdiri */
   panggil() {
     const P = this.P, T = P.traffic, g = RAGAM.findIndex((r) => r.n === 'v_matic'), k = new THREE.Color(P.m.pal[0]).multiplyScalar(.9); T.cars = T.cars.filter((c) => !c.milik || c.st === 6); const c = kendaraan({ k: 5, g, L: 0, ln: 1, of: 0, col: [k.r, k.g, k.b], jk: [.5, .5, .5], x: P.pos.x, y: P.pos.y, z: P.pos.z, a: P.yaw, v: 0, top: 10, st: 4, t: 0, px: 0, pz: 0, pt: 0, sr: 0, rm: 0, rs: 0, seed: Math.random(), nk: 0, mc: 0, milik: 1 }); T.cars.push(c); this.naik(c, 1);

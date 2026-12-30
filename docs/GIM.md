@@ -226,6 +226,36 @@ Delapan lin berjalan di jalur aslinya: MRT, lima ruas KRL, LRT Jabodebek, dan LR
 - Jurus yang kuat membuat gerbong anjlok dan berasap. Penumpangnya sudah turun duluan, jadi gerbong yang anjlok selalu kosong. Kereta berikutnya datang seperti biasa.
 - MRT masuk terowongan di Senayan dan LRT melintas di jalur layang.
 
+### Naik kereta
+
+Hanya sebagai Manusia. Lembar Teleport punya tombol MRT, KRL, dan LRT yang membawa pemain ke peron stasiun yang keretanya segera datang; bisa juga berjalan sendiri ke peron mana pun.
+
+- Papan di atas layar menulis kereta berikutnya dan sisa waktunya. Saat keretanya berhenti, `F` untuk naik.
+- Di dalam, pemain bisa berjalan dan pindah gerbong. `E` berganti kamera: di belakang, dari mata, dan dari luar. Penumpang lain lebih ramai pada jam berangkat dan pulang kerja.
+- `F` untuk turun hanya saat pintunya terbuka. Di stasiun terakhir semua penumpang turun.
+- **Percepat** melompat ke kereta atau stasiun berikutnya. Hanya ada saat main sendiri, karena di dunia bersama jam keretanya milik semua pemain.
+
+## Masuk ke gedung
+
+Hanya sebagai Manusia. Berdiri di dekat tembok bangunan mana pun, lalu tekan `F` atau sentuh ajakan **Masuk**.
+
+| Bangunan | Isinya |
+| --- | --- |
+| Rumah | Ruang tamu, kamar, dapur, kamar mandi; yang tinggi punya lantai dua |
+| Ruko | Toko kelontong, minimarket, warung makan, atau kedai kopi |
+| Kantor, dinas | Lobi atau loket, lalu lantai kerja |
+| Hotel, apartemen | Lobi, lalu kamar dengan pemandangan kota |
+| Mal | Toko-toko dan eskalator ke pujasera |
+| Rumah ibadah | Masjid, gereja, atau vihara |
+| Lainnya | Sekolah, perpustakaan, rumah sakit, museum, gudang, ruang sidang DPR, terminal bandara |
+
+- `F` memakai benda terdekat: pintu keluar, kursi, lift, eskalator, saklar lampu, kasur, atau menyapa orang di balik meja. `E` berganti kamera.
+- Lift gedung tinggi juga sampai ke **atap**. Pemain keluar di atap gedung yang sebenarnya, setinggi gedung itu di peta.
+- Tidur di kasur memajukan jam ke pagi. Hanya saat main sendiri.
+- Isi tiap bangunan selalu sama setiap kali dimasuki, dan pemain lain yang masuk ke gedung yang sama bertemu di ruangan yang sama.
+- Kalau gedungnya runtuh, pemain di dalamnya dikeluarkan dengan selamat.
+- Tugu, stasiun, stadion, dan halte tidak punya ruangan.
+
 ## Kapal
 
 Feri berangkat dari Muara Angke ke Untung Jawa, Tidung, dan Pramuka. Kapal cepat berangkat dari Marina Ancol ke Bidadari, Pramuka, Harapan, dan Sepa. Di Tanjung Priok ada kapal peti kemas, kapal tunda, dan derek raksasa. Pinisi berjajar di Sunda Kelapa, perahu nelayan menebar jaring di teluk. Semuanya merapat, bersandar, lalu berangkat lagi sendiri.
@@ -343,6 +373,15 @@ Pilih **Konser Malam Lembayung** di menu teleport. Waktunya pindah ke malam, dan
 Ada 68 layar yang memutar iklan bergantian: 16 menempel di gedung (Grand Hyatt, Menara BCA, Jembatan Grand Indonesia, Blok M Square, Plaza Blok M, One Belpark), sisanya di 26 tiang dan papan dua sisi, antara lain di Tosari, Dukuh Atas, Kuningan, Semanggi, SCBD, Senayan, DPR, Tanah Abang, Sarinah, Monas, Harmoni, Senen, Kota Tua, Ancol, JIS, Kelapa Gading, PIK, Pancoran, dan Blok M.
 
 Isinya contoh iklan karangan sendiri: Asuransi Injak, Bengkel Raksasa, Kopi Tubruk Robot, Kepulauan Seribu, Tur ke Bulan, Kali Bersih, dan konser Malam Lembayung. Tiap tiga tayangan muncul ajakan "Mau tambahkan iklan?" dengan alamat yang bisa dihubungi. Videotron yang gedungnya rusak jadi bergaris, yang roboh padam, dan semuanya menyala lagi setelah kota dipulihkan.
+
+## Orang dan hewan
+
+- **Pejalan kaki** memenuhi trotoar. Di antara mereka ada gerobak bakso, es cendol, nasi goreng, sate, buah, dan gorengan dengan penjual dan pembelinya, orang yang mengobrol, dan orang yang berfoto di tempat terkenal. Peron stasiun juga terisi.
+- Robot yang mendekat dan ledakan membuat mereka lari. Setelah tenang, mereka kembali. Tidak ada yang terluka.
+- **Hewan di kota:** kucing dan ayam di permukiman, merpati di plaza, kambing dan kupu-kupu di tanah lapang, rusa dan delman di Monas, kawanan kuntul di langit. Kucing, kambing, rusa, dan kuda bisa dielus dengan `F`.
+- **Hewan di laut:** lumba-lumba melompat di Teluk Jakarta, ikan dan penyu tampak saat menyelam.
+- **Kebun Binatang Ragunan** ada di letak aslinya dan di daftar teleport: gajah, jerapah, zebra, harimau Sumatra, rusa, sapi, dan kuda di kandang berpagar.
+- Jumlah orang dan hewan mengikuti tingkat kualitas.
 
 ## Luar angkasa
 

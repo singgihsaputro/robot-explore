@@ -30,10 +30,10 @@ Layar yang sedang tampil ada di `RJ.state`: `load play pause kar tele sim akibat
 ## Urutan satu frame (`tick`)
 
 1. `P.update` gerak pemain, serangan, kamera
-2. Bila di luar angkasa, `ang` menggambar sendiri dan frame selesai di sini
+2. Bila di luar angkasa, `ang` menggambar sendiri dan frame selesai di sini. Begitu juga `ruang` bila pemain di dalam gedung
 3. `bc.update` simulasi, `sb.update` Jakarta satunya
 4. `city.update` memuat dan membuang petak, menjalankan kejadian runtuh
-5. `traffic`, `ppl`, `sea`, `fx`, `udara`, `sepur`, `cgk`, `laut`
+5. `traffic`, `ppl`, `keramaian`, `satwa`, `sea`, `fx`, `udara`, `sepur`, `naik`, `cgk`, `laut`
 6. `env.update` lalu `env.render` (adegan utama, bayangan sudut, lapisan debu, pantulan layar, pendar, mata, lalu gabungan akhir)
 7. `ui.update`, `sfx.update`
 
@@ -88,8 +88,10 @@ Urutan `st` pesawat bersayap: `parkir`, `dorong`, `taksi`, `lepas`, `naik`, `jel
 | `src/sepur.js` | `Sepur`: jadwal, letak tiap gerbong, rem, anjlok, palang pintu, rel baja dan kabel di dekat kamera |
 | `src/kereta.js` | Bentuk gerbong dan catnya (`CAT_KERETA`), digambar `Armada` dengan nomor tipe di atas 29 |
 | `src/stasiun.js` | Peron, atap, tangga, dan mulut terowongan |
+| `src/naik.js` | `Naik`: orang yang menumpang, bagian dalam tiga gerbong di sekitarnya, penumpang lain, papan jadwal |
 
 - **Letak kereta hanya bergantung pada jam.** `depan(g, t)` memberi letak ujung depan pada detik ke-`t` perjalanannya. Di dunia bersama jamnya dari server, jadi tidak ada pesan jaringan untuk kereta. Yang berbeda antar-layar hanya keterlambatan karena dihadang (`tunda`), dan itu dikejar lagi.
+- **Penumpang** (`P.tumpang`) menyimpan nomor gerbong dan letaknya di dalam gerbong itu, bukan letak di kota. Tiap bingkai letaknya dihitung ulang dari jam, jadi tidak pernah tertinggal. Gerbong yang ditempati dan dua tetangganya tidak digambar dari luar (`Sepur.sembunyi`), diganti bagian dalamnya. Peron bisa dipijak karena stasiun memakai sel tabrakan sepenuhnya (`t.stasiun` di `padat.js`).
 - **Palang pintu** menutup bila kereta kurang dari 15 detik lagi. `traffic` bertanya lewat `palang` seberapa cepat mobil boleh melaju.
 
 ## Kapal
@@ -115,6 +117,26 @@ Urutan `st` kapal: `tidur` (jauh, tidak digambar), `layar`, `merapat`, `sandar`,
 - **Rumah** berupa balok ber-instance.
 - **Gedung** disusun dari panel: tiap panel fasad adalah keping yang bisa lepas sendiri.
 - **Menara** (sekitar 2.700) selalu ada sebagai bentuk sederhana. Yang dekat pemain ditukar dengan versi rinci, sebanyak batas `tower` pada tingkat kualitas.
+
+### Isi gedung
+
+| Berkas | Isi |
+| --- | --- |
+| `src/ruang.js` | `Ruang`: mencari pintu, masuk dan keluar, berjalan, duduk, lift, kamera, dan shader dinding serta perabotnya |
+| `src/denah.js` | `isiGedung` memilih jenis dan daftar lantai dari nama dan gaya gedung; `RUANG` berisi susunan tiap ruangan; `UCAP` ucapan orang di balik meja |
+| `src/perabot.js` | `Isi`: alat menyusun (`kotak`, `empuk`, `tabung`, `di`, `tahan`, `org`, `guna`) dan semua perabot. `M` nomor motif di shader |
+| `src/figuran.js` | `Figuran`: orang diam ber-instance dengan pose dari `POSE`; dipakai juga oleh kereta dan keramaian |
+
+- **Adegan sendiri.** Selama di dalam, `env.scene` diganti seperti pada luar angkasa, dan `tick` berhenti lebih awal di `Ruang.gambar`. Kota tidak digambar, jadi di dalam gedung lebih ringan daripada di luar.
+- **Letaknya 3 km di atas pintu** (`TINGGI`), dengan x dan z yang sama. Pemain lain di gedung yang sama otomatis berada di ruangan yang sama, tanpa pesan jaringan tambahan. Badan mereka dipindahkan ke adegan ini oleh `tamu`.
+- **Bentuknya tetap** karena benih acaknya dari nomor bangunan.
+- **Cahaya dihitung sekali per titik** saat ruangan disusun (`cahaya`): satu angka untuk lampu, satu untuk jendela. Shader tinggal mengalikannya, jadi jumlah lampu tidak memengaruhi kecepatan. Peta kecil `denah` menyimpan bayangan lembut di bawah perabot dan letak lampu untuk pantulannya di lantai.
+- Pemandangan di balik jendela dihitung dari arah pandang (`luarR`), bukan kota yang sebenarnya.
+
+### Orang dan hewan
+
+- `src/people.js` pejalan kaki yang bergerak. `src/keramaian.js` orang yang diam di tempat: ditata per petak 60 m dari jalan, `TEMPAT`, dan peron, beberapa calon tiap frame. Saat kaget mereka diserahkan ke `people.js` supaya lari.
+- `src/satwa.js`: bentuk (`berkaki4`, `burung`), warna dan laju di `JENIS_SATWA`, tempat tinggal di `petak`, tingkah di `gerak`. Kaki, leher, ekor, dan sayap digerakkan di vertex shader dari satu `vec4` tiap hewan. Batas jumlahnya `BATAS`, ada juga di `keramaian.js`.
 
 ### Status bangunan
 

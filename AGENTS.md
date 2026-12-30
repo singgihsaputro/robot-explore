@@ -97,6 +97,11 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Kokpit dan layar instrumennya | `src/kokpit.js` (`UKUR` untuk tiap jenis, `lukis` untuk layarnya) |
 | Landasan, helipad, cat taxiway | `src/landas.js` |
 | Bandara Soekarno-Hatta: denah, terminal, garbarata, pesawat parkir dan yang datang pergi menurut jam; pesawat parkir di Halim | `src/cengkareng.js` (`RW`, `UNIT`, `TX`, `PARKIRAN`, `JEDA`, `PARKIR_HALIM`); pola cat pesawat di `warna` pada `src/armada.js` |
+| Isi gedung: ruangan mana untuk bangunan apa, letak perabotnya | `src/denah.js` (`isiGedung`, `NAMA`, `RUANG`); bentuk perabot `src/perabot.js`; masuk, keluar, lift, kamera, cahaya `src/ruang.js` |
+| Orang diam: pose, wajah, warna baju | `src/figuran.js` (`POSE`), dipakai kereta, isi gedung, dan keramaian |
+| Pedagang kaki lima, orang mengobrol, orang di plaza dan peron | `src/keramaian.js` (`DAGANG`, `BATAS`, `petak`) |
+| Hewan: bentuk, warna, tempat tinggal, tingkah, mengelus, kebun binatang | `src/satwa.js` (`JENIS_SATWA`, `petak`, `gerak`) |
+| Naik kereta sebagai orang: ajakan naik, bagian dalam gerbong, penumpang lain, papan jadwal, kamera | `src/naik.js` (`JENIS_KERETA`, `dalam` untuk isi gerbong); tombolnya `tumpang` di `AKSI` pada `src/player.js`, papannya `#kt` |
 | MRT, KRL, LRT: jadwal, laju, rem, anjlok, palang pintu | `src/sepur.js` (`LAJU`); bentuk dan cat gerbong `src/kereta.js`; stasiun dan mulut terowongan `src/stasiun.js`; jalurnya `src/petarel.js`, dibuat `tools/rel.js` |
 | Kompleks DPR/MPR | `src/parlemen.js` |
 | Luar angkasa | `src/angkasa.js` |
@@ -134,6 +139,10 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 Pahlawan bisa punya kain (`kain`: jubah, mantel melingkar, atau syal), rambut dan ujung ikat kepala yang bergoyang (tulang 12), dan senjata (tulang 10).
 
 Karakter baru juga harus masuk `TIPE` di `worker/ruang.js` (kalau tidak, pemain lain melihatnya sebagai macan), `GAYA` di `src/dahsyat.js`, dan `KAR` di `worker/dasbor.html`.
+
+**Menambah ruangan di dalam gedung.** Tulis satu fungsi di `RUANG` (`src/denah.js`): mulai dengan `I.ruangan(lebar, dalam, tinggi, {...})`, beri `pintuKeluar` atau `lift`, lalu taruh perabot dengan `I.di(x, z, putaran, () => I.meja(...))`. Muka perabot menghadap `+z`, pintu masuk di `z = 0`. Kembalikan titik berdiri `[x, z]`. Setelah itu sambungkan ke jenis bangunannya di `isiGedung`. Rumah ibadah dibuat tenang: tanpa jurus, tanpa candaan. Uji: `node tools/uji/semua.js gedung`.
+
+**Menambah hewan.** Satu baris di `JENIS_SATWA` (`src/satwa.js`): ukuran untuk `berkaki4` atau `burung`, empat warna, corak, dan laju. Lalu tentukan tempat tinggalnya di `petak`. Hewan tidak boleh terluka; yang kaget lari atau terbang. Uji: `node tools/uji/semua.js satwa`.
 
 **Menambah pilihan penampilan Manusia.** Tambah satu nama di `opt` pada `SLOT_ORANG` (dan syaratnya di `untuk` bila khusus satu gender), lalu bentuknya di `src/wajah.js` atau `src/tubuh.js`. Pakaian harus sopan. Nomor bahan baru butuh cabang di `BAHAN`. Yang cukup berupa warna atau pola diatur di `rias()` lewat seragam, supaya tidak memahat ulang badan. Server menerima paling banyak 14 pilihan per pemain (`part` di `worker/ruang.js`). Uji: `node tools/uji/semua.js rias`, lalu foto dari depan, belakang, dan saat berlari, karena kain paling sering tembus saat bergerak.
 

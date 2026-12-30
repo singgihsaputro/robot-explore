@@ -12,10 +12,10 @@ import { LANGIT_FS, PANTUL } from './pantul.js';
 import { RINGAN } from './mutu.js';
 
 export const QUAL = {
-  ringan: { pr: 1, msaa: 0, ao: 0, sh: [512, 512, 1024, 0], at: [256, 400, 128], rd: [60, 26], rk: [150, 60], house: 800, thin: .45, tree: 20, treeFar: 480, car: 70, ppl: 70, part: .35, det: 300, tower: 8, rin: 0, lampu: [70, 0, 520] },
-  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], at: [384, 400, 160], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 130, part: .45, det: 420, tower: 14, rin: 55, lampu: [120, 500, 1200] },
-  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], at: [768, 520, 256], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 320, part: .75, det: 650, tower: 30, rin: 115, lampu: [120, 500, 1200] },
-  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], at: [1024, 680, 320], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 560, part: 1, det: 900, tower: 50, rin: 165, lampu: [120, 500, 1200] },
+  ringan: { pr: 1, msaa: 0, ao: 0, sh: [512, 512, 1024, 0], at: [256, 400, 128], rd: [60, 26], rk: [150, 60], house: 800, thin: .45, tree: 20, treeFar: 480, car: 70, ppl: 90, part: .35, det: 300, tower: 8, rin: 0, lampu: [70, 0, 520] },
+  rendah: { pr: 1, msaa: 0, ao: 0, sh: [768, 768, 1536, 0], at: [384, 400, 160], rd: [70, 30], rk: [190, 70], house: 1100, thin: .55, tree: 260, treeFar: 700, car: 120, ppl: 180, part: .45, det: 420, tower: 14, rin: 55, lampu: [120, 500, 1200] },
+  sedang: { pr: 1.25, msaa: 2, ao: 1, sh: [1024, 1536, 3072, 2048], at: [768, 520, 256], rd: [90, 36], rk: [230, 80], house: 2000, thin: .8, tree: 380, treeFar: 1300, car: 230, ppl: 440, part: .75, det: 650, tower: 30, rin: 115, lampu: [120, 500, 1200] },
+  tinggi: { pr: 1.6, msaa: 4, ao: 1, sh: [2048, 2560, 4096, 4096], at: [1024, 680, 320], rd: [110, 42], rk: [320, 110], house: 3000, thin: 1, tree: 520, treeFar: 2000, car: 340, ppl: 720, part: 1, det: 900, tower: 50, rin: 165, lampu: [120, 500, 1200] },
 };
 // kunci waktu per jam: [jam, tinggi, arah, warna matahari/bulan, kuat, zenit, cakrawala, kabut searah matahari, pantulan, kabut, malam, pajanan, terang acuan mata (log2, lihat mata.js)]
 const JAM = [

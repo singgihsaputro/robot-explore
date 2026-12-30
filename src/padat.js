@@ -2,16 +2,16 @@
 import * as THREE from 'three';
 
 const V3 = THREE.Vector3, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
-/** nomor lapis: tiap 0,5 m sampai 16 m, lalu tiap 4 m */
-const lap = (y) => y < 16 ? Math.max(0, y * 2 | 0) : 32 + Math.min(31, (y - 16) / 4 | 0);
+/** nomor lapis: tiap 0,5 m sampai 32 m (peron LRT setinggi 27 m), lalu tiap 4 m. Tiga bilangan 32 bit: a, b, c */
+const lap = (y) => y < 32 ? Math.max(0, y * 2 | 0) : 64 + Math.min(31, (y - 32) / 4 | 0), topeng = [0, 0, 0], tutupi = (l0, l1) => { topeng[0] = topeng[1] = topeng[2] = 0; for (let l = l0; l <= l1; l++) topeng[l >> 5] |= 1 << (l & 31); return topeng; };
 const dalam = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 
 /** peta sel: tiap sel menyimpan lapis tinggi yang terisi dan permukaan datar yang bisa dipijak */
 export class Sel {
   constructor(cs = .5) { this.cs = cs; this.m = new Map(); this.R = 0; }
   titik(x, y, z, datar) {
-    const c = this.cs, i = Math.floor(x / c), j = Math.floor(z / c), k = (i + 2048) * 4096 + j + 2048; let s = this.m.get(k); if (!s) { this.m.set(k, s = { a: 0, b: 0, t: null, x: (i + .5) * c, z: (j + .5) * c }); const R = Math.hypot(s.x, s.z) + c; if (R > this.R) this.R = R; }
-    const l = lap(y); if (l < 32) s.a |= 1 << l; else s.b |= 1 << (l - 32); if (datar) { if (!s.t) s.t = [y]; else if (s.t.length < 6 && !s.t.some((q) => Math.abs(q - y) < .2)) s.t.push(y); }
+    const c = this.cs, i = Math.floor(x / c), j = Math.floor(z / c), k = (i + 2048) * 4096 + j + 2048; let s = this.m.get(k); if (!s) { this.m.set(k, s = { a: 0, b: 0, c: 0, t: null, x: (i + .5) * c, z: (j + .5) * c }); const R = Math.hypot(s.x, s.z) + c; if (R > this.R) this.R = R; }
+    const l = lap(y); if (l < 32) s.a |= 1 << l; else if (l < 64) s.b |= 1 << (l - 32); else s.c |= 1 << (l - 64); if (datar) { if (!s.t) s.t = [y]; else if (s.t.length < 6 && !s.t.some((q) => Math.abs(q - y) < .2)) s.t.push(y); }
   }
   /** isi sel di sepanjang segitiga; f(x,z) benar kalau titik itu dilewati saja */
   segitiga(ax, ay, az, bx, by, bz, cx, cy, cz, f, y1 = 1e9) {
@@ -23,24 +23,24 @@ export class Sel {
   }
   /** dorong lingkaran keluar dari sel yang terisi antara y0 dan y1 */
   dorong(x, z, r, y0, y1) {
-    const c = this.cs, h = c / 2, l0 = lap(Math.round(y0 * 2) / 2 + .01), l1 = lap(y1); if (l1 < l0) return null; let a = 0, b = 0; for (let l = l0; l <= l1; l++) if (l < 32) a |= 1 << l; else b |= 1 << (l - 32);
+    const c = this.cs, h = c / 2, l0 = lap(Math.round(y0 * 2) / 2 + .01), l1 = lap(y1); if (l1 < l0) return null; const [a, b, d3] = tutupi(l0, l1);
     let sx = 0, sz = 0, dm = 1e9; const i0 = Math.floor((x - r) / c), i1 = Math.floor((x + r) / c), j0 = Math.floor((z - r) / c), j1 = Math.floor((z + r) / c);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const s = this.m.get((i + 2048) * 4096 + j + 2048); if (!s || !(s.a & a) && !(s.b & b)) continue; const dx = x - s.x, dz = z - s.z, qx = Math.max(0, Math.abs(dx) - h), qz = Math.max(0, Math.abs(dz) - h), d = Math.hypot(qx, qz); if (d >= r) continue; const l = Math.hypot(dx, dz) || 1, w = (r - d) ** 2; sx += dx / l * w; sz += dz / l * w; if (d < dm) dm = d; }
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const s = this.m.get((i + 2048) * 4096 + j + 2048); if (!s || !(s.a & a) && !(s.b & b) && !(s.c & d3)) continue; const dx = x - s.x, dz = z - s.z, qx = Math.max(0, Math.abs(dx) - h), qz = Math.max(0, Math.abs(dz) - h), d = Math.hypot(qx, qz); if (d >= r) continue; const l = Math.hypot(dx, dz) || 1, w = (r - d) ** 2; sx += dx / l * w; sz += dz / l * w; if (d < dm) dm = d; }
     if (dm > 1e8) return null; const l = Math.hypot(sx, sz); if (l < 1e-6) return { nx: 0, nz: 0, d: 0 }; return { nx: sx / l, nz: sz / l, d: r - dm };
   }
   /** benar kalau garis dari titik awal ke akhir memotong sel yang terisi antara y0 dan y1 */
-  potong(x0, z0, x1, z1, y0, y1) { const l0 = lap(Math.round(y0 * 2) / 2 + .01), l1 = lap(y1), n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (this.cs * .45)), c = this.cs; let a = 0, b = 0; for (let l = l0; l <= l1; l++) if (l < 32) a |= 1 << l; else b |= 1 << (l - 32); for (let i = 1; i <= n; i++) { const s = this.m.get((Math.floor((x0 + (x1 - x0) * i / n) / c) + 2048) * 4096 + Math.floor((z0 + (z1 - z0) * i / n) / c) + 2048); if (s && (s.a & a || s.b & b)) return true; } return false; }
-  isi(x, y, z) { const c = this.cs, s = this.m.get((Math.floor(x / c) + 2048) * 4096 + Math.floor(z / c) + 2048); if (!s) return false; const l = lap(y); return !!(l < 32 ? s.a & (1 << l) : s.b & (1 << (l - 32))); }
+  potong(x0, z0, x1, z1, y0, y1) { const l0 = lap(Math.round(y0 * 2) / 2 + .01), l1 = lap(y1), n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (this.cs * .45)), c = this.cs, [a, b, d3] = tutupi(l0, l1); for (let i = 1; i <= n; i++) { const s = this.m.get((Math.floor((x0 + (x1 - x0) * i / n) / c) + 2048) * 4096 + Math.floor((z0 + (z1 - z0) * i / n) / c) + 2048); if (s && (s.a & a || s.b & b || s.c & d3)) return true; } return false; }
+  isi(x, y, z) { const c = this.cs, s = this.m.get((Math.floor(x / c) + 2048) * 4096 + Math.floor(z / c) + 2048); if (!s) return false; const l = lap(y); return !!(l < 32 ? s.a & (1 << l) : l < 64 ? s.b & (1 << (l - 32)) : s.c & (1 << (l - 64))); }
   lantai(x, z, y) { const c = this.cs, s = this.m.get((Math.floor(x / c) + 2048) * 4096 + Math.floor(z / c) + 2048); let h = -1e9; if (s?.t) for (const q of s.t) if (q <= y && q > h) h = q; return h; }
 }
 
-/** menara yang bentuknya jauh berbeda dari denah: tabrakannya memakai sel sepenuhnya */
-const PENUH = /^(Monumen Nasional|Tugu Selamat Datang|Stadion Utama GBK|Panggung konser|Panggung tengah|Gapura konser|Lapak [a-z ]+|Antrean gerbang [a-z ]+|Terminal Blok M|Alun-alun PIK|Pantai pasir putih PIK|Taman Literasi|Patung Dirgantara|Pagoda PIK|Gerbang pecinan PIK|Halte Bundaran HI|Kafe pantai PIK|Pintu MRT Bundaran HI|Jalur layang MRT|Mercusuar Pulau Sebira)$/;
+/** menara yang bentuknya jauh berbeda dari denah: tabrakannya memakai sel sepenuhnya. Stasiun kereta juga, supaya peronnya bisa dipijak */
+const PENUH = /^(Stasiun MRT Blok M|Monumen Nasional|Tugu Selamat Datang|Stadion Utama GBK|Panggung konser|Panggung tengah|Gapura konser|Lapak [a-z ]+|Antrean gerbang [a-z ]+|Terminal Blok M|Alun-alun PIK|Pantai pasir putih PIK|Taman Literasi|Patung Dirgantara|Pagoda PIK|Gerbang pecinan PIK|Halte Bundaran HI|Kafe pantai PIK|Pintu MRT Bundaran HI|Jalur layang MRT|Mercusuar Pulau Sebira)$/;
 
 /** sel untuk bagian menara di luar denahnya; disusun saat pertama dibutuhkan dan diperbarui setelah panel lepas */
 export function selMenara(t, now, jatah) {
   if (!t.mesh || !t.build || t.atap || t.dead) return null; if (t.sel && t.selM === t.mesh && (!t.selB || now - t.selT < .3)) return t.sel; if (jatah && jatah.n <= 0) return t.selM === t.mesh ? t.sel : null; if (jatah) jatah.n--;
-  const g = t.mesh.geometry, P = g.attributes.position.array, I = g.index.array, A = g.attributes.aRel.array, Y = t.undak ? g.attributes.aSty.array : null, X = t.ox, Z = t.oz, penuh = !!t.sem || PENUH.test(t.name || ''), p = t.p, f = penuh ? null : (x, z) => dalam(p, x, z);
+  const g = t.mesh.geometry, P = g.attributes.position.array, I = g.index.array, A = g.attributes.aRel.array, Y = t.undak ? g.attributes.aSty.array : null, X = t.ox, Z = t.oz, penuh = !!t.sem || !!t.stasiun || PENUH.test(t.name || ''), p = t.p, f = penuh ? null : (x, z) => dalam(p, x, z);
   if (t.selM !== t.mesh) { // pilih segitiga yang keluar dari denah, sekali saja per model
     const L = []; for (let i = 0; i < I.length; i += 3) { if (Y && Y[I[i] * 4] === 20) continue; const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3; if (Math.min(P[a + 1], P[b + 1], P[c + 1]) > (t.sem ? 1e4 : penuh ? 135 : 48) || Math.max(P[a + 1], P[b + 1], P[c + 1]) < .3) continue; if (f && f(P[a] - X, P[a + 2] - Z) && f(P[b] - X, P[b + 2] - Z) && f(P[c] - X, P[c + 2] - Z)) continue; L.push(i); } t.selI = L; t.selM = t.mesh; }
   const s = new Sel(t.R > 60 ? 1 : .5); s.penuh = penuh; for (const i of t.selI) { const a = I[i], b = I[i + 1] * 3, c = I[i + 2] * 3; if (A[a * 4] > 0) continue; const q = a * 3; s.segitiga(P[q] - X, P[q + 1], P[q + 2] - Z, P[b] - X, P[b + 1], P[b + 2] - Z, P[c] - X, P[c + 1], P[c + 2] - Z, f); }

@@ -54,7 +54,7 @@ export function gaya(R, s) {
   const to = Math.max(-1.15, Math.min(1.15, s.toleh || 0)) * (1 - rn), dg = Math.max(-.6, Math.min(.5, s.dongak || 0)); R.put(3, (.05 - r * .10) * ka - sit * .10 + dg * .4 - rn * .5 - lh * .09 - jk * .17 - cd * .35 + nf * .006, to * .42 - ayun * .04 * G, gs * .03); R.put(4, (.0 - r * .09) * ka - sit * .06 + dg * .6 - rn * .45 + sin(f1 * 2) * .012 * G - lh * .06 - jk * .10 - cd * .3, to * .58, gs * .02 + sin(t * .31 + bb * 4) * .015 * diam);
   for (const [i, sd] of [[0, 1], [1, -1]]) {
     const h = 13 + i * 4, b = 5 + i * 4, [p, l, e, j] = K[i], tu = sd * gs; // tumpuan berganti saat diam
-    const fl = sin(t * 7 + (i ? PI : 0)) * rn; R.put(h, -(p * RAD + sit * 1.30 + ud * (i ? .75 : .15) + Math.max(0, -tu) * .16 + jk * .95) + fl * .22 - cd * .4, sd * (.10 * diam + sit * .16 + .05 * G), sd * (.028 * diam + sit * .20 - .022 * G) - gs * .045); R.put(h + 1, l * RAD + sit * 1.46 + ud * (i ? 1.15 : .45) + Math.max(0, -tu) * .30 + (fl * .5 + .12 * rn) + jk * 1.52); R.put(h + 2, -e * RAD - sit * .10 + ud * .35 + rn * .9 - Math.max(0, -tu) * .13 - jk * .62, sd * .06 * diam, 0); R.put(h + 3, -j * RAD);
+    const fl = sin(t * 7 + (i ? PI : 0)) * rn; R.put(h, -(p * RAD + sit * 1.30 + ud * (i ? .75 : .15) + Math.max(0, -tu) * .16 + jk * .95) + fl * .22 - cd * .4, sd * (.10 * diam + sit * (s.pangku ? .04 : .16) + .05 * G), sd * (.028 * diam + sit * (s.pangku ? .05 : .20) - .022 * G) - gs * .045); R.put(h + 1, l * RAD + sit * (s.pangku ? 1.36 : 1.46) + ud * (i ? 1.15 : .45) + Math.max(0, -tu) * .30 + (fl * .5 + .12 * rn) + jk * 1.52); R.put(h + 2, -e * RAD - sit * .10 + ud * .35 + rn * .9 - Math.max(0, -tu) * .13 - jk * .62, sd * .06 * diam, 0); R.put(h + 3, -j * RAD);
     // lengan: ayun berlawanan dengan kaki, siku menekuk saat ke depan
     const w = i ? -ayun : ayun, wl = i ? -cos(f1 - .35) : cos(f1 - .35), aw = -w * (.36 + .30 * r) * G + (.05 * G - r * .22 * G), ek = mix(.20 + .14 * sat(-wl), 1.52 - .30 * wl, r) * G + (.17 + .03 * nf + .05 * acak(i + 3)) * (diam + sit) + ud * .7; // w > 0: kaki searah di depan, lengan ke belakang
     const bk = Math.max(0, 1 - rn); R.put(b, (-aw * -1) * bk - ud * .5 + (.03 - nf * .004) * diam - jk * .30 - lh * .10, sd * (.12 * r * G - .10 * diam), sd * (.045 + .03 * G + .05 * r + ud * .55 + jk * .22 + nf * .005) * bk); R.put(b + 1, -(ek + jk * .35) * bk, sd * -.22 * bk, r * -sd * .10); R.put(b + 2, .05 * bk - .10 * r, sd * .05, -sd * .06 * bk); R.put(b + 3, 0, 0, sd * -(.10 + r * .95 + sit * 1.1));
@@ -66,7 +66,7 @@ export function gaya(R, s) {
   // telapak tidak menembus atau melayang: titik terendah kaki menapak tanah
   if (rn < .99) { let y = 9; for (const h of [15, 19]) { const x = R.r[h].x; y = Math.min(y, R.titik(h, x, .0, -.070, T1).y, R.titik(h, x, .0, .080, T1).y, R.titik(h + 1, x, .0, .165, T1).y); } const lomp = r * G * .055 * Math.max(0, cos(f1 * 2 - 5.0)) , dy = (-y + lomp) * (1 - sit) * (1 - ud) * (1 - rn) * bs; R.akar.y += dy; } R.akar.x += -goyang * .014 * G + gs * .035; R.akar.z += sit * -.255; R.akar.y += sit * -.045 + ud * .02 + rn * .33; R.akar.z -= rn * .55;
   R.hitung();
-  if (sit > .01) for (const i of [1, 0]) R.raih(i, X9.set(i ? .315 : -.315, 1.035, .235), H9.set(i ? .55 : -.55, -.7, -.35), sit);
+  if (s.layan) for (const i of [1, 0]) R.raih(i, X9.set(i ? .17 : -.17, 1.06, .30), H9.set(i ? .7 : -.7, -.6, -.5), s.layan); if (sit > .01) for (const i of [1, 0]) R.raih(i, s.meja ? X9.set(i ? .13 : -.13, 1.055, .27) : s.pangku ? X9.set(i ? .115 : -.115, .925, .085) : X9.set(i ? .315 : -.315, 1.035, .235), s.pangku ? H9.set(i ? .8 : -.8, -.5, -.6) : H9.set(i ? .55 : -.55, -.7, -.35), sit);
   if (tj > .01) for (const i of [1, 0]) { const d = i ? 1 : -1, w = sin(t * 6.1 + i * 2) * .025; R.raih(i, X9.set(d * .60, 1.02 + w, .66), H9.set(d, .1, -.35), tj); }
   if (py > .01) for (const i of [1, 0]) { const d = i ? 1 : -1; R.raih(i, X9.set(d * .205, 1.84 - .30 * Math.max(0, d * (s.tarik || 0)), .03), H9.set(d, -.5, .35), py); }
   if (s.film > .01) { R.raih(0, X9.set(-.115, 1.40, .30), H9.set(-.35, -1, -.1), s.film); R.sk = s.film > .35 ? 1 : 0; R.put(4, -.02, -.1 * s.film); R.put(12, 0, 0, .5); R.hitung(9); }
@@ -323,6 +323,12 @@ void warga(inout vec3 P,inout vec3 N){hidupW(P,N);float sd=iB.w,g=iB.y,f=fract(i
 export const TULANG_VP = HIDUP_VP + KIBAR + `attribute vec4 aJ,aW,aM;varying vec4 vM;varying vec3 vL,vLN;uniform mat4 uB[${NT}];uniform vec4 uKd,uAk;
 void tulang(inout vec3 P,inout vec3 N){vKd=uKd.xyz;kelopak(P,aM.x,uKd.x+max(0.,-uMk.x)*uMl.w*.34*(1.-uKd.x));wajah(P,N);dada(P,N,uKd.w);mat4 m=uB[int(aJ.x+.5)]*aW.x+uB[int(aJ.y+.5)]*aW.y+uB[int(aJ.z+.5)]*aW.z+uB[int(aJ.w+.5)]*aW.w;P=(m*vec4(P,1.)).xyz;N=normalize(mat3(m)*N);kibar(P,N,aM.x,uAk.xyz,uAk.w);}
 `;
+
+/** larik jala (hasil pahat) yang posenya dipanggang jadi jala diam: { p, n, b nomor bahan, i, l letak titik sebelum dipose }. pose.pangku: duduk di bangku, tangan di pangkuan */
+export function patung(B, pose) {
+  const R = new Rangka(), o = new Float32Array(NT * 16), M9 = [...Array(NT)].map(() => new M4()), p = new V3(), q = new V3(), a = new V3(), P = [], N = [], b = []; gaya(R, { ph: 0, t: 1, ...pose }); R.selesai(o); M9.forEach((x, i) => x.fromArray(o, i * 16));
+  for (let i = 0; i < B.p.length / 3; i++) { p.set(0, 0, 0); q.set(0, 0, 0); for (let k = 0; k < 4; k++) { const w = B.w[i * 4 + k] / 255; if (!w) continue; const x = M9[B.j[i * 4 + k]]; p.addScaledVector(a.fromArray(B.p, i * 3).applyMatrix4(x), w); q.addScaledVector(a.fromArray(B.n, i * 3).transformDirection(x), w); } P.push(p.x, p.y, p.z); N.push(q.x, q.y, q.z); b.push(B.m[i * 4]); } return { p: P, n: N, b, i: [...B.i], l: B.p };
+}
 
 /** pengendara motor diam untuk lalu lintas: pose duduk dipanggang ke jala biasa; tanda(bahan) -> data bahan kendaraan */
 export function pengendara(m, tanda, helm, kaca, rinci = .13) {

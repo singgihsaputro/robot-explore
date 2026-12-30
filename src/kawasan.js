@@ -279,6 +279,7 @@ export const TEMPAT = [
   p('Grand Indonesia', -262, 82, -250, 20, 'ikon', 'Mal dan jembatan penghubungnya', 'gi mall menara bca'),
   p('Plaza Indonesia', 0, -72, -76, -121, 'ikon', 'Mal dan hotel di sudut bundaran', 'grand hyatt'),
   p('Dukuh Atas dan Wisma 46', -90, 1010, -190, 932, 'ikon', 'Menara berujung pena', 'bni sudirman'),
+  p('Kebun Binatang Ragunan', -277, 12940, -277, 12992, 'ikon', 'Gajah, jerapah, zebra, dan harimau Sumatra', 'ragunan zoo hewan satwa margasatwa'),
   p('Monas', 480, -2050, 457, -2167, 'ikon', 'Monumen Nasional', 'monumen nasional medan merdeka'),
   p('Masjid Istiqlal', 1000, -2560, 934, -2700, 'ikon', 'Kubah dan menara', 'lapangan banteng'),
   p('Gereja Katedral Jakarta', 1078, -2812, 1130, -2855, 'ikon', 'Menara kerawang neo-gotik', 'lapangan banteng'),
