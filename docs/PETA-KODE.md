@@ -750,7 +750,7 @@ Lembar tulisan papan nama toko: 28 papan mendatar dan 16 papan tegak, nama umum 
 
 ## src/satwa.js
 
-Hewan: kucing, ayam, kambing, rusa, kuda delman, merpati, kuntul, kupu-kupu, lumba-lumba, ikan, penyu, dan penghuni Kebun Binatang Ragunan. (161 baris, 41 KB)
+Hewan: kucing, ayam, kambing, rusa, kuda delman, merpati, kuntul, kupu-kupu, lumba-lumba, ikan, penyu, dan penghuni Kebun Binatang Ragunan. (161 baris, 42 KB)
 
 - `RAGUNAN` 8, `berkaki4()` 26 (dalam), `burung()` 41 (dalam), `kupu()` 46 (dalam), `ikanan()` 47 (dalam), `penyu()` 48 (dalam), `JENIS_SATWA` 51
 
@@ -870,15 +870,15 @@ Lalu lintas otonom mengikuti jaringan jalan asli. Penumpang turun dan lari saat 
 
 ## src/tubuh.js
 
-Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang. (340 baris, 70 KB)
+Tubuh manusia: bentuk beranatomi, pakaian berlipat, tangan berjari, tulang, dan gerak jalan/lari/duduk/renang. (341 baris, 70 KB)
 
-- `NT` 13, `SD` 14, `genggam()` 38, `kepalan` 42, `gaya()` 49, `panjangDaur` 79, `baju()` 131 (dalam), `tangan()` 160 (dalam), `ruas()` 172 (dalam), `celana()` 180 (dalam), `sepatu()` 192 (dalam), `kainBawah()` 210 (dalam), `kakiRok()` 211 (dalam), `ransel()` 213 (dalam), `tali()` 221 (dalam), `tas()` 226 (dalam), `kacamata()` 235 (dalam), `leher()` 243 (dalam), `kepalaKecil()` 245 (dalam), `orang()` 252, `selimut()` 257 (dalam), `longgar()` 276 (dalam), `jarang()` 288, `jala` 294, `NF` 295, `WARGA2_VP` 300, `TULANG_VP` 323, `patung()` 328, `pengendara()` 334
+- `NT` 13, `SD` 14, `genggam()` 38, `kepalan` 42, `gaya()` 49, `panjangDaur` 80, `baju()` 132 (dalam), `tangan()` 161 (dalam), `ruas()` 173 (dalam), `celana()` 181 (dalam), `sepatu()` 193 (dalam), `kainBawah()` 211 (dalam), `kakiRok()` 212 (dalam), `ransel()` 214 (dalam), `tali()` 222 (dalam), `tas()` 227 (dalam), `kacamata()` 236 (dalam), `leher()` 244 (dalam), `kepalaKecil()` 246 (dalam), `orang()` 253, `selimut()` 258 (dalam), `longgar()` 277 (dalam), `jarang()` 289, `jala` 295, `NF` 296, `WARGA2_VP` 301, `TULANG_VP` 324, `patung()` 329, `pengendara()` 335
 
 **class Rangka** (16): `nol()` 18, `put(j, x, y = 0, z = 0)` 20, `hitung(a = 0, b = NT)` 21, `raih(kiri, t, h, k)` 24, `selesai(o = this.larik, at = 0)` 29
 
-**class Lipatan** (82): `acak()` 84, `tambah(a0, y0, a1, y1, w, h, l = 0)` 86, `nilai(a, y)` 87
+**class Lipatan** (83): `acak()` 85, `tambah(a0, y0, a1, y1, w, h, l = 0)` 87, `nilai(a, y)` 88
 
-**class Badan** (89): `nv` 91, `kisi(bahan, nu, nv, f, bobot, { tutup = 1, s = 1, balik = 0, mirip = null } = {})` 93, `bobot(B)` 99, `tempel(m, bobot, bahan)` 101, `teduh(k0 = 0, k1 = 0)` 103, `larik()` 110
+**class Badan** (90): `nv` 92, `kisi(bahan, nu, nv, f, bobot, { tutup = 1, s = 1, balik = 0, mirip = null } = {})` 94, `bobot(B)` 100, `tempel(m, bobot, bahan)` 102, `teduh(k0 = 0, k1 = 0)` 104, `larik()` 111
 
 ## src/ubah.js
 
