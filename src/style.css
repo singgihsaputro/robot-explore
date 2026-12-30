@@ -405,3 +405,6 @@ body.bersama #menu .obt {display:inline-flex}
 .touch.bersama:not(.mengetik):has(#sb:not([hidden]):not(.kecil)) #ob {top:calc(306px + var(--sat))}
 .touch.bersama:has(#sb:not([hidden]):not(.kecil)) #toast {top:calc(402px + var(--sat))}
 @media (max-height:480px) {.touch.bersama:has(#sb:not([hidden]):not(.kecil)) #toast {top:calc(98px + var(--sat))}.touch #sb.kecil:not([hidden]) {top:calc(12px + var(--sat));right:calc(126px + var(--sar))}.touch.bersama:has(#sb:not([hidden]):not(.kecil)) #ob {top:calc(152px + var(--sat))}}
+/* badan sedang dipahat setelah penampilan diganti; hanya tampak kalau lebih dari sepertiga detik */
+#hname::after {content:'Memasang…';margin-left:12px;font:500 15px/1 "Barlow",sans-serif;letter-spacing:0;text-transform:none;color:var(--dim);opacity:0}
+body.memahat #hname::after {opacity:1;transition:opacity .15s .35s}

@@ -471,6 +471,7 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `tank.js` | NAWASENA berubah jadi tank dan kembali, melaju, berputar di tempat, membidik, ketiga senjatanya, dan Terjang |
 | `pindah.js` | Yang tumbang terkunci dan dijemput di dua layar, lalu efek teleport semua karakter mengembalikan badan ke ukuran semula |
 | `obrolan.js` | Mengetik tanpa menggerakkan robot, saringan, jatah, bisukan, catatan menang kalah, riwayat per halaman |
+| `pahat.js` | Penampilan Manusia tetap berganti walau pekerja pemahatnya gagal dimuat, macet, atau antreannya penuh |
 | `panel.js` | Panel bencana di HP mengecil jadi ikon dan tidak menimpa tombol, obrolan, atau peta |
 | `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
 | `mutu.mjs` | Pemilihan tingkat kualitas otomatis, tanpa browser |

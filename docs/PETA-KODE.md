@@ -528,9 +528,9 @@ Pekerja latar: memahat badan manusia lalu mengirim lariknya tanpa disalin. (4 ba
 
 ## src/pahat.js
 
-Badan manusia dipahat di pekerja latar supaya permainan tidak tersendat; tanpa Worker, dikerjakan di thread utama. (17 baris, 2 KB)
+Badan manusia dipahat di pekerja latar supaya permainan tidak tersendat; tanpa Worker, atau kalau pekerjanya macet, dikerjakan di thread utama. (27 baris, 4 KB)
 
-- `pahat()` 7, `pasang()` 13, `pembayang()` 15, `jalaBayang()` 16
+- `maju()` 13 (dalam), `pahat()` 19, `pasang()` 23, `pembayang()` 25, `jalaBayang()` 26
 
 ## src/pahlawan.js
 
