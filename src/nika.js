@@ -2,7 +2,8 @@
 // +Z depan, +Y atas. Satu unit gambar = 7 cm.
 import * as T from 'three';
 import { Modular } from './rakit.js';
-import { clamp, damp, lerp, sstep } from './shared.js';
+import { KILAT, SPARK } from './fx.js';
+import { clamp, damp, lerp, rnd, sstep } from './shared.js';
 
 const ASLI = ['#f1f4fa', '#153f92', '#c82131', '#48ffdc'];
 export const SET_NIKA = { Otomatis: [{ set: 'dasar' }, ASLI], Sayap: [{ set: 'sayap' }, ASLI], Daya: [{ set: 'daya' }, ASLI] };
@@ -224,6 +225,12 @@ rod(p,D,[41,220,-55],[41,220,-22],8);rod(p,G,[41,220,-56],[41,220,-55],5);
 for(let i=0;i<5;i++){
 let g=grp(p,41,220,-30-i*5,'Wing '+(i+1));
 g.scale.setScalar([1.01,1,.72,.69,.68][i]);
+if(i%2===0){
+  // Nosel di belakang bilah atas, tengah dan bawah.
+  rod(g,K,[65,2,0],[65,2,-10],8,6);
+  rod(g,G,[65,2,-10],[65,2,-12],6.5,6);
+  rod(g,E,[65,2,-12],[65,2,-13],4.7);
+}
 if(!i){
 // Sisi belakang sayap terlihat dari kamera pemain.
 plate(g,B,-4,1,[5,8,32,24,142,1,52,-9,15,-7]);
@@ -260,6 +267,11 @@ plate(p,N,10,2,[0,53,13,48,16,41,0,46]);
 }
 plate(shield,G,6,3,[-10,12,0,18,10,12,0,-48]);plate(shield,D,8,1,[-8,11,0,15,8,11,0,-42]);
 pin(shield,-16,42,10,4);
+const pedang=grp(rightHand,0,-43,0,'Pedang');
+rod(pedang,K,[0,13,0],[0,-14,0],3.6);
+rod(pedang,L,[0,-10,0],[0,-17,0],6,4);
+rod(pedang,G,[0,-6,0],[0,-9,0],5);
+rod(pedang,B,[-11,-9,0],[11,-9,0],2.7);
 const gun=grp(rightHand,0,-42,13,'Beam rifle');
 box(gun,D,0,0,-8,6,8,17);
 
@@ -310,7 +322,7 @@ function sambung(root) {
 
 // Gabungkan pelat yang bergerak bersama. Pertahankan skala negatif di simpul
 // kiri/kanan agar Three.js mengatur arah muka dan bayangan dengan benar.
-const BAGIAN = { Arm: 'lengan', Leg: 'kaki', Foot: 'kaki', Railgun: 'rel', Shield: 'tameng', 'Beam rifle': 'senapan', 'Plasma cannon': 'plasma' };
+const BAGIAN = { Pedang: 'lengan', Arm: 'lengan', Leg: 'kaki', Foot: 'kaki', Railgun: 'rel', Shield: 'tameng', 'Beam rifle': 'senapan', 'Plasma cannon': 'plasma' };
 const SKALA = .07;
 export class Nika extends Modular {
   constructor(bots, scene) {
@@ -332,6 +344,26 @@ export class Nika extends Modular {
       });
     }
     const ujung = (g, y) => { const p = new T.Object3D(); p.position.y = y; g.add(p); return p; };
+    this.pedang = root.getObjectByName('Pedang');
+    this.pedang.visible = false;
+    this.sinar = new T.Group();
+    this.sinar.position.y = -16;
+    this.pedang.add(this.sinar);
+    // Inti putih, selubung ungu, lalu pendar yang lebih lebar.
+    for (const [r, c, a] of [[1.8, [3.5, 1.7, 5], 1], [3.6, [.8, .012, 3.4], .9],
+                              [6, [.52, .008, 1.6], .48], [10, [.48, .004, 1.7], .17]]) {
+      const bahan = new T.MeshBasicMaterial({ color: new T.Color(...c), opacity: a, depthWrite: false,
+        transparent: true, blending: T.AdditiveBlending });
+      const bilah = new T.Mesh(new T.CapsuleGeometry(r, 130, 4, 10), bahan);
+      bilah.position.y = -65;
+      bilah.renderOrder = 19;
+      this.sinar.add(bilah);
+    }
+    this.nosel = sisi.flatMap(l => [0, 2, 4].map(i => {
+      const titik = ujung(l.bilah[i], 2);
+      titik.position.set(65, 2, -13);
+      return titik;
+    }));
     this.mz = ujung(gun, -109);
     this.rel = sisi.map(l => ujung(l.tip, -51));
     this.plasma = meriam.map(l => ujung(l.barrel, -159));
@@ -362,13 +394,42 @@ export class Nika extends Modular {
     u.uE.value[3].copy(k[3]); u.uPal.value[5].copy(k[3]);
   }
   build() { this.repaint(); }
+  sembur(fx, dt, v, jauh = false) {
+    // Partikel tetap keluar saat melayang. Gerak maju menyisakan jejak di belakang.
+    this.jedaJet = (this.jedaJet || 0) - dt;
+    if (this.jedaJet > 0) return;
+    this.jedaJet = Math.max(0, this.jedaJet + (jauh ? .075 : .025));
+    const laju = v.length(), kuat = clamp(this.jet, .32, 1.6), o = new T.Vector3();
+    const d = new T.Vector3(0, -1, -.3).applyQuaternion(this.root.quaternion);
+    if (laju > 1) d.lerp(v.clone().multiplyScalar(-1 / laju), sstep(0, 64, laju)).normalize();
+    const panjang = 18 + kuat * 26;
+    for (const titik of this.nosel) {
+      titik.getWorldPosition(o);
+      fx.add(KILAT, o.x, o.y, o.z, v.x, v.y, v.z, .072, 1.05 + kuat * .34, .3, .08, .55, 1.65, .63);
+      if (jauh) continue;
+      // Ekor pendek mengikuti mesin agar nyala tidak putus saat melesat.
+      const ekor = 2 + kuat * 4;
+      const ruas = fx.k < .5 ? 2 : 4;
+      for (let i = 1; i <= ruas; i++) {
+        const u = i / (ruas + 1), l = u * ekor;
+        fx.add(KILAT, o.x + d.x*l, o.y + d.y*l, o.z + d.z*l, v.x, v.y, v.z,
+          .053, 1.12 - .53*u, .22, .08, .54 - .41*u, 1.6, .58 * (1 - u));
+      }
+      fx.add(KILAT, o.x, o.y, o.z, d.x * panjang, d.y * panjang, d.z * panjang,
+        .105 + kuat * .015, 1.03 + kuat * .25, .08, .09, .26, 1.35, .39);
+      fx.add(SPARK, o.x, o.y, o.z, d.x * panjang + rnd(-4, 4), d.y * panjang + rnd(-4, 4),
+        d.z * panjang + rnd(-4, 4), rnd(.11, .23), .14, .025, .16, .61, 1.55);
+    }
+  }
   update(dt, s) {
     this.t += dt;
     const a = this.act;
     if (a) a.t += dt;
     const k = a ? Math.min(1, a.t / a.dur) : 0;
-    const aksi = a?.name, salvo = aksi === 'salvo', rel = aksi === 'rel', tembak = aksi === 'tembak';
-    const pukul = aksi === 'tameng' ? sstep(0, .4, k) * (1 - sstep(.48, 1, k)) : 0;
+    const aksi = a?.name, salvo = aksi === 'salvo', tebas = aksi === 'tebas', tembak = aksi === 'tembak';
+    const ayunPedang = tebas ? sstep(.30, .75, k) : 0;
+    const tegang = tebas ? sstep(0, .32, k) * (1 - sstep(.76, 1, k)) : 0;
+    const putar = (a?.side || 1) * tegang * (1 - 2 * ayunPedang);
     const W = this.w, laju = s.v || 0, cepat = sstep(8, 52, laju);
     W.fly = damp(W.fly, s.mode === 'fly' || s.mode === 'swim' ? 1 : 0, 6, dt);
     W.air = damp(W.air, s.mode === 'air' ? 1 : 0, 9, dt);
@@ -377,28 +438,30 @@ export class Nika extends Modular {
     this.exT = damp(this.exT, this.explode, 6, dt);
     const x = this.exT, udara = W.fly + .6 * W.air;
     const tetap = this.cfg.set === 'daya' || this.view === 'plasma' || this.view === 'rel';
-    this.daya = damp(this.daya, tetap || (salvo && k < .83) ? 1 : 0, 9, dt);
-    this.buka = damp(this.buka, tetap || this.cfg.set === 'sayap' || salvo || rel || this.view === 'sayap' ? 1 : udara, 6, dt);
-    this.bidik = damp(this.bidik, tembak && k < .7 ? 1 : 0, 19, dt);
+    this.daya = damp(this.daya, (tetap && !tebas) || (salvo && k < .97) ? 1 : 0, 9, dt);
+    this.buka = damp(this.buka, tetap || this.cfg.set === 'sayap' || salvo || this.view === 'sayap' ? 1 : udara, 6, dt);
+    this.bidik = damp(this.bidik, tembak && k < .84 ? 1 : 0, 28, dt);
     const { root, head, sisi, gun, shield, meriam } = this.model;
+    this.pedang.visible = tebas && !this.view;
+    gun.visible = !this.pedang.visible;
+    this.sinar.scale.y = tebas ? sstep(.18, .42, k) * (1 - sstep(.81, 1, k)) : 0;
     const v = this.daya, b = Math.max(v, this.bidik), f = W.fly * cepat * (1 - b);
     root.position.y = -17.5 * v;
     shield.position.y = -22 + 11 * v;
-    shield.rotation.set(.15 * v, 1.35 - 1.25 * pukul, .04 * v);
+    shield.rotation.set(.15 * v, 1.35, .04 * v);
     const u = this.mat.u;
     this.pulse = Math.max(0, this.pulse - dt * 2);
     u.uPulse.value = Math.sin(Math.PI * this.pulse) + v;
     u.uGlow.value = 1 + this.jet + this.buka * .4;
     this.ph += dt * Math.min(3, laju / (10 + 9 * cepat));
-    const rebah = .95 * f * (1 - (rel ? sstep(0,.36,k) * (1-sstep(.7,1,k)) : 0)), gerak = W.mv * (1 - v), napas = this.still ? 0 : Math.sin(this.t * 2.5);
-    root.rotation.set(rebah, -.36 * pukul, -.14 * W.fly * clamp(s.turn || 0, -2, 2), 'YXZ');
+    const rebah = .95 * f * (1 - tegang), gerak = W.mv * (1 - v), napas = this.still ? 0 : Math.sin(this.t * 2.5);
+    root.rotation.set(rebah, -.34 * putar, -.14 * W.fly * clamp(s.turn || 0, -2, 2), 'YXZ');
     root.position.y += 132 * (1 - Math.cos(rebah)) - gerak * (6 + cepat * 9 + 3 * Math.cos(this.ph * 4 * Math.PI)) + udara * napas * 2;
     root.position.z = -132 * Math.sin(rebah);
     head.position.y = 227.5 + 19 * x + .36 * napas;
     head.rotation.set(clamp(s.look?.pitch || 0, -.36, .38) - .7 * rebah, clamp(s.look?.yaw || 0, -.76, .76), 0, 'YXZ');
     const elevasi = Math.asin(clamp(s.aim?.y || 0, -.75, .75));
-    const bentang = rel ? sstep(0, .32, k) * (1 - sstep(.68, 1, k)) : 0;
-    const r = Math.max(v, bentang);
+    const r = v;
     for (const l of sisi) {
       const { arm, fore, leg, knee, p, rail, tip, rear } = l;
       const kanan = l.s < 0, [langkah, angkat] = this.foot(l, this.ph + (kanan ? .5 : 0), .57, 42 + 17 * cepat, 23 + 14 * cepat, s);
@@ -418,13 +481,17 @@ export class Nika extends Modular {
       }
       arm.position.x = 42 + 29 * x;
       const ayun = z * .008 + .23 * f + .02 * napas;
-      if (kanan) {
+      if (kanan && tebas) {
+        arm.rotation.set(lerp(ayun - .31, -1.25, tegang) - .39 * putar, .71 * putar, .19 * (1 - tegang), 'YXZ');
+        fore.rotation.set(-.32, -.34 * tegang, 0, 'YXZ');
+        this.pedang.rotation.set(-.26 * putar, .38 * putar, 0, 'YXZ');
+      } else if (kanan) {
         arm.rotation.set(lerp(ayun - .31, -1.35 - elevasi, b), 0, .19 * (1-b), 'ZXY');
         fore.rotation.set(lerp(-.32, -.22, b), 0, -.09 * (1-b), 'ZXY');
         gun.rotation.set(-.16 * (1-b), 0, .32 * (1-b));
       } else {
-        arm.rotation.set(.25*v + ayun*(1-v) - 1.22*pukul, 0, .14 + .48*v, 'ZXY');
-        fore.rotation.set(-.10 - 1.56*v - .35*pukul, 0, -.1 - 1.23*v, 'ZXY');
+        arm.rotation.set(.25*v + ayun*(1-v) + .34*tegang, 0, .14 + .48*v, 'ZXY');
+        fore.rotation.set(-.10 - 1.56*v - .27*tegang, 0, -.1 - 1.23*v, 'ZXY');
       }
       rail.rotation.set((-Math.PI/2 - elevasi) * r, 0, .21 * (1-r), 'ZXY');
       rail.position.x = 32 + 9 * r + 12 * x;

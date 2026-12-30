@@ -5,7 +5,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **Macan Wojo**: harimau baja dengan ekor keris dan loreng menyala.
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
 - **KARVANTH**: robot harimau Sumatra berloreng rapat, dengan surai pipi, cakar, dan ekor bercincin.
-- **NIKA** menghantam dengan tameng dan menembak dengan senapan plasma. Sepuluh bilah sayapnya terbuka saat terbang. Di Hangar, pilih Otomatis, Sayap, atau Daya untuk mengatur posisi sayap dan meriam.
+- **NIKA** mengayunkan pedang cahaya ungu dengan klik kiri. Klik kiri dua kali atau ketuk tombol Pedang dua kali untuk menembakkan laser kecil. Saat terbang, enam pendorong di sayap meninggalkan jejak biru. Di Hangar, pilih Otomatis, Sayap, atau Daya untuk mengatur posisi sayap dan meriam.
 - **NAWASENA**: benteng berjalan bergaya candi bata dengan wajah Kala di dada. Paling lambat dan paling tahan. Sembilan larasnya terlipat di badan, lalu terbuka dan memuntahkan rudal lewat jurus Salvo. Ia juga berubah menjadi tank: larasnya pindah ke kubah berwajah Kala, rantainya memutar badan di tempat, dan ia bisa menerobos gedung.
 - **SULUHAN**: kesatria Garuda berzirah putih, biru, dan hitam. Sepuluh bilah sayapnya menguncup ke bawah saat berjalan dan mengembang saat terbang. Ia membawa senapan suar, tameng berbentuk gunungan, dan dua pedang cahaya di pinggul. Lensa di dadanya menyorot seperti mercusuar pada malam hari.
 - **CAKRABAYU**: kesatria berparuh Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
@@ -60,7 +60,7 @@ Setiap robot punya tiga jurus sendiri di klik kanan, `Q`, dan `E`.
 | SULUHAN | Senapan dan delapan bulu suar | Kepak sayap | Sinar mercusuar |
 | CAKRABAYU | Cakram memantul | Angin beliung | Bilah raksasa |
 | KALAGENI | Bola lahar | Roda gergaji api | Meriam tembus |
-| NIKA | Senapan plasma | Meriam rel kembar | Lima sinar serentak dari senapan, pinggul dan bahu |
+| NIKA | Laser kecil | Melesat supersonik | Lima laser serentak dari senapan, pinggul dan bahu |
 | NAWASENA | Rudal dari lengan | Dua belas bom berderet | Salvo: 26 rudal, lalu bom besar |
 | NAWASENA, tank | Empat laras kecil beruntun | Terjang menembus gedung | Hujan enam belas peluru |
 | WALUKU | Torpedo berpandu | Inti gravitasi | Meluncur ke angkasa |

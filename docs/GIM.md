@@ -21,7 +21,7 @@ Kecepatan dalam meter per detik (kalikan 3,6 untuk km/jam). Sumber: `SPEC` dan `
 | 9 | LINTANG | 1,85 m | lari 262 | tidak | Pelari komet; lari di air, menembus dinding, `Spasi` menaiki gedung |
 | 0 | WALUKU | kapal | | 190 / 900 | Kapal antarbintang, bisa ke luar angkasa |
 | - | NAWASENA | 18,6 m | 5,4 / 18 / 44 | 44 / 120 | Benteng candi bersembilan laras, paling tahan; `V` menjadi tank |
-| = | NIKA | 18 m | 8 / 27 / 64 | 71 / 188 | Sepuluh bilah sayap, tameng dan lima sinar serentak |
+| = | NIKA | 18 m | 8 / 27 / 64 | 71 / 188 | Sepuluh bilah sayap, enam pendorong dan lima laser |
 
 GUNTUR dan LINTANG mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka larinya berlaku untuk wujud pahlawan.
 
@@ -54,7 +54,7 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 | GUNTUR | Palu | Lempar | Badai | Petir |
 | LINTANG | Rentetan | Lempar kilat | Waktu lambat | Terjang; `F` Pusaran |
 | WALUKU | Plasma | Torpedo | Gravitasi | Ke angkasa |
-| NIKA | Tameng | Senapan | Rel kembar | Lima laras |
+| NIKA | Pedang cahaya ungu (dua kali untuk laser) | Laser kecil | Sonik, melesat maju hingga 430 m/dtk | Lima laser dari senapan (merah bertepi putih-biru), pinggul (hijau) dan bahu (kuning) |
 | NAWASENA | Hantam | Rudal | Bom | Salvo |
 | NAWASENA, tank | Meriam | Beruntun | Terjang | Mortir |
 

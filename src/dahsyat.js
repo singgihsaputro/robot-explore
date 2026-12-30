@@ -7,7 +7,7 @@ import { FIRE, SPARK, SMOKE, KILAT, UAP, DUST } from './fx.js';
 const V3 = THREE.Vector3, PI = Math.PI;
 /** warna inti dan gaya tiap karakter */
 export const GAYA = {
-  nika: [[.32, 1.5, 1.38], 'cahaya'], macan: [[.30, 1.5, 1.15], 'petir'], gatot: [[1.7, 1.0, .28], 'emas'], karvanth: [[1.9, .72, .16], 'api'], suluhan: [[1.8, 1.35, .62], 'cahaya'], cakrabayu: [[.42, .95, 1.9], 'angin'], kalageni: [[1.9, .50, .10], 'lahar'], nawasena: [[1.7, .82, .34], 'emas'],
+  nika: [[.63, .18, 1.5], 'laser'], macan: [[.30, 1.5, 1.15], 'petir'], gatot: [[1.7, 1.0, .28], 'emas'], karvanth: [[1.9, .72, .16], 'api'], suluhan: [[1.8, 1.35, .62], 'cahaya'], cakrabayu: [[.42, .95, 1.9], 'angin'], kalageni: [[1.9, .50, .10], 'lahar'], nawasena: [[1.7, .82, .34], 'emas'],
   guntur: [[.62, .92, 2.0], 'petir'], lintang: [[1.9, .80, .22], 'petir'], waluku: [[.45, .95, 1.9], 'cahaya'], orang: [[1.6, .80, .30], 'api'],
 };
 const bahan = (u, o) => new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, transparent: true, depthWrite: false, ...o });
@@ -48,7 +48,7 @@ export class Dahsyat {
     this.bola(new V3(x, Math.max(y, gy + R * .3), z), R, c, n > 2 ? 1.6 : 1.1); fx.add(KILAT, x, y, z, 0, 0, 0, .15, R * 1.3, R * (1.5 + 1.7 * dk), ...c.map((v) => Math.min(1.3, v * .7 + .2)), .75 * dk); if (m === 1) fx.wave(x, Math.max(gy, y - 3), z, R * 3.4, c, .55); fx.sparks(x, y, z, 26 * m, R * 4, c); for (let i = fx.n(n > 2 ? 9 : m < 1 ? 2 : 5); i--;) fx.lontar(x, y, z, R * rnd(1.8, 3.6), R * .12); fx.chunks(x, y + 1, z, n > 2 ? 26 : 14 * m, R * 2.4, n > 2 ? 2.1 : 1.5); this.env.boom(p, (n > 2 ? .95 : .55) * m * m * dk * (P?.manusia ? .45 : 1), c.map((v) => Math.min(1.2, v))); if (m === 1) this.env.shock(p.clone(), R * (n > 2 ? 1.5 : .9)); goy(n > 2 ? 1.5 : m < 1 ? .32 : .75);
     if (low && gy > SEA - .4) { fx.cincin(x, gy + .4, z, R * 3.2, 1.3 * m); if (this.t3 <= 0 || n > 2) fx.retakan(x, gy, z, R * .95, { w: c.map((v) => v * .55), k: 1 }); } else if (low) fx.splash(x, z, R * 1.5, 1.4);
     if (m === 1) this.gaya(g, c, new V3(x, y, z), gy, R, n, P, dk); h?.play('boom', d * .6, n > 2 ? 1.2 : .7 * m);
-    if (n > 2 && this.t3 <= 0) { this.t3 = .55; this.puncak(p, R, c, gy, low, P); } return NAIK[n];
+    if (g !== 'laser' && n > 2 && this.t3 <= 0) { this.t3 = .55; this.puncak(p, R, c, gy, low, P); } return NAIK[n];
   }
   /** hantaman pamungkas: kubah, tiang cahaya, tanah terbelah ke segala arah, ledakan susulan, dan asap yang membubung */
   puncak(p, R, c, gy, low, P) {
@@ -69,6 +69,7 @@ export class Dahsyat {
   }
   /** ancang-ancang jurus besar: aura menyala di kaki, tanah retak, serpihan terangkat */
   siap(P, besar) {
+    if (P.type === 'nika') return; // NIKA mengisi tenaga langsung di ujung laras.
     const [c, g] = GAYA[P.type] || GAYA.macan, fx = this.fx, p = P.pos, s = P.manusia ? .34 : 1, gy = Math.max(P.floor ?? 0, SEA), dr = new V3(p.x, p.y < gy + 3 ? gy : p.y, p.z); fx.wave(dr.x, dr.y, dr.z, (besar ? 40 : 28) * s, c, .6); this.kubah(dr, (besar ? 19 : 14) * s, c, .5); if (besar && !P.manusia) this.tiang(dr, 3.4, 160, c, .7); P.env.boom(new V3(p.x, p.y + 6 * s, p.z), P.manusia ? .035 : .32, c.map((v) => Math.min(1.2, v)));
     for (let i = fx.n(besar ? 34 : 18); i--;) { const a = rnd(6.28), q = rnd(5, 15) * s; fx.add(SPARK, p.x + Math.cos(a) * q, dr.y + rnd(1), p.z + Math.sin(a) * q, -Math.cos(a) * 5 * s, rnd(9, 26) * s, -Math.sin(a) * 5 * s, rnd(.5, 1.2), .42 * Math.max(s, .4), .06, ...c, 1); } if (P.mode === 'ground' && !P.roofed) { fx.retakan(dr.x, dr.y, dr.z, 9 * s, { w: c.map((v) => v * .5), k: .9 }); fx.chunks(dr.x, dr.y + .5, dr.z, 14, 15 * Math.max(s, .5), 1.1 * Math.max(s, .4)); fx.cincin(dr.x, dr.y + .3, dr.z, 20 * s, .9); } if (g === 'petir') for (let i = 0; i < 4; i++) { const a = rnd(6.28), q = 13 * s; fx.petir(new V3(p.x, p.y + 9 * s, p.z), new V3(p.x + Math.cos(a) * q, dr.y + .2, p.z + Math.sin(a) * q), c, 1.8 * Math.max(s, .4)); } P.sfx.play('isi', 0, .45); P.shake = Math.max(P.shake, .5);
   }

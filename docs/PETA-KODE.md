@@ -112,11 +112,11 @@ Bendera merah putih: kainnya berkibar menurut angin di titik itu, terkulai saat 
 
 ## src/bersama.js
 
-Dunia bersama: sambungan ke server, badan pemain lain, dan kerusakan kota yang sama untuk semua orang. Aturan servernya di worker/ruang.js. (150 baris, 22 KB)
+Dunia bersama: sambungan ke server, badan pemain lain, dan kerusakan kota yang sama untuk semua orang. Aturan servernya di worker/ruang.js. (151 baris, 22 KB)
 
 - `PETA` 18
 
-**class Bersama** (24): `jumlah` 26, `sisa` 28, `larang(a)` 30, `waktu()` 31, `alamat()` 34, `masuk(nama)` 36, `sambung()` 37, `selesai(s)` 42, `putus()` 43, `selidik()` 48, `keluar(pesan = 'Kamu sekarang main sendiri')` 50, `kosongkan()` 51, `kirim(...a)` 52, `terima(d)` 55, `ledakan([, id, x, y, z, r, k])` 82, `datang([id, nama, tipe, warna, part, n, w, daya, rek])` 85, `pergi(id)` 86, `pinjam(o)` 88, `lepas(o)` 92, `baca(o, t)` 94, `update(dt)` 98, `gerak(o, dt)` 103, `kendara(o, kd, s, dt)` 112, `label(o, cam)` 117, `titik()` 122, `temui(id)` 124, `rupa()` 128, `keadaan(menu)` 129, `lapor(dt, menu)` 134, `diam()` 143, `rusak(k, j, i, a, m)` 144, `petak(k)` 146, `kirimRusak()` 147, `ledak(p, r, k)` 148
+**class Bersama** (24): `jumlah` 26, `sisa` 28, `larang(a)` 30, `waktu()` 31, `alamat()` 34, `masuk(nama)` 36, `sambung()` 37, `selesai(s)` 42, `putus()` 43, `selidik()` 48, `keluar(pesan = 'Kamu sekarang main sendiri')` 50, `kosongkan()` 51, `kirim(...a)` 52, `terima(d)` 55, `ledakan([, id, x, y, z, r, k])` 82, `datang([id, nama, tipe, warna, part, n, w, daya, rek])` 85, `pergi(id)` 86, `pinjam(o)` 88, `lepas(o)` 92, `baca(o, t)` 94, `update(dt)` 98, `gerak(o, dt)` 103, `kendara(o, kd, s, dt)` 113, `label(o, cam)` 118, `titik()` 123, `temui(id)` 125, `rupa()` 129, `keadaan(menu)` 130, `lapor(dt, menu)` 135, `diam()` 144, `rusak(k, j, i, a, m)` 145, `petak(k)` 147, `kirimRusak()` 148, `ledak(p, r, k)` 149
 
 ## src/cakrabayu.js
 
@@ -168,7 +168,7 @@ Cuaca di sekitar kamera: garis hujan yang miring tertiup angin, percikannya di t
 
 ## src/dahsyat.js
 
-Ledakan besar bersama untuk semua jurus: bola api bergulung, kubah tekanan, tiang cahaya, tanah terbelah, dan ledakan susulan, dengan gaya khas tiap karakter. (78 baris, 15 KB)
+Ledakan besar bersama untuk semua jurus: bola api bergulung, kubah tekanan, tiang cahaya, tanah terbelah, dan ledakan susulan, dengan gaya khas tiap karakter. (79 baris, 15 KB)
 
 - `GAYA` 9
 
@@ -282,9 +282,9 @@ Jemputan bagi yang tumbang di dunia bersama: Kapal Caping kecil datang, menyorot
 
 ## src/jurus.js
 
-Jurus khas tiap robot: bentuk, gerak, suara, dan akibatnya berbeda-beda. (274 baris, 44 KB)
+Jurus khas tiap robot: bentuk, gerak, suara, dan akibatnya berbeda-beda. (285 baris, 44 KB)
 
-- `kulit` 22, `BENTUK` 27, `BAHAN` 41, `ambil()` 43, `gerak` 46, `majuJurus()` 47, `bersihJurus()` 48, `padat` 50, `jauh` 52, `guncang` 52, `hadapkan` 53, `bilah()` 59 (dalam), `tinju()` 65 (dalam), `tembakanNika()` 73 (dalam), `pitaNika()` 83 (dalam), `limaLaras()` 127 (dalam), `letup()` 270 (dalam), `garis()` 271, `jurus()` 273
+- `kulit` 22, `BENTUK` 27, `BAHAN` 41, `ambil()` 43, `gerak` 46, `majuJurus()` 47, `bersihJurus()` 48, `padat` 50, `jauh` 52, `guncang` 52, `hadapkan` 53, `bilah()` 59 (dalam), `tinju()` 65 (dalam), `pitaNika()` 74 (dalam), `sinarNika()` 122 (dalam), `letup()` 281 (dalam), `garis()` 282, `jurus()` 284
 
 ## src/kabin.js
 
@@ -438,9 +438,9 @@ Nyawa pemain di dunia bersama: siapa yang kena serangan, percikan dan sentakanny
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (175 baris, 38 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (183 baris, 38 KB)
 
-**class Game** (50): `boot()` 51, `simpan` 61, `simpanJam()` 62, `pernah(k)` 63, `once(k, s, f)` 64, `hooks()` 65, `events()` 84, `key(k)` 92, `pulih()` 98, `kotaBaru()` 100, `press(k, v)` 101, `act(a, v)` 102, `go(s)` 118, `lihat(p)` 119, `travel(x, z, n, yaw, o = {})` 121, `tiba(x, z, n, yaw, o)` 122, `save()` 123, `rakit(k, m)` 125, `load()` 126, `slotOk(k, q, v)` 127, `tick(dt)` 129, `memuat()` 144, `petakAda()` 148, `petir(dt)` 150, `perf()` 152, `kurangi()` 169
+**class Game** (50): `boot()` 51, `simpan` 61, `simpanJam()` 62, `pernah(k)` 63, `once(k, s, f)` 64, `hooks()` 65, `events()` 84, `key(k)` 92, `pulih()` 98, `kotaBaru()` 100, `press(k, v)` 101, `act(a, v)` 110, `go(s)` 126, `lihat(p)` 127, `travel(x, z, n, yaw, o = {})` 129, `tiba(x, z, n, yaw, o)` 130, `save()` 131, `rakit(k, m)` 133, `load()` 134, `slotOk(k, q, v)` 135, `tick(dt)` 137, `memuat()` 152, `petakAda()` 156, `petir(dt)` 158, `perf()` 160, `kurangi()` 177
 
 ## src/mata.js
 
@@ -496,11 +496,11 @@ NAWASENA: benteng berjalan bersembilan laras ("nawa" sembilan, "sena" bala tenta
 
 ## src/nika.js
 
-NIKA. Geometri dan engsel dari Robot-Nika.html milik pengembang. (444 baris, 25 KB)
+NIKA. Geometri dan engsel dari Robot-Nika.html milik pengembang. (511 baris, 28 KB)
 
-- `SET_NIKA` 8, `PART_NIKA` 9, `rangka()` 14 (dalam), `grp()` 17 (dalam), `mesh()` 18 (dalam), `box()` 20 (dalam), `plate()` 21 (dalam), `rod()` 24 (dalam), `shell()` 26 (dalam), `pin()` 33 (dalam), `facet()` 46 (dalam), `visorPiece()` 66 (dalam), `sambung()` 298 (dalam)
+- `SET_NIKA` 9, `PART_NIKA` 10, `rangka()` 15 (dalam), `grp()` 18 (dalam), `mesh()` 19 (dalam), `box()` 21 (dalam), `plate()` 22 (dalam), `rod()` 25 (dalam), `shell()` 27 (dalam), `pin()` 34 (dalam), `facet()` 47 (dalam), `visorPiece()` 67 (dalam), `sambung()` 310 (dalam)
 
-**class Nika extends Modular** (315): `rakit(g, part)` 342, `repaint()` 356, `build()` 364, `update(dt, s)` 365
+**class Nika extends Modular** (327): `rakit(g, part)` 374, `repaint()` 388, `build()` 396, `sembur(fx, dt, v, jauh = false)` 397, `update(dt, s)` 424
 
 ## src/nyawa.js
 
@@ -626,11 +626,11 @@ Efek teleport khas tiap karakter: lingkaran di tanah, gerbang, dan tiang cahaya 
 
 ## src/player.js
 
-Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (280 baris, 57 KB)
+Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (298 baris, 59 KB)
 
 - `SPEC` 25, `TOMBOL` 40, `WARGA` 42, `URUT` 43, `AKSI` 45
 
-**class Player** (65): `m` 70, `sp` 71, `back` 72, `manusia` 73, `sakti` 75, `bebas(x, z)` 77, `lensa()` 79, `ruang(x, z, yaw, pit, atas = 0)` 81, `pijak(x, z, yaw)` 87, `menata(dt)` 95, `warp(x, z, yaw, kam)` 99, `lepas()` 101, `dekat()` 102, `ubah()` 104, `naik()` 106, `swap(t)` 108, `tint()` 120, `aimRay()` 121, `target(max = 900)` 122, `kuasa(k)` 124, `hit(p, r, k, dir, o)` 126, `can(n, cd, en = 0)` 129, `melee()` 130, `retak(q, r)` 150, `strike(p, r, k, f)` 151, `later(t, f)` 152, `cannon(i)` 153, `fire(p, v, o)` 154, `shoot()` 155, `special()` 160, `beam()` 164, `terkunci(dt)` 168, `update(dt, look)` 169, `senggol(h, q, S, into, spd)` 205, `tabrak(S, spd)` 214, `dobrak(h, v, spd)` 229, `sayap(S, dt)` 234, `injak(S, dt, spd, g2)` 239, `fly()` 244, `suar(dt)` 246, `toggleFly()` 256, `embus(m)` 258, `tiup()` 260, `step(L, spd)` 261, `trails(m)` 262, `doBeam(dt, m)` 268, `camera(dt, spd)` 269
+**class Player** (65): `m` 70, `sp` 71, `back` 72, `manusia` 73, `sakti` 75, `bebas(x, z)` 77, `lensa()` 79, `ruang(x, z, yaw, pit, atas = 0)` 81, `pijak(x, z, yaw)` 87, `menata(dt)` 95, `warp(x, z, yaw, kam)` 99, `lepas()` 101, `dekat()` 102, `ubah()` 104, `naik()` 106, `swap(t)` 108, `tint()` 120, `aimRay()` 121, `target(max = 900)` 122, `kuasa(k)` 124, `hit(p, r, k, dir, o)` 126, `can(n, cd, en = 0)` 129, `melee(ketuk = false)` 130, `retak(q, r)` 150, `strike(p, r, k, f)` 151, `later(t, f)` 152, `cannon(i)` 153, `fire(p, v, o)` 154, `shoot()` 155, `special()` 160, `beam()` 164, `terkunci(dt)` 168, `update(dt, look)` 169, `senggol(h, q, S, into, spd)` 216, `tabrak(S, spd)` 225, `dobrak(h, v, spd)` 240, `sayap(S, dt)` 245, `injak(S, dt, spd, g2)` 250, `fly()` 255, `suar(dt)` 257, `toggleFly()` 267, `embus(m)` 269, `tiup()` 271, `step(L, spd)` 272, `trails(m)` 273, `doBeam(dt, m)` 286, `camera(dt, spd)` 287
 
 ## src/pusaka.js
 

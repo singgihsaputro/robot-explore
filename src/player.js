@@ -44,7 +44,7 @@ export const URUT = ['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kala
 /** nama aksi per karakter, dipakai HUD dan tombol sentuh */
 export const AKSI = {
   macan: { lmb: 'Cakar', rmb: 'Sabit', q: 'Auman', e: 'Terkam', f: 'Terbang' }, gatot: { lmb: 'Pukul', rmb: 'Tinju emas', q: 'Rekah', e: 'Hujan tinju', f: 'Terbang' },
-  nika: { lmb: 'Tameng', rmb: 'Senapan', q: 'Rel kembar', e: 'Lima laras', f: 'Terbang' },
+  nika: { lmb: 'Pedang', rmb: 'Laser', q: 'Sonik', e: 'Lima laras', f: 'Terbang' },
   karvanth: { lmb: 'Cakar', rmb: 'Sembur', q: 'Auman', e: 'Napas api', f: 'Terbang' }, suluhan: { lmb: 'Tebas', rmb: 'Senapan', q: 'Kepak', e: 'Mercusuar', f: 'Terbang' },
   cakrabayu: { lmb: 'Tebas', rmb: 'Cakra', q: 'Beliung', e: 'Belah', f: 'Terbang', v: 'Jadi jet' }, 'cakrabayu.k': { lmb: 'Kanon', rmb: 'Rudal', q: 'Sonik', e: 'Bom', f: '', v: 'Jadi robot', shift: 'Turbo' },
   kalageni: { lmb: 'Gerinda', rmb: 'Lahar', q: 'Roda api', e: 'Meriam', f: 'Terbang', v: 'Jadi mobil' }, 'kalageni.k': { lmb: 'Tabrak', rmb: 'Tembak', q: 'Donat', e: 'Nitro', f: '', x: '', v: 'Jadi robot', shift: 'Ngebut', space: 'Rem' },
@@ -127,15 +127,15 @@ export class Player {
 
   // ---------- serangan ----------
   can(n, cd, en = 0) { if ((this.cd[n] || 0) > 0 || this.en < en) { if (this.en < en) this.on.low?.(); return false; } this.cd[n] = cd; this.en -= en; if (n === 'q' || n === 'e') { this.jurusS = U.uTime.value + (n === 'e' ? 8 : 5); if (!this.kend) this.dy.siap(this, n === 'e'); } return true; }
-  melee() {
+  melee(ketuk = false) {
     if (this.manusia) return this.kuasa('l'); if (this.kend) return senjata(this, 'l'); const m = this.m, c = m.cfg; if (m.act && m.act.t / m.act.dur < .62 || this.beamT > 0 || m.kk > .3) return; const D = this.sinceHit < 1.1 ? ++this.combo : (this.combo = 0); this.side = -this.side; this.sinceHit = 0; const f = new V3(Math.sin(this.yaw), 0, Math.cos(this.yaw)), at = (d, y) => this.pos.clone().addScaledVector(f, d).setY(this.pos.y + y);
     if (this.type === 'nika') {
-      this.sfx.play('whoosh');
-      if (this.mode === 'ground') this.vel.addScaledVector(f, 12);
-      m.start('tameng', .58, { at: .41, hit: () => {
-        const o = at(7, 10);
-        this.strike(o, 10, 1.42, f);
-        this.fx.wave(o.x, o.y, o.z, 8, this.gc, .28);
+      if (m.act?.name === 'sonik') return;
+      m.start('tebas', .62, { ketuk, side: this.side, at: .52, hit: () => {
+        const o = m.pedang.localToWorld(new V3(0, -88, 0));
+        this.sfx.play('bilah');
+        this.strike(o, 8.5, 1.42, new V3(Math.sin(this.yaw), 0, Math.cos(this.yaw)));
+        this.fx.sparks(o.x, o.y, o.z, 9, 14, [.66, .08, 1]);
       } });
     }
     else if (m.bentuk) pukul(this, D, f, at);
@@ -175,14 +175,25 @@ export class Player {
     const bst = K.shift && want > .1 && this.en > 1 && !this.tired; if (this.en <= 1) this.tired = true; if (this.en > 22) this.tired = false; const gnd = C.ground(p.x, p.z), /* dasar kawah meteor ada di bawah muka laut tetapi kering */ kering = !!C.relief && !!C.relief(p.x, p.z), depth = kering ? 0 : SEA - gnd, under = !kering && p.y < SEA - 2.5; if (depth > 8 && p.y < SEA - 4 && this.mode !== 'fly') { if (this.mode !== 'swim') { this.mode = 'swim'; if (v.y < -8) { this.fx.splash(p.x, p.z, 13, 1.8); this.sfx.play('splash'); } v.y *= .3; } }
     let sp = Math.hypot(v.x, v.z), turn = 0, jet = 0; const sprint = K.shift && K.w !== false && bst; let boosting = false;
     const face = (yaw, rate) => { const d = angd(this.yaw, yaw), s = clamp(d * 6, -rate, rate); this.yaw += s * dt; turn = s; };
+    const menembak = this.type === 'nika' && this.beamT > 0;
+    if (menembak) this.yaw = c.yaw;
     if (this.mode === 'ground' || this.mode === 'air') {
       const heavy = m.act && ['auman', 'hentak', 'laser', 'salvo'].includes(m.act.name), wade = depth > 1 && p.y < SEA ? clamp(1 - depth / 16, .45, 1) : 1; let tv = heavy ? 0 : want * (bst ? S.boost * (back === 'roket' ? 1.22 : 1) : K.alt || (this.tm.on && want < .75) ? S.walk : S.run) * wade; if (bst && sp > S.run * .8) { boosting = true; jet = 1; this.en -= dt * 7; }
-      if (want > .08 && !heavy) face(Math.atan2(dx, dz), S.turn * lerp(1, .5, sstep(20, 80, sp))); else if (this.beamT > 0) face(c.yaw, 2.2);
+      if (want > .08 && !heavy && !menembak) face(Math.atan2(dx, dz), S.turn * lerp(1, .5, sstep(20, 80, sp))); else if (this.beamT > 0) face(c.yaw, 2.2);
       const f = this.mode === 'ground' ? S.acc : .9, al = want > .08 ? Math.max(.25, Math.cos(angd(this.yaw, Math.atan2(dx, dz)))) : 1, X = Math.sin(this.yaw) * tv * al, Z = Math.cos(this.yaw) * tv * al, kk = tv < sp ? (this.mode === 'ground' ? 4.2 : .35) : f * (bst ? .75 : 1); v.x = damp(v.x, X, kk, dt); v.z = damp(v.z, Z, kk, dt);
       if (this.mode === 'ground') { if (K.space && !this.jl && !heavy) { v.y = S.jump * (bst ? 1.15 : 1); this.mode = 'air'; this.airT = 0; this.jl = true; this.sfx.play('dash', 0, .8); this.sfx.play('servo'); this.fx.dust(p.x, p.y, p.z, 9, 1.2); } }
       else { this.airT += dt; v.y -= 40 * dt * (this.ringan ?? 1); if (K.space && !this.jl) { this.fly(); } } if (!K.space) this.jl = false;
+    } else if (this.mode === 'fly' && this.type === 'nika' && m.act?.name === 'sonik' && !this.G?.luka?.mati && !this.G?.pindah?.sibuk) {
+      // Dorongan maju tanpa perlu menahan W. Naik dulu bila dekat tanah.
+      face(c.yaw, 3.8);
+      const tinggi = p.y - gnd, sudut = clamp(-c.pitch, lerp(.19, -.85, sstep(4, 35, tinggi)), .85);
+      const laju = lerp(260, 430, sstep(0, .34, m.act.t)) * (1 - .58 * sstep(.95, 1.25, m.act.t));
+      const d = new V3(Math.sin(this.yaw) * Math.cos(sudut), Math.sin(sudut), Math.cos(this.yaw) * Math.cos(sudut));
+      v.copy(d).multiplyScalar(laju);
+      boosting = true; jet = 1.6;
+      if (laju > 340) this.fx.kerucut(p.clone().setY(p.y + 11), d, laju, 7, 6);
     } else if (this.mode === 'fly') {
-      const top = bst ? S.flyB * ({ sayap: 1.35, roket: 1.9, baling: .8 }[back] || 1) : S.fly * (back === 'sayap' ? 1.2 : 1), cp = Math.cos(c.pitch * 1.0), sy = -Math.sin(c.pitch) * 1.25; const V = new V3(dx * cp, iy > 0 ? sy * iy : -sy * Math.min(0, iy) * -.4, dz * cp).multiplyScalar(top); const uy = (K.space ? 1 : 0) - (K.x || K.control ? 1 : 0); V.y += uy * (bst ? 58 : 34); const kk = V.length() > v.length() ? (bst ? 1.15 : 1.9) : 1.5; v.x = damp(v.x, V.x, kk, dt); v.y = damp(v.y, V.y, 2.4, dt); v.z = damp(v.z, V.z, kk, dt); if (want > .08) face(Math.atan2(dx, dz), 2.6); else if (this.beamT > 0) face(c.yaw, 2.2); jet = .35 + .3 * want + (bst ? .6 : 0); boosting = bst; if (bst) this.en -= dt * 4; if (p.y < SEA - 6 && depth > 9) { this.mode = 'swim'; this.fx.splash(p.x, p.z, 16, 2.4); this.sfx.play('splash'); this.shake = .8; v.multiplyScalar(.45); }
+      const top = bst ? S.flyB * ({ sayap: 1.35, roket: 1.9, baling: .8 }[back] || 1) : S.fly * (back === 'sayap' ? 1.2 : 1), cp = Math.cos(c.pitch * 1.0), sy = -Math.sin(c.pitch) * 1.25; const V = new V3(dx * cp, iy > 0 ? sy * iy : -sy * Math.min(0, iy) * -.4, dz * cp).multiplyScalar(top); const uy = (K.space ? 1 : 0) - (K.x || K.control ? 1 : 0); V.y += uy * (bst ? 58 : 34); const kk = V.length() > v.length() ? (bst ? 1.15 : 1.9) : 1.5; v.x = damp(v.x, V.x, kk, dt); v.y = damp(v.y, V.y, 2.4, dt); v.z = damp(v.z, V.z, kk, dt); if (want > .08 && !menembak) face(Math.atan2(dx, dz), 2.6); else if (this.beamT > 0) face(c.yaw, 2.2); jet = .35 + .3 * want + (bst ? .6 : 0); boosting = bst; if (bst) this.en -= dt * 4; if (p.y < SEA - 6 && depth > 9) { this.mode = 'swim'; this.fx.splash(p.x, p.z, 16, 2.4); this.sfx.play('splash'); this.shake = .8; v.multiplyScalar(.45); }
     } else { // berenang
       const top = (bst ? 2 : 1) * S.swim * (back === 'baling' ? 1.9 : 1), sy = -Math.sin(c.pitch) * 1.15, V = new V3(dx, sy * Math.max(0, iy), dz).multiplyScalar(top); V.y += ((K.space ? 1 : 0) - (K.x || K.control ? 1 : 0)) * 17; v.x = damp(v.x, V.x, 1.8, dt); v.y = damp(v.y, V.y, 2.2, dt); v.z = damp(v.z, V.z, 1.8, dt); if (want > .08) face(Math.atan2(dx, dz), 2.2); if (bst) { this.en -= dt * 4; boosting = true; } jet = bst ? .35 : 0; if (Math.random() < dt * (3 + v.length() * .5)) this.fx.bubbles(p.x - Math.sin(this.yaw) * 5, p.y + 6, p.z - Math.cos(this.yaw) * 5, 2, 2.5);
       if (p.y > SEA - 5.2) { p.y = damp(p.y, SEA - 5.2, 6, dt); if (v.y > 0) v.y *= .6; if (K.space && !this.jl) { this.jl = true; this.jw = (this.jw || 0) + 1; } if (K.space) { this.up = (this.up || 0) + dt; if (this.up > .55) { this.up = 0; this.fly(); v.y = 44; this.fx.splash(p.x, p.z, 15, 2.4); this.sfx.play('splash'); } } else this.up = 0; } if (!K.space) this.jl = false; if (depth < 7) this.mode = 'ground';
@@ -199,7 +210,7 @@ export class Player {
     if (boosting && this.mode === 'ground' && Math.random() < dt * 34) this.fx.dust(p.x - v.x * .06 + rnd(-3, 3), p.y + .5, p.z - v.z * .06 + rnd(-3, 3), 3.4, .35); if (boosting && !this.wasB) { this.sfx.play('dash'); this.on.boost?.(); } this.wasB = boosting;
     // animasi
     const near = !this.roofed && C.sample(p.x, p.z)[0] < 60, co = Math.cos(this.yaw), si = Math.sin(this.yaw); letak(this); m.root.rotation.set(0, this.yaw, 0); const aim = this.target(500).sub(p.clone().setY(p.y + S.eye)).normalize(); const st = { ...rasa(this, S.eye), giat: this.mode === 'ground' ? sstep(S.run * .8, S.boost * .8, spd) : boosting ? .4 : 0, v: this.pajang || spd, vy: v.y, mode: this.mode === 'ground' ? 'ground' : this.mode, turn, look: { yaw: angd(this.yaw, c.yaw), pitch: c.pitch * .7 }, boost: boosting, jet: this.mode === 'air' && v.y > 5 ? Math.max(jet, .7) : jet, aim, ground: near ? (L, g) => clamp(C.ground(p.x + g.x * co + g.z * si, p.z - g.x * si + g.z * co) - p.y, -3, 3) : null }; m.update(dt, st);
-    for (const L of m.steps) { this.step(L, spd); m.nyawa?.entak(.35 + Math.min(1, spd * .012)); } m.steps.length = 0; if (m.nyawa?.hembus) this.embus(m); this.trails(m); this.doBeam(dt, m); this.camera(dt, spd); this.spd = spd; this.under = this.env.cam.position.y < SEA - .15 && !(this.city.relief && this.city.relief(this.env.cam.position.x, this.env.cam.position.z)); this.jetV = m.jet; this.shake = Math.max(0, this.shake - dt * 2.6); this.wet = p.y < SEA + 1 && depth > 1.5;
+    for (const L of m.steps) { this.step(L, spd); m.nyawa?.entak(.35 + Math.min(1, spd * .012)); } m.steps.length = 0; if (m.nyawa?.hembus) this.embus(m); if (this.type === 'nika' && this.mode === 'fly') m.sembur(this.fx, dt, v); this.trails(m); this.doBeam(dt, m); this.camera(dt, spd); this.spd = spd; this.under = this.env.cam.position.y < SEA - .15 && !(this.city.relief && this.city.relief(this.env.cam.position.x, this.env.cam.position.z)); this.jetV = m.jet; this.shake = Math.max(0, this.shake - dt * 2.6); this.wet = p.y < SEA + 1 && depth > 1.5;
   }
   /** badan robot membentur pelan atau menyerempet dinding: dinding gompal, kaca retak, dan goresan panjang yang bersambung */
   senggol(h, q, S, into, spd) {
@@ -261,7 +272,14 @@ export class Player {
   step(L, spd) { const w = L.p.getWorldPosition(new V3()), t = !!EMPAT[this.type], y = this.floor, h = clamp(.45 + spd / 70, .4, 1.2) * (t ? .8 : 1.2); this.sfx.play('step', 0, h); this.shake = Math.max(this.shake, .11 * h); const air = this.city.kali(w.x, w.z); if (this.wet || air?.j && y < air.m) { this.fx.splash(w.x, w.z, 4.5, .7, air?.j ? air.m : -1); this.sfx.play('splash', 40); return; } this.fx.dust(w.x, y + .3, w.z, t ? 2.6 : 3.4, .55 * h); if (!this.roofed) this.fx.decal(w.x, y, w.z, t ? 2.3 : 2.9, -this.yaw, t ? 1 : 2); if (spd > 30) this.fx.chunks(w.x, y + .3, w.z, 2, 7, .35); if (!this.roofed && spd > (t ? 55 : 34) && Math.random() < (t ? .3 : .75)) this.fx.retakan(w.x, y, w.z, rnd(3.2, 4.4) * (t ? .85 : 1), { D: .34, n: spd > 80 && !t ? .4 : 0 }); }
   trails(m) { const a = m.act, T = this.tr, tg = (t, n, p, q) => { if (n) { t.on = 1; t.a = n.localToWorld(new V3(...p)); t.b = n.localToWorld(new V3(...q)); } else t.on = 0; }; for (const t of T) t.on = 0;
     if (this.type === 'nika') {
-      if (this.boost && this.mode === 'fly') m.legs.forEach((l, i) => tg(T[i], l.wing, [175, -3, 0], [196, -1, 0]));
+      if (a?.name === 'tebas' && a.t > .25 && a.t < .49) {
+        T[2].m.material.uniforms.c.value.setRGB(.56, .025, 1.15);
+        tg(T[2], m.pedang, [0, -22, 0], [0, -146, 0]);
+      }
+      if (this.boost && this.mode === 'fly') m.legs.forEach((l, i) => {
+        T[i].m.material.uniforms.c.value.setRGB(.035, .33, .94);
+        tg(T[i], l.wing, [191, -1.5, 0], [196, -1, 0]);
+      });
       return;
     }
     if (m.bentuk) { jejak(this, m, T, tg); if (this.boost && this.mode === 'fly') for (const i of [2, 3]) tg(T[i], m.legs[i - 2].p, [-.25, 0, -.5], [.25, 0, -.5]); return; } const k = a ? a.t / a.dur : 0; if (this.type === 'karvanth') { if (a && a.name === 'cakar' && k > .26 && k < .72) { const L = m.legs[a.side > 0 ? 1 : 0]; [-.5, 0, .5].forEach((z, i) => tg(T[i], L.p, [.7, -.1, z], [1.7, -.45, z * 1.15])); } else if (a && a.name === 'terkam' && k > .2 && k < .8) for (const i of [0, 1]) { tg(T[i * 2], m.legs[i].p, [.7, -.1, -.5], [1.6, -.4, -.55]); tg(T[i * 2 + 1], m.legs[i].p, [.7, -.1, .5], [1.6, -.4, .55]); } return; } if (this.type === 'suluhan') { if (a && (a.name === 'tebas' || a.name === 'silang') && k > .24 && k < .78) m.pedang.forEach((q, i) => { if (a.name === 'silang' || q.s === (a.side > 0 ? 1 : -1)) { tg(T[i], q.g, [0, 3.2, 0], [0, 5.9, 0]); } }); else if (this.mode === 'fly' && this.boost) [2, 3, 8, 9].forEach((w, i) => tg(T[i], ...m.ujung(w))); return; } if (this.type === 'macan') { const E = m.cfg.cakar === 'energi' ? 1.5 : 1; if (a?.name === 'cakar' && k > .22 && k < .8) { const L = m.legs[a.side > 0 ? 0 : 1]; tg(T[0], L.p, [-.8, -1.2, 1.4], [-1.1 * E, -1.6, 3.2 * E]); tg(T[1], L.p, [.8, -1.2, 1.4], [1.1 * E, -1.6, 3.2 * E]); } else if (a?.name === 'terkam' && k > .15 && k < .85) for (const i of [0, 1]) { tg(T[i * 2], m.legs[i].p, [-.8, -1.2, 1.4], [-1.1 * E, -1.8, 3.2 * E]); tg(T[i * 2 + 1], m.legs[i].p, [.8, -1.2, 1.4], [1.1 * E, -1.8, 3.2 * E]); } else if (this.boost && this.spd > 60) for (const i of [2, 3]) tg(T[i], m.n.pelvis, [i === 2 ? 1.5 : -1.5, .6, -3], [i === 2 ? 1.75 : -1.75, .8, -3]); } else { if (a && ['tebas', 'pukul', 'hentak'].includes(a.name) && k > .24 && k < .8) for (const i of a.name === 'hentak' ? [0, 1] : [a.side > 0 ? 0 : 1]) { const A = m.arms[i], K2 = A.k === 'keris'; tg(T[i], A.l, [0, K2 ? -4 : -3, .2], [0, K2 ? -11 : -5.4, .4]); } if (this.boost && this.mode === 'fly') for (const i of [2, 3]) tg(T[i], m.legs[i - 2].p, [-.25, 0, -.8], [.25, 0, -.8]); } }
