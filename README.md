@@ -5,6 +5,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **Macan Wojo**: harimau baja dengan ekor keris dan loreng menyala.
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
 - **KARVANTH**: robot harimau Sumatra berloreng rapat, dengan surai pipi, cakar, dan ekor bercincin.
+- **NIKA** menghantam dengan tameng dan menembak dengan senapan plasma. Sepuluh bilah sayapnya terbuka saat terbang. Di Hangar, pilih Otomatis, Sayap, atau Daya untuk mengatur posisi sayap dan meriam.
 - **NAWASENA**: benteng berjalan bergaya candi bata dengan wajah Kala di dada. Paling lambat dan paling tahan. Sembilan larasnya terlipat di badan, lalu terbuka dan menyala serentak lewat jurus Salvo. Ia juga berubah menjadi tank: larasnya pindah ke kubah berwajah Kala, rantainya memutar badan di tempat, dan ia bisa menerobos gedung.
 - **SULUHAN**: kesatria Garuda berzirah putih, biru, dan hitam. Sepuluh bilah sayapnya menguncup ke bawah saat berjalan dan mengembang saat terbang. Ia membawa senapan suar, tameng berbentuk gunungan, dan dua pedang cahaya di pinggul. Lensa di dadanya menyorot seperti mercusuar pada malam hari.
 - **CAKRABAYU**: kesatria berparuh Garuda yang berubah menjadi jet tempur. Ia bisa menembus kecepatan suara, menembakkan rudal berpandu, dan menjatuhkan bom.
@@ -59,6 +60,7 @@ Setiap robot punya tiga jurus sendiri di klik kanan, `Q`, dan `E`.
 | SULUHAN | Senapan dan delapan bulu suar | Kepak sayap | Sinar mercusuar |
 | CAKRABAYU | Cakram memantul | Angin beliung | Bilah raksasa |
 | KALAGENI | Bola lahar | Roda gergaji api | Meriam tembus |
+| NIKA | Senapan plasma | Meriam rel kembar | Lima sinar serentak dari senapan, pinggul dan bahu |
 | NAWASENA | Laras lengan bergantian | Hentakan ke tanah | Sembilan laras serentak |
 | NAWASENA, tank | Empat laras kecil beruntun | Terjang menembus gedung | Hujan enam belas peluru |
 | WALUKU | Torpedo berpandu | Inti gravitasi | Meluncur ke angkasa |
@@ -148,7 +150,7 @@ Gim memilih kualitas gambar sendiri sesuai kemampuan perangkat, lalu menyesuaika
 | Q / E | Jurus / jurus pamungkas |
 | V | Berubah wujud, naik atau keluar |
 | Z | Ganti senjata saat menjadi manusia |
-| 1 sampai 9, 0, -, atau C | Ganti karakter |
+| 1 sampai 9, 0, -, =, atau C | Ganti karakter |
 | G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |

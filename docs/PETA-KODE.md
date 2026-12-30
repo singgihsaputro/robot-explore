@@ -282,9 +282,9 @@ Jemputan bagi yang tumbang di dunia bersama: Kapal Caping kecil datang, menyorot
 
 ## src/jurus.js
 
-Jurus khas tiap robot: bentuk, gerak, suara, dan akibatnya berbeda-beda. (143 baris, 39 KB)
+Jurus khas tiap robot: bentuk, gerak, suara, dan akibatnya berbeda-beda. (268 baris, 44 KB)
 
-- `kulit` 21, `BENTUK` 26, `BAHAN` 40, `ambil()` 42, `gerak` 45, `majuJurus()` 46, `bersihJurus()` 47, `padat` 49, `jauh` 51, `guncang` 51, `hadapkan` 52, `bilah()` 58 (dalam), `tinju()` 64 (dalam), `sinarTetap()` 139 (dalam), `garis()` 140, `jurus()` 142
+- `kulit` 21, `BENTUK` 26, `BAHAN` 40, `ambil()` 42, `gerak` 45, `majuJurus()` 46, `bersihJurus()` 47, `padat` 49, `jauh` 51, `guncang` 51, `hadapkan` 52, `bilah()` 58 (dalam), `tinju()` 64 (dalam), `tembakanNika()` 72 (dalam), `pitaNika()` 82 (dalam), `limaLaras()` 126 (dalam), `sinarTetap()` 264 (dalam), `garis()` 265, `jurus()` 267
 
 ## src/kabin.js
 
@@ -494,6 +494,14 @@ NAWASENA: benteng berjalan bersembilan laras ("nawa" sembilan, "sena" bala tenta
 
 **class Nawasena extends Ubah** (144): `repaint()` 149, `make()` 150, `kit(set)` 165, `laras(i)` 169, `hentak(i, k = 1)` 171, `sikap(a)` 173, `tank(dt, s)` 175, `pose(dt, s)` 181, `gerak(dt, s)` 186
 
+## src/nika.js
+
+NIKA. Geometri dan engsel dari Robot-Nika.html milik pengembang. (444 baris, 25 KB)
+
+- `SET_NIKA` 8, `PART_NIKA` 9, `rangka()` 14 (dalam), `grp()` 17 (dalam), `mesh()` 18 (dalam), `box()` 20 (dalam), `plate()` 21 (dalam), `rod()` 24 (dalam), `shell()` 26 (dalam), `pin()` 33 (dalam), `facet()` 46 (dalam), `visorPiece()` 66 (dalam), `sambung()` 298 (dalam)
+
+**class Nika extends Modular** (315): `rakit(g, part)` 342, `repaint()` 356, `build()` 364, `update(dt, s)` 365
+
 ## src/nyawa.js
 
 Aturan nyawa di dunia bersama. Dipakai server (worker/ruang.js) dan pemain (src/luka.js), jadi angkanya cukup diubah di sini. (12 baris, 1 KB)
@@ -610,19 +618,19 @@ Dibuat oleh tools/rel.js, jangan diubah dengan tangan. Jalur kereta, stasiun, da
 
 ## src/pindah.js
 
-Efek teleport khas tiap karakter: lingkaran di tanah, gerbang, dan tiang cahaya yang membawa badan pergi lalu mengembalikannya di tempat tujuan. Pemain lain yang berpindah tempat juga tampak begini. (83 baris, 14 KB)
+Efek teleport khas tiap karakter: lingkaran di tanah, gerbang, dan tiang cahaya yang membawa badan pergi lalu mengembalikannya di tempat tujuan. Pemain lain yang berpindah tempat juga tampak begini. (84 baris, 14 KB)
 
 - `LAMA` 9, `KHAS` 11
 
-**class Pindah** (41): `buat()` 45, `sibuk` 47, `bisa` 48, `mulai(lanjut)` 49, `sampai(jemputan)` 51, `orang(tipe, a, b, yaw)` 53, `taruh(tipe, p, yaw, fase, t = 0)` 54, `bunyi(x, i)` 55, `simpan(x)` 56, `akhiri()` 57, `gambar(x, u, dt)` 59, `badan(x, e)` 69, `update(dt)` 74
+**class Pindah** (42): `buat()` 46, `sibuk` 48, `bisa` 49, `mulai(lanjut)` 50, `sampai(jemputan)` 52, `orang(tipe, a, b, yaw)` 54, `taruh(tipe, p, yaw, fase, t = 0)` 55, `bunyi(x, i)` 56, `simpan(x)` 57, `akhiri()` 58, `gambar(x, u, dt)` 60, `badan(x, e)` 70, `update(dt)` 75
 
 ## src/player.js
 
-Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (263 baris, 57 KB)
+Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (280 baris, 57 KB)
 
-- `SPEC` 24, `TOMBOL` 38, `WARGA` 40, `URUT` 41, `AKSI` 43
+- `SPEC` 25, `TOMBOL` 40, `WARGA` 42, `URUT` 43, `AKSI` 45
 
-**class Player** (62): `m` 67, `sp` 68, `back` 69, `manusia` 70, `sakti` 72, `bebas(x, z)` 74, `lensa()` 76, `ruang(x, z, yaw, pit, atas = 0)` 78, `pijak(x, z, yaw)` 84, `menata(dt)` 92, `warp(x, z, yaw, kam)` 96, `lepas()` 98, `dekat()` 99, `ubah()` 101, `naik()` 103, `swap(t)` 105, `tint()` 117, `aimRay()` 118, `target(max = 900)` 119, `kuasa(k)` 121, `hit(p, r, k, dir, o)` 123, `can(n, cd, en = 0)` 126, `melee()` 127, `retak(q, r)` 138, `strike(p, r, k, f)` 139, `later(t, f)` 140, `cannon(i)` 141, `fire(p, v, o)` 142, `shoot()` 143, `special()` 148, `beam()` 152, `terkunci(dt)` 156, `update(dt, look)` 157, `senggol(h, q, S, into, spd)` 193, `tabrak(S, spd)` 202, `dobrak(h, v, spd)` 217, `sayap(S, dt)` 222, `injak(S, dt, spd, g2)` 227, `fly()` 232, `suar(dt)` 234, `toggleFly()` 244, `embus(m)` 246, `tiup()` 248, `step(L, spd)` 249, `trails(m)` 250, `doBeam(dt, m)` 251, `camera(dt, spd)` 252
+**class Player** (65): `m` 70, `sp` 71, `back` 72, `manusia` 73, `sakti` 75, `bebas(x, z)` 77, `lensa()` 79, `ruang(x, z, yaw, pit, atas = 0)` 81, `pijak(x, z, yaw)` 87, `menata(dt)` 95, `warp(x, z, yaw, kam)` 99, `lepas()` 101, `dekat()` 102, `ubah()` 104, `naik()` 106, `swap(t)` 108, `tint()` 120, `aimRay()` 121, `target(max = 900)` 122, `kuasa(k)` 124, `hit(p, r, k, dir, o)` 126, `can(n, cd, en = 0)` 129, `melee()` 130, `retak(q, r)` 150, `strike(p, r, k, f)` 151, `later(t, f)` 152, `cannon(i)` 153, `fire(p, v, o)` 154, `shoot()` 155, `special()` 160, `beam()` 164, `terkunci(dt)` 168, `update(dt, look)` 169, `senggol(h, q, S, into, spd)` 205, `tabrak(S, spd)` 214, `dobrak(h, v, spd)` 229, `sayap(S, dt)` 234, `injak(S, dt, spd, g2)` 239, `fly()` 244, `suar(dt)` 246, `toggleFly()` 256, `embus(m)` 258, `tiup()` 260, `step(L, spd)` 261, `trails(m)` 262, `doBeam(dt, m)` 268, `camera(dt, spd)` 269
 
 ## src/pusaka.js
 
@@ -830,11 +838,11 @@ Lalu lintas udara: pesawat yang parkir, meluncur, lepas landas, melintasi kota, 
 
 ## src/ui.js
 
-Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (288 baris, 68 KB)
+Antarmuka: HUD, minimap, peta besar, hangar, kontrol sentuh, pesan. (289 baris, 69 KB)
 
-- `QRIS` 27, `KET` 36, `MODE` 67
+- `QRIS` 28, `KET` 37, `MODE` 68
 
-**class UI** (68): `toast(a, b = '', big)` 70, `bind()` 71, `opsi(k, q)` 82, `bilah()` 84, `slot(k)` 85, `char()` 87, `rias(B, m)` 94, `senjata(k)` 109, `profil(t)` 111, `pilih(box)` 112, `dukung()` 115, `masukan()` 126, `ajak()` 163, `ajakan()` 164, `dunia()` 170, `rail(s)` 179, `kual()` 180, `atur1()` 182, `geser(i)` 183, `atur()` 184, `bantu()` 185, `ajar(dt)` 190, `sim()` 197, `simbar()` 202, `seberang()` 204, `simisi()` 205, `akibat()` 206, `fade(tunggu)` 211, `waktu()` 213, `jamT()` 217, `tele()` 219, `daftar()` 226, `simpanSini()` 232, `base(city)` 234, `openMap(P)` 235, `drawMap()` 236, `wajik(x, a, b, r, j)` 248, `arrow(x, a, b, yaw, r)` 249, `minimap()` 250, `local(p, R)` 259, `megah()` 261, `street()` 262, `angkasa()` 264, `angk()` 265, `tuju()` 268, `ajakNaik()` 270, `update(dt)` 274, `hangar()` 279
+**class UI** (69): `toast(a, b = '', big)` 71, `bind()` 72, `opsi(k, q)` 83, `bilah()` 85, `slot(k)` 86, `char()` 88, `rias(B, m)` 95, `senjata(k)` 110, `profil(t)` 112, `pilih(box)` 113, `dukung()` 116, `masukan()` 127, `ajak()` 164, `ajakan()` 165, `dunia()` 171, `rail(s)` 180, `kual()` 181, `atur1()` 183, `geser(i)` 184, `atur()` 185, `bantu()` 186, `ajar(dt)` 191, `sim()` 198, `simbar()` 203, `seberang()` 205, `simisi()` 206, `akibat()` 207, `fade(tunggu)` 212, `waktu()` 214, `jamT()` 218, `tele()` 220, `daftar()` 227, `simpanSini()` 233, `base(city)` 235, `openMap(P)` 236, `drawMap()` 237, `wajik(x, a, b, r, j)` 249, `arrow(x, a, b, yaw, r)` 250, `minimap()` 251, `local(p, R)` 260, `megah()` 262, `street()` 263, `angkasa()` 265, `angk()` 266, `tuju()` 269, `ajakNaik()` 271, `update(dt)` 275, `hangar()` 280
 
 ## src/videotron.js
 

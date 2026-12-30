@@ -68,7 +68,132 @@ function tinju(P, o, T, { s = 4, v = 120, r = 12, k = 1.6, bawah = 0 }) {
 }
 /** lidah api berbentuk kerucut dari o sejauh L; k = lebar per meter */
 const lidah = (P, o, d, L, k, n, v) => { const x = kanan(d), T = U.uTime.value; for (let i = P.fx.n(n); i--;) { const s = 1.2 + ((1 + L * .07) ** Math.random() - 1) / .07, w = s * k, a = rnd(-1, 1) * w + Math.sin(T * 19 + s * .12) * w * .5, b = rnd(-1, 1) * w * .8 + s * s * .0009; P.fx.add(FIRE, o.x + d.x * s + x.x * a, o.y + d.y * s + b, o.z + d.z * s + x.z * a, d.x * 34 + v.x * .4, d.y * 34 + rnd(2, 8), d.z * 34 + v.z * .4, rnd(.16, .34) + s * .0016, .5 + s * .045, 1.1 + s * k * 1.35); } if (Math.random() < .5) { const s = L * rnd(.7, 1); P.fx.add(SMOKE, o.x + d.x * s, o.y + d.y * s + s * .06, o.z + d.z * s, d.x * 10, rnd(8, 13), d.z * 10, rnd(1.6, 2.6), L * .04, L * .13, .07, .06, .06, .42); } };
+// Tembakan keluar dari ujung senjata setelah engselnya terbuka.
+function tembakanNika(P, m, jenis, dur, at, laras, laju, w, r, k) {
+  P.sfx.play('servo');
+  m.start(jenis, dur, { at, hit: () => {
+    m.pulse = 1;
+    for (const titik of laras) P.fire(titik.getWorldPosition(new V3()), laju, { w, l: 12 + w * 6, c: P.gc, r, k });
+  } });
+}
+// Lima pita menghadap kamera. Jarak dari sumbu pita menentukan inti, tepi, dan pendar.
+const HIJAU = [.04, 1, .13], KUNING = [1, .77, .035];
+const SPEKTRUM = [[1, .025, .05], HIJAU, HIJAU, KUNING, KUNING];
+function pitaNika(P) {
+  const bidang = new THREE.PlaneGeometry(2, 1).translate(0, .5, 0).rotateX(PI / 2);
+  return SPEKTRUM.map((warna, i) => {
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: U.uTime, c: { value: new V3(...warna) }, a: { value: 0 }, utama: { value: i === 0 } },
+      vertexShader: `varying vec2 v;
+        void main() {
+          vec3 p = modelViewMatrix[3].xyz, d = modelViewMatrix[2].xyz;
+          vec3 samping = cross(p, d);
+          samping /= max(length(samping), .00001);
+          v = vec2(position.x, position.z * length(d));
+          vec3 q = p + d * position.z + samping * position.x * length(modelViewMatrix[0].xyz);
+          gl_Position = projectionMatrix * vec4(q, 1.);
+        }`,
+      fragmentShader: `uniform float a, uTime;
+        uniform vec3 c;
+        uniform bool utama;
+        varying vec2 v;
+        void main() {
+          float d = abs(v.x), t = uTime * 16., z = v.y;
+          float energi = .94 + .06 * sin(.74 * z - t);
+          float garis = abs(d - .30 - .045*sin(z*.72-t) - .018*sin(2.3*z+t));
+          float busur = (1.-smoothstep(.0,.018,garis)) * max(0.,sin(.17*z-t*.42));
+          vec3 w;
+          if (utama) {
+            vec3 tepi = mix(vec3(2.7,3.8,5.),vec3(.08,.48,1.8),smoothstep(.13,.29,d));
+            w = mix(4.5*c,tepi,smoothstep(.058,.105,d)) * (1.-smoothstep(.22,.33,d));
+            w += vec3(.19,.62,1.45) * (busur*3. + .48*exp(-4.*d)*smoothstep(.08,.25,d));
+          } else {
+            w = c * (3.8*exp(-39.*d*d) + .52*exp(-5.*d) + busur);
+            w += vec3(1.7)*exp(-280.*d*d);
+          }
+          gl_FragColor = vec4(w*a*energi*(1.-smoothstep(.68,1.,d)),1.);
+        }`
+    });
+    mat.forceSinglePass = true;
+    const q = new THREE.Mesh(bidang, mat);
+    q.visible = q.frustumCulled = false; q.renderOrder = 19;
+    P.env.scene.add(q);
+    return q;
+  });
+}
+
+function limaLaras(P, m) {
+  const pita = P.pitaNika ||= pitaNika(P), laras = [m.mz, ...m.rel, ...m.plasma];
+  let cek = 0, jeda = 0, giliran = 0, mulai = false;
+  const ujung = laras.map(() => new V3());
+  P.beamT = 2.5;
+  m.start('salvo', 2.8);
+  P.sfx.play('isi');
+  gerak(P, () => P.beamT <= 0 || P.m !== m, pita);
+  P.beamJ = (dt, t) => {
+    const daya = sstep(.55, .69, t) * sstep(0, .24, P.beamT);
+    if (t < .55) {
+      if ((cek -= dt) <= 0) {
+        cek = .06;
+        laras.forEach((l, i) => {
+          const o = l.getWorldPosition(pita[i].position);
+          P.fx.add(KILAT, o.x, o.y, o.z, 0, 0, 0, .1, .6 + t*3, .35, ...SPEKTRUM[i], 1);
+        });
+      }
+      return;
+    }
+    if (!mulai) {
+      mulai = true; cek = 0; P.beamOn = 1;
+      P.sfx.play('meriam'); P.fx.wave(P.pos.x, P.pos.y + 12, P.pos.z, 25, [.4,.8,1], .5);
+    }
+    const uji = (cek -= dt) <= 0, kena = [];
+    const target = uji && P.target(900), sisi = uji && kanan(arah(P));
+    const jarak = uji && Math.min(36, target.distanceTo(P.pos) * .072);
+    jeda -= dt;
+    if (uji) cek = .05;
+    pita.forEach((q, i) => {
+      const o = laras[i].getWorldPosition(q.position);
+      if (uji) {
+        const d = target.clone();
+        if (i) {
+          d.addScaledVector(sisi, (i % 2 ? 1 : -1) * jarak);
+          d.y += (i < 3 ? -.48 : .72) * jarak;
+        }
+        d.sub(o).normalize();
+        const h = P.city.ray(o, d, 900);
+        ujung[i].copy(h.p);
+        if (!h.miss) kena.push({ h, d, i });
+      }
+      const lebar = (i ? 2.35 : 3.6) * daya;
+      q.visible = daya > .001;
+      q.lookAt(ujung[i]);
+      q.scale.set(lebar, lebar, o.distanceTo(ujung[i]));
+      q.material.uniforms.a.value = daya;
+    });
+    if (kena.length && jeda <= 0) {
+      jeda = .11;
+      const { h, d, i } = kena[giliran++ % kena.length];
+      P.hit(h.p, i ? 9 : 13, i ? .85 : 1.2, d);
+      P.fx.sparks(h.p.x, h.p.y, h.p.z, 12, 25, SPEKTRUM[i]);
+      P.env.boom(h.p, .23, SPEKTRUM[i]); panas(h.p);
+    }
+  };
+}
 const J = {
+  nika: {
+    r(P, m) {
+      if (!m.act && P.can('g', .48, 6)) tembakanNika(P, m, 'tembak', .46, .4, [m.mz], 450, .48, 9, 1.1);
+    },
+    q(P, m) {
+      if ((!m.act || m.act.name === 'tembak' && m.act.done) && P.can('q', 5, 26))
+        tembakanNika(P, m, 'rel', 1.05, .42, m.rel, 530, .8, 14, 1.5);
+    },
+    e(P, m) {
+      if ((!m.act || m.act.name === 'tembak' && m.act.done) && P.can('e', 8, 45))
+        limaLaras(P, m);
+    },
+  },
   macan: {
     // tiga sabit sejajar seperti bekas cakaran
     r(P, m) { if (!P.can('g', .55, 7)) return; if (!m.act) m.start('cakar', .46, { side: P.side = -P.side }); P.sfx.play('whoosh'); P.later(.13, () => { const f = arah(P), o = P.pos.clone().addScaledVector(f, 8); o.y += 7.5; const T = P.target(), d = T.sub(o).normalize(), x = kanan(d), s = P.side; P.sfx.play('sabit'); for (const i of [-1, 0, 1]) bilah(P, o.clone().addScaledVector(x, i * 3.4).addScaledVector(ATAS, i * s * 1.8), d, { c: [.12, 1, .78], s: 6.4, v: 150, jarak: 300, r: 5.6, k: .62, tebal: 3, putar: s * 1.05, titik: [0], jeda: 7 }); }); },

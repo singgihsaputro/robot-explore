@@ -7,7 +7,7 @@ import HAL_MASUK from './masuk.html';
 import HAL_DASBOR from './dasbor.html';
 export { Dunia } from './dunia.js';
 
-const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku', 'nawasena']);
+const KARAKTER = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku', 'nawasena', 'nika']);
 const SIMULASI = new Set(['gempa', 'tornado', 'meteor', 'nuklir', 'tsunami', 'gunung', 'kiamat', 'incursion']);
 /** masalah sambungan dunia bersama yang dilaporkan gim atau dialami worker ini */
 const DUNIA = new Set(['gagal', 'net', 'banyak', 'server', 'putus', 'menyerah', 'kuota', 'sibuk']);
