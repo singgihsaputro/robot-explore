@@ -194,11 +194,11 @@ Tambahan per-bagian mengikuti IK, warna hangar dan animasi urai yang sudah ada. 
 
 ## src/dewa.js
 
-Model dan pose dari God-of-War.html milik pengembang. Depan +Z, atas +Y. (529 baris, 28 KB)
+Model dan pose dari God-of-War.html milik pengembang. Depan +Z, atas +Y. (541 baris, 29 KB)
 
-- `SET_DEWA` 7, `PART_DEWA` 8, `rangka()` 14 (dalam), `sambung()` 340 (dalam)
+- `SET_DEWA` 8, `PART_DEWA` 9, `rangka()` 15 (dalam), `sambung()` 341 (dalam)
 
-**class Dewa extends Modular** (418): `rakit(g, part)` 442, `useSet(n)` 455, `repaint()` 461, `build()` 473, `update(dt, s)` 474
+**class Dewa extends Modular** (419): `rakit(g, part)` 443, `useSet(n)` 456, `repaint()` 462, `build()` 474, `update(dt, s)` 475
 
 ## src/env.js
 
@@ -310,9 +310,9 @@ Jemputan bagi yang tumbang di dunia bersama: Kapal Caping kecil datang, menyorot
 
 ## src/jurus.js
 
-Jurus khas tiap robot: bentuk, gerak, suara, dan akibatnya berbeda-beda. (358 baris, 47 KB)
+Jurus khas tiap robot: bentuk, gerak, suara, dan akibatnya berbeda-beda. (370 baris, 48 KB)
 
-- `kulit` 22, `BENTUK` 27, `BAHAN` 42, `ambil()` 44, `gerak` 47, `majuJurus()` 48, `bersihJurus()` 49, `padat` 51, `jauh` 53, `guncang` 53, `hadapkan` 54, `bilah()` 60 (dalam), `tinju()` 66 (dalam), `pitaNika()` 75 (dalam), `sinarNika()` 123 (dalam), `letup()` 354 (dalam), `garis()` 355, `jurus()` 357
+- `kulit` 23, `BENTUK` 28, `BAHAN` 42, `ambil()` 44, `gerak` 47, `majuJurus()` 48, `bersihJurus()` 49, `padat` 51, `jauh` 53, `guncang` 53, `hadapkan` 54, `bilah()` 60 (dalam), `tinju()` 66 (dalam), `pitaNika()` 75 (dalam), `sinarNika()` 123 (dalam), `letup()` 366 (dalam), `garis()` 367, `jurus()` 369
 
 ## src/kabin.js
 
@@ -686,11 +686,11 @@ Efek teleport khas tiap karakter: lingkaran di tanah, gerbang, dan tiang cahaya 
 
 ## src/player.js
 
-Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (319 baris, 60 KB)
+Kendali pemain: gerak bebas darat, udara, dan laut; serangan; kamera. (328 baris, 61 KB)
 
 - `SPEC` 26, `TOMBOL` 42, `WARGA` 44, `URUT` 45, `AKSI` 47
 
-**class Player** (70): `m` 75, `sp` 76, `back` 77, `manusia` 78, `sakti` 80, `bebas(x, z)` 82, `lensa()` 84, `ruang(x, z, yaw, pit, atas = 0)` 86, `pijak(x, z, yaw)` 92, `menata(dt)` 100, `warp(x, z, yaw, kam)` 104, `lepas()` 106, `dekat()` 107, `ubah()` 109, `naik()` 111, `swap(t)` 113, `tint()` 125, `aimRay()` 126, `target(max = 900)` 127, `kuasa(k)` 129, `hit(p, r, k, dir, o)` 131, `can(n, cd, en = 0)` 134, `melee(ketuk = false)` 135, `retak(q, r)` 160, `strike(p, r, k, f)` 161, `later(t, f)` 162, `cannon(i)` 163, `fire(p, v, o)` 164, `shoot()` 165, `special()` 170, `beam()` 174, `terkunci(dt)` 178, `update(dt, look)` 179, `senggol(h, q, S, into, spd)` 226, `tabrak(S, spd)` 235, `dobrak(h, v, spd)` 250, `sayap(S, dt)` 255, `injak(S, dt, spd, g2)` 260, `fly()` 265, `suar(dt)` 267, `toggleFly()` 277, `embus(m)` 279, `tiup()` 281, `step(L, spd)` 282, `trails(m)` 283, `doBeam(dt, m)` 304, `camera(dt, spd)` 305
+**class Player** (70): `m` 75, `sp` 76, `back` 77, `manusia` 78, `sakti` 80, `bebas(x, z)` 82, `lensa()` 84, `ruang(x, z, yaw, pit, atas = 0)` 86, `pijak(x, z, yaw)` 92, `menata(dt)` 100, `warp(x, z, yaw, kam)` 104, `lepas()` 106, `dekat()` 107, `ubah()` 109, `naik()` 111, `swap(t)` 113, `tint()` 125, `aimRay()` 126, `target(max = 900)` 127, `kuasa(k)` 129, `hit(p, r, k, dir, o)` 131, `can(n, cd, en = 0)` 134, `melee(ketuk = false)` 135, `retak(q, r)` 160, `strike(p, r, k, f)` 161, `later(t, f)` 162, `cannon(i)` 163, `fire(p, v, o)` 164, `shoot()` 165, `special()` 170, `beam()` 174, `terkunci(dt)` 178, `update(dt, look)` 179, `senggol(h, q, S, into, spd)` 235, `tabrak(S, spd)` 244, `dobrak(h, v, spd)` 259, `sayap(S, dt)` 264, `injak(S, dt, spd, g2)` 269, `fly()` 274, `suar(dt)` 276, `toggleFly()` 286, `embus(m)` 288, `tiup()` 290, `step(L, spd)` 291, `trails(m)` 292, `doBeam(dt, m)` 313, `camera(dt, spd)` 314
 
 ## src/pusaka.js
 
@@ -857,6 +857,12 @@ SULUHAN: kesatria suar bersayap bilah. Rancangan asli untuk game ini: kepala Gar
 - `PALET` 8, `SET_SULUHAN` 15, `PART_SULUHAN` 16, `panggul()` 28, `badan()` 33, `kepala()` 52, `bahu()` 71, `lenganAtas()` 77, `lenganBawah()` 78, `paha()` 85, `betis()` 89, `telapak()` 99, `rokDepan()` 107, `rokSisi()` 108, `rokBelakang()` 109, `punggung()` 111, `lensa()` 117, `bilah()` 119, `gagang()` 124, `senapan()` 126, `tameng()` 135, `meriam()` 140, `perisai()` 141, `SKALA` 157
 
 **class Suluhan extends Ubah** (161): `repaint()` 166, `make()` 167, `kit(set)` 183, `laras(i)` 188, `ujung(i)` 189, `pose(dt, s)` 190, `gerak(dt, s)` 199
+
+## src/surya.js
+
+Bola Surya dari model asli. Tekstur acak dibuat sekali untuk plasma dan korona. (127 baris, 5 KB)
+
+- `buatSurya()` 4, `pitaTornado()` 101
 
 ## src/tank.js
 

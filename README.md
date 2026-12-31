@@ -5,7 +5,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **Macan Wojo**: harimau baja dengan ekor keris dan loreng menyala.
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
 - **KARVANTH**: robot harimau Sumatra berloreng rapat, dengan surai pipi, cakar, dan ekor bercincin.
-- **Dewa Perang** memakai zirah emas, cakar baja dan perisai yang membuka saat terbang. Tekan `[` untuk memilihnya. Di hanggar, pilih warna Surya atau Gerhana.
+- **Dewa Perang** setinggi 9 meter, separuh tinggi NIKA. Ia melesat ke depan saat memakai Tornado dan melempar matahari dengan jurus Bola Surya. Ia memakai zirah emas, cakar baja dan perisai yang membuka saat terbang. Tekan `[` untuk memilihnya. Di hanggar, pilih warna Surya atau Gerhana.
 - **NIKA** mengayunkan pedang cahaya ungu dengan klik kiri. Klik kiri dua kali atau ketuk tombol Pedang dua kali untuk menembakkan laser kecil. Saat terbang, enam pendorong di sayap meninggalkan jejak biru. Di Hangar, pilih Otomatis, Sayap, atau Daya untuk mengatur posisi sayap dan meriam.
 - **NAWASENA**: benteng berjalan bergaya candi bata dengan wajah Kala di dada. Paling lambat dan paling tahan. Sembilan larasnya terlipat di badan, lalu terbuka dan memuntahkan rudal lewat jurus Salvo. Ia juga berubah menjadi tank: larasnya pindah ke kubah berwajah Kala, rantainya memutar badan di tempat, dan ia bisa menerobos gedung.
 - **SULUHAN**: kesatria Garuda berzirah putih, biru, dan hitam. Sepuluh bilah sayapnya menguncup ke bawah saat berjalan dan mengembang saat terbang. Ia membawa senapan suar, tameng berbentuk gunungan, dan dua pedang cahaya di pinggul. Lensa di dadanya menyorot seperti mercusuar pada malam hari.

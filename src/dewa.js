@@ -1,5 +1,6 @@
 // Model dan pose dari God-of-War.html milik pengembang. Depan +Z, atas +Y.
 import * as T from 'three';
+import { pitaTornado } from './surya.js';
 import { Modular } from './rakit.js';
 import { clamp, damp, sstep } from './shared.js';
 
@@ -417,7 +418,7 @@ const BAGIAN = { 'Silver helm':'kepala', 'Lower body':'kaki', Bahu:'lengan', Per
 let cetakan;
 export class Dewa extends Modular {
   constructor(bots, scene) {
-    super(scene, { type: 'dewa', P: PALET, mat: MAT, skala: .079, sets: SET_DEWA, kitOf: {} });
+    super(scene, { type: 'dewa', P: PALET, mat: MAT, skala: .0401, sets: SET_DEWA, kitOf: {} });
     this.rig.rotation.y = 0;
     const root = cetakan ? cetakan.clone() : rangka();
     this.rig.add(root);
@@ -490,14 +491,25 @@ export class Dewa extends Modular {
     const tebas = a?.name === 'cakar' ? sstep(0, .25, k) * (1 - sstep(.63, 1, k)) : 0;
     const bebas = (1 - putar) * (1 - surya), gerak = bebas * w.mv;
     pose(.22 * udara * bebas, Math.max(x, w.fly, tebas * .55) * bebas, angkat, putar, lempar, surya - angkat);
-    const rebah = w.fly * cepat * bebas * .95;
+    // Putar sepanjang sumbu tubuh, lalu arahkan ujung cakar ke +Z.
+    const miring = sstep(.2, 1, putar);
+    const rebah = w.fly * cepat * bebas * .95 + miring * Math.PI / 2;
     const napas = this.still ? 0 : Math.sin(this.t * 2.6);
     this.ph += dt * Math.min(3.5, laju / (12 + 8 * cepat));
     const turun = gerak * (7 + 8 * cepat + 3 * Math.cos(this.ph * 4 * Math.PI));
-    root.position.y += 1.5 - turun + 125 * (1 - Math.cos(rebah)) + udara * napas * 2;
-    root.position.z = -125 * Math.sin(rebah);
+    root.position.y += .33 - turun + 125 * (1 - Math.cos(rebah)) + udara * napas * 2 - 47 * miring;
+    root.position.z = -(125 + 28 * miring) * Math.sin(rebah);
     const sudut = a?.name === 'tornado' ? 8 * Math.PI * sstep(0, 1, k) : 0;
-    root.rotation.set(rebah, sudut, -.14 * w.fly * clamp(s.turn || 0, -2, 2), 'YXZ');
+    root.rotation.set(rebah, sudut, -.14 * w.fly * bebas * clamp(s.turn || 0, -2, 2), 'XYZ');
+    if (putar && !this.pusaran) {
+      this.pusaran = pitaTornado();
+      root.add(this.pusaran);
+    }
+    if (this.pusaran) {
+      this.pusaran.visible = putar > 0;
+      this.pusaran.material.opacity = 1.45 * miring;
+      this.pusaran.rotation.y = -sudut * .62;
+    }
     body.rotation.y += (a?.side || 1) * tebas * (.46 - sstep(.25, .58, k));
     body.position.y = 125 + .65 * napas + 12 * x;
     head.position.y = 197.5 + 22 * x;

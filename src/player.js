@@ -27,7 +27,7 @@ export const SPEC = {
   macan: { name: 'Macan Wojo', walk: 13, run: 44, boost: 82, acc: 3.2, turn: 3.4, jump: 37, r: 4.6, h: 12.5, ujung: [6.5, -5.5], eye: 10, dist: 31, swim: 24, fly: 62, flyB: 165, hp: 1 },
   gatot: { name: 'Gatot Wesi', walk: 9.5, run: 29, boost: 62, acc: 3, turn: 3.6, jump: 34, r: 4.3, h: 17.5, eye: 14, dist: 34, swim: 19, fly: 72, flyB: 185, hp: 1.15 },
   karvanth: { name: 'KARVANTH', walk: 8, run: 37, boost: 72, acc: 3.2, turn: 3.2, jump: 44, r: 3.4, h: 9.4, ujung: [6, -6.5], eye: 7.4, dist: 27, swim: 17, fly: 52, flyB: 130, hp: 1.25 },
-  dewa: { name: 'Dewa Perang', walk: 8, run: 29, boost: 68, acc: 3.2, turn: 3.5, jump: 38, r: 4.2, h: 18, eye: 15.6, dist: 40, swim: 17, fly: 72, flyB: 180, hp: 1.22 },
+  dewa: { name: 'Dewa Perang', walk: 8, run: 29, boost: 68, acc: 3.2, turn: 3.5, jump: 38, r: 2.1, h: 9, eye: 7.8, dist: 26, swim: 17, fly: 72, flyB: 180, hp: 1.22 },
   nika: { name: 'NIKA', walk: 8, run: 27, boost: 64, acc: 3, turn: 3.4, jump: 35, r: 4, h: 18, sayap: [15, 15, -2.5], eye: 14.6, dist: 39, swim: 16, fly: 71, flyB: 188, hp: 1.16 },
   suluhan: { name: 'SULUHAN', walk: 6.5, run: 23, boost: 62, acc: 2.8, turn: 3.1, jump: 31, r: 3.9, h: 17.5, sayap: [12, 17, -3], eye: 14, dist: 38, swim: 17, fly: 66, flyB: 190, hp: 1.2 },
   cakrabayu: { name: 'CAKRABAYU', walk: 9, run: 30, boost: 66, acc: 3, turn: 3.5, jump: 37, r: 4.4, h: 17, eye: 13.8, dist: 35, swim: 18, fly: 76, flyB: 190, hp: 1.2 },
@@ -145,7 +145,7 @@ export class Player {
     }
     else if (this.type === 'dewa') {
       if (m.act && m.act.name !== 'cakar') return;
-      m.start('cakar', .56, { side: this.side, at: .48, hit: () => this.strike(at(10, 10), 10, 1.35, f) });
+      m.start('cakar', .56, { side: this.side, at: .48, hit: () => this.strike(at(5, 5), 5, 1.35, f) });
       this.sfx.play('bilah');
     }
     else if (m.bentuk) pukul(this, D, f, at);
@@ -187,7 +187,16 @@ export class Player {
     const face = (yaw, rate) => { const d = angd(this.yaw, yaw), s = clamp(d * 6, -rate, rate); this.yaw += s * dt; turn = s; };
     const menembak = this.type === 'nika' && this.beamT > 0;
     if (menembak) this.yaw = c.yaw;
-    if (this.mode === 'ground' || this.mode === 'air') {
+    if (this.type === 'dewa' && m.act?.name === 'tornado' && !this.G?.luka?.mati && !this.G?.pindah?.sibuk) {
+      // Terjang sesuai arah bidikan. Tabrakan dan pijakan tetap ditangani seperti biasa.
+      const k = m.act.t / m.act.dur;
+      const laju = 45 * sstep(.09, .24, k) * (1 - sstep(.76, .95, k));
+      face(c.yaw, 4.2);
+      v.x = laju * Math.sin(this.yaw);
+      v.z = laju * Math.cos(this.yaw);
+      if (this.mode === 'air') { this.airT += dt; v.y -= 40 * dt * (this.ringan ?? 1); }
+      else v.y = 0;
+    } else if (this.mode === 'ground' || this.mode === 'air') {
       const heavy = m.act && ['auman', 'hentak', 'laser', 'salvo', 'surya'].includes(m.act.name), wade = depth > 1 && p.y < SEA ? clamp(1 - depth / 16, .45, 1) : 1; let tv = heavy ? 0 : want * (bst ? S.boost * (back === 'roket' ? 1.22 : 1) : K.alt || (this.tm.on && want < .75) ? S.walk : S.run) * wade; if (bst && sp > S.run * .8) { boosting = true; jet = 1; this.en -= dt * 7; }
       if (want > .08 && !heavy && !menembak) face(Math.atan2(dx, dz), S.turn * lerp(1, .5, sstep(20, 80, sp))); else if (this.beamT > 0) face(c.yaw, 2.2);
       const f = this.mode === 'ground' ? S.acc : .9, al = want > .08 ? Math.max(.25, Math.cos(angd(this.yaw, Math.atan2(dx, dz)))) : 1, X = Math.sin(this.yaw) * tv * al, Z = Math.cos(this.yaw) * tv * al, kk = tv < sp ? (this.mode === 'ground' ? 4.2 : .35) : f * (bst ? .75 : 1); v.x = damp(v.x, X, kk, dt); v.z = damp(v.z, Z, kk, dt);
@@ -306,7 +315,7 @@ export class Player {
     // Sisakan ruang di atas tangan saat Dewa Perang mengangkat bola surya.
     const a = this.m.act;
     const surya = a?.name === 'surya' ? 1 - sstep(.63, .92, a.t / a.dur) : 0;
-    const c = this.cam, S = this.sp, p = this.pos, cam = this.env.cam; const fast = sstep(40, 260, spd), D = S.dist * c.z * (cam.aspect < 1 ? 1.45 : 1) * (1 + fast * .35 + .34 * surya); c.dist = c.snap ? D : damp(c.dist, D, 4, dt); const ty = p.y + S.eye * (c.z < .5 ? 1 : .92), t = new V3(p.x, ty, p.z), cp = Math.cos(c.pitch), d = new V3(-Math.sin(c.yaw) * cp, Math.sin(c.pitch), -Math.cos(c.yaw) * cp); c.t ||= t.clone(); if (c.snap) { c.t.copy(t); c.cur = c.dist; c.snap = 0; } else { c.t.x = damp(c.t.x, t.x, 16, dt); c.t.z = damp(c.t.z, t.z, 16, dt); c.t.y = damp(c.t.y, t.y, 9, dt); if (c.t.distanceTo(t) > 24) c.t.lerp(t, .3); }
+    const c = this.cam, S = this.sp, p = this.pos, cam = this.env.cam; const fast = sstep(40, 260, spd), D = S.dist * c.z * (cam.aspect < 1 ? 1.45 : 1) * (1 + fast * .35 + .56 * surya); c.dist = c.snap ? D : damp(c.dist, D, 4, dt); const ty = p.y + 4 * surya + S.eye * (c.z < .5 ? 1 : .92), t = new V3(p.x, ty, p.z), cp = Math.cos(c.pitch), d = new V3(-Math.sin(c.yaw) * cp, Math.sin(c.pitch), -Math.cos(c.yaw) * cp); c.t ||= t.clone(); if (c.snap) { c.t.copy(t); c.cur = c.dist; c.snap = 0; } else { c.t.x = damp(c.t.x, t.x, 16, dt); c.t.z = damp(c.t.z, t.z, 16, dt); c.t.y = damp(c.t.y, t.y, 9, dt); if (c.t.distanceTo(t) > 24) c.t.lerp(t, .3); }
     const C = this.city, isi = (x, y, z) => C.solid(x, y, z) || y < 26 && C.houseAt(x, z, y - .8, .6), rt = new V3(-Math.cos(c.yaw), 0, Math.sin(c.yaw)), sp = 3.2 * Math.min(1, c.z), t0 = c.t, off = (s) => { const k = sp * Math.min(1, s / 7); return [t0.x + d.x * s + rt.x * k, t0.y + d.y * s, t0.z + d.z * s + rt.z * k]; }; const jauh = () => { for (let s = 3.6; s < c.dist + 1.2; s += 1.2) if (isi(...off(s))) return Math.max(4.5, s - 2); return c.dist; }, miring = (u) => { const q = Math.min(1.35, c.pitch + u), k = Math.cos(q); d.set(-Math.sin(c.yaw) * k, Math.sin(q), -Math.cos(c.yaw) * k); }; let L = jauh(), nk = 0; if (L < 11) { let b = L; for (const u of [.22, .45, .7, 1]) { miring(u); const l = jauh(); if (l > b + 1.5) { b = l; nk = u; if (l > 13) break; } } } c.nk = damp(c.nk || 0, nk, nk > (c.nk || 0) ? 7 : 1.6, dt); if (c.nk > .004) { miring(c.nk); L = jauh(); } c.cur = L < c.cur ? damp(c.cur, L, 18, dt) : damp(c.cur, L, 3, dt); while (c.cur > 4.6 && isi(...off(c.cur))) c.cur = Math.max(4.5, c.cur - 1.2); const o = new V3(...off(c.cur)), sh = this.shake * this.shake * (this.still ? .08 : .63), T = U.uTime.value; const gy = this.city.ground(o.x, o.z) + 1.3; if (o.y < gy) o.y = gy; if (Math.abs(o.y - SEA) < .5 && this.city.ground(o.x, o.z) < -2) o.y = o.y > SEA ? SEA + .5 : SEA - .5; o.x += Math.sin(T * 61) * sh; o.y += Math.sin(T * 73 + 1) * sh; o.z += Math.sin(T * 67 + 2) * sh; o.y = Math.max(o.y, gy - .9); cam.position.copy(o); const lk = c.t.clone().addScaledVector(d, -30).addScaledVector(rt, 3.2 * Math.min(1, c.z)); cam.lookAt(lk); // Kamera ikut menikung saat melaju, tanpa miring sewaktu pemain hanya menoleh.
     const putar = angd(c.prevYaw ?? this.yaw, this.yaw) / Math.max(dt, .001);
     c.prevYaw = this.yaw;
