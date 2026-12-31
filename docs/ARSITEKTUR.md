@@ -453,6 +453,7 @@ Satu Durable Object `Dunia` (`worker/dunia.js`) memegang semua sambungan WebSock
 - **Obrolan** (`c`) dan kabar tumbang (`x`) dikirim ke semua orang. Isinya selalu dicetak dengan `textContent`. Pesannya disimpan di tabel `obrolan` milik Durable Object; kalau penyimpanannya menolak, pesan tetap sampai ke yang sedang ada. Halaman yang lebih lama diminta dengan `o`.
 - **Jatah.** Pesan per pemain dan jumlah bangunan per detik dibatasi. Pengirim yang membanjiri diputus. Alamat IP hanya disimpan sebagai sidik harian untuk membatasi jumlah sambungan per jaringan.
 - **Buku tamu.** `Kunjungan` di `worker/kunjungan.js` mencatat tiap kunjungan dan penolakan di SQLite milik `Dunia`. Yang terputus lalu masuk lagi dalam 2 menit dihitung satu kunjungan. Tanda masih ada ditulis tiap 2 menit, jadi lamanya tetap benar kalau server mati mendadak. Pencatatan yang gagal tidak pernah menghalangi pemain (`aman` di `dunia.js`). Nama dibuang setelah `SIMPAN_NAMA` hari; angka hariannya tetap ada.
+- **Layar depan.** `Depan` di `src/depan.js` bertanya ke `/api/depan` tiap 15 detik, hanya selama layar depan terlihat. Jawabannya `{ nama, main }`: nama yang sedang ada (`Ruang.daftar`) dan jumlah permainan (`Catatan.totalMain`). Worker menyimpannya 5 detik dan 1 menit supaya Durable Object jarang dibangunkan. Jumlah permainan disimpan sebagai satu angka di tabel `meta`, dijumlahkan sekali dari catatan harian lalu ditambah oleh `catat`. Bagian yang gagal dibaca menjadi `null` dan disembunyikan.
 - **Galat sambungan** datang dari tiga tempat: penolakan oleh aturan server (`tolak`), galat Durable Object seperti jatah harian habis (`jenisGalat` di `worker/index.js`), dan laporan gim (`selidik` di `bersama.js`) yang ditunda di `localStorage` bila jaringannya sedang putus. Dasbor menggabungkannya di `/analytics/data`.
 - **Biaya.** Sambungannya memakai mode tidur, jadi dunia yang kosong tidak memakai waktu server.
 
@@ -488,6 +489,7 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `kunci.js` | Kunci bidikan: memilih, berpindah, kamera dan tembakan yang mengikuti, terhalang gedung, lepas sendiri, tombol layar sentuh |
 | `nyawa.js` | Dua pemain saling serang: perisai, pukulan, peluru jauh, senapan warga, badan bundas, tumbang, tombol terkunci, muncul lagi di tempat ikonik |
 | `sambungan.js` | Gagal menyambung: pesan menurut sebabnya, sabar di jaringan lambat, laporan yang menyusul |
+| `depan.js` | Layar depan: jumlah permainan dan daftar pemain online, ringkasan nama, tata letak di 10 ukuran layar, server bermasalah |
 | `kunjungan.mjs` | Buku tamu dunia bersama dan galatnya di dasbor, dengan SQLite di memori |
 | `musibah.js` | Bencana berkala dengan dua pemain dan satu yang datang terlambat: `J=nuklir,gempa,...`; yang roboh harus sama persis, lalu pulih |
 | `tank.js` | NAWASENA berubah jadi tank dan kembali, melaju, berputar di tempat, membidik, ketiga senjatanya, dan Terjang |
@@ -497,7 +499,7 @@ Formulir dukungan mengirim jenis, pesan, dan ID acak per kiriman ke `/api/masuka
 | `panel.js` | Panel bencana di HP mengecil jadi ikon dan tidak menimpa tombol, obrolan, atau peta |
 | `ruang.mjs` | Aturan server dunia bersama, tanpa browser dan tanpa Cloudflare |
 | `mutu.mjs` | Pemilihan tingkat kualitas otomatis, tanpa browser |
-| `masukan.mjs` | Penyimpanan masukan pemain dan akses dasbor, tanpa browser |
+| `masukan.mjs` | Penyimpanan masukan pemain, akses dasbor, dan isi layar depan, tanpa browser |
 | `konser.js` | Konser GBK: penonton, penampil, senjata dititipkan, naik ke tribun, bubar saat diserang; `K=gatot` untuk robot |
 | `lampu.js` | Cahaya malam: lampu jalan menerangi aspal, padam saat roboh dan saat siang, senja berangsur, lampu taman dan tiang sorot tidak di jalan, air, atau gedung |
 | `mata.js` | Penyesuaian terang: mati di hangar, bertahap saat gelap mendadak, langsung pas sesudah teleport, tempat teduh dibuka |

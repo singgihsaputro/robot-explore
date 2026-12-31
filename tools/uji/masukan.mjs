@@ -36,5 +36,14 @@ assert.deepEqual(Object.keys(D.daftar[0]).sort(), ['jenis', 'pesan', 't']);
 for (let i = 0; i < 16; i++) sql.exec('INSERT INTO masukan VALUES(?, ?, ?, ?)', String(i), Date.now() + i, 'saran', 'Kota');
 assert.equal((await (await bacaData(1)).json()).masukan.daftar.length, 2);
 assert.equal((await bacaData(-1)).status, 400);
+// layar depan: jumlah permainan dari catatan lama lalu bertambah satu per kunjungan yang benar-benar bermain, dan nama yang sedang online
+{
+  const T = Date.now, dorong = (ms) => { const k = Date.now() + ms; Date.now = () => k; }; let ruang = { online: async () => ['Ayu', 'Budi'] }, panggil = 0; const E = { CATATAN: { get: () => catatan, idFromName: (s) => s }, DUNIA: { get: () => { panggil++; return ruang; }, idFromName: (s) => s } };
+  const depan = async (method = 'GET') => { const r = await worker.fetch(new Request(origin + '/api/depan', { method, headers: { origin } }), E); return [r.status, await r.json()]; };
+  sql.exec("INSERT INTO hit VALUES('2026-12-01', 'jumlah', 'main', 40)"); sql.exec("INSERT INTO hit VALUES('2026-12-02', 'jumlah', 'main', 2)"); sql.exec("INSERT INTO hit VALUES('2026-12-02', 'jumlah', 'kunjungan', 90)");
+  assert.deepEqual(await depan(), [200, { nama: ['Ayu', 'Budi'], main: 42 }]); await depan(); assert.equal(panggil, 1, 'jawaban disimpan sebentar'); assert.equal((await depan('POST'))[0], 405);
+  const main = (s, m) => catatan.catat({ s: s.repeat(24), b: 1, r: 'Langsung', t: 0, m, d: 5, k: [], sim: [], tp: [], wj: [], rb: [0, 0, 0], f: 0, q: '', e: [], dn: [] }, { ip: s, ua: 'x', neg: 'ID', kota: '', alat: 'HP', brw: 'Chrome', os: 'Android' }); await main('a', true); await main('a', true); await main('b', false); assert.equal(catatan.totalMain(), 43); assert.equal(sql.exec("SELECT sum(n) AS n FROM hit WHERE d = 'jumlah' AND k = 'main'")[0].n, 43, 'sama dengan catatan harian');
+  ruang = { online: async () => { throw new Error('Exceeded allowed volume of requests'); } }; dorong(61000); assert.deepEqual(await depan(), [200, { nama: null, main: 43 }]); catatan.totalMain = () => { throw new Error('mati'); }; dorong(61000); assert.equal((await depan())[0], 503); ruang = { online: async () => [] }; dorong(6000); assert.deepEqual(await depan(), [200, { nama: [], main: null }], 'pulih sendiri'); Date.now = T;
+}
 db.close();
-console.log('LULUS masukan, kirim ulang, pembatasan, akses dasbor dan halaman berikutnya');
+console.log('LULUS masukan, kirim ulang, pembatasan, akses dasbor, halaman berikutnya, dan isi layar depan');

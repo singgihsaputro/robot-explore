@@ -180,6 +180,12 @@ Denah isi tiap jenis bangunan, dan cara memilih jenisnya dari nama dan gaya gedu
 
 - `rumah()` 9, `kamar()` 22, `toko()` 26, `minimarket()` 30, `warung()` 35, `kafe()` 40, `lobi()` 44, `kantor()` 50, `unit()` 54, `mal()` 58, `pujasera()` 65, `masjid()` 69, `gereja()` 74, `vihara()` 78, `kelas()` 81, `perpustakaan()` 84, `rs()` 87, `rawat()` 90, `dinas()` 93, `museum()` 96, `gudang()` 100, `sidang()` 103, `terminal()` 107, `isiGedung()` 118, `sebutan` 125, `susun()` 127, `UCAP` 129
 
+## src/depan.js
+
+Layar depan: siapa yang sedang main online di dunia bersama, dan berapa kali gim ini sudah dimainkan. Datanya dari `/api/depan` di worker/index.js. (25 baris, 3 KB)
+
+**class Depan** (6): `terlihat` 8, `cek()` 9, `gambar()` 15
+
 ## src/detail-macan.js
 
 Tambahan per-bagian mengikuti IK, warna hangar dan animasi urai yang sudah ada. (102 baris, 5 KB)
@@ -460,9 +466,9 @@ Nyawa pemain di dunia bersama: siapa yang kena serangan, percikan dan sentakanny
 
 ## src/main.js
 
-Raksasa Jakarta: perakitan semua modul dan putaran utama. (189 baris, 40 KB)
+Raksasa Jakarta: perakitan semua modul dan putaran utama. (191 baris, 40 KB)
 
-**class Game** (54): `boot()` 55, `simpan` 65, `simpanJam()` 66, `pernah(k)` 67, `once(k, s, f)` 68, `hooks()` 69, `events()` 88, `key(k)` 96, `pulih()` 102, `kotaBaru()` 104, `press(k, v)` 105, `act(a, v)` 114, `go(s)` 132, `lihat(p)` 133, `travel(x, z, n, yaw, o = {})` 135, `tiba(x, z, n, yaw, o)` 136, `save()` 137, `rakit(k, m)` 139, `load()` 140, `slotOk(k, q, v)` 141, `tick(dt)` 143, `memuat()` 158, `petakAda()` 162, `petir(dt)` 164, `perf()` 166, `kurangi()` 183
+**class Game** (56): `boot()` 57, `simpan` 67, `simpanJam()` 68, `pernah(k)` 69, `once(k, s, f)` 70, `hooks()` 71, `events()` 90, `key(k)` 98, `pulih()` 104, `kotaBaru()` 106, `press(k, v)` 107, `act(a, v)` 116, `go(s)` 134, `lihat(p)` 135, `travel(x, z, n, yaw, o = {})` 137, `tiba(x, z, n, yaw, o)` 138, `save()` 139, `rakit(k, m)` 141, `load()` 142, `slotOk(k, q, v)` 143, `tick(dt)` 145, `memuat()` 160, `petakAda()` 164, `petir(dt)` 166, `perf()` 168, `kurangi()` 185
 
 ## src/mata.js
 
@@ -474,7 +480,7 @@ Mata yang menyesuaikan terang: terang rata-rata gambar diukur tiap frame, disari
 
 ## src/mech.js
 
-Robot: merakit part, bongkar pasang, dan animasi prosedural dengan IK. (158 baris, 30 KB)
+Robot: merakit part, bongkar pasang, dan animasi prosedural dengan IK. (158 baris, 31 KB)
 
 - `SLOTS` 12, `SETS` 28, `tandaiMata()` 34 (dalam), `ik2()` 80 (dalam)
 
@@ -860,6 +866,12 @@ Tanah yang cekung dan menonjol: dinding sungai dan kolam, bibir beton, jembatan 
 
 **class Bidang** (29): `titik(x, y, z, a, b, c, u, v, j)` 31, `segi(a, b, c, d, fx, fy, fz, j, u0, u1, v0, v1, I = this.i)` 33, `balok(A, B, n, w0, w1, y0, y1, j, u0, u1, s = 'lda', I = this.i)` 38
 
+## src/tetikus.js
+
+Mouse di laptop: selama bermain ia disembunyikan dan gerakannya memutar pandangan. Klik layar menyembunyikannya, Esc memunculkannya. (26 baris, 3 KB)
+
+**class Tetikus** (4): `terkunci` 10, `main` 12, `buntu` 14, `sembunyikan()` 16, `tolak()` 17, `gerak(e)` 19, `kenalkan()` 21, `update(dt)` 22
+
 ## src/topeng.js
 
 Tiga kepala GATOT, rancangan asli bergaya satria wayang: alis menukik, mata sipit, kumis baja, sumping, dan mahkota. (58 baris, 10 KB)
@@ -946,8 +958,8 @@ Halaman tidak pernah membesar: ketuk dua kali, cubit, Ctrl + gulir, dan Ctrl + t
 
 ## worker/index.js
 
-Worker kecil di depan game: menerima catatan anonim dari game dan menyajikan dasbor /analytics. (158 baris, 20 KB)
+Worker kecil di depan game: menerima catatan anonim dari game dan menyajikan dasbor /analytics. (168 baris, 21 KB)
 
-- `olah()` 24 (dalam), `saring()` 109 (dalam), `halaman()` 118 (dalam), `fetch()` 122
+- `olah()` 26 (dalam), `saring()` 113 (dalam), `halaman()` 122 (dalam), `fetch()` 126
 
-**class Catatan extends DurableObject** (28): `satu(s, ...a)` 42, `tambah(h, d, k, n = 1)` 43, `garam(h)` 45, `simpanMasukan({ id, jenis, pesan }, ip)` 50, `galatDunia(k)` 58, `catat(p, o)` 59, `akun()` 76, `pasang(user, sandi)` 77, `awal()` 79, `masuk(user, sandi, ip)` 81, `sah(k)` 86, `keluar(k)` 87, `ganti(k, lama, baru, ip)` 88, `data(r, halaman = 0)` 90
+**class Catatan extends DurableObject** (30): `satu(s, ...a)` 44, `tambah(h, d, k, n = 1)` 45, `garam(h)` 47, `simpanMasukan({ id, jenis, pesan }, ip)` 52, `totalMain()` 61, `galatDunia(k)` 62, `catat(p, o)` 63, `akun()` 80, `pasang(user, sandi)` 81, `awal()` 83, `masuk(user, sandi, ip)` 85, `sah(k)` 90, `keluar(k)` 91, `ganti(k, lama, baru, ip)` 92, `data(r, halaman = 0)` 94

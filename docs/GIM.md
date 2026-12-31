@@ -81,6 +81,8 @@ LINTANG, saat `Shift` ditahan: badannya bergetar menembus rumah dan gedung tanpa
 
 Paling banyak 60 orang (12 per jaringan). Simulasi bencana dan tombol pulihkan kota ditolak. Kota pulih tiap bencana berkala selesai, dan tiap tengah malam WIB. Nama panggilan 1 sampai 16 huruf; kata kasar diganti nama acak.
 
+Layar depan menampilkan berapa orang yang sedang ada di dunia bersama beserta nama panggilannya, dan berapa kali gim ini sudah dimainkan. Yang main sendiri tidak masuk daftar karena tidak punya nama panggilan. Satu kali dimainkan berarti satu kunjungan yang benar-benar mulai bermain, termasuk main sendiri.
+
 ### Bencana tiap 30 menit
 
 Hanya ada di dunia bersama. Jadwalnya di `BALA` dan `SUSUN` (`src/bala.js`).

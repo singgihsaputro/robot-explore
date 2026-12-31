@@ -111,6 +111,7 @@ L=Monas K=gatot JAM=17.5 node tools/uji/jalan.js foto 1280 720    # foto adegan 
 | Tombol papan ketik, perpindahan layar | `src/main.js` (`act`, `key`, `go`) |
 | Zoom halaman (sengaja dimatikan) dan ketukan ganda di HP | `src/zoom.js`, `touch-action` di `src/style.css` |
 | Dunia bersama di sisi pemain: sambungan, badan orang lain, label nama, kerusakan bersama | `src/bersama.js`; layar masuk dan daftar pemain `ajak`, `ajakan`, `dunia` di `src/ui.js` |
+| Layar depan: jumlah permainan, siapa yang sedang online | `src/depan.js` (`Depan`), `#onl` di `src/style.css`; servernya `/api/depan` di `worker/index.js`, `daftar` di `worker/ruang.js`, `totalMain` di `worker/index.js` |
 | Nyawa di dunia bersama: angka aturan, siapa yang kena, efek kena, badan bundas, tumbang, tempat muncul lagi | `src/nyawa.js` (`NYAWA`), `src/luka.js` (`Luka`, `MUNCUL`), `serang` di `worker/ruang.js`; gambar bundasnya `LUKA_C` di `src/shared.js` |
 | Kiriman senjata tiap 10 menit: jadwal, tempat mendarat, daftar senjata dan angkanya | `src/kiriman.js` (`KIRIMAN`, `TITIK`, `LANGIT`), dipakai juga server (`ambil` di `worker/ruang.js`) |
 | Kapal Caping, kapsul, senjata yang melayang, efek tembakannya | `src/langit.js` (`Langit`, `letus`); bentuk senjata dan alas kapsul `src/pusaka.js`; yang dipegang orang lewat `DATA` di `src/senjata.js` |
@@ -192,6 +193,7 @@ x = (bujur - 106.8230) * 111320 * cos(6.1950°)        z = -(lintang + 6.1950) *
 
 - **Worker tidak mengenal importmap.** `tubuh.js`, `wajah.js`, dan `cetak.js` ikut dimuat di sana, jadi mengimpor Three.js dengan `'../vendor/three.module.min.js'`, bukan `'three'`. `worker.js` sama sekali tidak memakai Three.js.
 - **Ukuran petak dinding (`PETAK`) dan acakan `hb` dipakai di JavaScript dan GLSL sekaligus.** Mengubah salah satunya saja membuat bingkai 3D tidak jatuh di jendelanya.
+- **Putaran sendi x positif mengayun lengan ke belakang**, sama seperti kaki. Tangan harus bersilangan dengan kaki: `node tools/uji/semua.js ayun` mengukurnya untuk semua karakter berkaki dua.
 - **Bobot tulang harus berjumlah tepat 255** (`larik` di `tubuh.js`). Selisih 1 saja menggeser titik hampir 1 cm, dan rahang atau lipatan baju jadi bergerigi.
 - **Arah segitiga menentukan tampak atau tidak.** Bidang tanah hanya tampak dari atas (`side: 0`). Taman, plaza, dan sungai pernah lama tidak terlihat karena urutan titiknya terbalik, tanpa pesan salah apa pun.
 - **Teleport sebelum petak kota dimuat** membuat kamera menempel ke gedung. Selalu lewat `RJ.travel()` atau `P.warp(x, z, yaw, 1)`, yang memilih ulang tempat berdiri setelah kota siap.

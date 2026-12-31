@@ -35,7 +35,7 @@
 
 <div id="hud">
   <div id="loc"><i data-ik="tele"></i><div><b>Bundaran HI</b><span></span></div></div>
-  <div id="pt" class="ds"><span><b class="cap">Esc</b>Menu</span><span><b class="cap">B</b>Teleport</span><span class="ss"><b class="cap">I</b>Bencana</span><span><b class="cap">O</b>Pemain</span><span class="kci"><b class="cap">Enter</b>Obrolan</span><span class="kci"><b class="cap">Y</b>Kunci</span><span><b class="cap">T</b>Waktu</span><span><b class="cap">G</b>Hangar</span><span><b class="cap">M</b>Peta</span></div>
+  <div id="pt" class="ds"><span><b class="cap">Esc</b>Menu</span><span><b class="cap">H</b>Cara main</span><span><b class="cap">B</b>Teleport</span><span class="ss"><b class="cap">I</b>Bencana</span><span><b class="cap">O</b>Pemain</span><span class="kci"><b class="cap">Enter</b>Obrolan</span><span class="kci"><b class="cap">Y</b>Kunci</span><span><b class="cap">T</b>Waktu</span><span><b class="cap">G</b>Hangar</span><span><b class="cap">M</b>Peta</span></div>
   <button id="dn" data-do="ajak" aria-label="Pemain di dunia bersama"><i data-ik="ramai"></i><b></b><span></span></button>
   <div id="tr"><div id="mw"><canvas id="mini" width="320" height="320"></canvas></div><div id="dmg"><b id="rp"></b><span id="cnt"></span></div></div>
   <div id="ret"><i></i><i></i><i></i><i></i><b></b></div>
@@ -61,6 +61,7 @@
 <div id="kt" hidden><i data-ik="kereta"></i><div><b></b><div></div></div><button data-do="cepatkereta">Percepat</button></div>
 <div id="lt" hidden role="group" aria-label="Pilih lantai"><b>Lift</b><div></div></div>
 <button id="naik" data-do="naikkend" hidden><b class="cap ds">F</b><i data-ik="mobil" class="hp"></i><span></span></button>
+<div id="tik" role="status" hidden><i data-ik="mouse"></i><span></span></div>
 <div id="ajar" role="status" hidden><div class="tuts"></div><b></b><i></i></div>
 <div id="sb" hidden><button class="bk" data-do="sbbuka" aria-label="Buka panel bencana"></button><i class="nyala"></i><div><b></b><span></span></div><dl></dl><div class="row"><button data-do="seberang" class="pri" hidden><span>Ke seberang</span><b class="cap ds">U</b></button><button data-do="akibat"><span>Akibatnya</span><b class="cap ds">I</b></button><button data-do="henti">Hentikan</button><button class="kc" data-do="sbkecil" aria-label="Kecilkan panel bencana"><i data-ik="kecil"></i></button></div></div>
 <div id="ab" hidden><div><b></b><span></span></div><dl></dl></div>
@@ -69,6 +70,7 @@
 
 <section id="title">
   <h1>Raksasa<br>Jakarta</h1>
+  <div id="onl" role="group" aria-label="Pemain online dan jumlah permainan" hidden></div>
   <div id="tkual" class="seg" role="group" aria-label="Kualitas gambar"></div>
   <button id="tduk" data-do="dukung"><i data-ik="hati"></i><span>Dukung<span class="pj"> pengembang</span></span></button>
   <div id="tpil"><h2></h2><p></p><dl></dl>
@@ -79,7 +81,7 @@
 </section>
 
 <div id="tabir"></div>
-<nav id="rail" aria-label="Menu"><div class="tj">Raksasa Jakarta</div><button data-do="back" class="pri lj"><i data-ik="main"></i><span>Lanjut main</span></button>
+<nav id="rail" aria-label="Menu"><div class="tj">Raksasa Jakarta</div><button data-do="back" class="pri lj"><i data-ik="main"></i><span>Lanjut main</span></button><p class="tkk">Mouse tampak selama menu terbuka. Klik <b>Lanjut main</b> untuk menyembunyikannya.</p>
   <div class="ri"><button data-do="kar" data-k="kar"><i data-ik="kar"></i><span>Karakter</span><b class="cap ds">L</b></button><button data-do="tele" data-k="tele"><i data-ik="tele"></i><span>Teleport</span><b class="cap ds">B</b></button><button data-do="ajak" data-k="dunia"><i data-ik="ramai"></i><span>Dunia<span class="pj"> bersama</span></span><b class="cap ds">O</b></button><button data-do="sim" data-k="sim" class="ss"><i data-ik="sim"></i><span>Bencana</span><b class="cap ds">I</b></button><button data-do="time" data-k="time"><i data-ik="time"></i><span>Waktu</span><b class="cap ds">T</b></button><button data-do="hangar" data-k="hangar"><i data-ik="hangar"></i><span>Hangar</span><b class="cap ds">G</b></button><button data-do="map" data-k="map"><i data-ik="map"></i><span>Peta</span><b class="cap ds">M</b></button><button data-do="pause" data-k="pause"><i data-ik="menu"></i><span>Pengaturan</span></button><button data-do="help" data-k="help"><i data-ik="help"></i><span>Cara main</span><b class="cap ds">H</b></button><button data-do="dukung" aria-label="Dukung pengembang dan kirim masukan"><i data-ik="hati"></i><span>Dukung<span class="pj"> pengembang</span></span></button></div></nav>
 
 <section id="pause" class="lem"><header><h2>Pengaturan</h2><button class="x" data-do="back" aria-label="Kembali ke game"><b class="cap ds">Esc</b><i data-ik="tutup"></i></button></header>
@@ -103,7 +105,7 @@
 <dialog id="ajak" aria-labelledby="ajj"><header><h2 id="ajj">Dunia bersama</h2><button class="x" data-do="tutupajak" aria-label="Tutup"><b class="cap ds">Esc</b><i data-ik="tutup"></i></button></header>
   <form id="ajf"><p>Satu Jakarta untuk semua pemain. Kamu bisa melihat dan mendatangi pemain lain, dan bangunan yang roboh tampak sama untuk semua orang.</p>
     <ul><li>Tiap 30 menit ada bencana acak selama 10 menit, lalu kota berdiri lagi.</li><li>Obrolan tersimpan dan bisa dibaca semua pemain.</li><li>Pemain bisa saling serang. Kalau nyawamu habis, kamu muncul lagi di tempat ikonik lain.</li><li>Tiap 10 menit Kapal Caping menurunkan senjata di satu tempat. Siapa cepat dia dapat.</li><li>Obrolan terbaca semua pemain dan tidak disimpan. Jangan kirim nomor telepon atau alamat rumah.</li><li>Memilih bencana sendiri hanya bisa saat main sendiri.</li></ul>
-    <label for="ajn">Nama panggilanmu</label><input id="ajn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Contoh: Raka" aria-describedby="ajc"><small id="ajc">Terlihat oleh semua pemain. Jangan pakai nama lengkap atau nomor telepon. Nama ini dan jam mainmu dicatat untuk pengelola gim, lalu dihapus setelah 30 hari.</small>
+    <label for="ajn">Nama panggilanmu</label><input id="ajn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Contoh: Raka" aria-describedby="ajc"><small id="ajc">Terlihat oleh semua pemain dan di layar depan gim selama kamu main. Jangan pakai nama lengkap atau nomor telepon. Nama ini dan jam mainmu dicatat untuk pengelola gim, lalu dihapus setelah 30 hari.</small>
     <p id="ajg" role="alert" hidden></p><button type="submit" class="pri">Masuk</button></form></dialog>
 
 <dialog id="dukung" aria-labelledby="dkj"><header><h2 id="dkj">Dukung pengembang</h2><button class="x" data-do="tutupdukung" aria-label="Tutup"><b class="cap ds">Esc</b><i data-ik="tutup"></i></button></header>

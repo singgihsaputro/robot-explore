@@ -1,5 +1,5 @@
 // Worker kecil di depan game: menerima catatan anonim dari game dan menyajikan dasbor /analytics.
-// /api/dunia meneruskan sambungan WebSocket ke dunia bersama (dunia.js).
+// /api/dunia meneruskan sambungan WebSocket ke dunia bersama (dunia.js), /api/depan memberi tahu layar depan siapa yang sedang ada di sana dan berapa kali gim ini sudah dimainkan.
 // Berkas game sendiri tetap disajikan langsung sebagai aset statis tanpa melewati kode ini.
 import { DurableObject } from 'cloudflare:workers';
 import { kenali } from './kenali.js';
@@ -13,6 +13,8 @@ const SIMULASI = new Set(['gempa', 'tornado', 'meteor', 'nuklir', 'tsunami', 'gu
 const DUNIA = new Set(['gagal', 'net', 'banyak', 'server', 'putus', 'menyerah', 'kuota', 'sibuk']);
 /** galat Durable Object -> jenisnya: jatah harian habis, kewalahan, atau lainnya */
 const jenisGalat = (e) => { const m = String(e?.message || e); return /exceeded|free tier|quota/i.test(m) ? 'kuota' : e?.overloaded || /overloaded|too many/i.test(m) ? 'sibuk' : 'server'; };
+/** isi layar depan disimpan sebentar (milidetik), supaya banyak pengunjung tidak berarti banyak panggilan ke Durable Object */
+const AWET = { nama: 5000, main: 60000 }, depan = { nama: { t: 0, v: null }, main: { t: 0, v: null } };
 const RENTANG = { 1: 1, 7: 7, 30: 30, 90: 90, semua: 0 };
 const HARI = 864e5, WIB = 7 * 36e5, SESI_LAMA = 30 * HARI, SIMPAN_SESI = 90 * HARI;
 const hariKe = (t) => new Date(t + WIB).toISOString().slice(0, 10), jamKe = (t) => new Date(t + WIB).toISOString().slice(11, 13);
@@ -55,6 +57,8 @@ export class Catatan extends DurableObject {
     this.q.exec('INSERT OR REPLACE INTO jeda_ide VALUES(?, ?)', k, t + 30000);
     return true;
   }
+  /** berapa kali gim ini dimainkan sejak dicatat. Dijumlahkan sekali dari catatan harian, sesudah itu ditambah satu demi satu oleh catat(), supaya tidak membaca seluruh catatan berulang kali */
+  totalMain() { const r = this.satu("SELECT v FROM meta WHERE k = 'main'"); if (r) return +r.v; const n = this.satu("SELECT coalesce(sum(n), 0) AS n FROM hit WHERE d = 'jumlah' AND k = 'main'").n; this.q.exec("INSERT OR REPLACE INTO meta VALUES('main', ?)", String(n)); return n; }
   galatDunia(k) { this.tambah(hariKe(Date.now()), 'dunia', k); }
   async catat(p, o) {
     const t = Date.now(), h = hariKe(t), x = (await sha(this.garam(h) + o.ip + o.ua)).slice(0, 20);
@@ -66,7 +70,7 @@ export class Catatan extends DurableObject {
       if (this.q.exec('INSERT OR IGNORE INTO unik VALUES(?, ?)', h, x).rowsWritten) T('jumlah', 'unik');
     }
     // lama main tidak boleh melebihi waktu yang benar-benar lewat sejak kabar terakhir
-    const det = Math.min(p.d, (t - s.z) / 1000 + 5), kar = new Set(s.kar.split(',').filter(Boolean)); if (p.t && s.muat == null) T('jumlah', 'muat'); if (p.m && !s.main) T('jumlah', 'main'); T('jumlah', 'detik', det); if (s.det < 60 && s.det + det >= 60) T('jumlah', 'semenit');
+    const det = Math.min(p.d, (t - s.z) / 1000 + 5), kar = new Set(s.kar.split(',').filter(Boolean)); if (p.t && s.muat == null) T('jumlah', 'muat'); if (p.m && !s.main) { T('jumlah', 'main'); this.q.exec("UPDATE meta SET v = v + 1 WHERE k = 'main'"); } T('jumlah', 'detik', det); if (s.det < 60 && s.det + det >= 60) T('jumlah', 'semenit');
     const jd = p.k.reduce((a, [, n]) => a + n, 0), sk = jd > det ? det / jd : 1; for (const [k, n] of p.k) { T('karakter', k, n * sk); if (!kar.has(k)) { kar.add(k); T('pakai', k); } }
     for (const k of p.sim) T('simulasi', k); for (const k of p.tp) { const ada = this.satu("SELECT 1 AS a FROM hit WHERE h = ? AND d = 'tempat' AND k = ?", h, k) || this.satu("SELECT count(*) AS n FROM hit WHERE h = ? AND d = 'tempat'", h).n < 200; T('tempat', ada ? k : 'Lainnya'); }
     for (const [k, n] of p.wj) T('wujud', k, n); p.rb.forEach((n, i) => T('runtuh', ['rumah', 'gedung', 'menara'][i], n)); if (p.q) T('kualitas', p.q); for (const e of p.e) { const n = this.satu("SELECT count(*) AS n FROM hit WHERE h = ? AND d = 'galat'", h).n; if (n < 50) T('galat', e); } for (const [k, n] of p.dn) T('dunia', k, n);
@@ -121,12 +125,18 @@ const kue = (v, umur) => ({ 'set-cookie': `rj_an=${v}; Path=/analytics; Max-Age=
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url), p = u.pathname.replace(/\/+$/, '') || '/', POST = req.method === 'POST', ip = req.headers.get('cf-connecting-ip') || '-', DB = () => env.CATATAN.get(env.CATATAN.idFromName('utama'), { locationHint: 'apac' }), RUANG = () => env.DUNIA.get(env.DUNIA.idFromName('jakarta'), { locationHint: 'apac' });
-    if (p !== '/api/catat' && p !== '/api/masukan' && p !== '/api/dunia' && p !== '/analytics' && !p.startsWith('/analytics/')) return env.ASSETS.fetch(req);
+    if (p !== '/api/catat' && p !== '/api/masukan' && p !== '/api/dunia' && p !== '/api/depan' && p !== '/analytics' && !p.startsWith('/analytics/')) return env.ASSETS.fetch(req);
     if (POST && req.headers.get('origin') !== u.origin) return json({ e: 'Asal permintaan tidak dikenal' }, 403);
     if (p === '/api/dunia') {
       if (req.headers.get('upgrade')?.toLowerCase() !== 'websocket') return json({ e: 'Gunakan WebSocket.' }, 426);
       if (req.headers.get('origin') !== u.origin) return json({ e: 'Asal permintaan tidak dikenal' }, 403);
       try { return await RUANG().fetch(req); } catch (e) { const k = jenisGalat(e), c = (async () => DB().galatDunia(k))().catch(() => { }); ctx?.waitUntil ? ctx.waitUntil(c) : await c; return json({ e: 'Dunia bersama sedang tidak bisa dihubungi.' }, k === 'server' ? 503 : 429); }
+    }
+    if (p === '/api/depan') {
+      if (req.method !== 'GET') return json({ e: 'Gunakan GET.' }, 405);
+      // yang gagal dibaca menjadi null; layar depan cukup menyembunyikan bagian itu
+      const baca = async (k, f) => { const d = depan[k]; if (Date.now() - d.t > AWET[k]) { try { const v = await f(); d.v = v; d.t = Date.now(); } catch { d.v = null; d.t = Date.now() - AWET[k] + 5000; } } return d.v; };
+      const [nama, main] = await Promise.all([baca('nama', () => RUANG().online()), baca('main', () => DB().totalMain())]); return nama || main ? json({ nama, main }) : json({ e: 'Isi layar depan sedang tidak bisa dibaca.' }, 503);
     }
     if (p === '/api/masukan') {
       if (!POST) return json({ e: 'Gunakan POST.' }, 405);

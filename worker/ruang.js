@@ -57,6 +57,8 @@ export class Ruang {
    *  soket: { kirim(teks), tutup(kode, alasan), ingat(data) } */
   constructor(o) { this.o = { kini: Date.now, nanti: (f, ms) => setTimeout(f, ms), segar: () => 0, ...o }; this.P = new Map(); this.R = new Map(); this.no = 0; this.kotor = new Set(); this.ubah = new Set(); this.tm = 0; this.tSimpan = 0; this.tPeta = 0; this.tSapu = 0; this.n = 0; this.H = o.simpan?.obrol || gudangObrol(); this.A = new Map(o.simpan?.ambil?.() || []); }
   get jumlah() { return this.P.size; }
+  /** nama panggilan semua yang sedang ada, dari yang paling dulu masuk; dipakai layar depan gim. Sambungan yang sudah lama diam tidak ikut dihitung */
+  daftar() { const t = this.o.kini(); this.sapu(t); return [...this.P].filter(([s, p]) => t - (this.o.segar(s) || p.t) <= ATUR.senyap).sort((a, b) => a[1].id - b[1].id).map(([, p]) => p.nama); }
   // ---------- keluar masuk ----------
   baru(d) { const t = this.o.kini(); return { ny: nyawaBaru(t), jk: NYAWA.kantong, js: NYAWA.kuat, tj: t, ts: t, menu: 0, mn: 0, kl: 0, jc: ATUR.kantongObrol, tc: t, ...d, tahu: new Set(), nd: -1, isi: 1600, pesan: 90, t: this.o.kini(), ti: this.o.kini(), ta: 0 }; }
   /** pemain yang masih tersambung setelah objek server dibangunkan lagi */

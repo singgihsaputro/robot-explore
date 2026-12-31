@@ -81,6 +81,8 @@ R.cekHari(); for (const s of [a, b, c]) s.kosong(); t = tengahMalam(t) + 5; asse
 }
 // sambungan mati disapu, dunia penuh menolak, satu alamat dibatasi, pembanjir diputus
 kirim(a, ...g(0, 0)); t += ATUR.senyap + 30000; kirim(a, ...g(1, 0)); maju(300); assert.equal(R.jumlah, 1); assert.equal(b.tutupan, 'senyap');
+// daftar untuk layar depan: urut kedatangan, tanpa yang sudah lama diam, dan hanya nama
+{ const x = masuk('Zaki', 'v1', 'z'), y = masuk('Admin', 'v1', 'y'), L = R.daftar(); assert.deepEqual(L.slice(0, 2), ['Ayu', 'Zaki']); assert.match(L[2], /^Warga \d{3}$/); assert.equal(L.length, 3); t += ATUR.senyap - 5000; kirim(a, ...g(2, 0)); t += 6000; assert.deepEqual(R.daftar(), ['Ayu']); assert.equal(R.jumlah, 1); assert.deepEqual([x.tutupan, y.tutupan], ['senyap', 'senyap']); }
 for (let i = 0; i < ATUR.perIp + 3; i++) masuk('S' + i, 'v1', 'sekolah'); assert.equal(R.jumlah, 1 + ATUR.perIp); for (let i = 0; i < 90; i++) masuk('P' + i); assert.equal(R.jumlah, ATUR.maks); assert.equal(masuk('Telat').ambil('tolak')[0][1], 'penuh');
 for (let i = 0; i < 700; i++) kirim(a, ...g(i, 0)); assert.equal(a.tutupan, 'banjir');
 console.log('LULUS dunia bersama: nama, jarak pandang, kerusakan bersama, jatah, nyawa, kiriman senjata, pemulih kota, bencana berkala, obrolan, catatan menang kalah, bangun tidur, dan pemulihan tengah malam WIB');

@@ -26,6 +26,8 @@ export class Dunia extends DurableObject {
   webSocketMessage(ws, m) { const s = this.soket(ws); if (this.ruang.P.has(s)) return this.ruang.terima(s, m, null); const d = ws.deserializeAttachment(); s.alat = d?.alat; this.ruang.terima(s, m, d?.ip); }
   webSocketClose(ws, kode) { const s = this.soket(ws); this.ruang.keluar(s, kode === 1006 ? 'terputus' : 'pamit'); this.S.delete(ws); s.tutup(kode === 1005 || kode === 1006 ? 1000 : kode, ''); }
   webSocketError(ws) { this.ruang.keluar(this.soket(ws), 'terputus'); this.S.delete(ws); }
+  /** untuk layar depan gim, dipanggil worker/index.js: hanya nama panggilan, tanpa letak atau perangkat */
+  online() { return this.ruang.daftar(); }
   /** untuk dasbor, dipanggil worker/index.js setelah pengelola masuk */
   laporan(n) { if (!this.buku) throw new Error('Buku tamu tidak bisa dibuka'); return { ...this.buku.laporan(n, Date.now()), kini: this.ruang.jumlah, maks: ATUR.maks, perIp: ATUR.perIp }; }
   /** bencana berkala selesai atau tengah malam: kerusakan dihapus dan semua pemain diberi tahu */
