@@ -1,6 +1,7 @@
 // NIKA. Geometri dan engsel dari Robot-Nika.html milik pengembang.
 // +Z depan, +Y atas. Satu unit gambar = 7 cm.
 import * as T from 'three';
+import { LAPISAN, perinci } from './nika-rinci.js';
 import { Modular } from './rakit.js';
 import { KILAT, SPARK } from './fx.js';
 import { clamp, damp, lerp, rnd, sstep } from './shared.js';
@@ -9,8 +10,12 @@ const ASLI = ['#f1f4fa', '#153f92', '#c82131', '#48ffdc'];
 export const SET_NIKA = { Otomatis: [{ set: 'dasar' }, ASLI], Sayap: [{ set: 'sayap' }, ASLI], Daya: [{ set: 'daya' }, ASLI] };
 export const PART_NIKA = { kepala: 'Kepala', badan: 'Badan', lengan: 'Lengan', kaki: 'Kaki', sayap: 'Sayap', senapan: 'Senapan', tameng: 'Tameng', rel: 'Meriam rel', plasma: 'Meriam plasma' };
 const WARNA = [0xf1f4fa, 0x153f92, 0xc82131, 0x48ffdc, 0x303949, 0x707e90, 0x111829, 0x101629, 0xc6d1df, 0x225cba, 0xffb634, 0x080c16, 0x526176, 0xdce5f3, 0xb30f21, 0xffb813, 0xffe669, 0x006984, 0x932615, 0x931629];
-const PALET = WARNA.map((c, i) => ['nika' + i, c, i >= 4 && i <= 7 ? .58 : .19, .38, i === 3 || i === 15 || i === 16 ? c : 0]);
-const MAT = { cat: [0, 1, 2], dasar: 4, aus: .07, gl: 'if(k==3) g=1.4*uGlow+2.5*uPulse; if(k==15)g=.48; if(k==16)g=.86;' };
+const PALET = WARNA.map((c, i) => ['nika' + i, c, i >= 4 && i <= 7 ? .58 : .22, .34, [3, 15, 16].includes(i) ? c : 0]);
+for (const [warna, logam, kasar] of LAPISAN) {
+  PALET.push(['nika' + WARNA.length, warna, logam, kasar, 0]);
+  WARNA.push(warna);
+}
+const MAT = { cat: [0, 1, 2, 8, 9, 13], dasar: 4, aus: .17, gl: 'if(k==3) g=1.4*uGlow+2.5*uPulse; if(k==15)g=.48; if(k==16)g=.86;' };
 
 function rangka() {
 const root=new T.Group(),W=0xf1f4fa,L=0xc6d1df,G=0x707e90,D=0x303949,K=0x111829,N=0x101629,B=0x153f92,C=0x225cba,R=0xc82131,Y=0xffb634,E=0x48ffdc;
@@ -200,7 +205,7 @@ shell(leg,L,[-27,27,29],[-26,27.5,29.5]);
 box(leg,D,6,-32,14,1.2,3,1);
 rod(leg,D,[-11,-56,0],[11,-56,0],10);
 rod(leg,G,[11,-56,0],[12,-56,0],6);
-let knee=grp(leg,0,-56,0,'Knee'),shin=grp(knee,0,56,0);
+let knee=grp(leg,0,-56,0,'Knee'),shin=grp(knee,0,56,0,'Betis');
 shell(shin,W,[-118,16,19],[-101,15,17],[-87,23,26],[-73,28,34,0,-3],[-61,21,22]);
 shell(shin,L,[-104,16,18],[-103,16,18]);
 plate(shin,N,12,10,[-8,-52,6,-52,9,-67,4,-78,-7,-72]);
@@ -290,7 +295,7 @@ box(gun,K,11,-12,0,17,5,5);box(gun,D,15,-18,0,5,17,5,.3);
 // Twin overhead cannons pivot about the backpack
 for(const s of [-1,1]){
 const mount=grp(root,24*s,215,-31,'Plasma cannon');
-const barrel=grp(mount,0,0,0);
+const barrel=grp(mount,0,0,0,'Laras plasma');
 shell(barrel,L,[-157,10,11],[-145,11,13],[-109,13,15],[-47,13,16],[-25,16,18],[0,15,16]);
 box(barrel,W,0,-157,0,11,1,12);box(barrel,K,0,-158,0,7,2,8);
 box(barrel,D,0,-80,7.8,12,72,3);
@@ -302,6 +307,7 @@ for(let j=0;j<4;j++)box(barrel,D,6.6*i,-150+3*j,0,1,1.3,7);
 }
 
 }
+perinci({ root, head, shield, gun, box, plate, rod, facet, W, L, B, C, R, E });
 return root;
 }
 
@@ -315,7 +321,7 @@ function sambung(root) {
       rail: cari('Railgun'), tip: cari('Barrel'), rear: cari('Rear'), wing: bilah[0], bilah };
   });
   const meriam = root.children.filter(g => g.name === 'Plasma cannon').map(mount => ({
-    mount, barrel: mount.children[0], s: Math.sign(mount.position.x)
+    mount, barrel: mount.getObjectByName('Laras plasma'), s: Math.sign(mount.position.x)
   }));
   return { root, sisi, meriam, head: root.getObjectByName('Robot Nika • Helmet'), gun: root.getObjectByName('Beam rifle'), shield: root.getObjectByName('Shield') };
 }

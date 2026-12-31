@@ -526,13 +526,19 @@ NAWASENA: benteng berjalan bersembilan laras ("nawa" sembilan, "sena" bala tenta
 
 **class Nawasena extends Ubah** (144): `repaint()` 149, `make()` 150, `kit(set)` 165, `laras(i)` 169, `hentak(i, k = 1)` 171, `sikap(a)` 173, `tank(dt, s)` 175, `pose(dt, s)` 181, `gerak(dt, s)` 186
 
+## src/nika-rinci.js
+
+Mesin NIKA. Semua ukuran dalam satuan gambar rangka (7 cm). Komponen kaku (271 baris, 14 KB)
+
+- `LAPISAN` 4, `perinci()` 9
+
 ## src/nika.js
 
-NIKA. Geometri dan engsel dari Robot-Nika.html milik pengembang. (511 baris, 28 KB)
+NIKA. Geometri dan engsel dari Robot-Nika.html milik pengembang. (517 baris, 28 KB)
 
-- `SET_NIKA` 9, `PART_NIKA` 10, `rangka()` 15 (dalam), `grp()` 18 (dalam), `mesh()` 19 (dalam), `box()` 21 (dalam), `plate()` 22 (dalam), `rod()` 25 (dalam), `shell()` 27 (dalam), `pin()` 34 (dalam), `facet()` 47 (dalam), `visorPiece()` 67 (dalam), `sambung()` 310 (dalam)
+- `SET_NIKA` 10, `PART_NIKA` 11, `rangka()` 20 (dalam), `grp()` 23 (dalam), `mesh()` 24 (dalam), `box()` 26 (dalam), `plate()` 27 (dalam), `rod()` 30 (dalam), `shell()` 32 (dalam), `pin()` 39 (dalam), `facet()` 52 (dalam), `visorPiece()` 72 (dalam), `sambung()` 316 (dalam)
 
-**class Nika extends Modular** (327): `rakit(g, part)` 374, `repaint()` 388, `build()` 396, `sembur(fx, dt, v, jauh = false)` 397, `update(dt, s)` 424
+**class Nika extends Modular** (333): `rakit(g, part)` 380, `repaint()` 394, `build()` 402, `sembur(fx, dt, v, jauh = false)` 403, `update(dt, s)` 430
 
 ## src/nyawa.js
 
