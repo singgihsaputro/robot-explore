@@ -11,7 +11,7 @@ Semua yang dipakai gim ada di repo ini. Tidak ada model atau suara dari toko ase
 | `assets/roads.json` | 78 KB | 1.898 nama jalan dengan posisi dan arahnya |
 | `assets/lintas.json` | 58 KB | 1.847 potong jalan yang menjulur ke petak sebelahnya, untuk jembatan dan lampu di perbatasan petak |
 | `assets/angkasa/` | 1,1 MB | Tekstur Bumi dan Bulan, katalog bintang, gambar menu planet |
-| `assets/wajah/` | 28 berkas, 458 KB | Potret karakter untuk menu |
+| `assets/wajah/` | 26 berkas, 477 KB | Potret karakter untuk menu |
 | `assets/og.jpg` | 179 KB | Gambar pratinjau saat tautan dibagikan, 1200 × 630 |
 | latar `#muka` di `src/style.css` | 2 KB | Pemandangan layar pembuka tanpa robot, diburamkan, 192 × 108. Tampil selama memuat lalu memudar. Dari adegan gim sendiri |
 | `vendor/three.module.min.js` | 692 KB | Three.js r170 (MIT) |
@@ -61,6 +61,10 @@ Jenis area `At`: 0 rumput, 1 air, 2 hutan, 3 lapangan, 4 pelataran, 5 tanah, 6 m
 ### Gaya bangunan
 
 Dipakai `Hs`, `Bs`, `Ss`, dan shader fasad (`S` di `src/worker.js`): 0 kaca, 1 kantor, 2 apartemen, 3 rumah, 4 ruko, 5 mal, 6 gedung negara, 7 rumah ibadah (tidak bisa runtuh). Nomor 8 ke atas adalah bagian bangunan seperti kanopi, marmer, atap, dan dek; 24 ke atas gaya khusus kawasan (`G` di `src/kawasan.js`).
+
+### Dewa Perang
+
+Model, engsel perisai, dan pose serangan di `src/dewa.js` diadaptasi dari model HTML pemberian pengembang. Gim memakai Three.js yang sudah ada di `vendor/`. Potret menu dibuat dari model di hanggar dengan `K=dewa node tools/uji/jalan.js potret`.
 
 ### `assets/robots.json`
 

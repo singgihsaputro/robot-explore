@@ -12,6 +12,7 @@ export const KHAS = {
   macan: { j: 0, g: -1, w: [.12, .95, .80], gerak: 'naik', bunyi: ['petir', 'denting'], butir: 'petir' }, gatot: { j: 1, g: 1, w: [1.25, .78, .20], gerak: 'masuk', bunyi: ['gong', 'emas'], butir: 'percik' },
   karvanth: { j: 2, g: 0, w: [1.5, .42, .08], gerak: 'masuk', bunyi: ['sembur', 'auman'], butir: 'api' }, suluhan: { j: 3, g: -1, w: [1.15, .84, .42], gerak: 'naik', bunyi: ['kabut', 'emas'], butir: 'percik' },
   cakrabayu: { j: 4, g: -1, w: [.22, .55, 1.3], gerak: 'naik', bunyi: ['beliung', 'cakra'], butir: 'angin' }, kalageni: { j: 5, g: -1, w: [1.5, .34, .05], gerak: 'tenggelam', bunyi: ['lahar', 'rekah'], butir: 'api' },
+  dewa: { j: 3, g: 2, w: [1.7, .72, .1], gerak: 'naik', bunyi: ['servo', 'emas'], butir: 'percik' },
   nika: { j: 3, g: 2, w: [.26, 1.45, 1.3], gerak: 'naik', bunyi: ['servo', 'denting'], butir: 'percik' },
   nawasena: { j: 10, g: 4, w: [1.35, .52, .20], gerak: 'masuk', bunyi: ['gong', 'rekah'], butir: 'percik' }, orang: { j: 6, g: 2, w: [1.2, .62, .16], gerak: 'masuk', bunyi: ['percik', 'whoosh'], butir: 'percik' }, guntur: { j: 7, g: -1, w: [.40, .62, 1.5], gerak: 'naik', bunyi: ['petir', 'petir'], butir: 'petir' },
   lintang: { j: 8, g: -1, w: [1.3, .92, .18], gerak: 'lesat', bunyi: ['desing', 'whoosh'], butir: 'percik' }, waluku: { j: 9, g: 3, w: [.62, .34, 1.4], gerak: 'masuk', bunyi: ['plasma', 'sonik'], butir: 'percik' },

@@ -5,6 +5,7 @@ Game 3D jelajah bebas di browser. Kamu menjelajahi Jakarta dan Kepulauan Seribu 
 - **Macan Wojo**: harimau baja dengan ekor keris dan loreng menyala.
 - **Gatot Wesi**: robot humanoid yang terinspirasi Gatotkaca dari wayang.
 - **KARVANTH**: robot harimau Sumatra berloreng rapat, dengan surai pipi, cakar, dan ekor bercincin.
+- **Dewa Perang** memakai zirah emas, cakar baja dan perisai yang membuka saat terbang. Tekan `[` untuk memilihnya. Di hanggar, pilih warna Surya atau Gerhana.
 - **NIKA** mengayunkan pedang cahaya ungu dengan klik kiri. Klik kiri dua kali atau ketuk tombol Pedang dua kali untuk menembakkan laser kecil. Saat terbang, enam pendorong di sayap meninggalkan jejak biru. Di Hangar, pilih Otomatis, Sayap, atau Daya untuk mengatur posisi sayap dan meriam.
 - **NAWASENA**: benteng berjalan bergaya candi bata dengan wajah Kala di dada. Paling lambat dan paling tahan. Sembilan larasnya terlipat di badan, lalu terbuka dan memuntahkan rudal lewat jurus Salvo. Ia juga berubah menjadi tank: larasnya pindah ke kubah berwajah Kala, rantainya memutar badan di tempat, dan ia bisa menerobos gedung.
 - **SULUHAN**: kesatria Garuda berzirah putih, biru, dan hitam. Sepuluh bilah sayapnya menguncup ke bawah saat berjalan dan mengembang saat terbang. Ia membawa senapan suar, tameng berbentuk gunungan, dan dua pedang cahaya di pinggul. Lensa di dadanya menyorot seperti mercusuar pada malam hari.
@@ -61,6 +62,7 @@ Setiap robot punya tiga jurus sendiri di klik kanan, `Q`, dan `E`.
 | SULUHAN | Senapan dan delapan bulu suar | Kepak sayap | Sinar mercusuar |
 | CAKRABAYU | Cakram memantul | Angin beliung | Bilah raksasa |
 | KALAGENI | Bola lahar | Roda gergaji api | Meriam tembus |
+| Dewa Perang | Sabit api | Tornado cakar | Bola surya |
 | NIKA | Laser kecil | Melesat supersonik | Lima laser serentak dari senapan, pinggul dan bahu |
 | NAWASENA | Rudal dari lengan | Dua belas bom berderet | Salvo: 26 rudal, lalu bom besar |
 | NAWASENA, tank | Empat laras kecil beruntun | Terjang menembus gedung | Hujan enam belas peluru |
@@ -155,7 +157,7 @@ Gim memilih kualitas gambar sendiri sesuai kemampuan perangkat, lalu menyesuaika
 | Q / E | Jurus / jurus pamungkas |
 | V | Berubah wujud, naik atau keluar |
 | Z | Ganti senjata saat menjadi manusia |
-| 1 sampai 9, 0, -, =, atau C | Ganti karakter |
+| 1 sampai 9, 0, -, =, `[` atau C | Ganti karakter |
 | G / B | Hangar / teleport |
 | M / T / R | Peta / waktu / hujan |
 | P / N / H | Mode foto / suara / bantuan |

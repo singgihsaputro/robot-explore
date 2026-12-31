@@ -16,7 +16,7 @@ import { NYAWA, nyawaBaru, nyawaKini } from '../src/nyawa.js';
 import { LANGIT, kiriman, sudahMendarat, nomorAktif, kelas } from '../src/kiriman.js';
 import { selesaiBala, pulihBerikut } from '../src/bala.js';
 export const ATUR = { maks: 60, perIp: 12, dekat: 2600, jeda: 110, jedaPeta: 3000, jedaSimpan: 15000, senyap: 90000, isiPetak: 6000, petak: 6000, cache: 900, huruf: 120, kantongObrol: 4, tiapObrol: 2500, ulangObrol: 15000, halamanObrol: 40, simpanObrol: 20000 };
-const HARI = 864e5, WIB = 7 * 36e5, TIPE = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku', 'nawasena', 'nika']);
+const HARI = 864e5, WIB = 7 * 36e5, TIPE = new Set(['macan', 'gatot', 'karvanth', 'suluhan', 'cakrabayu', 'kalageni', 'orang', 'guntur', 'lintang', 'waluku', 'nawasena', 'nika', 'dewa']);
 /** tanggal di Jakarta, dan saat tengah malam berikutnya */
 export const hariIni = (t) => new Date(t + WIB).toISOString().slice(0, 10), tengahMalam = (t) => (Math.floor((t + WIB) / HARI) + 1) * HARI - WIB;
 /** kapan kota pulih berikutnya: saat bencana berkala selesai, atau tengah malam */

@@ -1,7 +1,7 @@
 // Buat potret karakter untuk menu (latar tembus pandang): <nama>.webp 420x560 dan <nama>-k.webp 144x144. K=daftar karakter, kosong = semua.
 // Hasilnya di tools/uji/hasil/; salin ke assets/wajah/ bila sudah bagus.
 const fs = require('fs');
-const A = { nika: [.46, .06, 1, '#66f4df'], macan: [.62, .1, 1.0, '#f2b24c'], gatot: [.5, .06, 1, '#58d8c4'], karvanth: [.62, .1, 1, '#ff8d3f'], suluhan: [.5, .06, 1, '#ffd36a'], cakrabayu: [.5, .06, 1, '#6db4ff'], kalageni: [.5, .06, 1, '#ff6a48'], nawasena: [.5, .06, 1, '#f0a06a'], orang: [.5, .05, 1, '#bfe39a'], guntur: [.5, .05, 1, '#7db8ff'], lintang: [.5, .05, 1, '#ff9a4a'], waluku: [.72, .42, 1, '#4fd6ff'] }, ORG = { orang: 1, guntur: 1, lintang: 1 };
+const A = { dewa: [.46, .08, 1, '#ffd266'], nika: [.46, .06, 1, '#66f4df'], macan: [.62, .1, 1.0, '#f2b24c'], gatot: [.5, .06, 1, '#58d8c4'], karvanth: [.62, .1, 1, '#ff8d3f'], suluhan: [.5, .06, 1, '#ffd36a'], cakrabayu: [.5, .06, 1, '#6db4ff'], kalageni: [.5, .06, 1, '#ff6a48'], nawasena: [.5, .06, 1, '#f0a06a'], orang: [.5, .05, 1, '#bfe39a'], guntur: [.5, .05, 1, '#7db8ff'], lintang: [.5, .05, 1, '#ff9a4a'], waluku: [.72, .42, 1, '#4fd6ff'] }, ORG = { orang: 1, guntur: 1, lintang: 1 };
 module.exports = async ({ p, step, open, HASIL }) => {
   await open('q=sedang&jam=15.4&at=30,150,0'); await p.evaluate(() => { RJ.nolock = 1; RJ.act('play'); });
   for (const k of (process.env.K || Object.keys(A).join()).split(',')) {

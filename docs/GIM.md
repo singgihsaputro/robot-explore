@@ -22,6 +22,7 @@ Kecepatan dalam meter per detik (kalikan 3,6 untuk km/jam). Sumber: `SPEC` dan `
 | 0 | WALUKU | kapal | | 190 / 900 | Kapal antarbintang, bisa ke luar angkasa |
 | - | NAWASENA | 18,6 m | 5,4 / 18 / 44 | 44 / 120 | Benteng candi bersembilan laras, paling tahan; `V` menjadi tank |
 | = | NIKA | 18 m | 8 / 27 / 64 | 71 / 188 | Sepuluh bilah sayap, enam pendorong dan lima laser |
+| `[` | Dewa Perang | 18 m | 8 / 29 / 68 | 72 / 180 | Cakar baja dan perisai surya yang membuka saat terbang |
 
 GUNTUR dan LINTANG mulai sebagai warga biasa; `V` mengubahnya menjadi pahlawan. Angka larinya berlaku untuk wujud pahlawan.
 
@@ -54,6 +55,7 @@ Nama di bawah sama dengan yang tampil di layar (`AKSI` di `src/player.js`).
 | GUNTUR | Palu | Lempar | Badai | Petir |
 | LINTANG | Rentetan | Lempar kilat | Waktu lambat | Terjang; `F` Pusaran |
 | WALUKU | Plasma | Torpedo | Gravitasi | Ke angkasa |
+| Dewa Perang | Cakar | Sabit api | Tornado berputar mengikuti pemain | Angkat dan lempar bola surya ke arah bidikan |
 | NIKA | Pedang cahaya ungu (dua kali untuk laser) | Laser kecil | Sonik, melesat maju hingga 430 m/dtk | Lima laser dari senapan (merah bertepi putih-biru), pinggul (hijau) dan bahu (kuning) |
 | NAWASENA | Hantam | Rudal | Bom | Salvo |
 | NAWASENA, tank | Meriam | Beruntun | Terjang | Mortir |
@@ -288,7 +290,7 @@ Tekan `F` dari dermaga, atau saat berenang di sampingnya.
 | Klik kiri, J / klik kanan, K | Serang / senjata jauh |
 | Q / E / V | Jurus / jurus pamungkas / berubah wujud |
 | Z / Shift + Z | Senjata warga berikutnya / sebelumnya |
-| 1 sampai 9, 0, -, = / C / L | Pilih karakter / karakter berikutnya / layar karakter |
+| 1 sampai 9, 0, -, =, `[` / C / L | Pilih karakter / karakter berikutnya / layar karakter |
 | G / B / I | Hangar / teleport / simulasi |
 | M / T / R / U | Peta / waktu / hujan / menyeberang ke Jakarta satunya |
 | P / N / H / Esc | Mode foto / suara / bantuan / jeda |

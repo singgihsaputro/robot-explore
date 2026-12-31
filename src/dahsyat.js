@@ -7,7 +7,7 @@ import { FIRE, SPARK, SMOKE, KILAT, UAP, DUST } from './fx.js';
 const V3 = THREE.Vector3, PI = Math.PI;
 /** warna inti dan gaya tiap karakter */
 export const GAYA = {
-  nika: [[.63, .18, 1.5], 'laser'], macan: [[.30, 1.5, 1.15], 'petir'], gatot: [[1.7, 1.0, .28], 'emas'], karvanth: [[1.9, .72, .16], 'api'], suluhan: [[1.8, 1.35, .62], 'cahaya'], cakrabayu: [[.42, .95, 1.9], 'angin'], kalageni: [[1.9, .50, .10], 'lahar'], nawasena: [[1.7, .82, .34], 'emas'],
+  dewa: [[1.9, .74, .15], 'api'], nika: [[.63, .18, 1.5], 'laser'], macan: [[.30, 1.5, 1.15], 'petir'], gatot: [[1.7, 1.0, .28], 'emas'], karvanth: [[1.9, .72, .16], 'api'], suluhan: [[1.8, 1.35, .62], 'cahaya'], cakrabayu: [[.42, .95, 1.9], 'angin'], kalageni: [[1.9, .50, .10], 'lahar'], nawasena: [[1.7, .82, .34], 'emas'],
   guntur: [[.62, .92, 2.0], 'petir'], lintang: [[1.9, .80, .22], 'petir'], waluku: [[.45, .95, 1.9], 'cahaya'], orang: [[1.6, .80, .30], 'api'],
 };
 const bahan = (u, o) => new THREE.ShaderMaterial({ uniforms: { ...U, ...u }, transparent: true, depthWrite: false, ...o });
